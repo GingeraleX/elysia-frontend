@@ -905,6 +905,24 @@ export default function ImportDataPage() {
               <ProgressBar percent={percent} label={label} visionActive={visionActive} />
             )}
 
+            {/* Abort button — only while actively ingesting */}
+            {running && (
+              <button
+                onClick={() => {
+                  wsRef.current?.close();
+                  setRunning(false);
+                  setPercent(0);
+                  setLabel("Cancelled");
+                  setVisionActive(null);
+                  setFileProgress(new Map());
+                  setError("Ingestion cancelled by user.");
+                }}
+                className="w-full py-1.5 text-xs font-medium rounded-md border border-error/60 text-error hover:bg-error/10 transition-all"
+              >
+                ✕ Stop ingestion
+              </button>
+            )}
+
             {/* Per-file extraction status rows (driven by ingestion_progress WS events) */}
             {running && fileProgress.size > 0 && (
               <div className="flex flex-col gap-0.5 mt-1">

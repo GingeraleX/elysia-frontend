@@ -17,6 +17,7 @@ import ConfigSidebar, {
 } from "../components/configuration/ConfigSidebar";
 import ConfigNameEditor from "../components/configuration/ConfigNameEditor";
 import ConfigActions from "../components/configuration/ConfigActions";
+import GeneralSection from "../components/configuration/sections/GeneralSection";
 import WeaviateSection from "../components/configuration/sections/WeaviateSection";
 import StorageSection from "../components/configuration/sections/StorageSection";
 import AgentSection from "../components/configuration/sections/AgentSection";
@@ -358,6 +359,9 @@ export default function Home() {
                 }`}
               >
                 <div className="flex flex-col gap-2">
+                  {/* General Settings + Localization */}
+                  <GeneralSection />
+
                   {/* Weaviate Cluster Configuration */}
                   <WeaviateSection
                     currentUserConfig={currentUserConfig}

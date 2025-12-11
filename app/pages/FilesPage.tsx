@@ -277,12 +277,12 @@ export default function FilesPage() {
                           <span className="hidden sm:inline text-xs">View</span>
                         </Button>
 
-                        {/* Download extracted records as JSON */}
+                        {/* Download original source file */}
                         <Button
                           size="sm"
                           variant="ghost"
                           className="text-secondary hover:text-primary"
-                          title="Download extracted records as JSON"
+                          title="Download original source file"
                           onClick={() => handleDownload(file)}
                         >
                           <LuDownload size={12} />
