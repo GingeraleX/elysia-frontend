@@ -18,15 +18,14 @@ import { EvaluationContext } from "../contexts/EvaluationContext";
 
 import { RouterContext } from "../contexts/RouterContext";
 import { useSearchParams } from "next/navigation";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const EvalSubMenu: React.FC = () => {
   const searchParams = useSearchParams();
-
   const [currentDisplay, setCurrentDisplay] = useState<string | null>(null);
-
   const { changeEvalPage } = useContext(EvaluationContext);
-
   const { changePage, currentPage } = useContext(RouterContext);
+  const { t } = useLocalization();
 
   const toDashboard = () => {
     changePage("eval", {}, true);
@@ -62,7 +61,7 @@ const EvalSubMenu: React.FC = () => {
     <>
       <SidebarGroup>
         <SidebarGroupLabel>
-          <p>Evaluation</p>
+          <p>{t("nav.evaluation")}</p>
         </SidebarGroupLabel>
         <SidebarMenuItem className="list-none" key={"dashboard"}>
           <SidebarMenuButton
@@ -70,7 +69,7 @@ const EvalSubMenu: React.FC = () => {
             onClick={toDashboard}
           >
             <MdOutlineSpaceDashboard />
-            <p>Dashboard</p>
+            <p>{t("evaluation.dashboard")}</p>
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem className="list-none" key={"Feedback Button"}>
@@ -79,14 +78,14 @@ const EvalSubMenu: React.FC = () => {
             onClick={() => changePage("feedback", {}, true)}
           >
             <MdOutlineFeedback />
-            <p>Feedback</p>
+            <p>{t("evaluation.feedback")}</p>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarGroup>
       {process.env.NODE_ENV === "development" && (
         <SidebarGroup>
           <SidebarGroupLabel>
-            <p>Displays</p>
+            <p>{t("evaluation.displays")}</p>
           </SidebarGroupLabel>
           <SidebarGroupContent>
             {displays.map((display) => (

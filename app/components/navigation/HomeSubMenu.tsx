@@ -4,6 +4,7 @@ import React, { useContext, useRef, useState } from "react";
 import { FaCircle } from "react-icons/fa";
 
 import { ConversationContext } from "../contexts/ConversationContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 import { FaPlus } from "react-icons/fa6";
 import { GoTrash } from "react-icons/go";
@@ -66,6 +67,8 @@ function ConversationTitleRow({
     if (e.key === "Escape") { setEditing(false); setDraft(title); }
   }
 
+  const { t } = useLocalization();
+
   return (
     <SidebarMenuItem className="list-none fade-in" key={convId}>
       {editing ? (
@@ -98,11 +101,11 @@ function ConversationTitleRow({
             <DropdownMenuContent side="right" align="start">
               <DropdownMenuItem onClick={startEdit}>
                 <MdEdit className="text-secondary" />
-                <span>Rename</span>
+                <span>{t("chat.rename")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onDelete}>
                 <GoTrash className="text-error" />
-                <span className="text-error">Delete</span>
+                <span className="text-error">{t("general.delete")}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -124,6 +127,7 @@ const HomeSubMenu: React.FC = () => {
     loadingConversation,
     renameConversation,
   } = useContext(ConversationContext);
+  const { t } = useLocalization();
 
   return (
     <SidebarGroup>
@@ -136,22 +140,22 @@ const HomeSubMenu: React.FC = () => {
               <FaCircle className="text-secondary pulsing mr-2" />
             )}
             {loadingConversations ||
-              (loadingConversation && <p>Loading conversations...</p>)}
+              (loadingConversation && <p>{t("chat.loadingConversations")}</p>)}
             {!loadingConversations && !loadingConversation && (
               <p>
                 {creatingNewConversation
-                  ? "Initializing conversation..."
-                  : "Conversations"}
+                  ? t("chat.initializingConversation")
+                  : t("chat.conversations")}
               </p>
             )}
           </div>
         </SidebarGroupLabel>
         <SidebarGroupAction
-          title="Add Conversation"
+          title={t("chat.addConversation")}
           onClick={() => startNewConversation()}
           disabled={creatingNewConversation}
         >
-          <FaPlus /> <span className="sr-only">Add Conversation</span>
+          <FaPlus /> <span className="sr-only">{t("chat.addConversation")}</span>
         </SidebarGroupAction>
       </div>
       <SidebarGroupContent>

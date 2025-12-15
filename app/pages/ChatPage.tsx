@@ -39,6 +39,7 @@ import dynamic from "next/dynamic";
 import { Separator } from "@/components/ui/separator";
 import { CollectionContext } from "../components/contexts/CollectionContext";
 import TreeSettingsView from "../components/configuration/TreeSettingsView";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const AbstractSphereScene = dynamic(
   () => import("@/app/components/threejs/AbstractSphere"),
@@ -62,8 +63,8 @@ export default function ChatPage() {
   } = useContext(ConversationContext);
 
   const { getRandomPrompts, collections } = useContext(CollectionContext);
-
   const { fetchDebug } = useDebug(id || "");
+  const { t } = useLocalization();
 
   const [currentQuery, setCurrentQuery] = useState<{
     [key: string]: Query;
@@ -242,7 +243,7 @@ export default function ChatPage() {
             />
           </div>
         </div>
-        <p className="text-primary text-xl shine">Loading Elysia...</p>
+        <p className="text-primary text-xl shine">{t("chat.loadingElysia")}</p>
       </div>
     );
   }
@@ -257,22 +258,22 @@ export default function ChatPage() {
                 {mode === "chat" ? (
                   <>
                     <BsChatFill size={14} className="text-accent" />
-                    <p className="text-accent">Chat</p>
+                    <p className="text-accent">{t("chat.title")}</p>
                   </>
                 ) : mode === "flow" ? (
                   <>
                     <RiFlowChart size={14} className="text-accent" />
-                    <p className="text-accent">Tree</p>
+                    <p className="text-accent">{t("chat.tree")}</p>
                   </>
                 ) : mode === "debug" ? (
                   <>
                     <CgDebug size={14} className="text-accent" />
-                    <p className="text-accent">Debug</p>
+                    <p className="text-accent">{t("chat.debug")}</p>
                   </>
                 ) : mode === "settings" ? (
                   <>
                     <TbSettings size={14} className="text-accent" />
-                    <p className="text-accent">Settings</p>
+                    <p className="text-accent">{t("nav.settings")}</p>
                   </>
                 ) : null}
                 <LuChevronDown size={14} className="text-accent" />
@@ -281,20 +282,20 @@ export default function ChatPage() {
             <DropdownMenuContent>
               <DropdownMenuItem onClick={() => setMode("chat")}>
                 <BsChatFill size={14} />
-                Chat
+                {t("chat.title")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setMode("flow")}>
                 <RiFlowChart size={14} />
-                Tree
+                {t("chat.tree")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setMode("settings")}>
                 <TbSettings size={14} />
-                Settings
+                {t("nav.settings")}
               </DropdownMenuItem>
               {process.env.NODE_ENV === "development" && (
                 <DropdownMenuItem onClick={() => setMode("debug")}>
                   <CgDebug size={14} />
-                  Debug
+                  {t("chat.debug")}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -311,7 +312,7 @@ export default function ChatPage() {
       {currentConversation != null && <Separator className="w-full" />}
       {loadingConversation && (
         <div className="flex w-full h-screen justify-center items-center">
-          <p className="text-primary text-xl shine">Loading Conversation...</p>
+          <p className="text-primary text-xl shine">{t("chat.loadingConversation")}</p>
         </div>
       )}
       {mode === "chat" && !loadingConversation ? (
@@ -378,7 +379,7 @@ export default function ChatPage() {
             <div className="absolute flex flex-col justify-center items-center w-full h-full gap-3 fade-in">
               <div className="flex items-center gap-4">
                 <p className="text-primary text-3xl font-semibold">
-                  Ask Elysia
+                   {t("chat.askElysia")}
                 </p>
                 <Button
                   variant="default"

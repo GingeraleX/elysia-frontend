@@ -15,6 +15,8 @@ import { RouterProvider } from "./components/contexts/RouterContext";
 import { ProcessingProvider } from "./components/contexts/ProcessingContext";
 import { ModeProvider } from "./components/contexts/ModeContext";
 import { StackModeProvider } from "./components/contexts/StackModeContext";
+import { MockToggle } from "./components/MockToggle";
+import { LocalizationProvider } from "./components/contexts/LocalizationContext";
 
 const space_grotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -50,15 +52,18 @@ export default function RootLayout({
         {/* Minimal providers - only auth needed for login screen */}
         <AuthProvider>
           <ToastProvider>
-            <SessionProvider>
+            <LocalizationProvider>
+              <SessionProvider>
               <ModeProvider>
                 <StackModeProvider>
                   {/* Heavy providers wrapped conditionally in children */}
                   {children}
                 </StackModeProvider>
                 <Toaster />
+                <MockToggle /> {/* no-op in prod if NEXT_PUBLIC_MOCK_MODE not set */}
               </ModeProvider>
             </SessionProvider>
+            </LocalizationProvider>
           </ToastProvider>
         </AuthProvider>
       </body>

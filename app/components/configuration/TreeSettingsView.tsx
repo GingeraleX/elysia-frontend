@@ -5,6 +5,7 @@ import { getModels } from "@/app/api/getModels";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { TbArrowBackUp } from "react-icons/tb";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 // Custom hooks
 import { useTreeConfigState } from "./hooks/useTreeConfigState";
@@ -40,6 +41,8 @@ export default function TreeSettingsView({
     updateSettingsFields,
     setCurrentConfig,
   } = useTreeConfigState(user_id, conversation_id);
+
+  const { t } = useLocalization();
 
   // Models data state
   const [modelsData, setModelsData] = useState<{
@@ -78,7 +81,7 @@ export default function TreeSettingsView({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full w-full">
-        <p className="text-primary shine">Loading chat config...</p>
+        <p className="text-primary shine">{t("chat.loadingChatConfig")}</p>
       </div>
     );
   }
@@ -86,13 +89,13 @@ export default function TreeSettingsView({
   if (!currentConfig) {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full gap-4">
-        <p className="text-secondary">No chat configuration found</p>
+        <p className="text-secondary">{t("chat.noChatConfigFound")}</p>
         <button
           onClick={selectChat}
           className="flex items-center gap-2 px-4 py-2 border border-foreground_alt rounded-md hover:bg-foreground_alt/10 transition-colors"
         >
           <TbArrowBackUp size={16} />
-          Back
+          {t("general.back")}
         </button>
       </div>
     );
@@ -126,7 +129,7 @@ export default function TreeSettingsView({
             currentUserConfig={currentConfig}
             onUpdateFields={updateFields}
             onUpdateSettings={updateSettingsFields}
-            title="Agent Configuration"
+            title={t("chat.agentConfiguration")}
             showDocumentation={false}
             showFeedbackSetting={false}
           />

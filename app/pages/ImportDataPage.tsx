@@ -205,8 +205,7 @@ export default function ImportDataPage() {
   const [isReady, setIsReady] = useState(false);
   // mode comes from shared ModeContext — stays in sync with ModeToggle & Settings
   const { mode } = useMode();
-
-  // Form
+  const { t } = useLocalization();
   const [files, setFiles] = useState<File[]>([]);
   const [collectionName, setCollectionName] = useState("");
   const [context, setContext] = useState("");
@@ -535,14 +534,14 @@ export default function ImportDataPage() {
           // Brain mode uses the Complex Model — show its display name
           const raw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-big-brain";
           const display = LOCAL_OCR_DISPLAY[raw] ?? raw;
-          return `${display} (Brain)`;
+          return `${display} ${t("settings.models.suffixBrain")}`;
         })()
       : (() => {
           const raw = (settings?.LOCAL_OCR_MODEL as string) || "";
           if (!raw) {
             // "Auto — same as Complex model" — resolve and display the complex model
             const complexRaw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-1.5-flash";
-            return (LOCAL_OCR_DISPLAY[complexRaw] ?? complexRaw) + " (same as Complex)";
+            return (LOCAL_OCR_DISPLAY[complexRaw] ?? complexRaw) + " " + t("settings.models.suffixSameAsComplex");
           }
           return LOCAL_OCR_DISPLAY[raw] ?? raw;
         })()
@@ -699,7 +698,7 @@ export default function ImportDataPage() {
                   ready={modelStatus?.slots?.brain?.ready ?? false}
                   model={(() => {
                     const raw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-1.5-flash";
-                    return (LOCAL_OCR_DISPLAY[raw] ?? raw) + " (Complex)";
+                    return (LOCAL_OCR_DISPLAY[raw] ?? raw) + " " + t("settings.models.suffixComplex");
                   })()}
                   loading={isLocal && (stackBooting || slotApplying) && !(modelStatus?.slots?.brain?.ready)}
                 />
@@ -903,6 +902,24 @@ export default function ImportDataPage() {
             {/* Progress + vision indicator */}
             {(running || (percent > 0 && !result && !error)) && (
               <ProgressBar percent={percent} label={label} visionActive={visionActive} />
+            )}
+
+            {/* Abort button — only while actively ingesting */}
+            {running && (
+              <button
+                onClick={() => {
+                  wsRef.current?.close();
+                  setRunning(false);
+                  setPercent(0);
+                  setLabel("Cancelled");
+                  setVisionActive(null);
+                  setFileProgress(new Map());
+                  setError("Ingestion cancelled by user.");
+                }}
+                className="w-full py-1.5 text-xs font-medium rounded-md border border-error/60 text-error hover:bg-error/10 transition-all"
+              >
+                ✕ Stop ingestion
+              </button>
             )}
 
             {/* Per-file extraction status rows (driven by ingestion_progress WS events) */}

@@ -16,6 +16,7 @@
  */
 import React from "react";
 import LoadingDots from "./LoadingDots";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 export interface SlotStatusRowProps {
   /** Display label — e.g. "Flash  :8082" (dev) or "Extraction" (user) */
@@ -58,6 +59,8 @@ export default function SlotStatusRow({
   cudaWarning = false,
   cudaVersion,
 }: SlotStatusRowProps) {
+  const { t } = useLocalization();
+
   // Dot colour
   const dotCls = notApplicable
     ? "bg-zinc-600 opacity-40"
@@ -75,7 +78,7 @@ export default function SlotStatusRow({
     // Booting: show amber dots
     statusContent = <LoadingDots className="text-amber-400/80" />;
   } else if (ready) {
-    const displayName = model ?? "Ready";
+    const displayName = model ?? t("settings.models.slotReady");
     statusContent = (
       <span className="text-xs text-primary font-mono truncate" title={displayName}>
         {displayName}
@@ -83,7 +86,7 @@ export default function SlotStatusRow({
     );
   } else {
     // Not running
-    statusContent = <span className="text-xs text-secondary/50">Not running</span>;
+    statusContent = <span className="text-xs text-secondary/50">{t("settings.models.slotNotRunning")}</span>;
   }
 
   if (variant === "user") {
@@ -100,8 +103,8 @@ export default function SlotStatusRow({
               : loading && !ready
                 ? <LoadingDots className="text-amber-400/80" />
                 : ready
-                  ? (model ?? "Ready")
-                  : "Not running"}
+                  ? (model ?? t("settings.models.slotReady"))
+                  : t("settings.models.slotNotRunning")}
           </span>
         </div>
       </div>
@@ -118,14 +121,14 @@ export default function SlotStatusRow({
       </div>
       {cudaWarning && (
         <div className="ml-8 flex items-center gap-1 text-[10px] text-red-400/90 leading-snug">
-          <span>⚠ CUDA {cudaVersion} detected — GGUF outputs may be incorrect.</span>
+          <span>{t("settings.models.cudaWarning", { version: cudaVersion ?? "" })}</span>
           <a
             href="https://unsloth.ai/docs/get-started/requirements"
             target="_blank"
             rel="noreferrer"
             className="underline opacity-70 hover:opacity-100"
           >
-            Upgrade to CUDA 12.4+
+            {t("settings.models.cudaUpgrade")}
           </a>
         </div>
       )}

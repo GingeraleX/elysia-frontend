@@ -15,6 +15,7 @@ import SettingInput from "../SettingInput";
 import WarningCard from "../WarningCard";
 import { BackendConfig, FrontendConfig } from "@/app/types/objects";
 import SettingCheckbox from "../SettingCheckbox";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface WeaviateSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -55,15 +56,16 @@ export default function WeaviateSection({
 }: WeaviateSectionProps) {
   const isLocal = currentUserConfig?.settings.WEAVIATE_IS_LOCAL as boolean;
   const isCustom = currentUserConfig?.settings.WEAVIATE_IS_CUSTOM as boolean;
+  const { t } = useLocalization();
 
   return (
     <SettingCard>
       <SettingHeader
         icon={<FaDatabase />}
         className="bg-accent"
-        header="Weaviate Cluster"
+        header={t("settings.weaviate.title")}
         buttonIcon={<BsDatabaseFillAdd />}
-        buttonText="Create Cluster"
+        buttonText={t("settings.weaviate.createCluster")}
         onClick={() => {
           window.open("https://console.weaviate.cloud/", "_blank");
         }}
@@ -72,7 +74,7 @@ export default function WeaviateSection({
       {/* Warning Card for Weaviate Issues */}
       {weaviateIssues.length > 0 && (
         <WarningCard
-          title="Weaviate Configuration Required"
+          title={t("settings.weaviate.configRequired")}
           issues={weaviateIssues}
         />
       )}
@@ -80,8 +82,8 @@ export default function WeaviateSection({
       <SettingGroup>
         <SettingItem>
           <SettingTitle
-            title="Cluster Type"
-            description="Choose between cloud-hosted, local, or custom Weaviate instance."
+            title={t("settings.weaviate.clusterType")}
+            description={t("settings.weaviate.clusterTypeDesc")}
           />
           <SettingToggle
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
@@ -103,7 +105,7 @@ export default function WeaviateSection({
 
               onUpdateSettings(updates);
             }}
-            labels={["Cloud", "Local", "Custom"]}
+            labels={[t("settings.weaviate.cloud"), t("settings.weaviate.local"), t("settings.weaviate.custom")]}
             icons={[
               <FaCloud key="cloud" />,
               <FaServer key="server" />,
@@ -114,8 +116,8 @@ export default function WeaviateSection({
         {!isCustom && (
           <SettingItem>
             <SettingTitle
-              title="URL"
-              description="The URL of your Weaviate cluster."
+              title={t("settings.weaviate.url")}
+              description={t("settings.weaviate.urlDesc")}
             />
             <SettingInput
               isProtected={false}
@@ -131,8 +133,8 @@ export default function WeaviateSection({
           <>
             <SettingItem>
               <SettingTitle
-                title="GRPC Port"
-                description="The GRPCport of the local Weaviate cluster."
+                title={t("settings.weaviate.grpcPort")}
+                description={t("settings.weaviate.grpcPortDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -147,8 +149,8 @@ export default function WeaviateSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="Port"
-                description="The port of the local Weaviate cluster."
+                title={t("settings.weaviate.port")}
+                description={t("settings.weaviate.portDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -166,8 +168,8 @@ export default function WeaviateSection({
           <>
             <SettingItem>
               <SettingTitle
-                title="HTTP Host"
-                description="The HTTP host of your custom Weaviate instance."
+                title={t("settings.weaviate.httpHost")}
+                description={t("settings.weaviate.httpHostDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -183,8 +185,8 @@ export default function WeaviateSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="HTTP Port"
-                description="The GRPC host of your custom Weaviate instance."
+                title={t("settings.weaviate.httpPort")}
+                description={t("settings.weaviate.httpPortDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -199,8 +201,8 @@ export default function WeaviateSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="HTTP Secure"
-                description="Whether the HTTP connection is secure."
+                title={t("settings.weaviate.httpSecure")}
+                description={t("settings.weaviate.httpSecureDesc")}
               />
               <SettingCheckbox
                 value={
@@ -214,8 +216,8 @@ export default function WeaviateSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="GRPC Host"
-                description="The GRPC host of your custom Weaviate instance."
+                title={t("settings.weaviate.grpcHost")}
+                description={t("settings.weaviate.grpcHostDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -231,8 +233,8 @@ export default function WeaviateSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="GRPC Port"
-                description="The GRPC port of your custom Weaviate instance."
+                title={t("settings.weaviate.grpcPort")}
+                description={t("settings.weaviate.grpcPortCustomDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -248,8 +250,8 @@ export default function WeaviateSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="GRPC Secure"
-                description="Whether the GRPC connection is secure."
+                title={t("settings.weaviate.grpcSecure")}
+                description={t("settings.weaviate.grpcSecureDesc")}
               />
               <SettingCheckbox
                 value={
@@ -266,13 +268,13 @@ export default function WeaviateSection({
 
         <SettingItem>
           <SettingTitle
-            title="API Key"
+            title={t("settings.weaviate.apiKey")}
             description={
               isLocal
-                ? "The API key of your local Weaviate cluster. Needs to be configured in the local Weaviate cluster."
+                ? t("settings.weaviate.apiKeyDescLocal")
                 : isCustom
-                  ? "The API key of your custom Weaviate instance."
-                  : "The API key of your Weaviate cluster."
+                  ? t("settings.weaviate.apiKeyDescCustom")
+                  : t("settings.weaviate.apiKeyDesc")
             }
           />
           <SettingInput
@@ -287,8 +289,8 @@ export default function WeaviateSection({
 
         <SettingItem>
           <SettingTitle
-            title="Tree Timeout"
-            description="The timeout for the tree."
+            title={t("settings.weaviate.treeTimeout")}
+            description={t("settings.weaviate.treeTimeoutDesc")}
           />
           <SettingInput
             isProtected={false}
@@ -301,8 +303,8 @@ export default function WeaviateSection({
 
         <SettingItem>
           <SettingTitle
-            title="Client Timeout"
-            description="The timeout for the client."
+            title={t("settings.weaviate.clientTimeout")}
+            description={t("settings.weaviate.clientTimeoutDesc")}
           />
           <SettingInput
             isProtected={false}

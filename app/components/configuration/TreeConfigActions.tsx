@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { FaSave } from "react-icons/fa";
 import { TbArrowBackUp } from "react-icons/tb";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface TreeConfigActionsProps {
   changedConfig: boolean;
@@ -23,14 +24,15 @@ export default function TreeConfigActions({
   onCancelConfig,
   onBack,
 }: TreeConfigActionsProps) {
+  const { t } = useLocalization();
   return (
     <>
       {/* Header with title and modified indicator */}
       <div className="flex items-center gap-2">
-        <h2 className="text-primary">Chat Configuration</h2>
+        <h2 className="text-primary">{t("chat.chatConfiguration")}</h2>
         {changedConfig && (
           <div className="flex flex-row fade-in items-center gap-2 bg-highlight text-primary-foreground rounded-md px-2 py-1">
-            <p className="text-xs text-background">Modified</p>
+            <p className="text-xs text-background">{t("chat.modified")}</p>
           </div>
         )}
       </div>
@@ -56,7 +58,7 @@ export default function TreeConfigActions({
             onClick={onSaveConfig}
           >
             <FaSave />
-            Save
+            {t("general.save")}
           </Button>
         </motion.div>
 
@@ -65,12 +67,12 @@ export default function TreeConfigActions({
           onClick={onCancelConfig}
           disabled={!changedConfig}
         >
-          Cancel
+          {t("general.cancel")}
         </Button>
 
         <Button variant="outline" onClick={onBack}>
           <TbArrowBackUp size={16} />
-          Back
+          {t("general.back")}
         </Button>
       </div>
     </>

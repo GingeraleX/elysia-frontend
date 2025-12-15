@@ -35,6 +35,7 @@ import { ChatContext } from "../contexts/ChatContext";
 import CodeView from "./displays/QueryCode/CodeView";
 import { DisplayProvider } from "../contexts/DisplayContext";
 import SelfHealingErrorDisplay from "./displays/SystemMessages/SelfHealingErrorDisplay";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface RenderChatProps {
   messages: Message[];
@@ -87,6 +88,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
     handleViewChange,
     handleResultPayloadChange,
   } = useContext(ChatContext);
+  const { t } = useLocalization();
 
   const filterMessages = (_messages: Message[]) => {
     return _messages.filter(
@@ -471,7 +473,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
           {!socketOnline && (
             <div className="w-full flex justify-center items-center">
               <p className="text-primary text-sm shine">
-                Connection lost. Reconnecting...
+                {t("chat.connectionLost")}
               </p>
             </div>
           )}

@@ -8,6 +8,7 @@ import { FaTrash } from "react-icons/fa";
 import CollectionSelection from "./components/CollectionSelection";
 import { Button } from "@/components/ui/button";
 import { TbSettings } from "react-icons/tb";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface QueryInputProps {
   handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
@@ -27,6 +28,7 @@ const QueryInput: React.FC<QueryInputProps> = ({
   selectSettings,
 }) => {
   const [query, setQuery] = useState("");
+  const { t } = useLocalization();
 
   const [route, setRoute] = useState<string>("");
   const [mimick, setMimick] = useState<boolean>(false);
@@ -63,7 +65,7 @@ const QueryInput: React.FC<QueryInputProps> = ({
           <input
             className="flex-grow p-2 bg-transparent outline-none text-xs resize-none"
             value={route}
-            placeholder="Enter a route: e.g. search/query/text_response"
+            placeholder={t("chat.enterRoute")}
             onChange={(e) => setRoute(e.target.value)}
           />
           <div className="flex gap-2">
@@ -72,14 +74,14 @@ const QueryInput: React.FC<QueryInputProps> = ({
                 className="btn text-accent"
                 onClick={() => setMimick(false)}
               >
-                <p className="text-xs">Disable Mimicking</p>
+                <p className="text-xs">{t("chat.disableMimicking")}</p>
               </button>
             ) : (
               <button
                 className="btn text-secondary"
                 onClick={() => setMimick(true)}
               >
-                <p className="text-xs">Enable Mimicking</p>
+                <p className="text-xs">{t("chat.enableMimicking")}</p>
               </button>
             )}
             <button
@@ -106,8 +108,8 @@ const QueryInput: React.FC<QueryInputProps> = ({
           <textarea
             placeholder={
               query_length != 0
-                ? "Ask a follow up question..."
-                : "What will you ask today?"
+                ? t("chat.placeholderFollowUp")
+                : t("chat.placeholderFirst")
             }
             className={`w-full p-2 bg-transparent placeholder:text-secondary outline-none text-sm leading-tight min-h-[5vh] max-h-[10vh] rounded-xl flex items-center justify-center"
             }`}

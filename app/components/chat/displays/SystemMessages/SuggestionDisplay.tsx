@@ -5,6 +5,7 @@ import { SuggestionPayload } from "@/app/types/chat";
 import { MdFormatListBulletedAdd } from "react-icons/md";
 import { IoMdAdd } from "react-icons/io";
 import { Separator } from "@/components/ui/separator";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface SuggestionDisplayProps {
   payload: SuggestionPayload;
@@ -18,6 +19,7 @@ const SuggestionDisplay: React.FC<SuggestionDisplayProps> = ({
   const [clickedSuggestion, setClickedSuggestion] = useState<string | null>(
     null,
   );
+  const { t } = useLocalization();
 
   if (payload.suggestions.length === 0) return null;
 
@@ -25,7 +27,7 @@ const SuggestionDisplay: React.FC<SuggestionDisplayProps> = ({
     <div className="w-full flex flex-col items-start justify-start gap-3 fade-in">
       <div className="flex items-center gap-2">
         <MdFormatListBulletedAdd className="text-lg" />
-        <p className="text-lg">Related Questions</p>
+        <p className="text-lg">{t("chat.relatedQuestions")}</p>
       </div>
       <Separator />
       <div className="w-full flex flex-col items-start justify-start gap-3">

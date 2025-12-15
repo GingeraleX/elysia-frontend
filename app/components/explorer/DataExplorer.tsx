@@ -26,6 +26,7 @@ import ViewToggleMenu from "./components/ViewToggleMenu";
 import DataConfig from "./DataConfig";
 import DataMetadata from "./DataMetadata";
 import { motion } from "framer-motion";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const DataExplorer = () => {
   const searchParams = useSearchParams();
@@ -99,6 +100,7 @@ const DataExplorer = () => {
     collectionDataProperties: collectionData?.properties || {},
     reloadMetadata: loadCollectionMetadata,
   });
+  const { t } = useLocalization();
 
   const triggerAscending = () => {
     setAscending((prev) => !prev);
@@ -255,10 +257,9 @@ const DataExplorer = () => {
         {collection && !collection.processed && !loadingCollection && (
           <div className="flex flex-row justify-between items-center w-full bg-warning/10 text-warning border border-warning p-2 rounded-md">
             <div className="flex flex-col gap-1 items-start justify-start">
-              <p className="text-sm font-bold text-warning">Warning</p>
+              <p className="text-sm font-bold text-warning">{t("data.warning")}</p>
               <p className="text-sm ">
-                This collection needs to be analyzed before it can be used in
-                Elysia and to access its metadata.
+                {t("data.collectionNotAnalyzed")}
               </p>
             </div>
           </div>
@@ -286,31 +287,16 @@ const DataExplorer = () => {
             >
               <div className="flex flex-col gap-1 items-start justify-start">
                 <div className="flex flex-row gap-1 items-center justify-between w-full">
-                  <p className="text-sm font-bold text-highlight">Note</p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setVectorizerNoteVisible(false)}
-                    className="h-auto p-1 text-highlight hover:text-highlight hover:bg-highlight/20"
-                    aria-label="Close note"
-                  >
+                  <p className="text-sm font-bold text-highlight">{t("general.note")}</p>
+                  <Button variant="ghost" size="sm" onClick={() => setVectorizerNoteVisible(false)} className="h-auto p-1 text-highlight hover:text-highlight hover:bg-highlight/20" aria-label="Close note">
                     <IoClose size={16} />
                   </Button>
                 </div>
                 <p className="text-sm ">
-                  No vectorizers could be detected for this collection (neither
-                  global nor named vectors). Vector search might be limited
-                  which could lead to issues. Please verify that your collection
-                  is using one of Weaviate&apos;s supported embedding model
-                  providers.{" "}
+                  {t("data.noVectorizerNote")}{" "}
                 </p>
-                <a
-                  href="https://docs.weaviate.io/weaviate/model-providers"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-highlight underline hover:no-underline text-sm"
-                >
-                  View Weaviate documentation
+                <a href="https://docs.weaviate.io/weaviate/model-providers" target="_blank" rel="noopener noreferrer" className="text-highlight underline hover:no-underline text-sm">
+                  {t("data.viewWeaviateDocs")}
                 </a>
               </div>
             </motion.div>
@@ -332,7 +318,7 @@ const DataExplorer = () => {
                 >
                   <Input
                     type="text"
-                    placeholder={"Search " + (collection?.name || "collection")}
+                    placeholder={t("data.searchCollection") + " " + (collection?.name || "collection")}
                     value={query}
                     className="text-sm placeholder:text-secondary placeholder:text-sm"
                     onChange={(e) => setQuery(e.target.value)}
@@ -358,15 +344,15 @@ const DataExplorer = () => {
                       >
                         <MdOutlineKeyboardArrowLeft />
                       </Button>
-                      {!usingQuery ? (
-                        <p className="text-primary text-xs font-light">
-                          {"Page " + page + " of " + maxPage}
-                        </p>
-                      ) : (
-                        <p className="text-primary text-xs font-light">
-                          {"Page " + page}
-                        </p>
-                      )}
+                        {!usingQuery ? (
+                          <p className="text-primary text-xs font-light">
+                            {t("data.page") + " " + page + " " + t("data.of") + " " + maxPage}
+                          </p>
+                        ) : (
+                          <p className="text-primary text-xs font-light">
+                            {t("data.page") + " " + page}
+                          </p>
+                        )}
                       <Button
                         variant="ghost"
                         disabled={page === maxPage}

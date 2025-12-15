@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { motion } from "framer-motion";
-
 import {
   Dialog,
   DialogContent,
@@ -11,29 +10,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
 import { IoIosCheckmarkCircleOutline } from "react-icons/io";
-
 import { HiMiniSparkles } from "react-icons/hi2";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FaDatabase } from "react-icons/fa";
-import { useEffect } from "react";
-
 import { Button } from "@/components/ui/button";
 import { SessionContext } from "@/app/components/contexts/SessionContext";
 import { RouterContext } from "../contexts/RouterContext";
 import { CollectionContext } from "../contexts/CollectionContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const StartDialog: React.FC = () => {
   const { changePage } = useContext(RouterContext);
   const dontShowAgainKey = "ELYSIA_START_DIALOG_DONT_SHOW_AGAIN";
   const { correctSettings } = useContext(SessionContext);
   const { collections } = useContext(CollectionContext);
+  const { t } = useLocalization();
+
   const [open, setOpen] = useState(() => {
     // Check if we're in the browser environment
     if (typeof window !== "undefined") {
-      const dontShow = localStorage.getItem(dontShowAgainKey);
-      return dontShow ? false : true;
+      return !localStorage.getItem(dontShowAgainKey);
     }
     return true; // Default to showing dialog on server-side render
   });
@@ -42,44 +39,20 @@ const StartDialog: React.FC = () => {
 
   useEffect(() => {
     if (correctSettings) {
-      const hasIncorrectSettings = Object.values(correctSettings).some(
-        (setting) => !setting
-      );
-      if (!hasIncorrectSettings) {
-        setInvalidSettings(false);
-      } else {
-        if (collections.length === 0) {
-          setInvalidSettings(true);
-        }
-      }
+      const hasIncorrect = Object.values(correctSettings).some((s) => !s);
+      setInvalidSettings(hasIncorrect && collections.length === 0);
     }
-  }, [correctSettings]);
-
-  const handleCheck = () => {
-    setDontShowAgain((prev) => !prev);
-  };
+  }, [correctSettings, collections]);
 
   const handleClose = () => {
-    if (dontShowAgain) {
-      localStorage.setItem(dontShowAgainKey, "true");
-    }
+    if (dontShowAgain) localStorage.setItem(dontShowAgainKey, "true");
     setOpen(false);
   };
 
   const handleSetupElysia = () => {
     changePage("settings");
-    if (dontShowAgain) {
-      localStorage.setItem(dontShowAgainKey, "true");
-    }
+    if (dontShowAgain) localStorage.setItem(dontShowAgainKey, "true");
     setOpen(false);
-  };
-
-  const handleElysiaDocs = () => {
-    window.open("https://weaviate.github.io/elysia/", "_blank");
-  };
-
-  const handleWeaviateCloud = () => {
-    window.open("https://console.weaviate.cloud/", "_blank");
   };
 
   return (
@@ -89,41 +62,23 @@ const StartDialog: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="flex gap-3 items-center justify-start">
               <p className="text-primary text-3xl font-bold">
-                Welcome to Elysia!
+                {t("dialog.welcome.title")}
               </p>
             </DialogTitle>
             <DialogDescription className="flex justify-start">
-              Open Source Release
+              {t("dialog.welcome.subtitle")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
             <div className="flex flex-col items-center gap-4">
-              <p>
-                Elysia is your newest open-source agentic AI platform powered by
-                <strong> Weaviate </strong>. Import your own data and start
-                exploring them with the power of agentic AI.
-              </p>
+              <p>{t("dialog.welcome.description")}</p>
               {invalidSettings ? (
                 <div className="flex flex-col gap-2">
-                  <p>
-                    To get started, head over to the settings page where you can
-                    connect your Weaviate Cluster and choose your preferred AI
-                    models.
-                  </p>
-                  <p>
-                    Need a Weaviate Cluster? Simply visit the Weaviate Cloud
-                    Console where you can create a free account and begin
-                    importing your data in just a few minutes.
-                  </p>
+                  <p>{t("dialog.welcome.setupRequired")}</p>
+                  <p>{t("dialog.welcome.needCluster")}</p>
                 </div>
               ) : (
-                <p>
-                  Good job! Seems like you already got all the settings ready.
-                  You can start by adding existing data to Elysia via the
-                  Weaviate console. Elysia will analyze your data and create an
-                  agentic chain-of-thought reasoning process to navigate your
-                  data.
-                </p>
+                <p>{t("dialog.welcome.allReady")}</p>
               )}
             </div>
           </div>
@@ -133,9 +88,11 @@ const StartDialog: React.FC = () => {
                 <Checkbox
                   id="dontshowagain"
                   checked={dontShowAgain}
-                  onCheckedChange={handleCheck}
+                  onCheckedChange={() => setDontShowAgain((p) => !p)}
                 />
-                <p className="text-sm text-secondary">Don&apos;t show again</p>
+                <p className="text-sm text-secondary">
+                  {t("general.dontShowAgain")}
+                </p>
               </div>
               <motion.div
                 className="flex flex-col lg:flex-row w-full justify-center gap-2 p-4"
@@ -158,10 +115,12 @@ const StartDialog: React.FC = () => {
                   <Button
                     variant="default"
                     className="w-full "
-                    onClick={handleElysiaDocs}
+                    onClick={() =>
+                      window.open("https://weaviate.github.io/elysia/", "_blank")
+                    }
                   >
                     <HiMiniSparkles />
-                    Elysia Docs
+                    {t("dialog.welcome.elysiaDocs")}
                   </Button>
                 </motion.div>
                 <motion.div
@@ -179,10 +138,12 @@ const StartDialog: React.FC = () => {
                   <Button
                     variant="default"
                     className="w-full "
-                    onClick={handleWeaviateCloud}
+                    onClick={() =>
+                      window.open("https://console.weaviate.cloud/", "_blank")
+                    }
                   >
                     <FaDatabase />
-                    Weaviate Cloud
+                    {t("dialog.welcome.weaviateCloud")}
                   </Button>
                 </motion.div>
                 {invalidSettings ? (
@@ -215,11 +176,11 @@ const StartDialog: React.FC = () => {
                     <motion.div
                       animate={{
                         boxShadow: [
-                          "0 0 10px rgba(96, 165, 250, 0.3), 0 0 15px rgba(96, 165, 250, 0.2), 0 0 25px rgba(96, 165, 250, 0.05)",
-                          "0 0 10px rgba(168, 85, 247, 0.3), 0 0 15px rgba(168, 85, 247, 0.2), 0 0 25px rgba(168, 85, 247, 0.05)",
-                          "0 0 10px rgba(236, 72, 153, 0.3), 0 0 15px rgba(236, 72, 153, 0.2), 0 0 25px rgba(236, 72, 153, 0.05)",
-                          "0 0 10px rgba(168, 85, 247, 0.3), 0 0 15px rgba(168, 85, 247, 0.2), 0 0 25px rgba(168, 85, 247, 0.05)",
-                          "0 0 10px rgba(96, 165, 250, 0.3), 0 0 15px rgba(96, 165, 250, 0.2), 0 0 25px rgba(96, 165, 250, 0.05)",
+                          "0 0 10px rgba(96,165,250,0.3),0 0 15px rgba(96,165,250,0.2)",
+                          "0 0 10px rgba(168,85,247,0.3),0 0 15px rgba(168,85,247,0.2)",
+                          "0 0 10px rgba(236,72,153,0.3),0 0 15px rgba(236,72,153,0.2)",
+                          "0 0 10px rgba(168,85,247,0.3),0 0 15px rgba(168,85,247,0.2)",
+                          "0 0 10px rgba(96,165,250,0.3),0 0 15px rgba(96,165,250,0.2)",
                         ],
                       }}
                       transition={{
@@ -250,7 +211,7 @@ const StartDialog: React.FC = () => {
                           }}
                           className="bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-[length:200%_100%] bg-clip-text text-transparent font-semibold"
                         >
-                          Setup Elysia
+                          {t("dialog.welcome.setupElysia")}
                         </motion.span>
                       </Button>
                     </motion.div>
@@ -268,12 +229,9 @@ const StartDialog: React.FC = () => {
                     transition={{ duration: 0.5, delay: 0.4 }}
                     className="w-full"
                   >
-                    <Button
-                      className="w-full text-primary"
-                      onClick={handleClose}
-                    >
+                    <Button className="w-full text-primary" onClick={handleClose}>
                       <IoIosCheckmarkCircleOutline />
-                      Start Elysia
+                      {t("dialog.welcome.startElysia")}
                     </Button>
                   </motion.div>
                 )}

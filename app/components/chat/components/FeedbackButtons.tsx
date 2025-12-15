@@ -29,6 +29,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
   conversationID,
@@ -46,6 +47,7 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
 
   const { showFeedbackNotification, disableFeedbackNotification } =
     useContext(EvaluationContext);
+  const { t } = useLocalization();
 
   useEffect(() => {
     setLiked(feedback === 1);
@@ -124,7 +126,7 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
         </div>
       )} */}
       <p className="text-sm text-secondary">
-        Finished in{" "}
+        {t("chat.finishedIn")}{" "}
         {query_end
           ? query_end.getTime() - query_start.getTime() > 60000
             ? `${Math.round(
@@ -151,7 +153,7 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Very Good Response</p>
+              <p>{t("chat.veryGoodResponse")}</p>
             </TooltipContent>
           </Tooltip>
           <Tooltip>
@@ -165,7 +167,7 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Good Response</p>
+              <p>{t("chat.goodResponse")}</p>
             </TooltipContent>
           </Tooltip>
           <Tooltip>
@@ -179,7 +181,7 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Bad Response</p>
+              <p>{t("chat.badResponse")}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

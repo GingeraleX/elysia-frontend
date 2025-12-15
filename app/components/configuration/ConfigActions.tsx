@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { FaSave, FaStar, FaCircle } from "react-icons/fa";
 import { TiDelete } from "react-icons/ti";
 import { DeleteButton } from "@/app/components/navigation/DeleteButton";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface ConfigActionsProps {
   changedConfig: boolean;
@@ -49,6 +50,8 @@ export default function ConfigActions({
   onCancelConfig,
   onDeleteConfig,
 }: ConfigActionsProps) {
+  const { t } = useLocalization();
+
   const showSaveButton =
     (!matchingConfig || isNewConfig) && !loadingConfig && isConfigValid;
   const showSetDefaultButton =
@@ -69,7 +72,7 @@ export default function ConfigActions({
               onSaveAsDefaultChange(checked as boolean);
             }}
           />
-          <p className="text-sm text-secondary">Save as default</p>
+          <p className="text-sm text-secondary">{t("settings.saveAsDefault")}</p>
         </div>
       )}
 
@@ -103,7 +106,7 @@ export default function ConfigActions({
               }}
             >
               <FaSave />
-              Save
+              {t("general.save")}
             </Button>
           )}
 
@@ -114,7 +117,7 @@ export default function ConfigActions({
               className="bg-accent/10 text-accent hover:bg-accent/20 w-full sm:w-auto"
             >
               <FaCircle scale={0.2} className="text-lg pulsing_color" />
-              Saving...
+              {t("general.saving")}
             </Button>
           )}
 
@@ -123,12 +126,10 @@ export default function ConfigActions({
             <Button
               disabled={!isConfigValid || nameExists || nameIsEmpty}
               className="bg-highlight/10 text-highlight hover:bg-highlight/20 w-full sm:w-auto fade-in"
-              onClick={() => {
-                onSaveConfig(true);
-              }}
+              onClick={() => onSaveConfig(true)}
             >
               <FaStar />
-              Set as default
+              {t("settings.setAsDefault")}
             </Button>
           )}
         </motion.div>
@@ -140,7 +141,7 @@ export default function ConfigActions({
           disabled={matchingConfig}
           className="w-full sm:w-auto"
         >
-          Cancel
+          {t("general.cancel")}
         </Button>
 
         {/* Delete Button */}
@@ -150,8 +151,8 @@ export default function ConfigActions({
           classNameConfirm="w-full sm:w-auto text-secondary hover:text-error border border-foreground "
           icon={<TiDelete />}
           disabled={isNewConfig || !userConfigId}
-          text="Delete"
-          confirmText="Are you sure?"
+          text={t("general.delete")}
+          confirmText={t("general.areYouSure")}
           onClick={onDeleteConfig}
         />
       </div>

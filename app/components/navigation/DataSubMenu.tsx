@@ -15,9 +15,11 @@ import {
 import { MdOutlineSpaceDashboard } from "react-icons/md";
 
 import { RouterContext } from "../contexts/RouterContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const DataSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
+  const { t } = useLocalization();
 
   const toDashboard = () => {
     changePage("data", {}, true);
@@ -34,7 +36,7 @@ const DataSubMenu: React.FC = () => {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>
-        <p>Data</p>
+        <p>{t("nav.data")}</p>
       </SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenuItem className="list-none" key={"dashboard"}>
@@ -43,21 +45,21 @@ const DataSubMenu: React.FC = () => {
             onClick={toDashboard}
           >
             <MdOutlineSpaceDashboard />
-            <p>Dashboard</p>
+            <p>{t("data.dashboard")}</p>
           </SidebarMenuButton>
           <SidebarMenuButton
             variant={currentPage === "import" ? "active" : "default"}
             onClick={toImport}
           >
             <TbPackageImport />
-            <p>Import Data</p>
+            <p>{t("data.importData")}</p>
           </SidebarMenuButton>
           <SidebarMenuButton
             variant={currentPage === "files" ? "active" : "default"}
             onClick={toFiles}
           >
             <LuFolder />
-            <p>Files</p>
+            <p>{t("data.files")}</p>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarGroupContent>

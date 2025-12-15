@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/app/components/contexts/AuthContext";
 import { LogOut, Settings } from "lucide-react";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 /**
  * User Profile Component - Elysia styled profile menu
@@ -13,6 +14,7 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
   const { user, isGuest, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { t } = useLocalization();
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -52,10 +54,10 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
           {/* User Info Section */}
           <div className="p-4 border-b border-border">
             <p className="text-xs text-secondary">
-              {isGuest ? "Guest Mode" : "Logged In"}
+              {isGuest ? t("auth.guestMode") : t("auth.loggedIn")}
             </p>
             <p className="text-sm font-medium text-primary truncate mt-1">
-              {user?.email || "Guest"}
+              {user?.email || t("auth.guest")}
             </p>
             {user?.role && (
               <p className="text-xs text-accent mt-2 capitalize">
@@ -76,7 +78,7 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
                 >
                   <Settings size={16} />
-                  Settings
+                  {t("nav.settings")}
                 </button>
               </>
             )}
@@ -89,7 +91,7 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
               className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_error/20 text-sm text-error hover:text-error transition-colors duration-200"
             >
               <LogOut size={16} />
-              {isGuest ? "Exit Guest Mode" : "Logout"}
+              {isGuest ? t("auth.exitGuestMode") : t("auth.logout")}
             </button>
           </div>
         </div>

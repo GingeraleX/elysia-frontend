@@ -22,6 +22,7 @@ export class ApiError extends Error {
 }
 
 import { host as _defaultHost } from "@/app/components/host";
+import { handleMockRequest } from "./mock-handlers";
 
 export class ApiClient {
   private baseUrl: string;
@@ -87,6 +88,16 @@ export class ApiClient {
       timeout = this.defaultTimeout,
     } = config;
 
+    // ── MOCK INTERCEPT (only active when NEXT_PUBLIC_MOCK_MODE=true) ──────────
+    if (
+      process.env.NEXT_PUBLIC_MOCK_MODE === "true" &&
+      typeof window !== "undefined" &&
+      localStorage.getItem("mockMode") === "true"
+    ) {
+      return handleMockRequest(endpoint, method, body) as Promise<T>;
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
     const url = `${this.baseUrl}${endpoint}`;
     
     const requestHeaders: Record<string, string> = {
@@ -94,6 +105,17 @@ export class ApiClient {
       'Accept': 'application/json',
       ...headers,
     };
+
+    // Add Accept-Language header based on user's locale preference
+    if (typeof window !== 'undefined') {
+      const storedLocale = localStorage.getItem('locale');
+      if (storedLocale) {
+        requestHeaders['Accept-Language'] = storedLocale === 'it' ? 'it-IT,it;q=0.9' : 'en-US,en;q=0.9';
+      } else {
+        // Fallback to browser language
+        requestHeaders['Accept-Language'] = navigator.language || 'en-US';
+      }
+    }
 
     // Add Authorization header if token exists
     if (this.authToken) {

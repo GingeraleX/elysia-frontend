@@ -16,15 +16,17 @@ import { IoSettingsOutline } from "react-icons/io5";
 
 import { RouterContext } from "../contexts/RouterContext";
 import { SessionContext } from "../contexts/SessionContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const SettingsSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
   const { unsavedChanges, updateUnsavedChanges } = useContext(SessionContext);
+  const { t } = useLocalization();
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>
-        <p>Settings</p>
+        <p>{t("nav.settings")}</p>
       </SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenuItem className="list-none" key={"settings"}>
@@ -33,18 +35,18 @@ const SettingsSubMenu: React.FC = () => {
             onClick={() => changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false))}
           >
             <IoSettingsOutline />
-            <p>Configuration</p>
+            <p>{t("settings.configuration")}</p>
           </SidebarMenuButton>
           <SidebarMenuButton
             variant={currentPage === "elysia" ? "active" : "default"}
             onClick={() => changePage("elysia", {}, true, unsavedChanges, () => updateUnsavedChanges(false))}
           >
             <GiAbstract053 />
-            <p>Blob</p>
+            <p>{t("settings.blob")}</p>
           </SidebarMenuButton>
           <SidebarMenuButton>
             <IoSettingsOutline />
-            <p>Theme (Coming Soon)</p>
+            <p>{t("settings.themeSoon")}</p>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarGroupContent>

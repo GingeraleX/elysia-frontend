@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { IoWarning } from "react-icons/io5";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 // Warning Card Component
 export default function WarningCard({
@@ -9,6 +10,7 @@ export default function WarningCard({
   title: string;
   issues: string[];
 }) {
+  const { t } = useLocalization();
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }}
@@ -19,7 +21,7 @@ export default function WarningCard({
       <div className="flex flex-col gap-1">
         <h3 className="text-warning font-medium">{title}</h3>
         <p className="text-sm text-secondary">
-          The following settings need to be configured:
+          {t("warnings.settingsNeedConfiguring")}
         </p>
         <ul className="text-sm text-secondary list-disc list-inside">
           {issues.map((issue, index) => (

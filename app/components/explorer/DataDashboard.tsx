@@ -37,6 +37,7 @@ import { ProcessingContext } from "../contexts/ProcessingContext";
 import { deleteAllCollectionMetadata } from "@/app/api/deleteAllCollectionMetadata";
 import DeleteButton from "../navigation/DeleteButton";
 import { motion } from "framer-motion";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const Dashboard: React.FC = () => {
   const {
@@ -49,6 +50,7 @@ const Dashboard: React.FC = () => {
   const { currentToasts, showErrorToast } = useContext(ToastContext);
   const { triggerAnalysis } = useContext(ProcessingContext);
   const { changePage } = useContext(RouterContext);
+  const { t } = useLocalization();
 
   const [loading, setLoading] = useState(true);
 
@@ -90,8 +92,6 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     setLoading(loadingCollections);
   }, [loadingCollections]);
-
-  // ...existing code...
 
   const selectCollection = (collection: Collection) => {
     changePage("collection", { source: collection.name }, true);
@@ -153,7 +153,7 @@ const Dashboard: React.FC = () => {
     <div className="flex w-full flex-col gap-2 min-h-0 items-center justify-start h-full fade-in">
       {/* Title */}
       <div className="flex mb-2 w-full justify-start">
-        <p className="text-lg text-primary">Data Dashboard</p>
+        <p className="text-lg text-primary">{t("data.dataDashboard")}</p>
       </div>
       <div className="flex flex-col w-full md:w-[60vw] lg:w-[40vw] gap-6 h-full">
         {/* KPI */}
@@ -162,7 +162,7 @@ const Dashboard: React.FC = () => {
             <DataKPI
               loading={loading}
               value={processedCollections}
-              label="Data Sources"
+              label={t("data.dataSources")}
               icon={<LuDatabase size={20} />}
               color="accent"
               lines={false}
@@ -170,7 +170,7 @@ const Dashboard: React.FC = () => {
             <DataKPI
               loading={loading}
               value={processedObjects}
-              label="Data Objects"
+              label={t("data.dataObjects")}
               icon={<RiFilePaperLine size={20} />}
               color="highlight"
               lines={false}
@@ -181,7 +181,7 @@ const Dashboard: React.FC = () => {
               <DataKPI
                 loading={loading}
                 value={unprocessedCollections}
-                label="Unknown Sources"
+                label={t("data.unknownSources")}
                 icon={<LuDatabase size={20} />}
                 color="muted"
                 lines={true}
@@ -189,7 +189,7 @@ const Dashboard: React.FC = () => {
               <DataKPI
                 loading={loading}
                 value={unprocessedObjects}
-                label="Unknown Objects"
+                label={t("data.unknownObjects")}
                 icon={<RiFilePaperLine size={20} />}
                 color="muted"
                 lines={true}
@@ -202,91 +202,50 @@ const Dashboard: React.FC = () => {
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-4 py-12 fade-in">
               <LoadingSpinner size="medium" />
-              <p className="text-secondary text-sm">Loading collections...</p>
+              <p className="text-secondary text-sm">{t("data.loadingCollections")}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3 flex-1 min-h-0">
               {/* Control Bar */}
               <div className="flex w-full items-center justify-between">
-                <p className="text-primary text-sm">Collections</p>
+                <p className="text-primary text-sm">{t("data.collections")}</p>
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{
-                    delay: 0.2,
-                    duration: 0.3,
-                    type: "tween",
-                    stiffness: 250,
-                  }}
+                  transition={{ delay: 0.2, duration: 0.3, type: "tween", stiffness: 250 }}
                   className="flex flex-row gap-2 items-center px-1"
                 >
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          onClick={() => fetchCollections()}
-                          className={`border border-accent text-accent bg-accent/10 w-10 h-10`}
-                        >
+                        <Button variant="ghost" onClick={() => fetchCollections()} className={`border border-accent text-accent bg-accent/10 w-10 h-10`}>
                           <IoIosRefresh size={16} />
                         </Button>
                       </TooltipTrigger>
+                      <TooltipContent><p>{t("data.refreshCollections")}</p></TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" onClick={() => triggerSort("name")} className={`border w-10 h-10 ${sortBy === "name" ? "border-primary/80 bg-primary/10 text-primary" : "border-transparent text-secondary"}`}>
+                          {sortBy === "name" && sortASC ? <FaSortAlphaDown size={16} /> : <FaSortAlphaUp size={16} />}
+                        </Button>
+                      </TooltipTrigger>
                       <TooltipContent>
-                        <p>Refresh collections</p>
+                        <p>{t("data.sortByName")}{" "}{sortBy === "name" ? (sortASC ? "(A-Z)" : "(Z-A)") : ""}</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          onClick={() => triggerSort("name")}
-                          className={`border w-10 h-10 ${sortBy === "name" ? "border-primary/80 bg-primary/10 text-primary" : "border-transparent text-secondary"}`}
-                        >
-                          {sortBy === "name" && sortASC ? (
-                            <FaSortAlphaDown size={16} />
-                          ) : (
-                            <FaSortAlphaUp size={16} />
-                          )}
+                        <Button variant="ghost" onClick={() => triggerSort("total")} className={`border w-10 h-10 ${sortBy === "total" ? "border-primary/80 bg-primary/10 text-primary" : "border-transparent text-secondary"}`}>
+                          {sortBy === "total" && sortASC ? <FaSortNumericDown size={16} /> : <FaSortNumericUp size={16} />}
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>
-                          Sort by name{" "}
-                          {sortBy === "name"
-                            ? sortASC
-                              ? "(A-Z)"
-                              : "(Z-A)"
-                            : ""}
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          onClick={() => triggerSort("total")}
-                          className={`border w-10 h-10 ${sortBy === "total" ? "border-primary/80 bg-primary/10 text-primary" : "border-transparent text-secondary"}`}
-                        >
-                          {sortBy === "total" && sortASC ? (
-                            <FaSortNumericDown size={16} />
-                          ) : (
-                            <FaSortNumericUp size={16} />
-                          )}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>
-                          Sort by total objects{" "}
-                          {sortBy === "total"
-                            ? sortASC
-                              ? "(low to high)"
-                              : "(high to low)"
-                            : ""}
-                        </p>
+                        <p>{t("data.sortByTotal")}{" "}{sortBy === "total" ? (sortASC ? t("data.sortLowHigh") : t("data.sortHighLow")) : ""}</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -299,12 +258,10 @@ const Dashboard: React.FC = () => {
                           classNameDefault={`border border-error text-error w-10 h-10`}
                           classNameConfirm={`border border-error text-error`}
                           icon={<IoTrash size={16} />}
-                          confirmText="Clear all metadata?"
+                          confirmText={t("data.clearAllMetadataConfirm")}
                         />
                       </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Clear all collection metadata</p>
-                      </TooltipContent>
+                      <TooltipContent><p>{t("data.clearAllMetadata")}</p></TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 </motion.div>
@@ -313,54 +270,21 @@ const Dashboard: React.FC = () => {
               {/* Available Sources Section */}
               <div className="flex flex-col">
                 <div className="flex w-full items-center justify-between mb-2">
-                  <div
-                    className="flex items-center gap-2 cursor-pointer hover:text-primary"
-                    onClick={() =>
-                      setCollapsedAvailableSources((prev) => !prev)
-                    }
-                  >
-                    <p
-                      className={`${collapsedAvailableSources ? "text-secondary" : "text-primary"} text-sm font-medium`}
-                    >
-                      Available Sources ({processedCollections})
+                  <div className="flex items-center gap-2 cursor-pointer hover:text-primary" onClick={() => setCollapsedAvailableSources((prev) => !prev)}>
+                    <p className={`${collapsedAvailableSources ? "text-secondary" : "text-primary"} text-sm font-medium`}>
+                      {t("data.availableSources")} ({processedCollections})
                     </p>
-                    {collapsedAvailableSources ? (
-                      <IoChevronDown size={16} className="text-secondary" />
-                    ) : (
-                      <IoChevronUp size={16} className="text-primary" />
-                    )}
+                    {collapsedAvailableSources ? <IoChevronDown size={16} className="text-secondary" /> : <IoChevronUp size={16} className="text-primary" />}
                   </div>
                 </div>
 
                 {processedCollections === 0 && !collapsedAvailableSources && (
                   <motion.div className="flex flex-row gap-2 items-center bg-warning/10 border border-warning p-4 rounded-md mb-2">
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.5 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{
-                        delay: 0.2,
-                        duration: 0.3,
-                        type: "spring",
-                        stiffness: 150,
-                      }}
-                    >
+                    <motion.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2, duration: 0.3, type: "spring", stiffness: 150 }}>
                       <IoWarningOutline className="text-warning" size={20} />
                     </motion.div>
-                    <motion.p
-                      initial={{ opacity: 0, y: -20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        delay: 0.4,
-                        duration: 0.3,
-                        type: "spring",
-                        stiffness: 150,
-                      }}
-                      className="text-warning text-sm"
-                    >
-                      You currently have no data sources analyzed by Elysia. To
-                      use Elysia please analyze a data source from the list
-                      below. If no collections are available, please verify if
-                      your Weaviate instance contains any collections.
+                    <motion.p initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.3, type: "spring", stiffness: 150 }} className="text-warning text-sm">
+                      {t("data.noSourcesWarning")}
                     </motion.p>
                   </motion.div>
                 )}
@@ -368,28 +292,11 @@ const Dashboard: React.FC = () => {
                 {!collapsedAvailableSources && (
                   <div className="overflow-y-auto rounded-lg border border-border/50 max-h-[30rem] mb-3">
                     <div className="flex flex-col gap-1 p-2">
-                      {collections &&
-                        !loading &&
-                        sortCollections(
-                          collections.filter(
-                            (collection) => collection.processed
-                          )
-                        ).map((collection) => (
-                          <DashboardButton
-                            key={collection.name}
-                            collection={collection}
-                            selectCollection={selectCollection}
-                            triggerAnalysis={handleTriggerAnalysis}
-                            user_id={id ?? ""}
-                            currentToasts={currentToasts}
-                            unprocessed={!collection.processed}
-                            deleteCollection={deleteCollection}
-                          />
-                        ))}
+                      {collections && !loading && sortCollections(collections.filter((c) => c.processed)).map((collection) => (
+                        <DashboardButton key={collection.name} collection={collection} selectCollection={selectCollection} triggerAnalysis={handleTriggerAnalysis} user_id={id ?? ""} currentToasts={currentToasts} unprocessed={!collection.processed} deleteCollection={deleteCollection} />
+                      ))}
                       {processedCollections === 0 && (
-                        <div className="flex items-center justify-center h-32 text-secondary text-sm">
-                          No available sources
-                        </div>
+                        <div className="flex items-center justify-center h-32 text-secondary text-sm">{t("data.noAvailableSources")}</div>
                       )}
                     </div>
                   </div>
@@ -399,48 +306,22 @@ const Dashboard: React.FC = () => {
               {/* Analyzable Sources Section */}
               <div className="flex flex-col">
                 <div className="flex w-full items-center justify-between mb-2">
-                  <div
-                    className="flex items-center gap-2 cursor-pointer hover:text-primary"
-                    onClick={() => setCollapsedUnknownSources((prev) => !prev)}
-                  >
-                    <p
-                      className={`${collapsedUnknownSources ? "text-secondary" : "text-primary"} text-sm font-medium`}
-                    >
-                      Analyzable Sources ({unprocessedCollections})
+                  <div className="flex items-center gap-2 cursor-pointer hover:text-primary" onClick={() => setCollapsedUnknownSources((prev) => !prev)}>
+                    <p className={`${collapsedUnknownSources ? "text-secondary" : "text-primary"} text-sm font-medium`}>
+                      {t("data.analyzableSources")} ({unprocessedCollections})
                     </p>
-                    {collapsedUnknownSources ? (
-                      <IoChevronDown size={16} className="text-secondary" />
-                    ) : (
-                      <IoChevronUp size={16} className="text-primary" />
-                    )}
+                    {collapsedUnknownSources ? <IoChevronDown size={16} className="text-secondary" /> : <IoChevronUp size={16} className="text-primary" />}
                   </div>
                 </div>
 
                 {!collapsedUnknownSources && (
                   <div className="overflow-y-auto rounded-lg border border-border/50 max-h-[30rem] mb-16">
                     <div className="flex flex-col gap-1 p-2">
-                      {collections &&
-                        !loading &&
-                        sortCollections(
-                          collections.filter(
-                            (collection) => !collection.processed
-                          )
-                        ).map((collection) => (
-                          <DashboardButton
-                            key={collection.name}
-                            collection={collection}
-                            selectCollection={selectCollection}
-                            triggerAnalysis={handleTriggerAnalysis}
-                            user_id={id ?? ""}
-                            currentToasts={currentToasts}
-                            unprocessed={!collection.processed}
-                            deleteCollection={deleteCollection}
-                          />
-                        ))}
+                      {collections && !loading && sortCollections(collections.filter((c) => !c.processed)).map((collection) => (
+                        <DashboardButton key={collection.name} collection={collection} selectCollection={selectCollection} triggerAnalysis={handleTriggerAnalysis} user_id={id ?? ""} currentToasts={currentToasts} unprocessed={!collection.processed} deleteCollection={deleteCollection} />
+                      ))}
                       {unprocessedCollections === 0 && (
-                        <div className="flex items-center justify-center h-32 text-secondary text-sm">
-                          No analyzable sources
-                        </div>
+                        <div className="flex items-center justify-center h-32 text-secondary text-sm">{t("data.noAnalyzableSources")}</div>
                       )}
                     </div>
                   </div>
