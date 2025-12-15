@@ -106,6 +106,17 @@ export class ApiClient {
       ...headers,
     };
 
+    // Add Accept-Language header based on user's locale preference
+    if (typeof window !== 'undefined') {
+      const storedLocale = localStorage.getItem('locale');
+      if (storedLocale) {
+        requestHeaders['Accept-Language'] = storedLocale === 'it' ? 'it-IT,it;q=0.9' : 'en-US,en;q=0.9';
+      } else {
+        // Fallback to browser language
+        requestHeaders['Accept-Language'] = navigator.language || 'en-US';
+      }
+    }
+
     // Add Authorization header if token exists
     if (this.authToken) {
       requestHeaders['Authorization'] = `Bearer ${this.authToken}`;

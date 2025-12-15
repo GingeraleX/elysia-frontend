@@ -13,6 +13,7 @@ import {
 } from "../SettingComponents";
 import SettingKey from "../SettingKey";
 import { BackendConfig } from "@/app/types/objects";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface ApiKeysSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -38,18 +39,18 @@ export default function ApiKeysSection({
   onRemoveAPIKey,
   onOpenEnvModal,
 }: ApiKeysSectionProps) {
+  const { t } = useLocalization();
   return (
     <SettingCard>
       <SettingHeader
         icon={<IoKeyOutline />}
-        buttonText="Import .env"
+        buttonText={t("settings.apiKeys.importEnv")}
         buttonIcon={<FaFileImport />}
         className="bg-alt_color_b"
-        header="API Keys"
+        header={t("settings.apiKeys.title")}
         onClick={onOpenEnvModal}
       />
 
-      {/* Warning Card for API Keys Issues */}
       {apiKeysIssues.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -59,27 +60,19 @@ export default function ApiKeysSection({
           <IoWarning className="text-warning flex-shrink-0 mt-0.5" size={20} />
           <div className="flex flex-col gap-3 flex-1">
             <div className="flex flex-col gap-1">
-              <h3 className="text-warning font-medium">API Keys Required</h3>
-              <p className="text-sm text-secondary">
-                The following API keys are required for your selected models:
-              </p>
+              <h3 className="text-warning font-medium">{t("settings.apiKeys.required")}</h3>
+              <p className="text-sm text-secondary">{t("settings.apiKeys.requiredDescription")}</p>
               <ul className="text-sm text-secondary list-disc list-inside space-y-1">
                 {apiKeysIssues.map((issue, index) => (
-                  <li key={index} className="break-words">
-                    {issue}
-                  </li>
+                  <li key={index} className="break-words">{issue}</li>
                 ))}
               </ul>
             </div>
             <div className="flex justify-start">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onAddAllMissingAPIKeys}
-                className="bg-accent/10 text-accent hover:bg-accent/20 border-accent/30 flex items-center gap-2 w-full sm:w-auto"
-              >
+              <Button variant="outline" size="sm" onClick={onAddAllMissingAPIKeys}
+                className="bg-accent/10 text-accent hover:bg-accent/20 border-accent/30 flex items-center gap-2 w-full sm:w-auto">
                 <IoAdd size={16} />
-                <span className="whitespace-nowrap">Add Missing Keys</span>
+                <span className="whitespace-nowrap">{t("settings.apiKeys.addMissingKeys")}</span>
               </Button>
             </div>
           </div>
@@ -87,58 +80,33 @@ export default function ApiKeysSection({
       )}
 
       <SettingGroup>
-        {/* New API Keys (editable by default) */}
         {Object.entries(currentUserConfig?.settings.API_KEYS || {})
           .filter(([key]) => key.startsWith("new_key"))
           .map(([key, value]) => (
             <SettingItem key={key}>
-              <SettingKey
-                isProtected={true}
-                startEditable={true}
-                title={key}
-                value={value || ""}
-                onChange={(key, newKey, value) => {
-                  onUpdateAPIKeys(key, newKey, value);
-                }}
-                onRemove={() => {
-                  onRemoveAPIKey(key);
-                }}
-              />
+              <SettingKey isProtected={true} startEditable={true} title={key} value={value || ""}
+                onChange={(key, newKey, value) => onUpdateAPIKeys(key, newKey, value)}
+                onRemove={() => onRemoveAPIKey(key)} />
             </SettingItem>
           ))}
-
-        {/* Existing API Keys */}
         {Object.entries(currentUserConfig?.settings.API_KEYS || {})
           .filter(([key]) => !key.startsWith("new_key"))
           .map(([key, value]) => (
             <SettingItem key={key}>
-              <SettingKey
-                isProtected={true}
-                startEditable={false}
-                title={key}
-                onRemove={() => {
-                  onRemoveAPIKey(key);
-                }}
-                value={value || ""}
-                onChange={(key, newKey, value) => {
-                  onUpdateAPIKeys(key, newKey, value);
-                }}
-              />
+              <SettingKey isProtected={true} startEditable={false} title={key}
+                onRemove={() => onRemoveAPIKey(key)} value={value || ""}
+                onChange={(key, newKey, value) => onUpdateAPIKeys(key, newKey, value)} />
             </SettingItem>
           ))}
-
-        {/* Manual Add API Key Button */}
         <div className="flex items-center justify-center pt-2">
-          <Button
-            variant="outline"
-            onClick={onAddAPIKey}
-            className="bg-accent/10 hover:bg-accent/20 border-accent/30 text-accent hover:text-accent-foreground flex items-center gap-2 w-full sm:w-auto"
-          >
+          <Button variant="outline" onClick={onAddAPIKey}
+            className="bg-accent/10 hover:bg-accent/20 border-accent/30 text-accent hover:text-accent-foreground flex items-center gap-2 w-full sm:w-auto">
             <IoAdd size={16} />
-            <span className="whitespace-nowrap">Add API Key</span>
+            <span className="whitespace-nowrap">{t("settings.apiKeys.addApiKey")}</span>
           </Button>
         </div>
       </SettingGroup>
     </SettingCard>
   );
 }
+

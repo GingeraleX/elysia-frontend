@@ -22,6 +22,7 @@ import ImportProgressSection from "./sections/ImportProgressSection";
 import { host } from "@/app/components/host";
 import { useContext } from "react";
 import { ProcessingContext } from "@/app/components/contexts/ProcessingContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 type ImportStep = "file" | "embedder" | "preview" | "mapping" | "progress";
 
@@ -93,6 +94,7 @@ export default function DataImportHub({
 }: DataImportHubProps) {
   const { showSuccessToast, showErrorToast } = useContext(ToastContext);
   const { triggerAnalysis } = useContext(ProcessingContext);
+  const { t } = useLocalization();
 
   const [currentStep, setCurrentStep] = useState<ImportStep>("file");
   const [importState, setImportState] = useState<ImportState>({
@@ -252,11 +254,11 @@ export default function DataImportHub({
   }, [currentStep]);
 
   const steps = [
-    { id: "file" as const, label: "Upload" },
-    { id: "embedder" as const, label: "Configure" },
-    { id: "preview" as const, label: "Preview" },
-    { id: "mapping" as const, label: "Map Fields" },
-    { id: "progress" as const, label: "Import" },
+    { id: "file" as const, label: t("data.upload") },
+    { id: "embedder" as const, label: t("data.configure") },
+    { id: "preview" as const, label: t("data.preview") },
+    { id: "mapping" as const, label: t("data.mapFields") },
+    { id: "progress" as const, label: t("data.importPage") },
   ];
   const currentStepIndex = steps.findIndex((s) => s.id === currentStep);
 
@@ -267,8 +269,8 @@ export default function DataImportHub({
     <div className="flex flex-col w-full h-full gap-4">
       {/* Header */}
       <div className="flex-shrink-0">
-        <h2 className="text-2xl font-bold text-primary mb-1">Import Data</h2>
-        <p className="text-sm text-secondary">Upload and configure data for Weaviate collections</p>
+        <h2 className="text-2xl font-bold text-primary mb-1">{t("data.importDataTitle")}</h2>
+        <p className="text-sm text-secondary">{t("data.importDataDesc")}</p>
       </div>
 
       {/* Progress Steps */}
@@ -327,9 +329,9 @@ export default function DataImportHub({
                     <MdOutlineSchema className="text-accent" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-primary">Field Display Types</h3>
+                    <h3 className="font-bold text-primary">{t("data.fieldDisplayTypes")}</h3>
                     <p className="text-xs text-secondary">
-                      Auto-detected from your data. Review and adjust before importing.
+                      {t("data.fieldDisplayTypesDesc")}
                     </p>
                   </div>
                 </div>
@@ -370,13 +372,10 @@ export default function DataImportHub({
                 {/* Continue button */}
                 <div className="flex justify-between items-center pt-2">
                   <Button onClick={handleGoBack} variant="outline" size="sm">
-                    Back
+                    {t("general.back")}
                   </Button>
-                  <Button
-                    className="bg-accent/10 border border-accent hover:bg-accent/20"
-                    onClick={handleProceedToImport}
-                  >
-                    <p className="text-accent">Continue to Import</p>
+                  <Button className="bg-accent/10 border border-accent hover:bg-accent/20" onClick={handleProceedToImport}>
+                    <p className="text-accent">{t("data.continueToImport")}</p>
                   </Button>
                 </div>
               </div>
@@ -400,10 +399,10 @@ export default function DataImportHub({
       {currentStep !== "progress" && currentStep !== "mapping" && (
         <div className="flex-shrink-0 flex justify-between items-center pt-4 border-t border-border gap-4 fade-in">
           <Button onClick={handleGoBack} disabled={currentStep === "file"} variant="outline" size="sm">
-            Back
+            {t("general.back")}
           </Button>
           <span className="text-xs text-secondary">
-            Step {currentStepIndex + 1} of {steps.length}
+            {t("data.step")} {currentStepIndex + 1} {t("data.of")} {steps.length}
           </span>
         </div>
       )}

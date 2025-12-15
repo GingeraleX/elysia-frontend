@@ -24,8 +24,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const RateLimitDialog: React.FC = () => {
+  const { t } = useLocalization();
   const [open, setOpen] = useState(() => {
     // Check if we're in the browser environment
     if (typeof window !== "undefined") {
@@ -62,32 +64,21 @@ const RateLimitDialog: React.FC = () => {
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Thank you for trying Elysia!</DialogTitle>
+          <DialogTitle>{t("dialog.rateLimit.title")}</DialogTitle>
           <DialogDescription>
-            You hit today&apos;s rate limit, but no worries, we&apos;ll reset it
-            tomorrow!
+            {t("dialog.rateLimit.description")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6">
           <p>
-            In the meantime, you can follow us on social media to stay updated
-            on Elysia, or subscribe to one of our newsletters to get updates on
-            our latest features.
+            {t("dialog.rateLimit.body")}
           </p>
           <div className="flex flex-col gap-2">
-            <p>Subscribe to our newsletter</p>
+            <p>{t("dialog.rateLimit.subscribeNewsletter")}</p>
             <div className="flex flex-row gap-2">
-              <Input
-                placeholder="Enter your email"
-                disabled={true}
-                className="border-secondary"
-              />
-              <Button
-                variant="outline"
-                className="text-primary border-secondary"
-                disabled={true}
-              >
-                Subscribe
+              <Input placeholder={t("dialog.rateLimit.emailPlaceholder")} disabled={true} className="border-secondary" />
+              <Button variant="outline" className="text-primary border-secondary" disabled={true}>
+                {t("dialog.rateLimit.subscribe")}
               </Button>
             </div>
           </div>
@@ -192,11 +183,9 @@ const RateLimitDialog: React.FC = () => {
               checked={dontShowAgain}
               onCheckedChange={handleCheck}
             />
-            <p className="text-sm">Don&apos;t show again</p>
+            <p className="text-sm">{t("general.dontShowAgain")}</p>
           </div>
-          <Button variant="outline" onClick={handleContinue}>
-            Got it!
-          </Button>
+          <Button variant="outline" onClick={handleContinue}>{t("general.gotIt")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 /**
  * Elysia Loading Spinner Component
@@ -8,6 +9,7 @@ import React from "react";
  * Professional loading state that matches Elysia's aesthetic
  */
 export function LoadingSpinner({ size = "medium", fullScreen = false }: { size?: "small" | "medium" | "large"; fullScreen?: boolean }) {
+  const { t } = useLocalization();
   const sizeClasses = {
     small: "h-6 w-6 border-2",
     medium: "h-10 w-10 border-3",
@@ -35,7 +37,7 @@ export function LoadingSpinner({ size = "medium", fullScreen = false }: { size?:
       <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50 fade-in">
         <div className="bg-foreground border border-border rounded-lg p-8 text-center">
           {spinnerContent}
-          <p className="text-secondary text-sm mt-4">Loading...</p>
+          <p className="text-secondary text-sm mt-4">{t("general.loading")}</p>
         </div>
       </div>
     );
@@ -50,9 +52,10 @@ export function LoadingSpinner({ size = "medium", fullScreen = false }: { size?:
  * Uses the original Elysia "shine" animation for elegant loading text
  */
 export function PageLoader() {
+  const { t } = useLocalization();
   return (
     <div className="flex items-center justify-center h-full w-full">
-      <p className="text-primary text-lg shine">Loading...</p>
+      <p className="text-primary text-lg shine">{t("general.loading")}</p>
     </div>
   );
 }

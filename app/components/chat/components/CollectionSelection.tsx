@@ -1,14 +1,8 @@
 "use client";
 
 import React, { useContext, useEffect, useState } from "react";
-
 import { GoDatabase } from "react-icons/go";
-
-import {
-  DropdownMenuGroup,
-  DropdownMenuItem,
-} from "@radix-ui/react-dropdown-menu";
-
+import { DropdownMenuGroup, DropdownMenuItem } from "@radix-ui/react-dropdown-menu";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,9 +12,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
 import { ConversationContext } from "../../contexts/ConversationContext";
 import { CollectionContext } from "../../contexts/CollectionContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const CollectionSelection: React.FC = () => {
   const {
@@ -31,6 +25,7 @@ const CollectionSelection: React.FC = () => {
   } = useContext(ConversationContext);
 
   const { collections } = useContext(CollectionContext);
+  const { t } = useLocalization();
 
   const [selections, setSelections] = useState<{ [key: string]: boolean }>({});
   const [modified, setModified] = useState(false);
@@ -72,7 +67,7 @@ const CollectionSelection: React.FC = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         <DropdownMenuLabel className="text-secondary">
-          Select Data Sources
+          {t("chat.selectDataSources")}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup className="flex gap-2">
@@ -83,7 +78,7 @@ const CollectionSelection: React.FC = () => {
               size={"sm"}
               className="w-full flex-grow"
             >
-              Select All
+              {t("chat.selectAll")}
             </Button>
           </DropdownMenuItem>
           <DropdownMenuItem className="flex flex-grow">
@@ -93,7 +88,7 @@ const CollectionSelection: React.FC = () => {
               size={"sm"}
               className="w-full flex-grow"
             >
-              Deselect All
+              {t("chat.deselectAll")}
             </Button>
           </DropdownMenuItem>
         </DropdownMenuGroup>

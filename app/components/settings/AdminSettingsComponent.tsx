@@ -1,18 +1,10 @@
-      )}
-    </div>
-  );
-}
-/**
- * AdminSettings Component - Tenant management and organization settings
- * Knowledge distribution, permissions, billing, and compliance
- */
-
 "use client";
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { AdminSettings } from "@/app/types/settings";
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface AdminSettingsProps {
   settings: AdminSettings | null;
@@ -32,16 +24,17 @@ export default function AdminSettingsComponent({
   const [activeTab, setActiveTab] = useState<
     "general" | "knowledge" | "permissions" | "billing" | "security" | "compliance"
   >("general");
+  const { t } = useLocalization();
 
   if (!isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
         <div className="text-6xl">🔒</div>
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-          Admin Access Required
+          {t("settings.admin.accessRequired")}
         </h3>
         <p className="text-gray-600 dark:text-gray-400">
-          You need admin permissions to view tenant settings
+          {t("settings.admin.accessRequiredDesc")}
         </p>
       </div>
     );
@@ -50,7 +43,7 @@ export default function AdminSettingsComponent({
   if (!settings) {
     return (
       <div className="flex items-center justify-center h-full text-gray-500">
-        Loading settings...
+        {t("settings.loadingSettings")}
       </div>
     );
   }
@@ -63,12 +56,12 @@ export default function AdminSettingsComponent({
   };
 
   const tabs = [
-    { id: "general", label: "General", icon: "🏢" },
-    { id: "knowledge", label: "Knowledge", icon: "📚" },
-    { id: "permissions", label: "Permissions", icon: "🔐" },
-    { id: "billing", label: "Billing", icon: "💳" },
-    { id: "security", label: "Security", icon: "🛡️" },
-    { id: "compliance", label: "Compliance", icon: "✅" },
+    { id: "general", label: t("settings.admin.tabs.general"), icon: "🏢" },
+    { id: "knowledge", label: t("settings.admin.tabs.knowledge"), icon: "📚" },
+    { id: "permissions", label: t("settings.admin.tabs.permissions"), icon: "🔐" },
+    { id: "billing", label: t("settings.admin.tabs.billing"), icon: "💳" },
+    { id: "security", label: t("settings.admin.tabs.security"), icon: "🛡️" },
+    { id: "compliance", label: t("settings.admin.tabs.compliance"), icon: "✅" },
   ];
 
   return (

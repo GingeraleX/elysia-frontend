@@ -1,163 +1,3 @@
-                  onChange={(e) =>
-                    setFormData({ ...formData, maxTenants: parseInt(e.target.value) })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Max Global Users
-                </span>
-                <input
-                  type="number"
-                  value={formData.maxUsersGlobal || 0}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      maxUsersGlobal: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Global Rate Limit (req/min)
-                </span>
-                <input
-                  type="number"
-                  value={formData.globalRateLimit || 1000}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      globalRateLimit: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  User Rate Limit (req/min)
-                </span>
-                <input
-                  type="number"
-                  value={formData.userRateLimit || 100}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      userRateLimit: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                />
-              </label>
-            </div>
-          </div>
-        )}
-
-        {/* MONITORING TAB */}
-        {activeTab === "monitoring" && (
-          <div className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3 mb-4">
-                <input
-                  type="checkbox"
-                  checked={formData.monitoringEnabled || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      monitoringEnabled: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Enable Monitoring
-                </span>
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block mb-4">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Logging Level
-                </span>
-                <select
-                  value={formData.loggingLevel || "info"}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      loggingLevel: e.target.value as any,
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                >
-                  <option value="debug">Debug</option>
-                  <option value="info">Info</option>
-                  <option value="warn">Warn</option>
-                  <option value="error">Error</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3 mb-4">
-                <input
-                  type="checkbox"
-                  checked={formData.alertingEnabled || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      alertingEnabled: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Enable Alerting
-                </span>
-              </label>
-              {formData.alertingEnabled && (
-                <input
-                  type="email"
-                  value={formData.alertEmail || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, alertEmail: e.target.value })
-                  }
-                  placeholder="alert@example.com"
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                />
-              )}
-            </div>
-          </div>
-        )}
-      </motion.div>
-
-      {/* Save Button */}
-      {editingSystem && (
-        <motion.button
-          onClick={handleSave}
-          disabled={saving}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {saving ? "Saving..." : "Save Changes"}
-        </motion.button>
-      )}
-    </div>
-  );
-}
 /**
  * OwnerSettings Component - System-level SaaS configuration
  * Infrastructure, endpoints, monitoring, and global settings
@@ -169,6 +9,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { OwnerSettings } from "@/app/types/settings";
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface OwnerSettingsProps {
   settings: OwnerSettings | null;
@@ -188,16 +29,17 @@ export default function OwnerSettingsComponent({
   const [activeTab, setActiveTab] = useState<
     "system" | "infrastructure" | "features" | "scaling" | "monitoring"
   >("system");
+  const { t } = useLocalization();
 
   if (!isOwner) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
         <div className="text-6xl">🔐</div>
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-          Owner Access Required
+          {t("settings.owner.accessRequired")}
         </h3>
         <p className="text-gray-600 dark:text-gray-400">
-          Only system owners can access infrastructure settings
+          {t("settings.owner.accessRequiredDesc")}
         </p>
       </div>
     );
@@ -206,7 +48,7 @@ export default function OwnerSettingsComponent({
   if (!settings) {
     return (
       <div className="flex items-center justify-center h-full text-gray-500">
-        Loading settings...
+        {t("settings.loadingSettings")}
       </div>
     );
   }
@@ -219,11 +61,11 @@ export default function OwnerSettingsComponent({
   };
 
   const tabs = [
-    { id: "system", label: "System", icon: "⚙️" },
-    { id: "infrastructure", label: "Infrastructure", icon: "🏗️" },
-    { id: "features", label: "Features", icon: "✨" },
-    { id: "scaling", label: "Scaling", icon: "📈" },
-    { id: "monitoring", label: "Monitoring", icon: "📊" },
+    { id: "system", label: t("settings.owner.tabs.system"), icon: "⚙️" },
+    { id: "infrastructure", label: t("settings.owner.tabs.infrastructure"), icon: "🏗️" },
+    { id: "features", label: t("settings.owner.tabs.features"), icon: "✨" },
+    { id: "scaling", label: t("settings.owner.tabs.scaling"), icon: "📈" },
+    { id: "monitoring", label: t("settings.owner.tabs.monitoring"), icon: "📊" },
   ];
 
   return (

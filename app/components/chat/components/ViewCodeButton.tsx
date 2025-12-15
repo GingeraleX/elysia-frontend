@@ -6,6 +6,7 @@ import DisplayIcon from "./DisplayIcon";
 import { FaCode } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface CodeDisplayProps {
   /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -23,6 +24,7 @@ const CodeDisplay: React.FC<CodeDisplayProps> = ({
   handleViewChange,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const { t } = useLocalization();
 
   if (!payload) return null;
 
@@ -84,7 +86,7 @@ const CodeDisplay: React.FC<CodeDisplayProps> = ({
                   transition={{ duration: 0.2, delay: 0.1 }}
                   className="text-highlight text-xs"
                 >
-                  Source Code
+                  {t("chat.sourceCode")}
                 </motion.span>
               )}
             </AnimatePresence>

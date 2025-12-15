@@ -4,15 +4,18 @@ import React from "react";
 import { StackMode, ModelOverrides } from "@/app/api/modeToggle";
 import { useStackMode } from "@/app/components/contexts/StackModeContext";
 import LoadingDots from "./LoadingDots";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+
+type TFunc = (key: string, params?: Record<string, string>) => string;
 
 interface Segment {
   value: StackMode;
-  label: string;
+  labelKey: string;
   icon: string;
   activeBg: string;
   activeBorder: string;
   activeText: string;
-  hint: string | ((overrides?: ModelOverrides) => string);
+  hint: string | ((overrides: ModelOverrides | undefined, t: TFunc) => string);
 }
 
 // ─── OCR Model Routing Classification ────────────────────────────────────────
@@ -121,38 +124,27 @@ const BASE_SHORT: Record<string, string> = {
   "deepseek-r1-14b":       "R1-14B",
 };
 
-function ingestionHint(overrides?: ModelOverrides): string {
+function ingestionHint(overrides: ModelOverrides | undefined, t: TFunc): string {
   const ocrAlias  = overrides?.ocr_model ?? "";
   const baseAlias = overrides?.base_model || "gemini-1.5-flash";
 
-  // Solo 30B OCR — Flash NOT loaded, only OCR slot
   if (SOLO_OCR_ALIASES.includes(ocrAlias)) {
     const ocrName = OCR_SHORT[ocrAlias] ?? ocrAlias;
-    return `Solo OCR · ${ocrName} · ~18 GB · no Flash`;
+    return t("settings.models.stackSoloOcr", { ocr: ocrName });
   }
-
-  // Big Brain OCR alias selected — clicking Ingest → big_brain mode
   if (BIG_BRAIN_OCR_ALIASES.includes(ocrAlias)) {
-    return `→ Brain mode · 32B handles ingest`;
+    return t("settings.models.stackBrainIngest");
   }
-
-  // OCR model is a brain-slot model (gemini-2.5-pro etc.) — text-only files route
-  // to port 8081 (brain slot) which is NOT started in standard Ingest mode.
-  // Images/PDFs still work via :8083 direct. Warning shown in ImportDataPage too.
   if (BRAIN_SLOT_OCR_ALIASES.includes(ocrAlias)) {
     const ocrName  = OCR_SHORT[ocrAlias]  ?? ocrAlias;
     const baseName = BASE_SHORT[baseAlias] ?? baseAlias;
-    return `⚠ Ingest · ${ocrName} · ${baseName} · text→Chat`;
+    return t("settings.models.stackBrainOcrWarn", { ocr: ocrName, base: baseName });
   }
-
-  // Standard vision OCR model + flash → normal ingestion stack
-  // Includes the default empty alias ("" = VL-8B on :8083)
   const ocrName  = OCR_SHORT[ocrAlias]  ?? ocrAlias;
   const baseName = BASE_SHORT[baseAlias] ?? baseAlias;
-  return `Ingest · ${ocrName} + ${baseName}`;
+  return t("settings.models.stackIngestHint", { ocr: ocrName, base: baseName });
 }
 
-// Short display labels for brain mode hint — maps complex model aliases
 const COMPLEX_SHORT: Record<string, string> = {
   "gemini-2.5-pro":          "9B Thinking",
   "gemini-2.5-pro-preview":  "9B Thinking",
@@ -163,34 +155,35 @@ const COMPLEX_SHORT: Record<string, string> = {
   "deepseek-r1-14b":         "R1-14B",
 };
 
-function brainHint(overrides?: ModelOverrides): string {
+function brainHint(overrides: ModelOverrides | undefined, t: TFunc): string {
   const complexAlias = overrides?.complex_model || "gemini-2.5-pro";
   const label = COMPLEX_SHORT[complexAlias] ?? complexAlias;
-  return `Brain · ${label} solo · all tasks`;
+  return t("settings.models.stackBrainHint", { label });
 }
+
 
 const SEGMENTS: Segment[] = [
   {
     value: "conversation",
-    label: "Chat",
+    labelKey: "settings.models.stackModeChat",
     icon: "💬",
     activeBg: "bg-blue-400/15",
     activeBorder: "border-blue-400/50",
     activeText: "text-blue-300",
-    hint: "Chat · Flash + Brain stack",
+    hint: (_overrides, t) => t("settings.models.stackModeChatHint"),
   },
   {
     value: "ingestion",
-    label: "Ingest",
+    labelKey: "settings.models.stackModeIngest",
     icon: "📥",
     activeBg: "bg-green-400/15",
     activeBorder: "border-green-400/50",
     activeText: "text-green-300",
-    hint: ingestionHint,  // dynamic — uses overrides
+    hint: ingestionHint,
   },
   {
     value: "big_brain",
-    label: "Brain",
+    labelKey: "settings.models.stackModeBrain",
     icon: "🧠",
     activeBg: "bg-purple-400/15",
     activeBorder: "border-purple-400/50",
@@ -223,6 +216,7 @@ interface StackModeSliderProps {
  */
 export default function StackModeSlider({ compact = false, overrides }: StackModeSliderProps) {
   const { stackMode, stackSwitching, stackBooting, switchStack, scriptsConfigured, sshMode } = useStackMode();
+  const { t } = useLocalization();
 
   // Map internal stack mode (including hidden modes) to the visible segment
   const visualSegment = VISUAL_SEGMENT_MAP[stackMode] ?? stackMode;
@@ -231,23 +225,23 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
   const isLoading = stackSwitching || stackBooting;
   const resolvedHint = active?.hint
     ? typeof active.hint === "function"
-      ? active.hint(overrides)
+      ? active.hint(overrides, t)
       : active.hint
     : "";
 
   // Extra context for hidden modes shown in the status line
   const hiddenModeNote =
-    stackMode === "ocr-solo"       ? " (Solo OCR — Flash not loaded)" :
-    stackMode === "ingestion-full" ? " (Full stack — Flash + Brain + OCR)" :
-    stackMode === "flash"          ? " (Flash only)" :
+    stackMode === "ocr-solo"       ? " " + t("settings.models.stackModeOcrSolo") :
+    stackMode === "ingestion-full" ? " " + t("settings.models.stackModeFull") :
+    stackMode === "flash"          ? " " + t("settings.models.stackModeFlashOnly") :
     "";
 
   const statusText = stackSwitching
-    ? "Sending restart signal…"
+    ? t("settings.models.stackSendingSignal")
     : stackBooting
-      ? `Stack restarting in ${stackMode} mode — takes 60–90 s`
+      ? t("settings.models.stackRestarting", { mode: stackMode })
       : !scriptsConfigured
-        ? "⚠ GPU stack control not configured — set AGENTS_ROUTER_CONTROL_URL (Docker) or SSH_AGENTS_CMD (SSH) in backend/.env"
+        ? t("settings.models.stackControlNotConfigured")
         : resolvedHint + hiddenModeNote;
 
   const statusColor = isLoading
@@ -262,7 +256,7 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
     <div className={`flex flex-col gap-1.5 ${compact ? "" : "items-start"}`}>
       {/* Segmented pill row */}
       <div className="flex gap-1 p-1 rounded-lg border border-foreground/20 bg-background w-fit">
-        {SEGMENTS.map(({ value, label, icon, activeBg, activeBorder, activeText }) => {
+        {SEGMENTS.map(({ value, labelKey, icon, activeBg, activeBorder, activeText }) => {
           // Use visual segment map so hidden modes (ocr-solo, ingestion-full) still
           // highlight the correct visible button
           const isActive = visualSegment === value;
@@ -291,7 +285,7 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
               ].join(" ")}
             >
               <span>{icon}</span>
-              {isSwitching ? <LoadingDots /> : <span>{label}</span>}
+              {isSwitching ? <LoadingDots /> : <span>{t(labelKey)}</span>}
               {isActive && stackBooting && !isSwitching && <LoadingDots />}
             </button>
           );
@@ -305,7 +299,7 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
           <p className={`text-xs transition-colors ${statusColor}`}>
             {statusText}
             {scriptsConfigured && sshMode && !isLoading && (
-              <span className="ml-1.5 opacity-40">(SSH)</span>
+              <span className="ml-1.5 opacity-40">{t("settings.models.stackModeSsh")}</span>
             )}
           </p>
         </div>

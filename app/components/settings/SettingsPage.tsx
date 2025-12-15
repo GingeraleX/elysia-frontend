@@ -13,6 +13,7 @@ import UserSettingsComponent from "./UserSettingsComponent";
 import AdminSettingsComponent from "./AdminSettingsComponent";
 import OwnerSettingsComponent from "./OwnerSettingsComponent";
 import { MdSettings, MdPerson, MdBusiness, MdCode } from "react-icons/md";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 /**
  * Multi-tiered Settings System:
@@ -23,6 +24,7 @@ import { MdSettings, MdPerson, MdBusiness, MdCode } from "react-icons/md";
 export default function SettingsPage() {
   const { id: userId, tenantId, userRole } = useContext(SessionContext);
   const [activeCategory, setActiveCategory] = useState<"user" | "admin" | "owner">("user");
+  const { t } = useLocalization();
 
   // Determine user permissions
   const isAdmin = userRole === "ADMIN" || userRole === "OWNER";
@@ -45,23 +47,23 @@ export default function SettingsPage() {
   const categories = [
     {
       id: "user",
-      label: "User Settings",
+      label: t("settings.userSettings"),
       icon: MdPerson,
-      description: "Personal preferences",
+      description: t("settings.personalPreferences"),
       available: true,
     },
     {
       id: "admin",
-      label: "Admin Settings",
+      label: t("settings.adminSettings"),
       icon: MdBusiness,
-      description: "Tenant management",
+      description: t("settings.tenantManagement"),
       available: isAdmin,
     },
     {
       id: "owner",
-      label: "Owner Settings",
+      label: t("settings.ownerSettings"),
       icon: MdCode,
-      description: "System infrastructure",
+      description: t("settings.systemInfrastructure"),
       available: isOwner,
     },
   ];
@@ -84,9 +86,9 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Settings</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("settings.title")}</h1>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Manage your preferences and configuration
+            {t("settings.subtitle")}
           </p>
         </div>
         {error && (
@@ -175,7 +177,7 @@ export default function SettingsPage() {
                 value={category.id}
                 disabled={!category.available}
               >
-                {category.label} {!category.available ? "(Locked)" : ""}
+                {category.label} {!category.available ? `(${t("settings.locked")})` : ""}
               </option>
             ))}
           </select>

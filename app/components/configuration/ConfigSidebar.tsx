@@ -17,6 +17,7 @@ import {
 import { MdDelete } from "react-icons/md";
 import { DeleteButton } from "@/app/components/navigation/DeleteButton";
 import { BackendConfig } from "@/app/types/objects";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface ConfigListItem {
   config_id: string;
@@ -46,6 +47,8 @@ export default function ConfigSidebar({
   onRefreshConfigs,
   onSelectConfig,
 }: ConfigSidebarProps) {
+  const { t } = useLocalization();
+
   return (
     /* Mobile Config Selector - Only visible on small screens */
     <div className="flex lg:hidden w-full">
@@ -53,7 +56,7 @@ export default function ConfigSidebar({
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full">
           <div className="flex flex-col gap-2 w-full sm:w-auto sm:flex-1">
             <label className="text-sm font-medium text-secondary">
-              Configuration
+              {t("settings.configuration")}
             </label>
             <Select
               value={currentUserConfig.id ?? undefined}
@@ -63,25 +66,20 @@ export default function ConfigSidebar({
                 <SelectValue>
                   <span className="flex items-center gap-2">
                     {configIDs.find(
-                      (config) => config.config_id === currentUserConfig.id
+                      (c) => c.config_id === currentUserConfig.id
                     )?.default && (
-                      <div className="w-2 h-2 rounded-full bg-highlight"></div>
+                      <div className="w-2 h-2 rounded-full bg-highlight" />
                     )}
                     {currentUserConfig.name}
                   </span>
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {configIDs.map((configID) => (
-                  <SelectItem
-                    key={configID.config_id}
-                    value={configID.config_id}
-                  >
+                {configIDs.map((c) => (
+                  <SelectItem key={c.config_id} value={c.config_id}>
                     <span className="flex items-center gap-2">
-                      {configID.default && (
-                        <div className="w-2 h-2 rounded-full bg-highlight"></div>
-                      )}
-                      {configID.name}
+                      {c.default && <div className="w-2 h-2 rounded-full bg-highlight" />}
+                      {c.name}
                     </span>
                   </SelectItem>
                 ))}
@@ -91,7 +89,7 @@ export default function ConfigSidebar({
           <div className="flex flex-row gap-2 w-full sm:w-auto">
             <Button className="flex-1 sm:flex-none" onClick={onCreateConfig}>
               <IoMdAddCircle />
-              <span>New</span>
+              <span>{t("general.new")}</span>
             </Button>
             <Button className="w-10 flex-shrink-0" onClick={onRefreshConfigs}>
               <IoIosRefresh />
@@ -116,6 +114,8 @@ export function DesktopConfigSidebar({
   onSelectConfig,
   onDeleteConfig,
 }: ConfigSidebarProps) {
+  const { t } = useLocalization();
+
   return (
     /* Desktop Sidebar - Hidden on mobile */
     <div className="hidden lg:flex flex-col justify-start w-1/4 xl:w-1/5 border-r border-foreground_alt h-full p-4 gap-2 min-h-0">
@@ -123,7 +123,7 @@ export function DesktopConfigSidebar({
       <div className="flex flex-row items-center justify-between gap-2 w-full">
         <Button className="flex-1" onClick={onCreateConfig}>
           <IoMdAddCircle />
-          <span>New</span>
+          <span>{t("general.new")}</span>
         </Button>
         <Button className="w-10" onClick={onRefreshConfigs}>
           <IoIosRefresh />
@@ -154,7 +154,7 @@ export function DesktopConfigSidebar({
               >
                 {configID.default && (
                   <div className="flex flex-row items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-highlight"></div>
+                    <div className="w-2 h-2 rounded-full bg-highlight" />
                   </div>
                 )}
                 <span className="truncate">{configID.name}</span>
@@ -167,19 +167,16 @@ export function DesktopConfigSidebar({
                 icon={<MdDelete />}
                 text=""
                 confirmIcon={<IoIosCheckmarkCircle />}
-                onClick={() => {
-                  onDeleteConfig(
-                    configID.config_id,
-                    configID.config_id === currentUserConfig?.id
-                  );
-                }}
+                onClick={() =>
+                  onDeleteConfig(configID.config_id, configID.config_id === currentUserConfig?.id)
+                }
               />
             </div>
           ))}
         {loadingConfigs && (
           <div className="flex flex-row items-center justify-center w-full">
             <p className="text-primary shine text-sm mt-4">
-              Loading configs...
+              {t("settings.loadingConfigs")}
             </p>
           </div>
         )}

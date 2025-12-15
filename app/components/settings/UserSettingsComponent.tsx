@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { UserSettings } from "@/app/types/settings";
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface UserSettingsProps {
   settings: UserSettings | null;
@@ -22,10 +23,11 @@ export default function UserSettingsComponent({
   saving,
 }: UserSettingsProps) {
   const [editingProfile, setEditingProfile] = useState(false);
-  const [formData, setFormData] = useState(settings || {});
+  const [formData, setFormData] = useState<Partial<UserSettings>>(settings || {});
   const [activeTab, setActiveTab] = useState<
     "profile" | "preferences" | "notifications" | "privacy" | "accessibility"
   >("profile");
+  const { t } = useLocalization();
 
   const handleSave = async () => {
     const success = await onUpdate(formData);
@@ -37,17 +39,17 @@ export default function UserSettingsComponent({
   if (!settings) {
     return (
       <div className="flex items-center justify-center h-full text-gray-500">
-        Loading settings...
+        {t("settings.loadingSettings")}
       </div>
     );
   }
 
   const tabs = [
-    { id: "profile", label: "Profile", icon: "👤" },
-    { id: "preferences", label: "Preferences", icon: "⚙️" },
-    { id: "notifications", label: "Notifications", icon: "🔔" },
-    { id: "privacy", label: "Privacy", icon: "🔒" },
-    { id: "accessibility", label: "Accessibility", icon: "♿" },
+    { id: "profile", label: t("settings.user.tabs.profile"), icon: "👤" },
+    { id: "preferences", label: t("settings.user.tabs.preferences"), icon: "⚙️" },
+    { id: "notifications", label: t("settings.user.tabs.notifications"), icon: "🔔" },
+    { id: "privacy", label: t("settings.user.tabs.privacy"), icon: "🔒" },
+    { id: "accessibility", label: t("settings.user.tabs.accessibility"), icon: "♿" },
   ];
 
   return (
@@ -113,7 +115,7 @@ export default function UserSettingsComponent({
                         onChange={(e) =>
                           setFormData({ ...formData, firstName: e.target.value })
                         }
-                        placeholder="First Name"
+                        placeholder={t("settings.user.firstName")}
                         className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <input
@@ -122,7 +124,7 @@ export default function UserSettingsComponent({
                         onChange={(e) =>
                           setFormData({ ...formData, lastName: e.target.value })
                         }
-                        placeholder="Last Name"
+                        placeholder={t("settings.user.lastName")}
                         className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <textarea
@@ -130,7 +132,7 @@ export default function UserSettingsComponent({
                         onChange={(e) =>
                           setFormData({ ...formData, bio: e.target.value })
                         }
-                        placeholder="Bio (optional)"
+                        placeholder={t("settings.user.bio")}
                         className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none h-20"
                       />
                     </div>
@@ -185,7 +187,7 @@ export default function UserSettingsComponent({
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Account Created
+                  {t("settings.user.accountCreated")}
                 </p>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">
                   {new Date(settings.createdAt).toLocaleDateString()}
@@ -193,7 +195,7 @@ export default function UserSettingsComponent({
               </div>
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Last Updated
+                  {t("settings.user.lastUpdated")}
                 </p>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">
                   {new Date(settings.updatedAt).toLocaleDateString()}
@@ -209,7 +211,7 @@ export default function UserSettingsComponent({
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Language
+                  {t("settings.user.language")}
                 </span>
                 <select
                   value={formData.language || "en"}
@@ -231,7 +233,7 @@ export default function UserSettingsComponent({
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Theme
+                  {t("settings.user.theme")}
                 </span>
                 <div className="mt-2 flex gap-3">
                   {["light", "dark", "auto"].map((theme) => (
@@ -249,7 +251,7 @@ export default function UserSettingsComponent({
                       {theme === "light" && "☀️"}
                       {theme === "dark" && "🌙"}
                       {theme === "auto" && "🔄"}
-                      {" " + theme}
+                      {" " + t(`settings.user.${theme}`)}
                     </button>
                   ))}
                 </div>
@@ -259,7 +261,7 @@ export default function UserSettingsComponent({
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Timezone
+                  {t("settings.user.timezone")}
                 </span>
                 <input
                   type="text"
@@ -293,12 +295,12 @@ export default function UserSettingsComponent({
                     className="w-5 h-5 rounded cursor-pointer"
                   />
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Email Notifications
+                    {t("settings.user.emailNotifications")}
                   </span>
                 </label>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Receive updates about your account and activity via email
+                {t("settings.user.emailNotificationsDesc")}
               </p>
             </div>
 
@@ -317,19 +319,19 @@ export default function UserSettingsComponent({
                     className="w-5 h-5 rounded cursor-pointer"
                   />
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Push Notifications
+                    {t("settings.user.pushNotifications")}
                   </span>
                 </label>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Receive real-time push notifications on your device
+                {t("settings.user.pushNotificationsDesc")}
               </p>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Digest Frequency
+                  {t("settings.user.digestFrequency")}
                 </span>
                 <select
                   value={formData.digestFrequency || "weekly"}
@@ -341,10 +343,10 @@ export default function UserSettingsComponent({
                   }
                   className="mt-2 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="none">Never</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
+                  <option value="none">{t("settings.user.never")}</option>
+                  <option value="daily">{t("settings.user.daily")}</option>
+                  <option value="weekly">{t("settings.user.weekly")}</option>
+                  <option value="monthly">{t("settings.user.monthly")}</option>
                 </select>
               </label>
             </div>
@@ -357,7 +359,7 @@ export default function UserSettingsComponent({
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Data Privacy Level
+                  {t("settings.user.dataPrivacy")}
                 </span>
                 <div className="mt-3 space-y-2">
                   {["strict", "normal", "loose"].map((level) => (
@@ -375,7 +377,7 @@ export default function UserSettingsComponent({
                         }
                         className="w-4 h-4 cursor-pointer"
                       />
-                      <span className="text-sm capitalize">{level}</span>
+                      <span className="text-sm capitalize">{t(`settings.user.${level}`) || level}</span>
                     </label>
                   ))}
                 </div>
@@ -397,10 +399,10 @@ export default function UserSettingsComponent({
                 />
                 <div>
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Share Analytics
+                    {t("settings.user.shareAnalytics")}
                   </span>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    Help us improve by sharing anonymous usage data
+                    {t("settings.user.shareAnalyticsDesc")}
                   </p>
                 </div>
               </label>
@@ -425,11 +427,11 @@ export default function UserSettingsComponent({
                   className="w-5 h-5 rounded cursor-pointer"
                 />
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Reduce Motion
+                  {t("settings.user.reduceMotion")}
                 </span>
               </label>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Minimize animations and transitions
+                {t("settings.user.reduceMotionDesc")}
               </p>
             </div>
 
@@ -447,18 +449,18 @@ export default function UserSettingsComponent({
                   className="w-5 h-5 rounded cursor-pointer"
                 />
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  High Contrast
+                  {t("settings.user.highContrast")}
                 </span>
               </label>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Increase color contrast for better visibility
+                {t("settings.user.highContrastDesc")}
               </p>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Font Size
+                  {t("settings.user.fontSize")}
                 </span>
                 <div className="mt-3 space-y-2">
                   {["small", "normal", "large"].map((size) => (
@@ -476,7 +478,7 @@ export default function UserSettingsComponent({
                         }
                         className="w-4 h-4 cursor-pointer"
                       />
-                      <span className="text-sm capitalize">{size}</span>
+                      <span className="text-sm capitalize">{t(`settings.user.${size}`) || size}</span>
                     </label>
                   ))}
                 </div>
@@ -495,7 +497,7 @@ export default function UserSettingsComponent({
           animate={{ opacity: 1, y: 0 }}
           className="w-full py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {saving ? "Saving..." : "Save Changes"}
+          {saving ? t("settings.saving") : t("settings.saveChanges")}
         </motion.button>
       )}
     </div>

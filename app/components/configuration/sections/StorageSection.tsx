@@ -16,6 +16,7 @@ import SettingInput from "../SettingInput";
 import SettingCheckbox from "../SettingCheckbox";
 import WarningCard from "../WarningCard";
 import { FrontendConfig } from "@/app/types/objects";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface StorageSectionProps {
   currentFrontendConfig: FrontendConfig | null;
@@ -47,6 +48,7 @@ export default function StorageSection({
 }: StorageSectionProps) {
   const isLocal = currentFrontendConfig?.save_location_weaviate_is_local;
   const isCustom = currentFrontendConfig?.save_location_weaviate_is_custom;
+  const { t } = useLocalization();
 
   return (
     <SettingCard>
@@ -55,7 +57,7 @@ export default function StorageSection({
           <div className="h-7 w-7 bg-background rounded-md flex items-center justify-center">
             <MdStorage />
           </div>
-          <p className="text-primary text-lg">Elysia Storage</p>
+          <p className="text-primary text-lg">{t("settings.storage.title")}</p>
         </div>
         <div className="flex items-center justify-end w-full sm:w-auto">
           <div>
@@ -69,7 +71,7 @@ export default function StorageSection({
               }`}
             >
               <IoCopy />
-              <span className="text-sm font-base">Use Same Cluster</span>
+              <span className="text-sm font-base">{t("settings.storage.useSameCluster")}</span>
             </Button>
           </div>
         </div>
@@ -78,7 +80,7 @@ export default function StorageSection({
       {/* Warning Card for Storage Issues */}
       {storageIssues.length > 0 && (
         <WarningCard
-          title="Storage Configuration Required"
+          title={t("settings.storage.configRequired")}
           issues={storageIssues}
         />
       )}
@@ -86,8 +88,8 @@ export default function StorageSection({
       <SettingGroup>
         <SettingItem>
           <SettingTitle
-            title="Storage Type"
-            description="Choose between local or remote Weaviate storage."
+            title={t("settings.storage.storageType")}
+            description={t("settings.storage.storageTypeDesc")}
           />
           <SettingToggle
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
@@ -108,7 +110,7 @@ export default function StorageSection({
               }
               onUpdateFrontend(updates);
             }}
-            labels={["Cloud", "Local", "Custom"]}
+            labels={[t("settings.storage.cloud"), t("settings.storage.local"), t("settings.storage.custom")]}
             icons={[
               <FaCloud key="cloud" />,
               <FaServer key="server" />,
@@ -120,8 +122,8 @@ export default function StorageSection({
         {!isCustom && (
           <SettingItem>
             <SettingTitle
-              title="URL"
-              description="The URL of your Weaviate cluster to save configs and conversations to."
+              title={t("settings.storage.url")}
+              description={t("settings.storage.urlDesc")}
             />
             <SettingInput
               key="elysia-storage-url"
@@ -143,8 +145,8 @@ export default function StorageSection({
           <>
             <SettingItem>
               <SettingTitle
-                title="HTTP Host"
-                description="The HTTP host of your custom Weaviate instance."
+                title={t("settings.storage.httpHost")}
+                description={t("settings.storage.httpHostDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -159,8 +161,8 @@ export default function StorageSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="HTTP Port"
-                description="The HTTP port of your custom Weaviate instance."
+                title={t("settings.storage.httpPort")}
+                description={t("settings.storage.httpPortDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -174,8 +176,8 @@ export default function StorageSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="HTTP Secure"
-                description="Whether the HTTP connection is secure."
+                title={t("settings.storage.httpSecure")}
+                description={t("settings.storage.httpSecureDesc")}
               />
               <SettingCheckbox
                 value={
@@ -189,8 +191,8 @@ export default function StorageSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="GRPC Host"
-                description="The GRPC host of your custom Weaviate instance."
+                title={t("settings.storage.grpcHost")}
+                description={t("settings.storage.grpcHostDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -205,8 +207,8 @@ export default function StorageSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="GRPC Port"
-                description="The GRPC port of your custom Weaviate instance."
+                title={t("settings.storage.grpcPort")}
+                description={t("settings.storage.grpcPortCustomDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -220,8 +222,8 @@ export default function StorageSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="GRPC Secure"
-                description="Whether the GRPC connection is secure."
+                title={t("settings.storage.grpcSecure")}
+                description={t("settings.storage.grpcSecureDesc")}
               />
               <SettingCheckbox
                 value={
@@ -240,8 +242,8 @@ export default function StorageSection({
           <>
             <SettingItem>
               <SettingTitle
-                title="GRPC Port"
-                description="The GRPC port of the local Weaviate cluster."
+                title={t("settings.storage.grpcPort")}
+                description={t("settings.storage.grpcPortDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -256,8 +258,8 @@ export default function StorageSection({
             </SettingItem>
             <SettingItem>
               <SettingTitle
-                title="Port"
-                description="The port of the local Weaviate cluster."
+                title={t("settings.storage.port")}
+                description={t("settings.storage.portDesc")}
               />
               <SettingInput
                 isProtected={false}
@@ -274,11 +276,11 @@ export default function StorageSection({
 
         <SettingItem>
           <SettingTitle
-            title="API Key"
+            title={t("settings.storage.apiKey")}
             description={
               isLocal
-                ? "The API key of your local Weaviate cluster. Needs to be configured in the local Weaviate cluster."
-                : "The API key of your Weaviate cluster to save configs and conversations to."
+                ? t("settings.storage.apiKeyDescLocal")
+                : t("settings.storage.apiKeyDesc")
             }
           />
           <SettingInput
@@ -300,8 +302,8 @@ export default function StorageSection({
 
         <SettingItem>
           <SettingTitle
-            title="Save Conversations"
-            description="Save conversations to Weaviate."
+            title={t("settings.storage.saveConversations")}
+            description={t("settings.storage.saveConversationsDesc")}
           />
           <SettingCheckbox
             value={currentFrontendConfig?.save_trees_to_weaviate || false}
@@ -313,8 +315,8 @@ export default function StorageSection({
 
         <SettingItem>
           <SettingTitle
-            title="Save Configs"
-            description="Save configs to Weaviate."
+            title={t("settings.storage.saveConfigs")}
+            description={t("settings.storage.saveConfigsDesc")}
           />
           <SettingCheckbox
             value={currentFrontendConfig?.save_configs_to_weaviate || false}

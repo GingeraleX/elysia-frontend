@@ -19,6 +19,7 @@ import { SlOptionsVertical } from "react-icons/sl";
 
 import { Collection, Toast } from "@/app/types/objects";
 import { deleteCollection as deleteWeaviateCollection } from "@/app/api/deleteCollection";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 // Utility function to format numbers with dots for thousands
 const formatNumber = (num: number): string => {
@@ -77,6 +78,7 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
   // Use fetchCollections from context so "Delete from Weaviate" can refresh the
   // list without calling deleteCollectionMetadata again (already gone → 404).
   const { fetchCollections } = useContext(CollectionContext);
+  const { t } = useLocalization();
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [hasAnimated, setHasAnimated] = useState(false);
@@ -202,40 +204,26 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="right" align="start">
-              <DropdownMenuItem
-                onClick={() => {
-                  triggerAnalysis(collection.name, user_id);
-                }}
-                className="text-secondary hover:text-primary"
-              >
-                <PiMagicWandFill />
-                <span>Re-Analyze</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  deleteCollection(collection.name);
-                }}
-                className="text-secondary hover:text-error"
-              >
-                <GoTrash />
-                <span>Clear Analysis</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () => {
-                  const result = await deleteWeaviateCollection(collection.name);
-                  if (result.status === "success") {
-                    // deleteWeaviateCollection already deletes everything (Analysis,
-                    // Collection registry, Weaviate class). Calling deleteCollection
-                    // here would try to DELETE the already-gone metadata → 404 → error toast.
-                    // Just refresh the list instead.
-                    await fetchCollections();
-                  }
-                }}
-                className="text-secondary hover:text-destructive"
-              >
-                <GoTrash />
-                <span>Delete from Weaviate</span>
-              </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { triggerAnalysis(collection.name, user_id); }} className="text-secondary hover:text-primary">
+                  <PiMagicWandFill />
+                  <span>{t("data.reAnalyze")}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { deleteCollection(collection.name); }} className="text-secondary hover:text-error">
+                  <GoTrash />
+                  <span>{t("data.clearAnalysis")}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () => {
+                    const result = await deleteWeaviateCollection(collection.name);
+                    if (result.status === "success") {
+                      await fetchCollections();
+                    }
+                  }}
+                  className="text-secondary hover:text-destructive"
+                >
+                  <GoTrash />
+                  <span>{t("data.deleteFromWeaviate")}</span>
+                </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -248,16 +236,12 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
             className="text-highlight border-highlight border bg-highlight/10 hover:bg-highlight/20"
             variant="outline"
           >
-            <span>Analyze</span>
+            <span>{t("data.analyze")}</span>
           </Button>
         )}
         {isProcessing && (
-          <Button
-            disabled={isProcessing}
-            variant="outline"
-            className="text-highlight border-highlight border bg-highlight/10 hover:bg-highlight/20"
-          >
-            <WaveText text={`Analyzing... ${progress}%`} />
+          <Button disabled={isProcessing} variant="outline" className="text-highlight border-highlight border bg-highlight/10 hover:bg-highlight/20">
+            <WaveText text={`${t("data.analyzing")} ${progress}%`} />
           </Button>
         )}
       </motion.div>

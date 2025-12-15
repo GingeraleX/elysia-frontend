@@ -53,12 +53,14 @@ import { RouterContext } from "../contexts/RouterContext";
 import { CollectionContext } from "../contexts/CollectionContext";
 import { SessionContext } from "../contexts/SessionContext";
 import packageJson from "../../../package.json";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const SidebarComponent: React.FC = () => {
   const { socketOnline } = useContext(SocketContext);
   const { changePage, currentPage } = useContext(RouterContext);
   const { collections, loadingCollections } = useContext(CollectionContext);
   const { unsavedChanges, updateUnsavedChanges } = useContext(SessionContext);
+  const { t } = useLocalization();
 
   const [items, setItems] = useState<
     {
@@ -74,13 +76,13 @@ const SidebarComponent: React.FC = () => {
   useEffect(() => {
     const _items = [
       {
-        title: "Chat",
+        title: t("nav.chat"),
         mode: ["chat"],
         icon: <MdChatBubbleOutline />,
         onClick: () => changePage("chat", {}, true, unsavedChanges, () => updateUnsavedChanges(false)),
       },
       {
-        title: "Data",
+        title: t("nav.data"),
         mode: ["data", "collection", "import", "files"],
         icon: !collections?.some((c) => c.processed === true) ? (
           <IoIosWarning className="text-warning" />
@@ -92,13 +94,13 @@ const SidebarComponent: React.FC = () => {
         onClick: () => changePage("data", {}, true, unsavedChanges, () => updateUnsavedChanges(false)),
       },
       {
-        title: "Settings",
+        title: t("nav.settings"),
         mode: ["settings", "elysia"],
         icon: <MdOutlineSettingsInputComponent />,
         onClick: () => changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false)),
       },
       {
-        title: "Evaluation",
+        title: t("nav.evaluation"),
         mode: ["eval", "feedback", "display"],
         icon: <AiOutlineExperiment />,
         onClick: () => changePage("eval", {}, true, unsavedChanges, () => updateUnsavedChanges(false)),
@@ -196,7 +198,7 @@ const SidebarComponent: React.FC = () => {
               onClick={() => openNewTab("https://weaviate.github.io/elysia/")}
             >
               <CgFileDocument />
-              <span>Documentation</span>
+              <span>{t("nav.documentation")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
@@ -205,7 +207,7 @@ const SidebarComponent: React.FC = () => {
               onClick={() => openNewTab("https://github.com/weaviate/elysia")}
             >
               <FaGithub />
-              <span>Github</span>
+              <span>{t("nav.github")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
@@ -217,7 +219,7 @@ const SidebarComponent: React.FC = () => {
                     alt="Weaviate"
                     className="w-4 h-4"
                   />
-                  <p>Powered by Weaviate</p>
+                  <p>{t("nav.poweredByWeaviate")}</p>
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -228,7 +230,7 @@ const SidebarComponent: React.FC = () => {
                   onClick={() => openNewTab("https://weaviate.io/")}
                 >
                   <CgWebsite />
-                  <span>Website</span>
+                  <span>{t("nav.website")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
@@ -236,13 +238,13 @@ const SidebarComponent: React.FC = () => {
                   }
                 >
                   <RiRobot2Line />
-                  <span>Weaviate Query Agent</span>
+                  <span>{t("nav.weaviateQueryAgent")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => openNewTab("https://newsletter.weaviate.io/")}
                 >
                   <IoNewspaperOutline />
-                  <span>Newsletter</span>
+                  <span>{t("nav.newsletter")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>

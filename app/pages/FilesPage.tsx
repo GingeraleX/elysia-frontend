@@ -19,6 +19,7 @@ import {
 import { MdOutlineFolder } from "react-icons/md";
 import { downloadFileRecords } from "@/app/api/downloadFileRecords";
 import { deleteFileRecords } from "@/app/api/deleteFileRecords";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface FileEntry {
   filename: string;
@@ -33,6 +34,7 @@ export default function FilesPage() {
   const { changePage } = useContext(RouterContext);
   useContext(SessionContext); // ensure user is authenticated
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
+  const { t } = useLocalization();
 
   const [fileEntries, setFileEntries] = useState<FileEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -145,17 +147,15 @@ export default function FilesPage() {
         <SettingHeader
           icon={<MdOutlineFolder />}
           className="bg-accent"
-          header="Ingested Files"
+          header={t("data.ingestedFiles")}
           buttonIcon={<LuRefreshCw />}
-          buttonText="Refresh"
+          buttonText={t("data.refresh")}
           onClick={handleRefresh}
         />
 
         <SettingGroup>
           <p className="text-secondary text-sm">
-            Browse source files from your ingested collections. File-level
-            metadata is populated when you import data — older collections may
-            not show individual files until re-imported.
+            {t("data.ingestedFilesDesc")}
           </p>
         </SettingGroup>
       </SettingCard>
@@ -170,34 +170,25 @@ export default function FilesPage() {
         ) : collections.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-secondary">
             <LuFolder size={48} className="opacity-40" />
-            <p className="text-lg font-medium">No collections found</p>
+            <p className="text-lg font-medium">{t("data.noCollectionsFound")}</p>
             <p className="text-sm text-center max-w-md">
-              Import some data first using the{" "}
-              <span
-                className="text-accent cursor-pointer underline"
-                onClick={() => changePage("import", {}, true)}
-              >
-                Import Data
+              {t("data.noCollectionsDesc").split("Import Data page.")[0]}
+              <span className="text-accent cursor-pointer underline" onClick={() => changePage("import", {}, true)}>
+                {t("nav.importData") ?? t("data.importData")}
               </span>{" "}
-              page.
+              {t("data.noCollectionsDesc").split("Import Data page.")[1] ?? ""}
             </p>
           </div>
         ) : !hasMetadata ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-secondary">
             <LuFile size={48} className="opacity-40" />
-            <p className="text-lg font-medium">No file-level metadata available</p>
+            <p className="text-lg font-medium">{t("data.noFileMetadata")}</p>
             <p className="text-sm text-center max-w-md">
-              File-level metadata is stored when you import data. Re-import
-              your files to populate this view. You have{" "}
-              <strong className="text-primary">{collections.length}</strong>{" "}
-              collection(s) total — use{" "}
-              <span
-                className="text-accent cursor-pointer underline"
-                onClick={() => changePage("data", {}, true)}
-              >
-                Dashboard
-              </span>{" "}
-              to browse them.
+              {t("data.noFileMetadataDesc").replace("{count}", String(collections.length)).split("Dashboard")[0]}
+              <span className="text-accent cursor-pointer underline" onClick={() => changePage("data", {}, true)}>
+                {t("data.dashboard")}
+              </span>
+              {t("data.noFileMetadataDesc").split("Dashboard")[1] ?? ""}
             </p>
           </div>
         ) : (
@@ -227,7 +218,7 @@ export default function FilesPage() {
                     {collectionName}
                   </p>
                   <Badge className="text-xs bg-accent/10 text-accent border-accent/20">
-                    {files.length} file{files.length !== 1 ? "s" : ""}
+                    {files.length} {files.length !== 1 ? t("data.files_count_other") : t("data.files_count_one")}
                   </Badge>
                 </div>
                 <Separator />
@@ -262,19 +253,14 @@ export default function FilesPage() {
                         )}
                         {file.recordCount !== undefined && (
                           <Badge className="text-xs bg-background_alt text-secondary hidden md:flex">
-                            {file.recordCount} records
+                            {file.recordCount} {t("data.records")}
                           </Badge>
                         )}
 
                         {/* View collection */}
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="flex items-center gap-1 text-accent"
-                          onClick={() => viewCollection(file.collection)}
-                        >
+                        <Button size="sm" variant="ghost" className="flex items-center gap-1 text-accent" onClick={() => viewCollection(file.collection)}>
                           <LuExternalLink size={12} />
-                          <span className="hidden sm:inline text-xs">View</span>
+                          <span className="hidden sm:inline text-xs">{t("data.view")}</span>
                         </Button>
 
                         {/* Download original source file */}
@@ -291,7 +277,7 @@ export default function FilesPage() {
                         {/* Delete file records */}
                         {isConfirmingDelete ? (
                           <div className="flex items-center gap-1">
-                            <span className="text-xs text-destructive">Delete?</span>
+                            <span className="text-xs text-destructive">{t("data.delete")}</span>
                             <Button
                               size="sm"
                               variant="destructive"
@@ -299,7 +285,7 @@ export default function FilesPage() {
                               disabled={isDeleting}
                               onClick={() => handleDeleteConfirm(file)}
                             >
-                              {isDeleting ? "…" : "Yes"}
+                              {isDeleting ? "…" : t("general.yes")}
                             </Button>
                             <Button
                               size="sm"
@@ -307,7 +293,7 @@ export default function FilesPage() {
                               className="text-xs h-6 px-2"
                               onClick={() => setDeleteConfirm(null)}
                             >
-                              No
+                              {t("general.no")}
                             </Button>
                           </div>
                         ) : (

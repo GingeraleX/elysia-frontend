@@ -1,8 +1,17 @@
 ﻿"use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import { IoSettingsSharp } from "react-icons/io5";
-import { MdLanguage, MdAccessTime, MdDateRange } from "react-icons/md";
+import { MdLanguage, MdAccessTime, MdDateRange, MdPublic } from "react-icons/md";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   SettingCard,
   SettingHeader,
@@ -11,136 +20,83 @@ import {
   SettingTitle,
   SettingToggle,
 } from "../SettingComponents";
+import {
+  useLocalization,
+  SUPPORTED_LANGUAGES,
+  TIMEZONES,
+  DATE_FORMATS,
+  TIME_FORMATS,
+  type DateFormat,
+  type TimeFormat,
+  type SupportedLocale,
+} from "@/app/components/contexts/LocalizationContext";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// ─── Timezone grouped by region ───────────────────────────────────────────────
 
-export interface LocalizationPreferences {
-  language: string;
-  timezone: string;
-  dateFormat: string;
-  timeFormat: string;
+function useGroupedTimezones() {
+  return useMemo(() => {
+    const groups: Record<string, { value: string; label: string }[]> = {};
+    for (const tz of TIMEZONES) {
+      if (!groups[tz.region]) groups[tz.region] = [];
+      groups[tz.region].push({ value: tz.value, label: tz.label });
+    }
+    return groups;
+  }, []);
 }
 
-const LOCALIZATION_KEY = "elysia_localization";
+// ─── Date/time preview ────────────────────────────────────────────────────────
 
-const LANGUAGES = [
-  { label: "English", value: "en" },
-  { label: "Italiano", value: "it" },
-  { label: "Deutsch", value: "de" },
-  { label: "Français", value: "fr" },
-  { label: "Español", value: "es" },
-  { label: "Português", value: "pt" },
-];
-
-const TIMEZONES = [
-  { label: "UTC", value: "UTC" },
-  { label: "Europe/Rome", value: "Europe/Rome" },
-  { label: "Europe/London", value: "Europe/London" },
-  { label: "Europe/Berlin", value: "Europe/Berlin" },
-  { label: "America/New_York", value: "America/New_York" },
-  { label: "America/Los_Angeles", value: "America/Los_Angeles" },
-  { label: "Asia/Tokyo", value: "Asia/Tokyo" },
-  { label: "Asia/Shanghai", value: "Asia/Shanghai" },
-  { label: "Australia/Sydney", value: "Australia/Sydney" },
-];
-
-const DATE_FORMATS = ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"];
-const TIME_FORMATS = ["24h", "12h"];
-
-const defaultPrefs: LocalizationPreferences = {
-  language: "en",
-  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-  dateFormat: "DD/MM/YYYY",
-  timeFormat: "24h",
-};
-
-function loadPrefs(): LocalizationPreferences {
-  if (typeof window === "undefined") return defaultPrefs;
-  try {
-    const raw = localStorage.getItem(LOCALIZATION_KEY);
-    if (!raw) return defaultPrefs;
-    return { ...defaultPrefs, ...JSON.parse(raw) };
-  } catch {
-    return defaultPrefs;
-  }
+function useDateTimePreview() {
+  const { formatDate, formatTime } = useLocalization();
+  const now = useMemo(() => new Date(), []);
+  return { datePreview: formatDate(now), timePreview: formatTime(now) };
 }
 
-function savePrefs(prefs: LocalizationPreferences): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(LOCALIZATION_KEY, JSON.stringify(prefs));
-}
-
-// ─── Sub-component: Native <select> styled to match the design system ────────
-
-const SettingSelect: React.FC<{
-  value: string;
-  options: { label: string; value: string }[];
-  onChange: (value: string) => void;
-}> = ({ value, options, onChange }) => (
-  <div className="flex flex-1 items-center justify-start">
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="
-        w-full max-w-xs rounded-md border-2 border-foreground bg-background
-        px-3 py-2 text-sm text-primary
-        focus:outline-none focus:border-highlight
-        hover:border-highlight transition-colors duration-200
-        cursor-pointer
-      "
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
-  </div>
-);
-
-// ─── Main Component ───────────────────────────────────────────────────────────
+// ─── Component ────────────────────────────────────────────────────────────────
 
 /**
- * General Settings card with Localization sub-section.
- * Preferences are persisted to localStorage — no backend round-trip needed
- * since these are pure UI/display settings.
+ * General Settings card — Localization sub-section.
+ *
+ * State:  LocalizationContext (localStorage-backed)
+ * i18n:   /messages/{locale}.json loaded by LocalizationContext
+ * UI:     Radix Select for Language + Timezone; SettingToggle for formats
  */
 export default function GeneralSection() {
-  const [prefs, setPrefs] = useState<LocalizationPreferences>(defaultPrefs);
+  const { prefs, setPrefs, t, isHydrated } = useLocalization();
+  const groupedTimezones = useGroupedTimezones();
+  const { datePreview, timePreview } = useDateTimePreview();
 
-  // Hydrate from localStorage on mount (avoids SSR mismatch)
-  useEffect(() => {
-    setPrefs(loadPrefs());
-  }, []);
-
-  const update = <K extends keyof LocalizationPreferences>(
-    key: K,
-    value: LocalizationPreferences[K]
-  ) => {
-    const next = { ...prefs, [key]: value };
-    setPrefs(next);
-    savePrefs(next);
-  };
+  if (!isHydrated) {
+    return (
+      <SettingCard>
+        <div className="animate-pulse flex flex-col gap-4">
+          <div className="h-7 w-48 bg-foreground/10 rounded-md" />
+          <div className="h-4 w-full bg-foreground/5 rounded-md" />
+          <div className="h-10 w-full bg-foreground/5 rounded-md" />
+        </div>
+      </SettingCard>
+    );
+  }
 
   return (
     <SettingCard>
+      {/* Header */}
       <SettingHeader
         icon={<IoSettingsSharp />}
         className="bg-accent"
-        header="General Settings"
+        header={t("settings.generalSettings")}
       />
 
-      {/* ── Localization ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2 pb-1">
-          <MdLanguage className="text-secondary" />
+      {/* Localization label */}
+      <div className="flex flex-col gap-1 border-b border-foreground/10 pb-3">
+        <div className="flex items-center gap-2">
+          <MdLanguage className="text-secondary text-base" />
           <p className="text-primary font-semibold text-sm tracking-wide uppercase">
-            Localization
+            {t("settings.localization.title")}
           </p>
         </div>
-        <p className="text-sm text-secondary mb-2">
-          Configure language, timezone, and date/time display preferences.
-          These settings are stored locally in your browser.
+        <p className="text-sm text-secondary">
+          {t("settings.localization.description")}
         </p>
       </div>
 
@@ -148,51 +104,93 @@ export default function GeneralSection() {
         {/* Language */}
         <SettingItem>
           <SettingTitle
-            title="Language"
-            description="The display language for the interface."
+            title={t("settings.localization.language")}
+            description={t("settings.localization.languageDescription")}
           />
-          <SettingSelect
-            value={prefs.language}
-            options={LANGUAGES}
-            onChange={(v) => update("language", v)}
-          />
+          <div className="flex flex-1 items-center justify-start">
+            <Select
+              value={prefs.language}
+              onValueChange={(v) => setPrefs({ language: v as SupportedLocale })}
+            >
+              <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:border-highlight focus:ring-0 transition-colors">
+                <div className="flex items-center gap-2">
+                  <MdLanguage className="text-secondary shrink-0" />
+                  <SelectValue />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="bg-background border-foreground">
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <SelectItem
+                    key={lang.value}
+                    value={lang.value}
+                    className="text-primary hover:bg-accent focus:bg-accent cursor-pointer"
+                  >
+                    <span>{lang.nativeLabel}</span>
+                    {lang.nativeLabel !== lang.label && (
+                      <span className="ml-2 text-secondary text-xs">({lang.label})</span>
+                    )}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </SettingItem>
 
         {/* Timezone */}
         <SettingItem>
           <SettingTitle
-            title="Timezone"
-            description="Timezone used for displaying dates and times."
+            title={t("settings.localization.timezone")}
+            description={t("settings.localization.timezoneDescription")}
           />
-          <SettingSelect
-            value={prefs.timezone}
-            options={TIMEZONES}
-            onChange={(v) => update("timezone", v)}
-          />
+          <div className="flex flex-1 items-center justify-start">
+            <Select
+              value={prefs.timezone}
+              onValueChange={(v) => setPrefs({ timezone: v })}
+            >
+              <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:border-highlight focus:ring-0 transition-colors">
+                <div className="flex items-center gap-2">
+                  <MdPublic className="text-secondary shrink-0" />
+                  <SelectValue />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="bg-background border-foreground max-h-72">
+                {Object.entries(groupedTimezones).map(([region, tzList]) => (
+                  <SelectGroup key={region}>
+                    <SelectLabel className="text-secondary text-xs uppercase tracking-wider px-2 py-1">
+                      {region}
+                    </SelectLabel>
+                    {tzList.map((tz) => (
+                      <SelectItem
+                        key={tz.value}
+                        value={tz.value}
+                        className="text-primary hover:bg-accent focus:bg-accent cursor-pointer"
+                      >
+                        {tz.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </SettingItem>
 
         {/* Date Format */}
         <SettingItem>
           <SettingTitle
-            title="Date Format"
-            description="How dates are displayed throughout the application."
+            title={t("settings.localization.dateFormat")}
+            description={t("settings.localization.dateFormatDescription")}
           />
-          <div className="flex flex-col gap-1 flex-1">
+          <div className="flex flex-col gap-1.5 flex-1">
             <SettingToggle
               value={prefs.dateFormat}
               labels={DATE_FORMATS}
-              icons={[
-                <MdDateRange key="dmy" />,
-                <MdDateRange key="mdy" />,
-                <MdDateRange key="iso" />,
-              ]}
-              onChange={(v) => update("dateFormat", v)}
+              icons={DATE_FORMATS.map((f) => <MdDateRange key={f} />)}
+              onChange={(v) => setPrefs({ dateFormat: v as DateFormat })}
             />
             <p className="text-xs text-secondary pl-1">
-              Preview:{" "}
-              <span className="font-mono text-primary">
-                {formatDatePreview(prefs.dateFormat, prefs.timezone)}
-              </span>
+              {t("settings.localization.preview")}:{" "}
+              <span className="font-mono text-primary">{datePreview}</span>
             </p>
           </div>
         </SettingItem>
@@ -200,63 +198,24 @@ export default function GeneralSection() {
         {/* Time Format */}
         <SettingItem>
           <SettingTitle
-            title="Time Format"
-            description="Choose between 24-hour and 12-hour clock."
+            title={t("settings.localization.timeFormat")}
+            description={t("settings.localization.timeFormatDescription")}
           />
-          <div className="flex flex-col gap-1 flex-1">
+          <div className="flex flex-col gap-1.5 flex-1">
             <SettingToggle
               value={prefs.timeFormat}
               labels={TIME_FORMATS}
-              icons={[<MdAccessTime key="24" />, <MdAccessTime key="12" />]}
-              onChange={(v) => update("timeFormat", v)}
+              icons={TIME_FORMATS.map((f) => <MdAccessTime key={f} />)}
+              onChange={(v) => setPrefs({ timeFormat: v as TimeFormat })}
             />
             <p className="text-xs text-secondary pl-1">
-              Preview:{" "}
-              <span className="font-mono text-primary">
-                {formatTimePreview(prefs.timeFormat, prefs.timezone)}
-              </span>
+              {t("settings.localization.preview")}:{" "}
+              <span className="font-mono text-primary">{timePreview}</span>
             </p>
           </div>
         </SettingItem>
       </SettingGroup>
     </SettingCard>
   );
-}
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function formatDatePreview(format: string, timezone: string): string {
-  try {
-    const now = new Date();
-    const opts: Intl.DateTimeFormatOptions = {
-      timeZone: timezone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    };
-    const parts = new Intl.DateTimeFormat("en-GB", opts).formatToParts(now);
-    const p: Record<string, string> = {};
-    parts.forEach(({ type, value }) => { p[type] = value; });
-    if (format === "MM/DD/YYYY") return `${p.month}/${p.day}/${p.year}`;
-    if (format === "YYYY-MM-DD") return `${p.year}-${p.month}-${p.day}`;
-    return `${p.day}/${p.month}/${p.year}`; // DD/MM/YYYY default
-  } catch {
-    return "—";
-  }
-}
-
-function formatTimePreview(format: string, timezone: string): string {
-  try {
-    const now = new Date();
-    const opts: Intl.DateTimeFormatOptions = {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: format === "12h",
-    };
-    return new Intl.DateTimeFormat("en-US", opts).format(now);
-  } catch {
-    return "—";
-  }
 }
 
