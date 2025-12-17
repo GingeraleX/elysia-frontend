@@ -56,12 +56,12 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
         <div className="bg-highlight/10 border border-highlight rounded-md p-1">
           <MdDisplaySettings className="text-highlight" />
         </div>
-        <p className="font-bold">Display Mappings</p>
+        <p className="font-bold text-primary">Display Mappings</p>
       </div>
       {!editing && (
-        <Button onClick={onEdit} className="">
+        <Button variant="outline" onClick={onEdit} className="border-foreground bg-transparent hover:bg-foreground/10">
           <FaEdit className="text-secondary" />
-          <p className="text-secondary">Edit</p>
+          <p className="text-primary">Edit</p>
         </Button>
       )}
       {editing && (
@@ -151,7 +151,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                           </SelectContent>
                         </Select>
                         <FaLongArrowAltRight className="w-[24px] flex justify-center" />
-                        <p className="w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium">
+                        <p className="w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium text-primary">
                           {subkey}
                         </p>
                       </div>
@@ -186,7 +186,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                 <div className="flex flex-row gap-3 items-center justify-between">
                   <div className="flex flex-row gap-2 items-center flex-1 min-w-0">
                     {getDisplayIcon(key || "")}
-                    <p className="font-bold text-sm md:text-base truncate">
+                    <p className="font-bold text-primary text-sm md:text-base truncate">
                       {displayLabel}
                     </p>
                   </div>
@@ -214,18 +214,16 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                       className="flex flex-row gap-2 items-center"
                     >
                       <p
-                        className={`w-[120px] md:w-[150px] truncate text-sm md:text-base ${!mappings[subkey] ? "text-secondary" : ""}`}
+                        className={`w-[120px] md:w-[150px] truncate text-sm md:text-base ${!mappings[subkey] ? "text-secondary" : "text-primary"}`}
                       >
                         {mappings[subkey] || "(empty)"}
                       </p>
                       <FaLongArrowAltRight
                         className={`w-[24px] flex justify-center ${!mappings[subkey] ? "text-secondary" : "text-primary"}`}
                       />
-                      <p
-                        className={`w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium ${!mappings[subkey] ? "text-secondary" : ""}`}
-                      >
-                        {subkey}
-                      </p>
+                      <p className="w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium text-primary">
+                          {subkey}
+                        </p>
                     </div>
                   ))}
                 </div>

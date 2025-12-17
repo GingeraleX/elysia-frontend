@@ -16,6 +16,7 @@ import {
 import { FaWaveSquare } from "react-icons/fa6";
 import { TbGeometry } from "react-icons/tb";
 import { useState } from "react";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface GlobeControlsPanelProps {
   settings: GlobeSettings;
@@ -38,6 +39,8 @@ export default function GlobeControlsPanel({
   onReset,
 }: GlobeControlsPanelProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const { t } = useLocalization();
+  const c = (key: string, fb: string) => { const v = t(key); return v === key ? fb : v; };
 
   return (
     <div
@@ -45,7 +48,7 @@ export default function GlobeControlsPanel({
     >
       {/* Header with collapse button */}
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-bold">Settings</h3>
+        <h3 className="font-bold">{c("settings.theme.blobSection.ctrl.panelTitle", "Settings")}</h3>
         <Button
           variant="ghost"
           onClick={() => setCollapsed(!collapsed)}
@@ -61,20 +64,20 @@ export default function GlobeControlsPanel({
           {/* Action Buttons */}
           <div className="flex gap-2 mb-4">
             <Button onClick={onSave} className="bg-accent text-primary">
-              Save
+              {c("general.save", "Save")}
             </Button>
             <Button variant="destructive" onClick={onCancel} className="">
-              Cancel
+              {c("general.cancel", "Cancel")}
             </Button>
             <Button variant="outline" onClick={onReset} className="">
-              Reset
+              {c("general.reset", "Reset")}
             </Button>
           </div>
 
           {hasUnsavedChanges && (
             <div className=" border border-warning rounded p-2 mb-4 text-sm flex items-center gap-2">
               <IoIosWarning className="text-warning" />
-              <span>Unsaved changes</span>
+              <span>{c("settings.theme.blobSection.ctrl.unsaved", "Unsaved changes")}</span>
             </div>
           )}
 
@@ -83,11 +86,11 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <MdOutlineAvTimer className="text-primary" />
-                <p className="font-semibold"> Animation</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.animation", "Animation")}</p>
               </div>
               <div className="space-y-2">
                 <div>
-                  <Label className="text-xs">Time Frequency</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.timeFreq", "Time Frequency")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -110,11 +113,11 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <MdTornado className="text-primary" />
-                <p className="font-semibold"> Distortion</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.distortion", "Distortion")}</p>
               </div>
               <div className="space-y-2">
                 <div>
-                  <Label className="text-xs">Frequency</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.frequency", "Frequency")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -134,7 +137,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Strength</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.strength", "Strength")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -160,11 +163,11 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <TbRulerMeasure2 className="text-primary" />
-                <p className="font-semibold"> Displacement</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.displacement", "Displacement")}</p>
               </div>
               <div className="space-y-2">
                 <div>
-                  <Label className="text-xs">Frequency</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.frequency", "Frequency")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -184,7 +187,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Strength</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.strength", "Strength")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -210,11 +213,43 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <FaRegLightbulb className="text-primary" />
-                <p className="font-semibold"> Lighting</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.lighting", "Lighting")}</p>
               </div>
               <div className="space-y-2">
+                {/* Base Body Color */}
                 <div>
-                  <Label className="text-xs">Light A Color</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.bodyColor", "Blob Body Color")}</Label>
+                  <Input
+                    type="color"
+                    value={settings.baseColor ?? "#191919"}
+                    onChange={(e) => updateSetting("baseColor", e.target.value)}
+                    className="w-full h-8"
+                  />
+                </div>
+                {/* Background Color */}
+                <div>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.bgColor", "Background Color")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="color"
+                      value={settings.backgroundColor === "transparent" ? "#000000" : (settings.backgroundColor || "#000000")}
+                      onChange={(e) => updateSetting("backgroundColor", e.target.value)}
+                      disabled={settings.backgroundColor === "transparent"}
+                      className="w-full h-8"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateSetting("backgroundColor", settings.backgroundColor === "transparent" ? "#000000" : "transparent")}
+                      className={`text-xs px-2 py-1 rounded border whitespace-nowrap ${settings.backgroundColor === "transparent" ? "bg-accent/20 border-accent text-accent" : "border-foreground text-secondary hover:text-primary"}`}
+                    >
+                      {settings.backgroundColor === "transparent"
+                        ? `✓ ${c("settings.theme.blobSection.ctrl.transparent", "transparent")}`
+                        : c("settings.theme.blobSection.ctrl.transparent", "transparent")}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.lightAColor", "Light A Color")}</Label>
                   <Input
                     type="color"
                     value={settings.lightAColor}
@@ -225,7 +260,7 @@ export default function GlobeControlsPanel({
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Light A Intensity</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.lightAIntensity", "Light A Intensity")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -245,7 +280,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Light B Color</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.lightBColor", "Light B Color")}</Label>
                   <Input
                     type="color"
                     value={settings.lightBColor}
@@ -256,7 +291,7 @@ export default function GlobeControlsPanel({
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Light B Intensity</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.lightBIntensity", "Light B Intensity")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -282,11 +317,11 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <IoSparklesSharp className="text-primary" />
-                <p className="font-semibold"> Fresnel</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.fresnel", "Fresnel")}</p>
               </div>
               <div className="space-y-2">
                 <div>
-                  <Label className="text-xs">Offset</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.fresnelOffset", "Offset")}</Label>
                   <Input
                     type="range"
                     min="-1"
@@ -303,7 +338,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Multiplier</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.fresnelMultiplier", "Multiplier")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -323,7 +358,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Power</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.fresnelPower", "Power")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -346,11 +381,11 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <FaWaveSquare className="text-primary" />
-                <p className="font-semibold"> Noise</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.noise", "Noise")}</p>
               </div>
               <div className="space-y-2">
                 <div>
-                  <Label className="text-xs">Strength</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.strength", "Strength")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -367,7 +402,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Frequency</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.frequency", "Frequency")}</Label>
                   <Input
                     type="range"
                     min="0"
@@ -393,18 +428,18 @@ export default function GlobeControlsPanel({
             <div>
               <div className="flex items-center gap-2">
                 <TbGeometry className="text-primary" />
-                <p className="font-semibold"> Geometry</p>
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.geometry", "Geometry")}</p>
               </div>
 
               {/* Performance Warning */}
               <div className="border border-warning rounded p-2 my-2 text-sm flex items-center gap-2">
                 <IoIosWarning className="text-warning" />
-                <span>High subdivision values may impact performance</span>
+                <span>{c("settings.theme.blobSection.ctrl.subdivWarning", "High subdivision values may impact performance")}</span>
               </div>
 
               <div className="space-y-2">
                 <div>
-                  <Label className="text-xs">Subdivision X</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.subdivX", "Subdivision X")}</Label>
                   <Input
                     type="range"
                     min="1"
@@ -421,7 +456,7 @@ export default function GlobeControlsPanel({
                   </span>
                 </div>
                 <div>
-                  <Label className="text-xs">Subdivision Y</Label>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.subdivY", "Subdivision Y")}</Label>
                   <Input
                     type="range"
                     min="1"

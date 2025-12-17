@@ -1,16 +1,23 @@
 "use client";
 
 import React, { useContext } from "react";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/app/components/contexts/AuthContext";
 import { ToastContext } from "@/app/components/contexts/ToastContext";
-import { FEATURE_FLAGS } from "@/lib/config"; // reserved for future feature gating
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useTheme } from "@/app/components/theme/ThemeContext";
+import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
+
+const BlobPreviewCanvas = dynamic(
+  () => import("@/app/components/threejs/BlobPreviewCanvas"),
+  { ssr: false, loading: () => null }
+);
 
 /**
  * Unified Auth Modal
@@ -22,6 +29,8 @@ export function AuthModal() {
   const { login, register, continueAsGuest, isLoading } = useAuth();
   const { showErrorToast } = useContext(ToastContext);
   const { t } = useLocalization();
+  const { theme } = useTheme();
+  const { settings: blobSettings } = useGlobeSettingsBridge();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [registerData, setRegisterData] = useState({
@@ -69,9 +78,15 @@ export function AuthModal() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 fade-in text-primary">
+    <div className="relative min-h-screen bg-background flex items-center justify-center px-4 fade-in text-primary">
+      {/* Blob background — controlled by theme.components.showBlobOnLogin */}
+      {theme.components.showBlobOnLogin && (
+        <div className="absolute inset-0 z-0 opacity-25 pointer-events-none">
+          <BlobPreviewCanvas settings={blobSettings} className="w-full h-full" />
+        </div>
+      )}
       <motion.div
-        className="w-full max-w-sm md:max-w-md lg:max-w-lg"
+        className="relative z-10 w-full max-w-sm md:max-w-md lg:max-w-lg"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeInOut" }}

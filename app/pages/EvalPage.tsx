@@ -23,7 +23,7 @@ import { RouterContext } from "../components/contexts/RouterContext";
 const chartConfig = {
   count: {
     label: "Count",
-    color: "#ffffff",
+    color: "hsl(var(--primary))",
   },
 } satisfies ChartConfig;
 

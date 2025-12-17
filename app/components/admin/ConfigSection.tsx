@@ -86,24 +86,24 @@ export default function ConfigSection({
     if (!isEditing) {
       // Display mode
       return (
-        <div key={field.name} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded">
+        <div key={field.name} className="flex items-center justify-between p-3 bg-foreground/30 rounded border border-border/50">
           <div className="flex-1">
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{field.label}</p>
+            <p className="text-sm font-medium text-primary">{field.label}</p>
             {field.description && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{field.description}</p>
+              <p className="text-xs text-secondary mt-1">{field.description}</p>
             )}
           </div>
           <div className="text-right">
             {field.type === "boolean" ? (
               <div className={`px-3 py-1 rounded text-sm font-medium ${
-                value ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                value ? "bg-accent/20 text-accent" : "bg-error/20 text-error"
               }`}>
                 {value ? "Enabled" : "Disabled"}
               </div>
             ) : field.masked && value ? (
-              <code className="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded text-xs">***</code>
+              <code className="bg-foreground px-2 py-1 rounded text-xs">***</code>
             ) : (
-              <code className="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded text-xs truncate max-w-xs">
+              <code className="bg-foreground px-2 py-1 rounded text-xs truncate max-w-xs">
                 {typeof value === "object" ? JSON.stringify(value).slice(0, 50) : String(value)}
               </code>
             )}
@@ -113,6 +113,8 @@ export default function ConfigSection({
     }
 
     // Edit mode
+    const inputCls = "mt-2 w-full px-3 py-2 rounded border border-border bg-background_alt text-primary focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent/50";
+
     switch (field.type) {
       case "boolean":
         return (
@@ -124,14 +126,14 @@ export default function ConfigSection({
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.checked })
                 }
-                className="w-5 h-5 rounded"
+                className="w-5 h-5 rounded accent-accent"
               />
               <div>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <p className="text-sm font-medium text-primary">
                   {field.label}
                 </p>
                 {field.description && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-secondary">
                     {field.description}
                   </p>
                 )}
@@ -144,11 +146,11 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-sm font-medium text-primary">
                 {field.label}
               </span>
               {field.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                <p className="text-xs text-secondary mb-2">
                   {field.description}
                 </p>
               )}
@@ -157,7 +159,7 @@ export default function ConfigSection({
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
-                className="mt-2 w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               >
                 <option value="">Select an option</option>
                 {field.options?.map((opt) => (
@@ -174,11 +176,11 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-sm font-medium text-primary">
                 {field.label}
               </span>
               {field.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                <p className="text-xs text-secondary mb-2">
                   {field.description}
                 </p>
               )}
@@ -188,7 +190,7 @@ export default function ConfigSection({
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
                 placeholder={field.placeholder}
-                className="mt-2 w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none h-24"
+                className={`${inputCls} resize-none h-24`}
               />
             </label>
           </div>
@@ -198,11 +200,11 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-sm font-medium text-primary">
                 {field.label}
               </span>
               {field.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                <p className="text-xs text-secondary mb-2">
                   {field.description}
                 </p>
               )}
@@ -213,7 +215,7 @@ export default function ConfigSection({
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
                 placeholder={field.placeholder}
-                className="mt-2 w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
             </label>
           </div>
@@ -223,11 +225,11 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-sm font-medium text-primary">
                 {field.label}
               </span>
               {field.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                <p className="text-xs text-secondary mb-2">
                   {field.description}
                 </p>
               )}
@@ -238,7 +240,7 @@ export default function ConfigSection({
                   setFormData({ ...formData, [field.name]: parseInt(e.target.value) })
                 }
                 placeholder={field.placeholder}
-                className="mt-2 w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
             </label>
           </div>
@@ -249,11 +251,11 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-sm font-medium text-primary">
                 {field.label}
               </span>
               {field.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                <p className="text-xs text-secondary mb-2">
                   {field.description}
                 </p>
               )}
@@ -264,7 +266,7 @@ export default function ConfigSection({
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
                 placeholder={field.placeholder}
-                className="mt-2 w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
             </label>
           </div>
@@ -276,16 +278,16 @@ export default function ConfigSection({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+      className="w-full bg-background_alt rounded-lg border border-border overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
+      <div className="flex items-center justify-between p-6 border-b border-border bg-foreground/20">
         <div className="flex items-center gap-3">
-          {icon && <div className="w-8 h-8 text-blue-600 dark:text-blue-400">{icon}</div>}
+          {icon && <div className="w-8 h-8 text-accent">{icon}</div>}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h3>
+            <h3 className="text-lg font-semibold text-primary">{title}</h3>
             {description && (
-              <p className="text-sm text-gray-600 dark:text-gray-400">{description}</p>
+              <p className="text-sm text-secondary">{description}</p>
             )}
           </div>
         </div>
@@ -296,7 +298,7 @@ export default function ConfigSection({
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              className="text-green-600 dark:text-green-400"
+              className="text-accent"
             >
               <MdCheckCircle size={24} />
             </motion.div>
@@ -306,14 +308,14 @@ export default function ConfigSection({
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="p-2 rounded hover:bg-blue-100 dark:hover:bg-blue-800 text-blue-600 dark:text-blue-400 disabled:opacity-50"
+                className="p-2 rounded hover:bg-accent/10 text-accent border border-transparent hover:border-accent/20 disabled:opacity-50 transition-colors"
               >
                 <MdSave size={20} />
               </button>
               <button
                 onClick={handleCancel}
                 disabled={saving}
-                className="p-2 rounded hover:bg-red-100 dark:hover:bg-red-800 text-red-600 dark:text-red-400"
+                className="p-2 rounded hover:bg-error/10 text-error border border-transparent hover:border-error/20 transition-colors"
               >
                 <MdClose size={20} />
               </button>
@@ -321,7 +323,7 @@ export default function ConfigSection({
           ) : (
             <button
               onClick={() => setIsEditing(true)}
-              className="p-2 rounded hover:bg-blue-100 dark:hover:bg-blue-800 text-blue-600 dark:text-blue-400"
+              className="p-2 rounded hover:bg-accent/10 text-accent border border-transparent hover:border-accent/20 transition-colors"
             >
               <MdEdit size={20} />
             </button>
@@ -334,10 +336,10 @@ export default function ConfigSection({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="px-6 py-3 bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 flex items-start gap-3"
+          className="px-6 py-3 bg-error/10 border-b border-error/30 flex items-start gap-3"
         >
-          <MdError className="text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" size={20} />
-          <p className="text-sm text-red-800 dark:text-red-200">{localError || error}</p>
+          <MdError className="text-error mt-0.5 flex-shrink-0" size={20} />
+          <p className="text-sm text-error">{localError || error}</p>
         </motion.div>
       )}
 

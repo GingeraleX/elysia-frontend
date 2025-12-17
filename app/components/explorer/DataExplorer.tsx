@@ -27,15 +27,22 @@ import DataConfig from "./DataConfig";
 import DataMetadata from "./DataMetadata";
 import { motion } from "framer-motion";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { LuFile, LuDownload, LuTrash2 } from "react-icons/lu";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ToastContext } from "../contexts/ToastContext";
+import { downloadFileRecords } from "@/app/api/downloadFileRecords";
+import { deleteFileRecords } from "@/app/api/deleteFileRecords";
 
 const DataExplorer = () => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
   const { changePage } = useContext(RouterContext);
+  const { showErrorToast, showSuccessToast } = useContext(ToastContext);
 
   const [collection, setCollection] = useState<Collection | null>(null);
-  const { collections } = useContext(CollectionContext);
+  const { collections, fetchCollections } = useContext(CollectionContext);
   const { id } = useContext(SessionContext);
 
   const {
@@ -82,9 +89,11 @@ const DataExplorer = () => {
   }, [collection]); // only re-register when the viewed collection changes
 
   const [loadingCollection, setLoadingCollection] = useState(false);
-  const [view, setView] = useState<"table" | "metadata" | "configuration">(
+  const [view, setView] = useState<"table" | "metadata" | "configuration" | "files">(
     "table"
   );
+  const [deleteConfirm, setDeleteConfirm] = useState<{ filename: string } | null>(null);
+  const [deletingFile, setDeletingFile] = useState<string | null>(null);
   const [maxPage, setMaxPage] = useState(0);
   const [globalVectorizer, setGlobalVectorizer] = useState<{
     vectorizer: string;
@@ -240,17 +249,19 @@ const DataExplorer = () => {
 
   return (
     <div className="flex flex-col w-full gap-2 min-h-0 items-center justify-start h-full">
-      {/* Breadcrumb Title */}
-      <div className="flex mb-2 w-full justify-between">
+      {/* Breadcrumb + Tab Menu */}
+      <div className="flex flex-col sm:flex-row sm:items-start gap-2 mb-2 w-full">
         <CollectionBreadcrumb
           collectionName={collection ? collection.name : undefined}
         />
         {/* Menu */}
-        <ViewToggleMenu
-          view={view}
-          setView={setView}
-          processed={!!collection?.processed}
-        />
+        <div className="flex justify-end sm:ml-auto">
+          <ViewToggleMenu
+            view={view}
+            setView={setView}
+            processed={!!collection?.processed}
+          />
+        </div>
       </div>
 
       <div className="flex flex-col w-full gap-6 h-full">
@@ -415,6 +426,111 @@ const DataExplorer = () => {
               globalVectorizer={globalVectorizer}
             />
           )}
+          {/* Files */}
+          {view === "files" && collection && (() => {
+            let sourceFiles: string[] = [];
+            let ingestedAt: string | undefined;
+            if (collection.metadata_json) {
+              try {
+                const meta = JSON.parse(collection.metadata_json);
+                sourceFiles = (meta?.source_files as string[]) ?? [];
+                ingestedAt = meta?.ingested_at as string | undefined;
+              } catch { /* ignore */ }
+            }
+            const formatDate = (iso?: string) => {
+              if (!iso) return "—";
+              try { return new Date(iso).toLocaleDateString(); } catch { return "—"; }
+            };
+            const handleDownload = async (filename: string) => {
+              try { await downloadFileRecords(collection.name, filename); }
+              catch (err) { showErrorToast("Download failed", (err as Error).message); }
+            };
+            const handleDeleteConfirm = async (filename: string) => {
+              setDeletingFile(filename);
+              try {
+                const result = await deleteFileRecords(collection.name, filename);
+                if (result.success) {
+                  showSuccessToast(t("data.fileDeleted") || "File deleted", `${result.deleted_count} ${t("data.records")}`);
+                  // Refresh collections so source_files list and record count update.
+                  // fetchCollections updates the context; the useEffect that watches
+                  // collections + searchParams will re-sync the local collection state.
+                  fetchCollections();
+                } else {
+                  showErrorToast(t("data.deleteFailed") || "Delete failed", result.error ?? "Unknown error");
+                }
+              } catch (err) {
+                showErrorToast(t("data.deleteFailed") || "Delete failed", (err as Error).message);
+              } finally {
+                setDeletingFile(null);
+                setDeleteConfirm(null);
+              }
+            };
+            return (
+              <motion.div
+                className="flex flex-col gap-3 w-full"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                {sourceFiles.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-3 py-16 text-secondary">
+                    <LuFile size={48} className="opacity-40" />
+                    <p className="text-sm">{t("data.noFileMetadata")}</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 px-1">
+                      <Badge className="text-xs bg-accent/10 text-accent border-accent/20">
+                        {sourceFiles.length} {sourceFiles.length !== 1 ? t("data.files_count_other") : t("data.files_count_one")}
+                      </Badge>
+                      {ingestedAt && (
+                        <span className="text-xs text-secondary">{formatDate(ingestedAt)}</span>
+                      )}
+                    </div>
+                    <Separator />
+                    {sourceFiles.map((filename, idx) => {
+                      const isConfirming = deleteConfirm?.filename === filename;
+                      const isDeleting = deletingFile === filename;
+                      return (
+                        <motion.div
+                          key={idx}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.04 }}
+                          className="flex items-center justify-between gap-3 px-4 py-3 rounded-md bg-background_alt border border-foreground hover:bg-foreground/5 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <LuFile size={14} className="text-secondary shrink-0" />
+                            <p className="text-primary text-sm truncate">{filename}</p>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Button size="sm" variant="ghost" className="text-secondary hover:text-primary" onClick={() => handleDownload(filename)}>
+                              <LuDownload size={12} />
+                            </Button>
+                            {isConfirming ? (
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-destructive">{t("data.delete")}</span>
+                                <Button size="sm" variant="destructive" className="text-xs h-6 px-2" disabled={isDeleting} onClick={() => handleDeleteConfirm(filename)}>
+                                  {isDeleting ? "…" : t("general.yes")}
+                                </Button>
+                                <Button size="sm" variant="ghost" className="text-xs h-6 px-2" onClick={() => setDeleteConfirm(null)}>
+                                  {t("general.no")}
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button size="sm" variant="ghost" className="text-secondary hover:text-destructive" onClick={() => setDeleteConfirm({ filename })}>
+                                <LuTrash2 size={12} />
+                              </Button>
+                            )}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </>
+                )}
+              </motion.div>
+            );
+          })()}
         </div>
       </div>
     </div>

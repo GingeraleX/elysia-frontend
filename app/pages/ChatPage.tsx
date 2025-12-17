@@ -40,6 +40,7 @@ import { Separator } from "@/components/ui/separator";
 import { CollectionContext } from "../components/contexts/CollectionContext";
 import TreeSettingsView from "../components/configuration/TreeSettingsView";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useTheme } from "@/app/components/theme/ThemeContext";
 
 const AbstractSphereScene = dynamic(
   () => import("@/app/components/threejs/AbstractSphere"),
@@ -65,6 +66,8 @@ export default function ChatPage() {
   const { getRandomPrompts, collections } = useContext(CollectionContext);
   const { fetchDebug } = useDebug(id || "");
   const { t } = useLocalization();
+  const { theme } = useTheme();
+  const showBlobInChat = theme.components.showBlobInChat;
 
   const [currentQuery, setCurrentQuery] = useState<{
     [key: string]: Query;
@@ -360,7 +363,7 @@ export default function ChatPage() {
               selectSettings={selectSettings}
             />
           </div>
-          {Object.keys(currentQuery).length === 0 && (
+          {Object.keys(currentQuery).length === 0 && showBlobInChat && (
             <div
               className={`absolute flex pointer-events-none -z-30 items-center justify-center lg:w-fit lg:h-fit w-full h-full fade-in`}
             >
@@ -376,7 +379,7 @@ export default function ChatPage() {
             </div>
           )}
           {Object.keys(currentQuery).length === 0 && (
-            <div className="absolute flex flex-col justify-center items-center w-full h-full gap-3 fade-in">
+            <div className="absolute flex flex-col justify-center items-center w-full h-full gap-8 fade-in">
               <div className="flex items-center gap-4">
                 <p className="text-primary text-3xl font-semibold">
                    {t("chat.askElysia")}

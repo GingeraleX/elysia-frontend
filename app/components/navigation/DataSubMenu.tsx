@@ -2,7 +2,6 @@
 
 import React, { useContext } from "react";
 import { TbPackageImport } from "react-icons/tb";
-import { LuFolder } from "react-icons/lu";
 
 import {
   SidebarGroup,
@@ -10,6 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarGroupLabel,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 import { MdOutlineSpaceDashboard } from "react-icons/md";
@@ -20,18 +20,11 @@ import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 const DataSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
   const { t } = useLocalization();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
 
-  const toDashboard = () => {
-    changePage("data", {}, true);
-  };
-
-  const toImport = () => {
-    changePage("import", {}, true);
-  };
-
-  const toFiles = () => {
-    changePage("files", {}, true);
-  };
+  const toDashboard = () => { changePage("data", {}, true); closeIfMobile(); };
+  const toImport = () => { changePage("import", {}, true); closeIfMobile(); };
 
   return (
     <SidebarGroup>
@@ -53,13 +46,6 @@ const DataSubMenu: React.FC = () => {
           >
             <TbPackageImport />
             <p>{t("data.importData")}</p>
-          </SidebarMenuButton>
-          <SidebarMenuButton
-            variant={currentPage === "files" ? "active" : "default"}
-            onClick={toFiles}
-          >
-            <LuFolder />
-            <p>{t("data.files")}</p>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarGroupContent>

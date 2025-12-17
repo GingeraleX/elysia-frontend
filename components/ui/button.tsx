@@ -5,21 +5,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 active:scale-95 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 active:scale-95 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-background_alt text-secondary hover:bg-foreground hover:text-primary",
-        destructive: "bg-error/10 text-error hover:bg-error/20",
-        accept: "bg-accent/10 text-accent hover:bg-accent/20",
+          "rounded-[var(--btn-radius)] bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 hover:border-accent/40",
+        destructive: "rounded-[var(--btn-radius)] bg-error/10 text-error border border-error/20 hover:bg-error/20",
+        accept: "rounded-[var(--btn-radius)] bg-accent text-background hover:bg-accent/90",
         outline:
-          "border border-input shadow-sm hover:bg-foreground_alt hover:text-primary",
+          "rounded-[var(--btn-radius)] border border-border shadow-sm hover:bg-foreground_alt hover:text-primary hover:border-accent/30",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "rounded-[var(--btn-radius)] bg-background_alt text-secondary border border-border hover:bg-foreground hover:text-primary",
         ghost:
-          "hover:bg-foreground_alt hover:text-primary border border-transparent",
-        link: "text-primary underline-offset-4 hover:underline",
+          "rounded-[var(--btn-radius)] hover:bg-foreground_alt hover:text-primary border border-transparent hover:border-accent/20",
+        link: "text-accent underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",

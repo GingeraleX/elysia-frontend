@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Navy square background -->
+  <rect width="200" height="200" rx="20" fill="#0f172a"/>
+  <!-- Double upward chevron — signals growth/ambition -->
+  <path d="M45 155 L100 75 L155 155" stroke="#3b82f6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M65 155 L100 95 L135 155" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <!-- Baseline bar -->
+  <line x1="45" y1="163" x2="155" y2="163" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>
+</svg>

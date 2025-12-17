@@ -141,6 +141,17 @@ function getBrowserTimezone(): string {
   }
 }
 
+function getBrowserLanguage(): SupportedLocale {
+  if (typeof window === "undefined") return "en";
+  try {
+    const lang = navigator.language.split("-")[0] as SupportedLocale;
+    const supported: SupportedLocale[] = ["en", "it", "de", "fr", "es", "pt"];
+    return supported.includes(lang) ? lang : "en";
+  } catch {
+    return "en";
+  }
+}
+
 const DEFAULT_PREFS: LocalizationPreferences = {
   language:   "en",
   timezone:   "UTC", // replaced after hydration
@@ -154,7 +165,7 @@ function loadPrefs(): LocalizationPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_PREFS, timezone: getBrowserTimezone() };
+    if (!raw) return { ...DEFAULT_PREFS, timezone: getBrowserTimezone(), language: getBrowserLanguage() };
     const parsed = JSON.parse(raw) as Partial<LocalizationPreferences>;
     return {
       language:   parsed.language   ?? DEFAULT_PREFS.language,

@@ -6,7 +6,7 @@ import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import vertex from "./vertex.glsl";
 import fragment from "./fragment.glsl";
-import { useGlobeSettings } from "@/hooks/useGlobeSettings";
+import { useGlobeSettingsBridge as useGlobeSettings } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
 import { ToastContext } from "@/app/components/contexts/ToastContext";
 import { GlobeSettings, DEFAULT_GLOBE_SETTINGS } from "./globeConfig";
 import GlobeControlsPanel from "./GlobeControlsPanel";
@@ -86,6 +86,9 @@ function BasicSphere({
     uNoiseFrequency: {
       value: (settings || DEFAULT_GLOBE_SETTINGS).noiseFrequency,
     },
+    uBaseColor: {
+      value: new THREE.Color((settings || DEFAULT_GLOBE_SETTINGS).baseColor ?? "#191919"),
+    },
   });
 
   // Update uniforms when settings change - this applies to both debug and non-debug modes
@@ -136,6 +139,7 @@ function BasicSphere({
     uniformsRef.current.uFresnelPower.value = currentSettings.fresnelPower;
     uniformsRef.current.uNoiseStrength.value = currentSettings.noiseStrength;
     uniformsRef.current.uNoiseFrequency.value = currentSettings.noiseFrequency;
+    uniformsRef.current.uBaseColor.value = new THREE.Color(currentSettings.baseColor ?? "#191919");
   }, [settings, debug]);
 
   useFrame(({ clock }) => {

@@ -1,41 +1,113 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "@/app/components/contexts/AuthContext";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, FlaskConical, Sun, Moon, Monitor } from "lucide-react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useTheme } from "@/app/components/theme/ThemeContext";
+
+// ── Color mode types & helpers ────────────────────────────────────────────────
+type ColorMode = "dark" | "light" | "system";
+const COLOR_MODE_KEY = "colorMode";
+const MODE_CYCLE: ColorMode[] = ["dark", "light", "system"];
+const MODE_ICONS: Record<ColorMode, React.ReactNode> = {
+  dark:   <Moon size={15} />,
+  light:  <Sun size={15} />,
+  system: <Monitor size={15} />,
+};
+const MODE_LABELS: Record<ColorMode, string> = {
+  dark:   "Dark",
+  light:  "Light",
+  system: "System",
+};
+
+
+// ── Mock mode helpers ─────────────────────────────────────────────────────────
+const MOCK_LS_KEY = "mockMode";
+const MOCK_SESSION: Record<string, string> = {
+  auth_token:  "mock.jwt.token",
+  user_id:     "mock-user-001",
+  user_email:  "demo@example.com",
+  user_role:   "ADMIN",
+  tenant_id:   "mock-tenant-001",
+  tenant_name: "Demo Organization",
+};
+const isMockEnvEnabled = process.env.NEXT_PUBLIC_MOCK_MODE === "true";
 
 /**
- * User Profile Component - Elysia styled profile menu
- * Shows user email/avatar in top-right corner using design system colors
- * Provides logout and settings access
+ * UserProfile Component — avatar bubble + dropdown with:
+ *  • Settings link
+ *  • Color mode cycle (dark → light → system)
+ *  • Mock mode toggle (only when NEXT_PUBLIC_MOCK_MODE=true)
+ *  • Logout / exit guest mode
  */
 export function UserProfile({ inline = false }: { inline?: boolean }) {
   const { user, isGuest, logout } = useAuth();
+  const { theme, updateSection } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { t } = useLocalization();
 
-  // Close menu when clicking outside
+  // ── Color mode state ─────────────────────────────────────────────────────
+  const [colorMode, setColorMode] = useState<ColorMode>(() => {
+    // Initialise from ThemeContext (source of truth), fallback to localStorage
+    const saved = (typeof localStorage !== "undefined" && localStorage.getItem(COLOR_MODE_KEY) as ColorMode) || "dark";
+    return saved;
+  });
+
+  // Sync local state with ThemeContext on mount
+  useEffect(() => {
+    const saved = (localStorage.getItem(COLOR_MODE_KEY) as ColorMode) || "dark";
+    const mode = theme.colors.mode as ColorMode ?? saved;
+    setColorMode(mode);
+    if (!localStorage.getItem(COLOR_MODE_KEY)) {
+      localStorage.setItem(COLOR_MODE_KEY, mode);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const cycleColorMode = useCallback(() => {
+    const next = MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length];
+    setColorMode(next);
+    localStorage.setItem(COLOR_MODE_KEY, next);
+    // Update ThemeContext so writeToCssVars re-runs with the correct mode and palette
+    updateSection("colors", { ...theme.colors, mode: next });
+  }, [colorMode, theme.colors, updateSection]);
+
+  // ── Mock mode state ──────────────────────────────────────────────────────
+  const [mockActive, setMockActive] = useState(false);
+  useEffect(() => {
+    setMockActive(localStorage.getItem(MOCK_LS_KEY) === "true");
+  }, []);
+
+  const toggleMock = useCallback(() => {
+    const next = !mockActive;
+    if (next) {
+      localStorage.setItem(MOCK_LS_KEY, "true");
+      Object.entries(MOCK_SESSION).forEach(([k, v]) => localStorage.setItem(k, v));
+      localStorage.removeItem("guest_mode");
+    } else {
+      localStorage.removeItem(MOCK_LS_KEY);
+      Object.keys(MOCK_SESSION).forEach((k) => localStorage.removeItem(k));
+      localStorage.removeItem("guest_mode");
+    }
+    window.location.reload();
+  }, [mockActive]);
+
+  // ── Outside-click close ──────────────────────────────────────────────────
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (!user && !isGuest) {
-    return null;
-  }
+  if (!user && !isGuest) return null;
 
-  // Generate avatar initials
-  const initials = user
-    ? user.email.substring(0, 2).toUpperCase()
-    : "GU";
+  const initials = user ? user.email.substring(0, 2).toUpperCase() : "GU";
 
   return (
     <div className={inline ? "relative" : "fixed top-4 right-4 z-50"} ref={menuRef}>
@@ -50,8 +122,8 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-11 right-0 mt-1 w-56 bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50">
-          {/* User Info Section */}
+        <div className="absolute top-11 right-0 mt-1 w-60 bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50">
+          {/* User Info */}
           <div className="p-4 border-b border-border">
             <p className="text-xs text-secondary">
               {isGuest ? t("auth.guestMode") : t("auth.loggedIn")}
@@ -68,29 +140,63 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
 
           {/* Menu Items */}
           <div className="p-2 space-y-1">
+            {/* Settings */}
             {user && (
-              <>
-                <button
-                  onClick={() => {
-                    // TODO: Navigate to settings
-                    setIsOpen(false);
-                  }}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
-                >
-                  <Settings size={16} />
-                  {t("nav.settings")}
-                </button>
-              </>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
+              >
+                <Settings size={15} />
+                {t("nav.settings")}
+              </button>
             )}
 
+            {/* Color mode cycle */}
             <button
-              onClick={() => {
-                logout();
-                setIsOpen(false);
-              }}
+              onClick={cycleColorMode}
+              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
+              title={`Switch to ${MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length]} mode`}
+            >
+              <span className="flex items-center gap-3">
+                {MODE_ICONS[colorMode]}
+                <span>{MODE_LABELS[colorMode]} mode</span>
+              </span>
+              <span className="text-xs text-secondary/60">
+                → {MODE_LABELS[MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length]]}
+              </span>
+            </button>
+
+            {/* Mock mode toggle — only visible when env flag is set */}
+            {isMockEnvEnabled && (
+              <button
+                onClick={toggleMock}
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm transition-colors duration-200 ${
+                  mockActive
+                    ? "bg-accent/15 text-accent hover:bg-accent/25"
+                    : "text-secondary hover:bg-background_alt hover:text-primary"
+                }`}
+                title={mockActive ? "Disable mock mode (reloads page)" : "Enable mock mode (reloads page)"}
+              >
+                <span className="flex items-center gap-3">
+                  <FlaskConical size={15} />
+                  <span>Mock mode</span>
+                </span>
+                <span
+                  className={`text-xs font-medium px-1.5 py-0.5 rounded ${
+                    mockActive ? "bg-accent/20 text-accent" : "bg-secondary/20 text-secondary"
+                  }`}
+                >
+                  {mockActive ? "ON" : "OFF"}
+                </span>
+              </button>
+            )}
+
+            {/* Logout */}
+            <button
+              onClick={() => { logout(); setIsOpen(false); }}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_error/20 text-sm text-error hover:text-error transition-colors duration-200"
             >
-              <LogOut size={16} />
+              <LogOut size={15} />
               {isGuest ? t("auth.exitGuestMode") : t("auth.logout")}
             </button>
           </div>

@@ -22,6 +22,7 @@ uniform float uLightBIntensity;
 uniform float uNoiseStrength;
 uniform float uNoiseFrequency;
 uniform vec2 uSubdivision;
+uniform vec3 uBaseColor;
 
 #pragma glslify: perlin4d = require('./partials/perlin4d.glsl')
 #pragma glslify: perlin3d = require('./partials/perlin3d.glsl')
@@ -72,7 +73,7 @@ void main() {
   float lightBIntensityValue = max(0.0, -dot(computedNormal.xyz, normalize(- uLightBPosition))) * uLightBIntensity;
 
 
-  vec3 color = vec3(0.098);
+  vec3 color = uBaseColor;
   color = mix(color,uLightAColor,lightAIntensityValue*fresnel);
   color = mix(color,uLightBColor,lightBIntensityValue*fresnel);
   color = mix(color, vec3(1.0), clamp(pow(max(0.0, fresnel - 0.4), 3.0), 0.0, 1.0));

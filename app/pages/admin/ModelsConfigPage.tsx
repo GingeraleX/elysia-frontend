@@ -78,15 +78,15 @@ export default function ModelsConfigPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-6"
+      className="min-h-screen bg-background p-6"
     >
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <TbManualGearboxFilled className="text-purple-600" />
+          <h1 className="text-3xl font-bold text-primary flex items-center gap-3">
+            <TbManualGearboxFilled className="text-alt_color_a" />
             Model Configuration
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
+          <p className="text-secondary mt-2">
             Select AI models for different types of tasks
           </p>
         </div>
@@ -106,13 +106,13 @@ export default function ModelsConfigPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <motion.div
             whileHover={{ y: -4 }}
-            className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800"
+            className="p-4 bg-accent/10 rounded-lg border border-accent/30"
           >
-            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">⚡ Base Model</h4>
-            <p className="text-sm text-green-800 dark:text-green-300 mb-2">
+            <h4 className="font-semibold text-accent mb-2">⚡ Base Model</h4>
+            <p className="text-sm text-secondary mb-2">
               Used for faster, simpler tasks that don't require high accuracy
             </p>
-            <div className="text-xs font-mono text-green-700 dark:text-green-400 space-y-1">
+            <div className="text-xs font-mono text-secondary space-y-1">
               <p>Provider: {modelsConfig.baseProvider}</p>
               <p>Model: {modelsConfig.baseModel}</p>
             </div>
@@ -120,13 +120,13 @@ export default function ModelsConfigPage() {
 
           <motion.div
             whileHover={{ y: -4 }}
-            className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800"
+            className="p-4 bg-warning/10 rounded-lg border border-warning/30"
           >
-            <h4 className="font-semibold text-amber-900 dark:text-amber-200 mb-2">🚀 Complex Model</h4>
-            <p className="text-sm text-amber-800 dark:text-amber-300 mb-2">
+            <h4 className="font-semibold text-warning mb-2">🚀 Complex Model</h4>
+            <p className="text-sm text-secondary mb-2">
               Used for complex tasks requiring high accuracy and reasoning
             </p>
-            <div className="text-xs font-mono text-amber-700 dark:text-amber-400 space-y-1">
+            <div className="text-xs font-mono text-secondary space-y-1">
               <p>Provider: {modelsConfig.complexProvider}</p>
               <p>Model: {modelsConfig.complexModel}</p>
             </div>
@@ -136,10 +136,10 @@ export default function ModelsConfigPage() {
         {/* Provider Guide */}
         <motion.div
           whileHover={{ y: -2 }}
-          className="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800"
+          className="p-4 bg-highlight/10 rounded-lg border border-highlight/30"
         >
-          <h4 className="font-semibold text-indigo-900 dark:text-indigo-200 mb-3">📚 Supported Providers</h4>
-          <div className="grid grid-cols-2 gap-3 text-sm text-indigo-800 dark:text-indigo-300">
+          <h4 className="font-semibold text-highlight mb-3">📚 Supported Providers</h4>
+          <div className="grid grid-cols-2 gap-3 text-sm text-secondary">
             <div>
               <p className="font-medium">OpenAI</p>
               <p className="text-xs">gpt-4, gpt-3.5-turbo</p>

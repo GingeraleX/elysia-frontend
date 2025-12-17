@@ -68,15 +68,15 @@ const FieldDisplayTypesEditor: React.FC<FieldDisplayTypesEditorProps> = ({
           <div className="bg-accent/10 border border-accent rounded-md p-1">
             <MdOutlineSchema className="text-accent" />
           </div>
-          <p className="font-bold">Field Display Types</p>
-          <span className="text-xs text-secondary bg-foreground border border-border rounded-full px-2 py-0.5">
+          <p className="font-bold text-primary">Field Display Types</p>
+          <span className="text-xs text-secondary bg-background_alt border border-border rounded-full px-2 py-0.5">
             auto-detected · editable
           </span>
         </div>
         {!editing && (
-          <Button onClick={onEdit}>
+          <Button variant="outline" onClick={onEdit} className="border-foreground bg-transparent hover:bg-foreground/10">
             <FaEdit className="text-secondary" />
-            <p className="text-secondary">Edit</p>
+            <p className="text-primary">Edit</p>
           </Button>
         )}
         {editing && (
@@ -131,7 +131,7 @@ const FieldDisplayTypesEditor: React.FC<FieldDisplayTypesEditorProps> = ({
                   </SelectContent>
                 </Select>
               ) : (
-                <span className="text-xs text-secondary bg-foreground border border-border rounded-full px-2 py-0.5 whitespace-nowrap">
+                <span className="text-xs text-primary bg-background_alt border border-border rounded-full px-2 py-0.5 whitespace-nowrap">
                   {currentType.replace(/_/g, " ")}
                 </span>
               )}

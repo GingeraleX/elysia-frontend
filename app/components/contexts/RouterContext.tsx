@@ -98,6 +98,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
       "eval",
       "feedback",
       "elysia",
+      "theme",
       "display",
       "login",
       "landing",

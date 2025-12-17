@@ -76,7 +76,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
           <div className="bg-highlight/10 border border-highlight rounded-md p-1">
             <BsDatabase className="text-highlight" />
           </div>
-          <p className="font-bold text-sm sm:text-base">Field Metadata</p>
+          <p className="font-bold text-primary text-sm sm:text-base">Field Metadata</p>
           <div className="bg-secondary/10 border border-secondary/20 rounded-full px-2 py-1">
             <p className="text-xs text-secondary font-medium">
               {Object.keys(fields).length} fields
@@ -145,7 +145,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                       <span className="text-secondary text-xs sm:text-sm">
                         Range:
                       </span>
-                      <span className="font-medium text-sm">
+                      <span className="font-medium text-sm text-primary">
                         {formatNumber(field.range[0])} -{" "}
                         {formatNumber(field.range[1])}
                       </span>
@@ -154,7 +154,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                       <span className="text-secondary text-xs sm:text-sm">
                         Mean:
                       </span>
-                      <span className="font-medium text-sm">
+                      <span className="font-medium text-sm text-primary">
                         {formatNumber(field.mean)}
                       </span>
                     </div>
@@ -169,7 +169,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                           Date Range:
                         </span>
                       </div>
-                      <div className="text-xs bg-background rounded p-2">
+                      <div className="text-xs bg-background text-primary rounded p-2">
                         <div>From: {field.date_range[0] || "N/A"}</div>
                         <div>To: {field.date_range[1] || "N/A"}</div>
                       </div>
@@ -178,7 +178,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                           <span className="text-secondary text-xs sm:text-sm">
                             Mean Date:
                           </span>
-                          <span className="font-medium text-xs">
+                          <span className="font-medium text-xs text-primary">
                             {field.date_mean}
                           </span>
                         </div>
@@ -192,7 +192,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                       <span className="text-secondary text-xs sm:text-sm">
                         Unique Values:
                       </span>
-                      <span className="font-medium text-sm">
+                      <span className="font-medium text-sm text-primary">
                         {field.unique_count ?? groupEntries.length}
                       </span>
                     </div>
@@ -201,7 +201,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                         {groupEntries.slice(0, 8).map(([groupKey, group]) => (
                           <span
                             key={groupKey}
-                            className="inline-flex px-2 py-1 bg-background rounded text-xs border border-border"
+                            className="inline-flex px-2 py-1 bg-background_alt text-primary rounded text-xs border border-border font-medium"
                             title={`${group.value} (${group.count})`}
                           >
                             {group.value.length > 10

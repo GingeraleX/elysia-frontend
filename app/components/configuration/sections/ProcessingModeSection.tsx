@@ -91,15 +91,15 @@ export default function ProcessingModeSection({
   const baseModels = modelsData && baseProvider ? Object.keys(modelsData[baseProvider] || {}) : [];
   const complexModels = modelsData && complexProvider ? Object.keys(modelsData[complexProvider] || {}) : [];
 
-  const borderCls = isCloud ? "border-blue-400/60" : "border-green-400/60";
-  const accentText = isCloud ? "text-blue-400" : "text-green-400";
-  const accentBg = isCloud ? "bg-blue-400/10" : "bg-green-400/10";
+  const borderCls = isCloud ? "border-highlight/60" : "border-accent/60";
+  const accentText = isCloud ? "text-highlight" : "text-accent";
+  const accentBg = isCloud ? "bg-highlight/10" : "bg-accent/10";
 
   return (
     <SettingCard>
       <SettingHeader
         icon={activeMode === "cloud" ? <MdCloudQueue /> : <FaServer />}
-        className={activeMode === "cloud" ? "bg-blue-500/20" : "bg-green-500/20"}
+        className={activeMode === "cloud" ? "bg-highlight/20" : "bg-accent/20"}
         header="Processing Mode"
       />
 
@@ -117,8 +117,8 @@ export default function ProcessingModeSection({
                   flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
                   ${isSelected
                     ? tab === "cloud"
-                      ? "bg-blue-400/15 text-blue-400 border border-blue-400/40"
-                      : "bg-green-400/15 text-green-400 border border-green-400/40"
+                      ? "bg-highlight/15 text-highlight border border-highlight/40"
+                      : "bg-accent/15 text-accent border border-accent/40"
                     : "text-secondary hover:text-primary hover:bg-foreground/10"
                   }
                 `}
@@ -127,7 +127,7 @@ export default function ProcessingModeSection({
                 {tab === "cloud" ? "Online (Cloud)" : "Offline (Local)"}
                 {isActive && (
                   <span className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
-                    ${tab === "cloud" ? "bg-blue-400/20 text-blue-400" : "bg-green-400/20 text-green-400"}`}>
+                    ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}>
                     ACTIVE
                   </span>
                 )}
@@ -151,8 +151,8 @@ export default function ProcessingModeSection({
                   onClick={() => handleSwitch(viewTab)}
                   className={`text-xs flex items-center gap-1.5 h-7 px-3
                     ${isCloud
-                      ? "bg-blue-400/10 text-blue-400 hover:bg-blue-400/20 border border-blue-400/40"
-                      : "bg-green-400/10 text-green-400 hover:bg-green-400/20 border border-green-400/40"
+                      ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
+                      : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
                     }`}
                 >
                   {switching ? <FaSpinner className="animate-spin" size={11} /> : isCloud ? <MdCloudQueue size={12} /> : <FaServer size={11} />}
@@ -299,7 +299,7 @@ export default function ProcessingModeSection({
             </div>
           </div>
 
-        {error && <p className="text-red-400 text-sm">⚠️ {error}</p>}
+        {error && <p className="text-error text-sm">⚠️ {error}</p>}
       </SettingGroup>
     </SettingCard>
   );

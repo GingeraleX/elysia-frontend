@@ -18,6 +18,8 @@ import { ConversationProvider } from "./components/contexts/ConversationContext"
 import { SocketProvider } from "./components/contexts/SocketContext";
 import { EvaluationProvider } from "./components/contexts/EvaluationContext";
 import { ProcessingProvider } from "./components/contexts/ProcessingContext";
+import { ThemeProvider } from "./components/theme/ThemeProvider";
+import { useTheme } from "./components/theme/ThemeContext";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { RouterProvider } from "./components/contexts/RouterContext";
 import SidebarComponent from "./components/navigation/SidebarComponent";
@@ -51,6 +53,9 @@ const FeedbackPage = nextDynamic(() => import("./pages/FeedbackPage"), {
   loading: () => <PageLoader /> 
 });
 const ElysiaPage = nextDynamic(() => import("./pages/ElysiaPage"), { 
+  loading: () => <PageLoader /> 
+});
+const ThemePage = nextDynamic(() => import("./pages/ThemePage"), { 
   loading: () => <PageLoader /> 
 });
 const DisplayPage = nextDynamic(() => import("./pages/DisplayPage"), { 
@@ -155,7 +160,9 @@ function HomeContent() {
     return (
       <div className="w-full h-screen overflow-y-auto">
         <RouterProvider>
-          <LoginPage />
+          <ThemeProvider>
+            <LoginPage />
+          </ThemeProvider>
         </RouterProvider>
       </div>
     );
@@ -177,22 +184,35 @@ function HomeContent() {
  * Reduces initial auth page load from 135MB to ~20MB
  */
 function AppProviders({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   return (
     <CollectionProvider>
       <ConversationProvider>
         <SocketProvider>
           <EvaluationProvider>
             <ProcessingProvider>
-              <SidebarProvider>
-                <RouterProvider>
-                  {children}
-                </RouterProvider>
-              </SidebarProvider>
+              <ThemeProvider userId={user?.id}>
+                <ThemedSidebarProvider>
+                  <RouterProvider>
+                    {children}
+                  </RouterProvider>
+                </ThemedSidebarProvider>
+              </ThemeProvider>
             </ProcessingProvider>
           </EvaluationProvider>
         </SocketProvider>
       </ConversationProvider>
     </CollectionProvider>
+  );
+}
+
+/** Reads sidebar collapsed default from active theme before mounting SidebarProvider */
+function ThemedSidebarProvider({ children }: { children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <SidebarProvider defaultOpen={!theme.layout.sidebarCollapsedByDefault}>
+      {children}
+    </SidebarProvider>
   );
 }
 
@@ -202,6 +222,8 @@ function AppProviders({ children }: { children: React.ReactNode }) {
  * h-14 = 56px — exactly fits the avatar button (top-0 + h-9 = 36px centred in 56px).
  */
 function MobileHeader() {
+  const { theme } = useTheme();
+  const wl = theme.whiteLabel;
   return (
     <header className="lg:hidden flex items-center justify-between px-3 h-14 shrink-0 border-b border-border bg-background/90 backdrop-blur-sm z-30 relative">
       {/* Left: hamburger */}
@@ -209,8 +231,12 @@ function MobileHeader() {
 
       {/* Centre: logo + name */}
       <div className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
-        <img src={`${public_path}logo.svg`} alt="Elysia" className="w-5 h-5" />
-        <span className="text-sm font-bold text-primary">Elysia</span>
+        <img
+          src={wl.logoUrl || `${public_path}logo.svg`}
+          alt={wl.brandName || "Elysia"}
+          className="w-5 h-5"
+        />
+        <span className="text-sm font-bold text-primary">{wl.brandName || "Elysia"}</span>
       </div>
 
       {/* Right: profile avatar — inline (not fixed) so it sits inside this bar */}
@@ -232,12 +258,15 @@ function AuthenticatedApp() {
         {/* Sidebar Navigation — Sheet/drawer on mobile, permanent on desktop */}
         <SidebarComponent />
 
+        {/* Desktop: floating re-open button — only visible when sidebar is fully collapsed (offcanvas) */}
+        <SidebarTrigger className="hidden peer-data-[state=collapsed]:flex fixed top-3 left-3 z-50 h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground shadow-md hover:bg-accent hover:text-black transition-colors" />
+
         {/* Content column — mobile header + scrollable page area */}
         <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
           <MobileHeader />
 
           {/* Main Content Area */}
-          <main className="flex-1 overflow-hidden p-2 md:p-4 lg:p-6">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden p-2 md:p-4 lg:p-6">
             {isConfirmModalOpen && <ConfirmationModal />}
             {currentPage === "chat" && <ChatPage />}
             {currentPage === "data" && <DataPage />}
@@ -247,6 +276,7 @@ function AuthenticatedApp() {
             {currentPage === "eval" && <EvalPage />}
             {currentPage === "feedback" && <FeedbackPage />}
             {currentPage === "elysia" && <ElysiaPage />}
+            {currentPage === "theme" && <ThemePage />}
             {currentPage === "display" && <DisplayPage />}
             {currentPage === "login" && <LoginPage />}
             {currentPage === "landing" && <LandingPage />}

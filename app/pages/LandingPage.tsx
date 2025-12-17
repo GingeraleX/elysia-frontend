@@ -4,8 +4,14 @@ import React, { useContext } from "react";
 import { RouterContext } from "@/app/components/contexts/RouterContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Zap, Brain, Lock } from "lucide-react";
-import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { ArrowRight, Zap, Brain, Lock, Globe } from "lucide-react";
+import { useLocalization, SUPPORTED_LANGUAGES } from "@/app/components/contexts/LocalizationContext";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 /**
  * LandingPage - Uses Elysia's CSS variable system
@@ -13,7 +19,8 @@ import { useLocalization } from "@/app/components/contexts/LocalizationContext";
  */
 export default function LandingPage() {
   const { changePage } = useContext(RouterContext);
-  const { t } = useLocalization();
+  const { t, prefs, setPrefs } = useLocalization();
+
 
   return (
     <div className="min-h-screen bg-background text-primary fade-in flex flex-col">
@@ -25,7 +32,37 @@ export default function LandingPage() {
           </div>
           <span className="text-xl font-bold text-primary">Elysia</span>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-2">
+          {/* Language switcher */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-secondary hover:text-primary hover:bg-foreground_alt gap-1.5"
+              >
+                <Globe className="h-4 w-4" />
+                <span className="text-xs font-medium uppercase">{prefs.language}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="bg-background border-border min-w-[140px]">
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <DropdownMenuItem
+                  key={lang.value}
+                  onClick={() => setPrefs({ language: lang.value })}
+                  className={`text-sm cursor-pointer ${
+                    lang.value === prefs.language
+                      ? "text-accent font-medium"
+                      : "text-primary"
+                  }`}
+                >
+                  <span className="mr-2 text-secondary text-xs uppercase">{lang.value}</span>
+                  {lang.nativeLabel}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Button
             variant="outline"
             onClick={() => changePage("login")}

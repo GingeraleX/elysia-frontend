@@ -8,11 +8,10 @@ import {
   SidebarGroupLabel,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
-import { GiAbstract053 } from "react-icons/gi";
-
-import { IoSettingsOutline } from "react-icons/io5";
+import { IoSettingsOutline, IoColorPaletteOutline } from "react-icons/io5";
 
 import { RouterContext } from "../contexts/RouterContext";
 import { SessionContext } from "../contexts/SessionContext";
@@ -22,6 +21,8 @@ const SettingsSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
   const { unsavedChanges, updateUnsavedChanges } = useContext(SessionContext);
   const { t } = useLocalization();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
 
   return (
     <SidebarGroup>
@@ -32,20 +33,16 @@ const SettingsSubMenu: React.FC = () => {
         <SidebarMenuItem className="list-none" key={"settings"}>
           <SidebarMenuButton
             variant={currentPage === "settings" ? "active" : "default"}
-            onClick={() => changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false))}
+            onClick={() => { changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); closeIfMobile(); }}
           >
             <IoSettingsOutline />
             <p>{t("settings.configuration")}</p>
           </SidebarMenuButton>
           <SidebarMenuButton
-            variant={currentPage === "elysia" ? "active" : "default"}
-            onClick={() => changePage("elysia", {}, true, unsavedChanges, () => updateUnsavedChanges(false))}
+            variant={currentPage === "theme" ? "active" : "default"}
+            onClick={() => { changePage("theme", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); closeIfMobile(); }}
           >
-            <GiAbstract053 />
-            <p>{t("settings.blob")}</p>
-          </SidebarMenuButton>
-          <SidebarMenuButton>
-            <IoSettingsOutline />
+            <IoColorPaletteOutline />
             <p>{t("settings.themeSoon")}</p>
           </SidebarMenuButton>
         </SidebarMenuItem>

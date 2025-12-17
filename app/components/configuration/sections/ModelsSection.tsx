@@ -540,9 +540,9 @@ export default function ModelsSection({
   const tabComplexProviderValid = isViewingActive ? complexProviderValid : true;
   const tabComplexModelValid    = isViewingActive ? complexModelValid    : true;
 
-  const borderCls  = isCloud ? "border-blue-400/40"  : "border-green-400/40";
-  const accentText = isCloud ? "text-blue-400"        : "text-green-400";
-  const accentBg   = isCloud ? "bg-blue-400/10"       : "bg-green-400/10";
+  const borderCls  = isCloud ? "border-highlight/40"  : "border-accent/40";
+  const accentText = isCloud ? "text-highlight"        : "text-accent";
+  const accentBg   = isCloud ? "bg-highlight/10"       : "bg-accent/10";
 
   return (
     <SettingCard>
@@ -583,8 +583,8 @@ export default function ModelsSection({
                       flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
                       ${isSelected
                         ? tab === "cloud"
-                          ? "bg-blue-400/15 text-blue-400 border border-blue-400/40"
-                          : "bg-green-400/15 text-green-400 border border-green-400/40"
+                          ? "bg-highlight/15 text-highlight border border-highlight/40"
+                          : "bg-accent/15 text-accent border border-accent/40"
                         : "text-secondary hover:text-primary hover:bg-foreground/10"
                       }
                     `}
@@ -593,7 +593,7 @@ export default function ModelsSection({
                     {tab === "cloud" ? t("settings.models.online") : t("settings.models.offline")}
                     {isActive && (
                       <span className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
-                        ${tab === "cloud" ? "bg-blue-400/20 text-blue-400" : "bg-green-400/20 text-green-400"}`}>
+                        ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}>
                         ACTIVE
                       </span>
                     )}
@@ -613,8 +613,8 @@ export default function ModelsSection({
                   onClick={() => handleSwitch(viewTab)}
                   className={`text-xs flex items-center gap-1.5 h-7 px-3
                     ${isCloud
-                      ? "bg-blue-400/10 text-blue-400 hover:bg-blue-400/20 border border-blue-400/40"
-                      : "bg-green-400/10 text-green-400 hover:bg-green-400/20 border border-green-400/40"
+                      ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
+                      : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
                     }`}
                 >
                   {switching
@@ -626,12 +626,12 @@ export default function ModelsSection({
             }
           </div>
 
-          {modeError && <p className="text-red-400 text-xs">⚠️ {modeError}</p>}
+          {modeError && <p className="text-error text-xs">⚠️ {modeError}</p>}
         </div>
 
         {/* ── Cloud API key warning ── */}
         {isCloud && missingApiKeys.length > 0 && (
-          <div className="flex items-start gap-2 text-xs text-yellow-400 rounded-md border border-yellow-400/40 bg-yellow-400/10 px-3 py-2">
+          <div className="flex items-start gap-2 text-xs text-warning rounded-md border border-warning/40 bg-warning/10 px-3 py-2">
             <IoWarningOutline className="mt-0.5 flex-shrink-0" size={14} />
             <span>
               {missingApiKeys.length === 1 ? t("settings.models.missingApiKey") : t("settings.models.missingApiKeys")}:{" "}
@@ -648,10 +648,10 @@ export default function ModelsSection({
             <StackModeSlider overrides={stackOverrides} />
             {/* Model file warnings from the last stack switch (e.g. OCR model not downloaded) */}
             {modelWarnings.length > 0 && (
-              <div className="flex flex-col gap-1 mt-1 rounded-md border border-yellow-500/40 bg-yellow-500/10 px-3 py-2">
-                <p className="text-xs font-semibold text-yellow-400">{t("settings.models.modelFileWarnings")}</p>
+              <div className="flex flex-col gap-1 mt-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2">
+                <p className="text-xs font-semibold text-warning">{t("settings.models.modelFileWarnings")}</p>
                 {modelWarnings.map((w, i) => (
-                  <p key={i} className="text-xs text-yellow-300/80 font-mono break-all">{w}</p>
+                  <p key={i} className="text-xs text-warning/80 font-mono break-all">{w}</p>
                 ))}
               </div>
             )}
@@ -709,11 +709,11 @@ export default function ModelsSection({
             className={[
               "w-full py-2 text-sm font-semibold rounded-md border transition-all flex items-center justify-center gap-2",
               planResult !== null && !planResult.fits
-                ? "border-red-400/50 text-red-400/80 bg-red-400/5 cursor-not-allowed"
+                ? "border-error/50 text-error/80 bg-error/5 cursor-not-allowed"
                 : pendingChanges && !stackBooting && !stackSwitching && !slotApplying
                 ? scriptsConfigured
-                  ? "border-green-400/60 text-green-400 bg-green-400/8 hover:bg-green-400/12"
-                  : "border-amber-400/50 text-amber-400/80 bg-amber-400/5 hover:bg-amber-400/10"
+                  ? "border-accent/60 text-accent bg-accent/8 hover:bg-accent/12"
+                  : "border-warning/50 text-warning/80 bg-warning/5 hover:bg-warning/10"
                 : "border-foreground/30 text-secondary hover:text-primary hover:border-foreground/50",
               (stackBooting || stackSwitching || slotApplying) ? "opacity-50 cursor-not-allowed" : "",
             ].join(" ")}
@@ -742,7 +742,7 @@ export default function ModelsSection({
 
             {/* Not configured warning */}
             {!scriptsConfigured && (
-              <p className="text-xs text-amber-500/70 leading-relaxed">
+              <p className="text-xs text-warning/70 leading-relaxed">
                 {t("settings.models.gpuNotConfigured")}
               </p>
             )}
@@ -750,10 +750,10 @@ export default function ModelsSection({
             {/* Router unreachable hint (only in local mode when router probe failed) */}
             {modelStatus?.mode === "local" && modelStatus.router_reachable === false && scriptsConfigured && (
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-xs text-amber-500/60 leading-relaxed">
+                <p className="text-xs text-warning/70 leading-relaxed">
                   {sshMode
-                    ? <>{t("settings.models.stackNotRunningSsh")} <code className="font-mono text-amber-400/70">ssh -N -L 8090:localhost:8090 c01-ts</code></>
-                    : <>{t("settings.models.stackNotRunningDocker")}</>
+                    ? <>{t("settings.models.stackNotRunningSsh")} <code className="font-mono text-warning/70">ssh -N -L 8090:localhost:8090 c01-ts</code></>
+                    : <>{t("settings.models.stackNotRunningLocal")}</>
                   }
                 </p>
                 <button
@@ -774,8 +774,8 @@ export default function ModelsSection({
                       ocr_ctx:           ocrCtx,
                     });
                   }}
-                  className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border border-green-400/50
-                    text-green-400 bg-green-400/8 hover:bg-green-400/15 transition-all
+                  className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border border-accent/50
+                    text-accent bg-accent/8 hover:bg-accent/15 transition-all
                     disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                 >
                   {(stackBooting || stackSwitching)
@@ -788,7 +788,7 @@ export default function ModelsSection({
 
             {/* Router unreachable — no control mechanism configured at all */}
             {modelStatus?.mode === "local" && modelStatus.router_reachable === false && !scriptsConfigured && (
-              <p className="text-xs text-amber-500/60 leading-relaxed">
+              <p className="text-xs text-warning/60 leading-relaxed">
                 {t("settings.models.routerUnreachableNoControl")}
               </p>
             )}
@@ -920,7 +920,7 @@ export default function ModelsSection({
         {/* ── Complex Model ── */}
         <div className="flex flex-col gap-3">
           {isBigBrain && (
-            <div className="flex items-start gap-2 text-xs text-purple-400 rounded-md border border-purple-400/40 bg-purple-400/10 px-3 py-2">
+            <div className="flex items-start gap-2 text-xs text-alt_color_a rounded-md border border-alt_color_a/40 bg-alt_color_a/10 px-3 py-2">
               <span className="mt-0.5 shrink-0">🧠</span>
               <span>
                 <strong>{t("settings.models.brainModeActive")}</strong> — {t("settings.models.brainModeDescription")}
