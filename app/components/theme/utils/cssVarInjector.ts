@@ -1,4 +1,4 @@
-﻿import type { TenantTheme, TypographyConfig, LayoutConfig, ComponentsConfig } from "@/app/types/theme";
+import type { TenantTheme, TypographyConfig, LayoutConfig, ComponentsConfig } from "@/app/types/theme";
 
 // ── Hex → HSL ─────────────────────────────────────────────────────────────────
 
@@ -84,52 +84,71 @@ function removeFontLink(id: string): void {
 
 // ── Typography ─────────────────────────────────────────────────────────────────
 
-function applyTypography(typo: TypographyConfig): void {
+function applyTypography(typo: TypographyConfig, layoutPreset: string): void {
   const body = document.body;
   const root = document.documentElement;
 
-  // ─ Text font
-  if (typo.fontFamily === "custom" && typo.customFontUrl) {
-    ensureFontLink("theme-font-text-custom", typo.customFontUrl);
-    removeFontLink("theme-font-text-google");
-    const family = typo.customFontFamily?.trim();
-    body.style.setProperty("--font-text", family ? `'${family}', sans-serif` : "sans-serif");
-  } else {
-    removeFontLink("theme-font-text-custom");
-    const googleUrl = FONT_GOOGLE_URLS[typo.fontFamily];
-    if (googleUrl) {
-      ensureFontLink("theme-font-text-google", googleUrl);
-    } else {
+  // Enviria preset loads Instrument Serif (--font-display) and JetBrains Mono
+  // (--font-mono) via next/font in layout.tsx.  Skip inline-style overrides so
+  // those variables cascade from <html> to all descendants.
+  const isEnviria = layoutPreset === "enviria";
+
+  // ─ Text font (skip for Enviria — uses next/font --font-display + --font-text)
+  if (!isEnviria) {
+    if (typo.fontFamily === "custom" && typo.customFontUrl) {
+      ensureFontLink("theme-font-text-custom", typo.customFontUrl);
       removeFontLink("theme-font-text-google");
-    }
-    const stack = FONT_STACKS[typo.fontFamily];
-    if (stack !== null) {
-      body.style.setProperty("--font-text", stack);
+      const family = typo.customFontFamily?.trim();
+      body.style.setProperty("--font-text", family ? `'${family}', sans-serif` : "sans-serif");
     } else {
-      body.style.removeProperty("--font-text"); // revert to Next.js default
+      removeFontLink("theme-font-text-custom");
+      const googleUrl = FONT_GOOGLE_URLS[typo.fontFamily];
+      if (googleUrl) {
+        ensureFontLink("theme-font-text-google", googleUrl);
+      } else {
+        removeFontLink("theme-font-text-google");
+      }
+      const stack = FONT_STACKS[typo.fontFamily];
+      if (stack !== null) {
+        body.style.setProperty("--font-text", stack);
+      } else {
+        body.style.removeProperty("--font-text"); // revert to Next.js default
+      }
     }
+  } else {
+    // Enviria — clean up any previously-set overrides
+    removeFontLink("theme-font-text-custom");
+    removeFontLink("theme-font-text-google");
+    body.style.removeProperty("--font-text");
   }
 
-  // ─ Mono font
-  if (typo.monoFontFamily === "custom" && typo.customMonoFontUrl) {
-    ensureFontLink("theme-font-mono-custom", typo.customMonoFontUrl);
-    removeFontLink("theme-font-mono-google");
-    const family = typo.customMonoFontFamily?.trim();
-    body.style.setProperty("--font-mono", family ? `'${family}', monospace` : "monospace");
-  } else {
-    removeFontLink("theme-font-mono-custom");
-    const googleUrl = MONO_GOOGLE_URLS[typo.monoFontFamily];
-    if (googleUrl) {
-      ensureFontLink("theme-font-mono-google", googleUrl);
-    } else {
+  // ─ Mono font (skip for Enviria — JetBrains Mono from next/font)
+  if (!isEnviria) {
+    if (typo.monoFontFamily === "custom" && typo.customMonoFontUrl) {
+      ensureFontLink("theme-font-mono-custom", typo.customMonoFontUrl);
       removeFontLink("theme-font-mono-google");
-    }
-    const stack = MONO_STACKS[typo.monoFontFamily];
-    if (stack !== null) {
-      body.style.setProperty("--font-mono", stack);
+      const family = typo.customMonoFontFamily?.trim();
+      body.style.setProperty("--font-mono", family ? `'${family}', monospace` : "monospace");
     } else {
-      body.style.removeProperty("--font-mono");
+      removeFontLink("theme-font-mono-custom");
+      const googleUrl = MONO_GOOGLE_URLS[typo.monoFontFamily];
+      if (googleUrl) {
+        ensureFontLink("theme-font-mono-google", googleUrl);
+      } else {
+        removeFontLink("theme-font-mono-google");
+      }
+      const stack = MONO_STACKS[typo.monoFontFamily];
+      if (stack !== null) {
+        body.style.setProperty("--font-mono", stack);
+      } else {
+        body.style.removeProperty("--font-mono");
+      }
     }
+  } else {
+    // Enviria — clean up any previously-set overrides
+    removeFontLink("theme-font-mono-custom");
+    removeFontLink("theme-font-mono-google");
+    body.style.removeProperty("--font-mono");
   }
 
   // ─ Base font size (scales all rem-based Tailwind text utilities)
@@ -157,6 +176,9 @@ function applyLayout(layout: LayoutConfig, root: HTMLElement): void {
 
   // Sidebar variant — consumed via CSS attribute selector in globals.css
   root.setAttribute("data-sidebar-variant", layout.sidebarVariant);
+
+  // Layout preset — drives enviria layout CSS in globals.css
+  root.setAttribute("data-layout-preset", layout.layoutPreset || "default");
 }
 
 // ── Components ────────────────────────────────────────────────────────────────
@@ -190,10 +212,10 @@ export function writeToCssVars(theme: TenantTheme): void {
   const setRaw = (varName: string, val: string) =>
     root.style.setProperty(varName, val);
 
-  // Color mode
-  const resolvedMode = colors.mode === "system"
-    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    : colors.mode;
+  // Color mode — always a concrete "dark" | "light": either the user's explicit
+  // choice (ThemeContext overlays it) or the theme's Default Color Mode. There
+  // is no live "system" mode and the OS preference is never consulted.
+  const resolvedMode = colors.mode;
   root.setAttribute("data-theme-mode", resolvedMode);
 
   // Use lightPalette when in light mode (if defined)
@@ -207,6 +229,7 @@ export function writeToCssVars(theme: TenantTheme): void {
   set("--background",     p.surface);
   set("--background_alt", p.surfaceMuted);
   set("--error",          p.destructive);
+  set("--warning",        p.warning ?? (isLight ? "#b45309" : "#f0a030"));
   set("--border",         p.border);
 
   // Text colors (auto-fallback based on mode)
@@ -231,6 +254,8 @@ export function writeToCssVars(theme: TenantTheme): void {
   const errHsl    = hexToHsl(p.destructive);
   setRaw("--background_accent", ov?.backgroundAccent ? hexToHsl(ov.backgroundAccent) : shiftLightness(accentHsl, isLight ? 20 : -22));
   setRaw("--background_error",  ov?.backgroundError  ? hexToHsl(ov.backgroundError)  : shiftLightness(errHsl,    isLight ? 20 : -22));
+  const warnHsl = hexToHsl(p.warning ?? (isLight ? "#b45309" : "#f0a030"));
+  setRaw("--background_warning", shiftLightness(warnHsl, isLight ? 20 : -22));
 
   // ── Shadcn compatibility vars ──────────────────────────────────────────────
   // These map shadcn's naming conventions to our palette so that ALL shadcn
@@ -249,7 +274,7 @@ export function writeToCssVars(theme: TenantTheme): void {
   setRaw("color-scheme", resolvedMode);
 
   // Typography
-  applyTypography(theme.typography);
+  applyTypography(theme.typography, layout.layoutPreset || "default");
 
   // Layout
   applyLayout(layout, root);
@@ -260,7 +285,7 @@ export function writeToCssVars(theme: TenantTheme): void {
 
 export function themeToCssVarMap(theme: TenantTheme): Record<string, string> {
   const { colors, layout } = theme;
-  const resolvedMode = colors.mode === "system" ? "dark" : colors.mode;
+  const resolvedMode = colors.mode;
   const isLight = resolvedMode === "light";
   const p = (isLight && colors.lightPalette) ? colors.lightPalette : colors;
 
@@ -283,7 +308,9 @@ export function themeToCssVarMap(theme: TenantTheme): Record<string, string> {
     "--background_alt":       hexToHsl(p.surfaceMuted),
     "--background_accent":    bgAccentHsl,
     "--background_error":     bgErrHsl,
+    "--background_warning":   shiftLightness(hexToHsl(p.warning ?? "#f0a030"), isLight ? 20 : -22),
     "--error":                hexToHsl(p.destructive),
+    "--warning":              hexToHsl(p.warning ?? "#f0a030"),
     "--border":               hexToHsl(p.border),
     "--primary":              textPrimHsl,
     "--secondary":            textSecHsl,

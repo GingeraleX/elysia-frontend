@@ -1,10 +1,10 @@
-﻿import type { TenantTheme } from "@/app/types/theme";
+import type { TenantTheme } from "@/app/types/theme";
 import { DEFAULT_GLOBE_SETTINGS } from "@/app/components/threejs/globeConfig";
 
 export const DEFAULT_THEME: TenantTheme = {
   uuid: "default",
   tenant_id: "",
-  name: "Elysia Default",
+  name: "Enviria Default",
   is_default: true,
   whiteLabel: {
     brandName: null,
@@ -33,6 +33,7 @@ export const DEFAULT_THEME: TenantTheme = {
     accent: "#58a8d6",
     accentForeground: "#ffffff",
     destructive: "#a8323a",
+    warning: "#e67e22",
     border: "#4f4f4f",
     textPrimary: null,
     textSecondary: null,
@@ -46,6 +47,7 @@ export const DEFAULT_THEME: TenantTheme = {
       accent: "#2980b9",
       accentForeground: "#ffffff",
       destructive: "#c0392b",
+      warning: "#d97706",
       border: "#d1d5db",
       textPrimary: "#111827",
       textSecondary: "#6b7280",
@@ -67,6 +69,7 @@ export const DEFAULT_THEME: TenantTheme = {
     spacingDensity: "default",
     sidebarVariant: "default",
     sidebarCollapsedByDefault: false,
+    layoutPreset: "default",
   },
   components: {
     buttonRoundness: "rounded",
@@ -91,4 +94,38 @@ export const DEFAULT_THEME: TenantTheme = {
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
+
+/**
+ * Single canonical localStorage key for a user's explicit dark/light choice.
+ * Every surface that flips the mode (landing toggle, profile cycle) writes here
+ * through ThemeContext.setColorMode, and ThemeContext reads it on load, so the
+ * choice stays in sync across the landing, the app shell and the login panel.
+ */
+export const USER_COLOR_MODE_KEY = "enviria.colorMode";
+
+/**
+ * Read the user's explicit color-mode choice, or null when they have never
+ * picked one. When null, callers fall back to the theme's Default Color Mode
+ * (the value authored on the Theme page). The OS preference is deliberately
+ * never consulted. SSR-safe: no localStorage on the server → null.
+ */
+export function readUserColorMode(): "light" | "dark" | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const stored = localStorage.getItem(USER_COLOR_MODE_KEY);
+    return stored === "light" || stored === "dark" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Record a user's explicit dark/light choice (the single synced source). */
+export function writeUserColorMode(mode: "light" | "dark"): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(USER_COLOR_MODE_KEY, mode);
+  } catch {
+    /* storage blocked — the choice still applies for this session */
+  }
+}
 

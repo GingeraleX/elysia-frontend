@@ -1,119 +1,111 @@
 "use client";
 
-// This page uses useSearchParams() and manages auth-based routing client-side.
-// Disable static prerendering — always render at request time.
-export const dynamic = "force-dynamic";
-
 import { useAuth } from "@/app/components/contexts/AuthContext";
 import { ShellLayout } from "@/app/components/layout/ShellLayout";
 import { UserProfile } from "@/app/components/auth/UserProfile";
 import React, { useContext, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import nextDynamic from "next/dynamic";
-import { RouterContext } from "./components/contexts/RouterContext";
-import { ToastContext } from "./components/contexts/ToastContext";
-import ConfirmationModal from "./components/dialog/ConfirmationModal";
-import { CollectionProvider } from "./components/contexts/CollectionContext";
-import { ConversationProvider } from "./components/contexts/ConversationContext";
-import { SocketProvider } from "./components/contexts/SocketContext";
-import { EvaluationProvider } from "./components/contexts/EvaluationContext";
-import { ProcessingProvider } from "./components/contexts/ProcessingContext";
-import { ThemeProvider } from "./components/theme/ThemeProvider";
-import { useTheme } from "./components/theme/ThemeContext";
+import { RouterContext } from "./contexts/RouterContext";
+import { ToastContext } from "./contexts/ToastContext";
+import ConfirmationModal from "./dialog/ConfirmationModal";
+import { CollectionProvider } from "./contexts/CollectionContext";
+import { ConversationProvider } from "./contexts/ConversationContext";
+import { SocketProvider } from "./contexts/SocketContext";
+import { EvaluationProvider } from "./contexts/EvaluationContext";
+import { ProcessingProvider } from "./contexts/ProcessingContext";
+import { ThemeProvider } from "./theme/ThemeProvider";
+import { useTheme } from "./theme/ThemeContext";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { RouterProvider } from "./components/contexts/RouterContext";
-import SidebarComponent from "./components/navigation/SidebarComponent";
+import { RouterProvider } from "./contexts/RouterContext";
+import SidebarComponent from "./navigation/SidebarComponent";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { PageLoader } from "./components/loading/LoadingSpinner";
-import { FullScreenLoader } from "./components/loading/FullScreenLoader";
-import { public_path } from "./components/host";
+import { PageLoader } from "./loading/LoadingSpinner";
+import { FullScreenLoader } from "./loading/FullScreenLoader";
+import { public_path } from "./host";
+import { resolveBrandName } from "@/app/config/brand";
 
 // ⚡ Dynamic imports - load only the page user needs
 // Saves 80%+ on initial bundle size!
 // Shows CompactLoader during page transitions
-const ChatPage = nextDynamic(() => import("./pages/ChatPage"), { 
-  loading: () => <PageLoader /> 
+const ChatPage = nextDynamic(() => import("@/app/pages/ChatPage"), {
+  loading: () => <PageLoader />
 });
-const DataPage = nextDynamic(() => import("./pages/DataPage"), { 
-  loading: () => <PageLoader /> 
+const DataPage = nextDynamic(() => import("@/app/pages/DataPage"), {
+  loading: () => <PageLoader />
 });
-const CollectionPage = nextDynamic(() => import("./pages/CollectionPage"), { 
-  loading: () => <PageLoader /> 
+const CollectionPage = nextDynamic(() => import("@/app/pages/CollectionPage"), {
+  loading: () => <PageLoader />
 });
-const ImportDataPage = nextDynamic(() => import("./pages/ImportDataPage"), { 
-  loading: () => <PageLoader /> 
+const ImportDataPage = nextDynamic(() => import("@/app/pages/ImportDataPage"), {
+  loading: () => <PageLoader />
 });
-const SettingsPage = nextDynamic(() => import("./pages/SettingsPage"), { 
-  loading: () => <PageLoader /> 
+const SettingsPage = nextDynamic(() => import("@/app/pages/SettingsPage"), {
+  loading: () => <PageLoader />
 });
-const EvalPage = nextDynamic(() => import("./pages/EvalPage"), { 
-  loading: () => <PageLoader /> 
+const EvalPage = nextDynamic(() => import("@/app/pages/EvalPage"), {
+  loading: () => <PageLoader />
 });
-const FeedbackPage = nextDynamic(() => import("./pages/FeedbackPage"), { 
-  loading: () => <PageLoader /> 
+const FeedbackPage = nextDynamic(() => import("@/app/pages/FeedbackPage"), {
+  loading: () => <PageLoader />
 });
-const ElysiaPage = nextDynamic(() => import("./pages/ElysiaPage"), { 
-  loading: () => <PageLoader /> 
+const ElysiaPage = nextDynamic(() => import("@/app/pages/ElysiaPage"), {
+  loading: () => <PageLoader />
 });
-const ThemePage = nextDynamic(() => import("./pages/ThemePage"), { 
-  loading: () => <PageLoader /> 
+const ThemePage = nextDynamic(() => import("@/app/pages/ThemePage"), {
+  loading: () => <PageLoader />
 });
-const DisplayPage = nextDynamic(() => import("./pages/DisplayPage"), { 
-  loading: () => <PageLoader /> 
+const DisplayPage = nextDynamic(() => import("@/app/pages/DisplayPage"), {
+  loading: () => <PageLoader />
 });
-const LoginPage = nextDynamic(() => import("./pages/LoginPage"), { 
-  loading: () => <PageLoader /> 
+const LoginPage = nextDynamic(() => import("@/app/pages/LoginPage"), {
+  loading: () => <PageLoader />
 });
-const LandingPage = nextDynamic(() => import("./pages/LandingPage"), { 
-  loading: () => <PageLoader /> 
+const FilesPage = nextDynamic(() => import("@/app/pages/FilesPage"), {
+  loading: () => <PageLoader />
 });
-const FilesPage = nextDynamic(() => import("./pages/FilesPage"), { 
-  loading: () => <PageLoader /> 
-});
-
 
 /**
- * Root page — Next.js 14 requires useSearchParams() to live inside a <Suspense> boundary.
- * This wrapper satisfies that requirement while keeping force-dynamic rendering.
+ * The workspace document.
+ *
+ * Split out of the root page together with the marketing page. The old single
+ * route did three unrelated things — render the landing, render login, render
+ * the app — and picked between them after auth resolved, which meant the HTML
+ * for the public page was a spinner and the app had a URL that described none
+ * of them. Here the shell only ever means one thing: the signed-in product.
+ *
+ * Views are still addressed with ?page= rather than real routes. That is a
+ * deliberate limit of this pass: converting it is a separate change, and the
+ * query param now rides on a path that says what it belongs to.
  */
-export default function Home() {
+export function AppShell() {
   return (
     <Suspense fallback={<FullScreenLoader />}>
-      <HomeContent />
+      <WorkspaceContent />
     </Suspense>
   );
 }
 
 /**
- * Inner component that owns all routing + auth logic.
- * Separated from Home so that useSearchParams() is safely inside <Suspense>.
- *
  * Logic:
- * - Unauthenticated + no ?page → Show landing (full page)
- * - Unauthenticated + ?page=login → Show login modal
- * - Authenticated → Auto-redirect to ?page=chat
- * - Guest mode → Auto-redirect to ?page=chat
+ * - Authenticated or guest → the app
+ * - Neither → the sign-in screen, because that is what "/app" means without a
+ *   session. It used to fall back to the landing page, which worked only while
+ *   both lived in the same route.
  */
-function HomeContent() {
+function WorkspaceContent() {
   const { user, isLoading, isGuest } = useAuth();
-  const [currentPage, setCurrentPage] = React.useState<string | null>(null);
-  const [isInitializing, setIsInitializing] = React.useState(true);
   const searchParams = useSearchParams();
+  const [isInitializing, setIsInitializing] = React.useState(true);
 
   // Initial loading - show generic loader before anything else
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setIsInitializing(false);
     }, 1000); // Show loader for at least 1 second
-    
+
     return () => clearTimeout(timer);
   }, []);
-
-  // Determine current page from URL
-  React.useEffect(() => {
-    const pageParam = searchParams.get("page");
-    setCurrentPage(pageParam);
-  }, [searchParams]);
 
   // Handle authentication-based redirects (must be at top level, not conditional)
   React.useEffect(() => {
@@ -123,8 +115,7 @@ function HomeContent() {
       const pageParam = searchParams.get("page");
       if (pageParam === "login" || pageParam === null) {
         // Authenticated user on login or bare URL → go to chat
-        window.history.replaceState(null, "", "/?page=chat");
-        setCurrentPage("chat");
+        setCurrentLocation();
       }
       // All other valid pages (data, settings, etc.) are preserved on reload.
     }
@@ -142,7 +133,6 @@ function HomeContent() {
 
   // User is authenticated or guest - show main app
   if (user || isGuest) {
-
     return (
       <AppProviders>
         {/* Fixed avatar — desktop only. Mobile gets it inline in MobileHeader. */}
@@ -154,30 +144,32 @@ function HomeContent() {
     );
   }
 
-  // User is NOT authenticated
-  // If requesting ?page=login, show login modal
-  if (currentPage === "login") {
-    return (
-      <div className="w-full h-screen overflow-y-auto">
-        <RouterProvider>
-          <ThemeProvider>
-            <LoginPage />
-          </ThemeProvider>
-        </RouterProvider>
-      </div>
-    );
-  }
-
-  // Default: Show landing page (no ?page= or any other page)
+  // No session: this document is the sign-in screen
   return (
     <div className="w-full h-screen overflow-y-auto">
       <RouterProvider>
-        <LandingPage />
+        <ThemeProvider>
+          <LoginPage />
+        </ThemeProvider>
       </RouterProvider>
     </div>
   );
 }
 
+/**
+ * Re-points the address bar at the chat view without changing the document.
+ *
+ * The path has to be spelled out: replaceState with a bare "?page=chat" would
+ * be resolved against the current URL and is easy to get wrong, and "/…" is no
+ * longer correct now that the workspace is not at the root.
+ */
+function setCurrentLocation() {
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}?page=chat`
+  );
+}
 
 /**
  * Heavy providers - only loaded after authentication
@@ -233,10 +225,10 @@ function MobileHeader() {
       <div className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
         <img
           src={wl.logoUrl || `${public_path}logo.svg`}
-          alt={wl.brandName || "Elysia"}
+          alt={resolveBrandName(wl)}
           className="w-5 h-5"
         />
-        <span className="text-sm font-bold text-primary">{wl.brandName || "Elysia"}</span>
+        <span className="text-sm font-bold text-primary">{resolveBrandName(wl)}</span>
       </div>
 
       {/* Right: profile avatar — inline (not fixed) so it sits inside this bar */}
@@ -262,11 +254,11 @@ function AuthenticatedApp() {
         <SidebarTrigger className="hidden peer-data-[state=collapsed]:flex fixed top-3 left-3 z-50 h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground shadow-md hover:bg-accent hover:text-black transition-colors" />
 
         {/* Content column — mobile header + scrollable page area */}
-        <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+        <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-x-hidden">
           <MobileHeader />
 
           {/* Main Content Area */}
-          <main className="flex-1 overflow-y-auto overflow-x-hidden p-2 md:p-4 lg:p-6">
+          <main className="flex-1 overflow-y-auto p-2 md:p-4 lg:p-6">
             {isConfirmModalOpen && <ConfirmationModal />}
             {currentPage === "chat" && <ChatPage />}
             {currentPage === "data" && <DataPage />}
@@ -279,7 +271,6 @@ function AuthenticatedApp() {
             {currentPage === "theme" && <ThemePage />}
             {currentPage === "display" && <DisplayPage />}
             {currentPage === "login" && <LoginPage />}
-            {currentPage === "landing" && <LandingPage />}
             {currentPage === "files" && <FilesPage />}
           </main>
         </div>

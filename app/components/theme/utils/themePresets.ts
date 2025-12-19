@@ -1,13 +1,80 @@
-﻿import type { TenantTheme } from "@/app/types/theme";
+import type { TenantTheme } from "@/app/types/theme";
 import { DEFAULT_THEME } from "./themeDefaults";
 import { DEFAULT_GLOBE_SETTINGS } from "@/app/components/threejs/globeConfig";
+import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
 
 /** Built-in read-only presets. Each preset now carries both a dark palette (main tokens) and a light palette. */
 export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created_at" | "updated_at">[] = [
   {
-    ...DEFAULT_THEME,
-    name: "Default",
+    name: "Enviria",
     is_default: true,
+    whiteLabel: {
+      brandName: "Enviria",
+      logoUrl: "/preset-logos/Enviria.svg",
+      faviconUrl: "/preset-logos/Enviria.svg",
+      loginTagline: "Intelligence that grows with your data.",
+      supportEmail: null,
+      primaryDomain: null,
+      showPoweredBy: true,
+      showGithubLink: false,
+      docsUrl: null,
+    },
+    colors: {
+      // Dark palette — vibrant Enviria green/blue from logo
+      mode: "dark",
+      brand: "#4DB878",
+      brandForeground: "#0A0A0A",
+      surface: "#121212",
+      surfaceMuted: "#1E1E24",
+      accent: "#58A8D6",
+      accentForeground: "#0A0A0A",
+      destructive: "#EF4444",
+      warning: "#F59E0B",
+      border: "#333338",
+      textPrimary: "#F9FAFB",
+      textSecondary: "#9CA3AF",
+      blobSyncFromPalette: true,
+      // Light palette — deeper emerald/azure for contrast on white
+      lightPalette: {
+        brand: "#159653",
+        brandForeground: "#FFFFFF",
+        surface: "#FFFFFF",
+        surfaceMuted: "#F4F5F7",
+        accent: "#2B81B6",
+        accentForeground: "#FFFFFF",
+        destructive: "#DC2626",
+        warning: "#D97706",
+        border: "#E5E7EB",
+        textPrimary: "#111827",
+        textSecondary: "#4B5563",
+      },
+    },
+    typography: DEFAULT_THEME.typography,
+    layout: DEFAULT_THEME.layout,
+    components: DEFAULT_THEME.components,
+    blob: {
+      ...DEFAULT_GLOBE_SETTINGS,
+      colorSource: "palette",
+      visibility: "sidebar",
+      size: "md",
+      interactiveOnHover: true,
+      distortionStrength: 0.25,
+    },
+  },
+  {
+    name: "Elysia",
+    is_default: false,
+    whiteLabel: {
+      brandName: "Elysia",
+      logoUrl: "/preset-logos/elysia.svg",
+      faviconUrl: "/preset-logos/elysia.svg",
+      loginTagline: "Private AI Studio",
+      supportEmail: null,
+      primaryDomain: null,
+      showPoweredBy: true,
+      showGithubLink: false,
+      docsUrl: null,
+    },
     colors: {
       ...DEFAULT_THEME.colors,
       mode: "dark",
@@ -20,10 +87,22 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
         accent: "#2980b9",
         accentForeground: "#ffffff",
         destructive: "#c0392b",
+        warning: "#d97706",
         border: "#d1d5db",
         textPrimary: "#111827",
         textSecondary: "#6b7280",
       },
+    },
+    typography: DEFAULT_THEME.typography,
+    layout: DEFAULT_THEME.layout,
+    components: DEFAULT_THEME.components,
+    blob: {
+      ...DEFAULT_GLOBE_SETTINGS,
+      colorSource: "palette",
+      visibility: "sidebar",
+      size: "md",
+      interactiveOnHover: true,
+      distortionStrength: 0.2,
     },
   },
   {
@@ -50,6 +129,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       accent: "#7c3aed",
       accentForeground: "#ffffff",
       destructive: "#f43f5e",
+      warning: "#f59e0b",
       border: "#312e81",
       textPrimary: null,
       textSecondary: null,
@@ -63,6 +143,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
         accent: "#5b21b6",
         accentForeground: "#ffffff",
         destructive: "#e11d48",
+        warning: "#d97706",
         border: "#ddd6fe",
         textPrimary: "#1e1b4b",
         textSecondary: "#6d28d9",
@@ -105,6 +186,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       accent: "#38bdf8",
       accentForeground: "#0f172a",
       destructive: "#f87171",
+      warning: "#f59e0b",
       border: "#1e3a8a",
       textPrimary: null,
       textSecondary: null,
@@ -118,6 +200,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
         accent: "#0ea5e9",
         accentForeground: "#ffffff",
         destructive: "#dc2626",
+        warning: "#d97706",
         border: "#e2e8f0",
         textPrimary: "#0f172a",
         textSecondary: "#64748b",
@@ -170,6 +253,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       accent: "#fbbf24",
       accentForeground: "#1c1917",
       destructive: "#f87171",
+      warning: "#f59e0b",
       border: "#14532d",
       textPrimary: null,
       textSecondary: null,
@@ -183,6 +267,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
         accent: "#f59e0b",
         accentForeground: "#0a0a0a",
         destructive: "#dc2626",
+        warning: "#d97706",
         border: "#d1fae5",
         textPrimary: "#14532d",
         textSecondary: "#15803d",
@@ -231,6 +316,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       accent: "#52525b",
       accentForeground: "#fafafa",
       destructive: "#f87171",
+      warning: "#a1a1aa",
       border: "#27272a",
       textPrimary: null,
       textSecondary: null,
@@ -244,6 +330,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
         accent: "#71717a",
         accentForeground: "#fafafa",
         destructive: "#dc2626",
+        warning: "#71717a",
         border: "#e4e4e7",
         textPrimary: "#18181b",
         textSecondary: "#71717a",
@@ -258,6 +345,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       ...DEFAULT_THEME.layout,
       spacingDensity: "compact",
       borderRadiusBase: 2,
+      layoutPreset: "default",
     },
     components: {
       ...DEFAULT_THEME.components,
@@ -274,6 +362,85 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       visibility: "none",
       size: "sm",
       interactiveOnHover: false,
+    },
+  },
+  {
+    name: "Enviria",
+    is_default: false,
+    whiteLabel: {
+      // Enviria is the house style rather than a brand of its own, so it carries
+      // whatever this deployment calls the product. The "Elysia" preset above is
+      // the exception: its name, logo and favicon are one identity.
+      brandName: DEFAULT_BRAND_NAME,
+      logoUrl: "/preset-logos/midnight.svg",
+      faviconUrl: "/preset-logos/midnight.svg",
+      loginTagline: "Cinematic intelligence.",
+      supportEmail: null,
+      primaryDomain: null,
+      showPoweredBy: false,
+      showGithubLink: false,
+      docsUrl: null,
+    },
+    colors: {
+      // Dark palette — deep midnight ink, neutral-cool (matches reference_frontend globals.css)
+      mode: "dark",
+      brand: "#a855f7",          // hsl(268 86% 70%) — vibrant violet
+      brandForeground: "#0a0a0a",
+      surface: "#0b0a10",        // hsl(240 18% 5%) — deep midnight
+      surfaceMuted: "#110f1c",   // hsl(240 14% 8%) — slightly lighter
+      accent: "#c084fc",         // hsl(268 90% 78%) — lighter violet for text on brand
+      accentForeground: "#ffffff",
+      destructive: "#c0392b",    // hsl(4 70% 62%)
+      warning: "#f0a030",       // hsl(32 95% 64%) — warm amber, matches reference
+      border: "#2a2740",         // hsl(240 10% 22%) — subtle border
+      textPrimary: null,         // auto → #f2f2f2
+      textSecondary: null,       // auto → #808080
+      blobSyncFromPalette: true,
+      // Light palette — soft lavender
+      lightPalette: {
+        brand: "#7c3aed",
+        brandForeground: "#ffffff",
+        surface: "#faf5ff",
+        surfaceMuted: "#ede9fe",
+        accent: "#5b21b6",
+        accentForeground: "#ffffff",
+        destructive: "#e11d48",
+        warning: "#d97706",
+        border: "#ddd6fe",
+        textPrimary: "#1e1b4b",
+        textSecondary: "#6d28d9",
+      },
+    },
+    typography: {
+      ...DEFAULT_THEME.typography,
+      fontFamily: "inter",
+      baseFontSizePx: 16,
+    },
+    layout: {
+      ...DEFAULT_THEME.layout,
+      borderRadiusBase: 12,      // 0.75rem — matches reference --radius
+      spacingDensity: "comfortable",
+      sidebarVariant: "default",
+      layoutPreset: "enviria",
+    },
+    components: {
+      ...DEFAULT_THEME.components,
+      buttonRoundness: "rounded",
+      cardStyle: "flat",
+      cardElevationIntensity: 50,
+      showBlobInSidebar: false,
+      showBlobOnLogin: true,
+      showBlobInBackground: false,  // reference has NO background blob
+      showBlobInChat: true,         // reference shows blob behind welcome text
+    },
+    blob: {
+      ...DEFAULT_GLOBE_SETTINGS,
+      colorSource: "palette",
+      visibility: "background",
+      size: "lg",
+      interactiveOnHover: true,
+      timeFrequency: 0.12,
+      distortionStrength: 0.25,
     },
   },
 ];

@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 import type { GlobeSettings } from "@/app/components/threejs/globeConfig";
 import type { PaletteTokens } from "@/app/types/theme";
@@ -35,23 +35,10 @@ function isBright(hex: string): boolean {
 export function useGlobeSettingsBridge() {
   const { theme, updateSection, saveUserOverride, resetToTenantDefault } = useTheme();
 
-  // Track the OS/user preferred color scheme so we can pick the right palette
-  const [prefersDark, setPrefersDark] = useState(true);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    setPrefersDark(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setPrefersDark(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
   /** Resolved palette respects dark/light mode + lightPalette override */
   const resolvedPalette = useMemo((): PaletteTokens => {
     const { colors } = theme;
-    const isLight =
-      colors.mode === "light" ||
-      (colors.mode === "system" && !prefersDark);
+    const isLight = colors.mode === "light";
 
     if (isLight && colors.lightPalette) {
       return colors.lightPalette;
@@ -59,7 +46,7 @@ export function useGlobeSettingsBridge() {
     // Return the dark-palette tokens (ColorPalette extends PaletteTokens)
     const { mode: _mode, blobSyncFromPalette: _sync, lightPalette: _lp, ...dark } = colors;
     return dark as PaletteTokens;
-  }, [theme, prefersDark]);
+  }, [theme]);
 
   // Derive GlobeSettings — honour colorSource === "palette", auto-zero noise on bright base
   const settings: GlobeSettings = useMemo(() => {

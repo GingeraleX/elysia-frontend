@@ -6,6 +6,7 @@ import { getCollections } from "@/app/api/getCollections";
 import { SessionContext } from "./SessionContext";
 import { deleteCollectionMetadata } from "@/app/api/deleteCollectionMetadata";
 import { ToastContext } from "./ToastContext";
+import { getBrandName } from "@/app/config/brand";
 // example_prompts removed — replaced by context-aware generation in getRandomPrompts
 
 export const CollectionContext = createContext<{
@@ -168,12 +169,12 @@ export const CollectionProvider = ({
       ].slice(0, amount);
     }
 
-    // 4. No collections at all — Elysia capability questions
+    // 4. No collections at all — product capability questions
     return [
       "What can you help me with?",
-      "How do I import data into Elysia?",
+      `How do I import data into ${getBrandName()}?`,
       "What types of files can I upload for analysis?",
-      "How does Elysia search through my documents?",
+      `How does ${getBrandName()} search through my documents?`,
     ].slice(0, amount);
   };
 

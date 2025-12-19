@@ -10,6 +10,15 @@ import { AiOutlineExperiment } from "react-icons/ai";
 import { FaCircle, FaSquareXTwitter } from "react-icons/fa6";
 import { MdOutlineSettingsInputComponent } from "react-icons/md";
 import { IoIosWarning } from "react-icons/io";
+import {
+  MessageSquareText,
+  Database,
+  SlidersHorizontal,
+  FlaskConical,
+  AlertTriangle,
+  Loader2,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 import HomeSubMenu from "@/app/components/navigation/HomeSubMenu";
 import DataSubMenu from "@/app/components/navigation/DataSubMenu";
@@ -29,6 +38,7 @@ import { RiRobot2Line } from "react-icons/ri";
 import { public_path } from "@/app/components/host";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
+import { UserProfile } from "../auth/UserProfile";
 
 import {
   Sidebar,
@@ -63,6 +73,7 @@ import { RouterContext } from "../contexts/RouterContext";
 import { CollectionContext } from "../contexts/CollectionContext";
 import { SessionContext } from "../contexts/SessionContext";
 import packageJson from "../../../package.json";
+import { resolveBrandName } from "@/app/config/brand";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 const SidebarComponent: React.FC = () => {
@@ -130,7 +141,223 @@ const SidebarComponent: React.FC = () => {
   };
 
   const sidebarVariant = theme.layout.sidebarVariant === "default" ? "sidebar" : theme.layout.sidebarVariant as "floating" | "inset";
+  const isEnviria = theme.layout.layoutPreset === "enviria";
 
+  // ── Enviria layout variant ──────────────────────────────────────────────────
+  if (isEnviria) {
+    const primaryItems = items.slice(0, Math.ceil(items.length / 2));
+    const secondaryItems = items.slice(Math.ceil(items.length / 2));
+
+    // Map items to lucide-react icons for enviria visual consistency
+    const enviriaIconMap: Record<string, React.ReactNode> = {
+      chat: <MessageSquareText className="h-[15px] w-[15px]" strokeWidth={1.6} />,
+      data: <Database className="h-[15px] w-[15px]" strokeWidth={1.6} />,
+      settings: <SlidersHorizontal className="h-[15px] w-[15px]" strokeWidth={1.6} />,
+      eval: <FlaskConical className="h-[15px] w-[15px]" strokeWidth={1.6} />,
+    };
+
+    const getEnviriaIcon = (item: typeof items[number]) => {
+      const key = item.mode[0];
+      return enviriaIconMap[key] || item.icon;
+    };
+
+    const renderEnviriaItem = (item: typeof items[number], idx: number) => {
+      const active = item.mode.includes(currentPage);
+      const kbd = String(idx + 1);
+      return (
+        <SidebarMenuItem key={item.title}>
+          <button
+            type="button"
+            onClick={item.onClick}
+            aria-current={active ? "page" : undefined}
+            className={`group/nav relative flex w-full items-center gap-3 rounded-lg px-2 py-[7px] text-[13px] tracking-tight outline-none transition-all duration-200
+              ${active
+                ? "bg-foreground_alt/70 text-primary"
+                : "text-secondary hover:bg-foreground_alt/40 hover:text-primary"}
+              focus-visible:ring-2 focus-visible:ring-accent/50`}
+          >
+            {/* Glow trace bar (active) */}
+            <span
+              aria-hidden
+              className={`absolute left-[-4px] top-1/2 h-6 -translate-y-1/2 rounded-full transition-all duration-500 ease-out ${
+                active
+                  ? "w-[3px] opacity-100 shadow-[0_0_12px_2px_hsl(var(--accent)/0.7)]"
+                  : "w-0 opacity-0"
+              }`}
+              style={{
+                background: active ? "var(--grad-enviria)" : undefined,
+              }}
+            />
+
+            {/* Icon tile */}
+            <span
+              className={`relative grid h-[26px] w-[26px] place-items-center rounded-md transition-all duration-200 ${
+                active
+                  ? "text-accent"
+                  : "text-secondary group-hover/nav:text-primary"
+              }`}
+              style={{
+                background: active
+                  ? "hsl(var(--accent) / 0.12)"
+                  : "transparent",
+                boxShadow: active
+                  ? "inset 0 0 0 1px hsl(var(--accent) / 0.3)"
+                  : undefined,
+              }}
+            >
+              {item.loading ? (
+                <Loader2 className="h-[14px] w-[14px] animate-spin text-accent" strokeWidth={1.8} />
+              ) : item.warning ? (
+                <AlertTriangle
+                  className="h-[14px] w-[14px] text-warning"
+                  strokeWidth={1.8}
+                />
+              ) : (
+                getEnviriaIcon(item)
+              )}
+            </span>
+
+            <span className="truncate text-left">{item.title}</span>
+
+            {/* Keyboard shortcut */}
+            <kbd
+              className={`absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-border/50 bg-background/60 px-1 font-mono-soft text-[9px] tracking-normal transition-opacity ${
+                active
+                  ? "text-secondary/80 opacity-90"
+                  : "text-secondary/70 opacity-0 group-hover/nav:opacity-100"
+              }`}
+            >
+              ⌘{kbd}
+            </kbd>
+          </button>
+        </SidebarMenuItem>
+      );
+    };
+
+    return (
+      <Sidebar className="fade-in border-r border-border/40 bg-background_alt/45 backdrop-blur-2xl">
+        <SidebarHeader className="px-3 pt-4 pb-3">
+          <div className="flex w-full flex-col gap-3">
+            {/* Wordmark */}
+            <div className="flex items-center justify-between gap-2 px-1">
+              <div className="flex items-center gap-2.5">
+                <div className="relative grid h-8 w-8 place-items-center">
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 rounded-[9px] opacity-80"
+                    style={{ background: "var(--grad-enviria)" }}
+                  />
+                  <div className="absolute inset-[2px] rounded-[7px] bg-background_alt/90" />
+                  <img
+                    src={wl.logoUrl || `${public_path}logo.svg`}
+                    alt={resolveBrandName(wl)}
+                    className="relative h-3.5 w-3.5"
+                  />
+                </div>
+                <div className="flex flex-col leading-none">
+                  <span className="font-display-italic text-[20px] text-primary">
+                    {resolveBrandName(wl)}
+                  </span>
+                  <span className="font-mono-soft text-[9px] uppercase tracking-[0.26em] text-secondary/80 mt-0.5">
+                    Studio
+                  </span>
+                </div>
+              </div>
+              <span className="font-mono-soft text-[10px] text-secondary/60">
+                v{packageJson.version}
+              </span>
+            </div>
+
+            <ModeToggle />
+
+            {/* Server status pill */}
+            <div className="flex items-center justify-between rounded-lg border border-border/40 bg-background/40 px-3 py-1.5 backdrop-blur-sm">
+              <span className="font-mono-soft text-[10px] uppercase tracking-[0.22em] text-secondary/80">
+                Server
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="relative flex h-2 w-2 items-center justify-center">
+                  {socketOnline && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
+                  )}
+                  <span
+                    className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
+                      socketOnline ? "bg-accent" : "bg-warning"
+                    }`}
+                  />
+                </span>
+                <span
+                  className={`text-[11px] font-medium ${
+                    socketOnline ? "text-accent" : "text-warning"
+                  }`}
+                >
+                  {socketOnline ? (t("nav.connected") || "Connesso") : "Offline"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </SidebarHeader>
+
+        <SidebarContent className="px-2">
+          <SidebarGroup className="px-1 py-2">
+            <p className="eyebrow px-2 pb-2">
+              {t("nav.workspace") || "Workspace"}
+            </p>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">{primaryItems.map(renderEnviriaItem)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <div className="mx-3 my-1 h-px bg-border/40" />
+
+          <SidebarGroup className="px-1 py-2">
+            <p className="eyebrow px-2 pb-2">
+              {t("nav.tools") || "Strumenti"}
+            </p>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">{secondaryItems.map(renderEnviriaItem)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {currentPage === "chat" && (
+            <>
+              <div className="mx-3 my-1 h-px bg-border/40" />
+              <HomeSubMenu />
+            </>
+          )}
+          {(currentPage === "settings" || currentPage === "elysia") && (
+            <>
+              <div className="mx-3 my-1 h-px bg-border/40" />
+              <SettingsSubMenu />
+            </>
+          )}
+        </SidebarContent>
+
+        <SidebarFooter className="border-t border-border/40 px-2 py-2">
+          {/* 3D Blob sphere — shown only when enabled in theme; click to return to chat */}
+          {showBlobInSidebar && (
+            <div className="px-0 pb-1">
+              <button
+                onClick={() => changePage("chat")}
+                className="h-28 w-full rounded-xl overflow-hidden opacity-90 hover:opacity-100 transition-opacity cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                title={t("nav.backToChat") || "Back to chat"}
+                aria-label={t("nav.backToChat") || "Back to chat"}
+              >
+                <BlobPreviewCanvas settings={blobSettings} className="w-full h-full" />
+              </button>
+            </div>
+          )}
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <UserProfile inline variant="sidebar" />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+    );
+  }
+
+  // ── Default layout variant ─────────────────────────────────────────────────
   return (
     <Sidebar variant={sidebarVariant} className="fade-in">
       <SidebarHeader>
@@ -138,10 +365,10 @@ const SidebarComponent: React.FC = () => {
           <div className="flex items-center gap-2">
             <img
               src={wl.logoUrl || `${public_path}logo.svg`}
-              alt={wl.brandName || "Elysia"}
+              alt={resolveBrandName(wl)}
               className="w-5 h-5 stext-primary"
             />
-            <p className="text-sm font-bold text-primary">{wl.brandName || "Elysia"}</p>
+            <p className="text-sm font-bold text-primary">{resolveBrandName(wl)}</p>
           </div>
           <div className="flex items-center justify-center gap-1 ml-3">
             <ModeToggle />

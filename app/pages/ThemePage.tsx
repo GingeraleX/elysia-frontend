@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useCallback, useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -33,6 +33,7 @@ import { MdOutlineBrandingWatermark, MdAutoAwesome } from "react-icons/md";
 import { GiAbstract053 } from "react-icons/gi";
 import GlobeControlsPanel from "@/app/components/threejs/GlobeControlsPanel";
 import BlobPreviewCanvas from "@/app/components/threejs/BlobPreviewCanvas";
+import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
 
 // ─── Custom-preset CRUD (localStorage) ────────────────────────────────────────
 
@@ -385,11 +386,11 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
     updateSection("whiteLabel", { ...wl, [k]: v === "" ? null : v });
 
   const textFields: [keyof typeof wl, string, string, string, string][] = [
-    ["brandName",     "settings.theme.wl.brandName",     "Brand Name",      "settings.theme.wl.brandNameDesc",     "Replaces 'Elysia' throughout the UI"],
+    ["brandName",     "settings.theme.wl.brandName",     "Brand Name",      "settings.theme.wl.brandNameDesc",     `Replaces '${DEFAULT_BRAND_NAME}' throughout the UI`],
     ["loginTagline",  "settings.theme.wl.loginTagline",  "Login Tagline",   "settings.theme.wl.loginTaglineDesc",  "Hero subtitle on the login page"],
     ["supportEmail",  "settings.theme.wl.supportEmail",  "Support Email",   "settings.theme.wl.supportEmailDesc",  "Shown in error dialogs and footer"],
     ["primaryDomain", "settings.theme.wl.primaryDomain", "Primary Domain",  "settings.theme.wl.primaryDomainDesc", "Shown in 'sign in to …' text"],
-    ["docsUrl",       "settings.theme.wl.docsUrl",       "Docs URL",        "settings.theme.wl.docsUrlDesc",       "Custom documentation link (null = default Elysia docs)"],
+    ["docsUrl",       "settings.theme.wl.docsUrl",       "Docs URL",        "settings.theme.wl.docsUrlDesc",       `Custom documentation link (null = default ${DEFAULT_BRAND_NAME} docs)`],
   ];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -654,7 +655,7 @@ function ColorsSection({ theme, updateSection }: SectionProps) {
       brand: colors.brand, brandForeground: colors.brandForeground,
       surface: colors.surface, surfaceMuted: colors.surfaceMuted,
       accent: colors.accent, accentForeground: colors.accentForeground,
-      destructive: colors.destructive, border: colors.border,
+      destructive: colors.destructive, warning: colors.warning, border: colors.border,
       textPrimary: colors.textPrimary, textSecondary: colors.textSecondary,
       advancedOverrides: colors.advancedOverrides ?? null,
     };
@@ -669,18 +670,16 @@ function ColorsSection({ theme, updateSection }: SectionProps) {
     ["surface",          "settings.theme.col.surface",          "Surface",            "settings.theme.col.surfaceDesc",          "Page background → --background  (panels auto-derive --foreground from this)"],
     ["surfaceMuted",     "settings.theme.col.surfaceMuted",     "Surface Muted",      "settings.theme.col.surfaceMutedDesc",     "Sidebar / panel background → --background_alt"],
     ["destructive",      "settings.theme.col.destructive",      "Destructive",        "settings.theme.col.destructiveDesc",      "Error / delete actions → --error, --destructive"],
+    ["warning",          "settings.theme.col.warning",          "Warning",            "settings.theme.col.warningDesc",          "Caution / warning indicators → --warning"],
     ["border",           "settings.theme.col.border",           "Border",             "settings.theme.col.borderDesc",           "Default border color → --border"],
   ];
 
-  const resolvedMode = colors.mode === "system"
-    ? (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    : colors.mode;
+  const resolvedMode = colors.mode;
   const isLight = resolvedMode === "light";
 
   const modeLabels: Record<string, string> = {
     dark:   tr("settings.theme.col.modeDark",   "Dark"),
     light:  tr("settings.theme.col.modeLight",  "Light"),
-    system: tr("settings.theme.col.modeSystem", "System"),
   };
 
   // Resolved light palette (with dark fallbacks)
@@ -693,6 +692,7 @@ function ColorsSection({ theme, updateSection }: SectionProps) {
     ["surface",         "settings.theme.col.surface",         "Surface",          "settings.theme.col.light.surfaceDesc",         "Page background in light mode"],
     ["surfaceMuted",    "settings.theme.col.surfaceMuted",    "Surface Muted",    "settings.theme.col.light.surfaceMutedDesc",    "Panel/sidebar bg in light mode"],
     ["destructive",     "settings.theme.col.destructive",     "Destructive",      "settings.theme.col.light.destructiveDesc",     "Error/delete in light mode"],
+    ["warning",         "settings.theme.col.warning",         "Warning",          "settings.theme.col.light.warningDesc",         "Warning indicators in light mode"],
     ["border",          "settings.theme.col.border",          "Border",           "settings.theme.col.light.borderDesc",          "Default border in light mode"],
   ];
 
@@ -703,14 +703,14 @@ function ColorsSection({ theme, updateSection }: SectionProps) {
 
         {/* Color Mode select */}
         <SettingItem>
-          <SettingTitle title={tr("settings.theme.col.colorMode", "Color Mode")} description={tr("settings.theme.col.colorModeDesc", "Light, dark, or follow system preference")} />
+          <SettingTitle title={tr("settings.theme.col.colorMode", "Default Color Mode")} description={tr("settings.theme.col.colorModeDesc", "Light or dark for users who haven't picked their own")} />
           <div className="flex flex-1 items-center">
             <Select value={colors.mode} onValueChange={(v) => set("mode")(v)}>
               <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:border-highlight focus:ring-0 transition-colors">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {["dark", "light", "system"].map((m) => (
+                {(["dark", "light"] as const).map((m) => (
                   <SelectItem key={m} value={m} className="text-primary hover:bg-accent cursor-pointer capitalize">
                     {modeLabels[m]}
                   </SelectItem>
@@ -836,7 +836,7 @@ function ColorsSection({ theme, updateSection }: SectionProps) {
                   brand: colors.brand, brandForeground: colors.brandForeground,
                   surface: colors.surface, surfaceMuted: colors.surfaceMuted,
                   accent: colors.accent, accentForeground: colors.accentForeground,
-                  destructive: colors.destructive, border: colors.border,
+                  destructive: colors.destructive, warning: colors.warning, border: colors.border,
                   textPrimary: colors.textPrimary, textSecondary: colors.textSecondary,
                 };
                 updateSection("colors", { ...colors, lightPalette: { ...base, advancedOverrides: ov } });
@@ -1026,10 +1026,58 @@ function LayoutSection({ theme, updateSection }: SectionProps) {
     inset: tr("settings.theme.lay.opt.inset", "Inset"),
   };
 
+  const layoutPresets: { value: "default" | "enviria"; label: string; desc: string; icon: string }[] = [
+    {
+      value: "default",
+      label: tr("settings.theme.lay.opt.layoutDefault", "Classic"),
+      desc: tr("settings.theme.lay.opt.layoutDefaultDesc", "Clean minimal layout with blob backdrop"),
+      icon: "\u25A1",
+    },
+    {
+      value: "enviria",
+      label: tr("settings.theme.lay.opt.layoutEnviria", "Enviria"),
+      desc: tr("settings.theme.lay.opt.layoutEnviriaDesc", "Cinematic violet gradients, glass sidebar, atmospheric grid"),
+      icon: "\u2728",
+    },
+  ];
+
   return (
     <SettingCard>
       <SettingHeader icon={<IoGridOutline />} className="bg-accent" header={tr("settings.theme.lay.header", "Layout & Spacing")} />
       <SettingGroup>
+
+        {/* Layout Preset Picker */}
+        <SettingItem>
+          <SettingTitle title={tr("settings.theme.lay.layoutPreset", "Layout Preset")} description={tr("settings.theme.lay.layoutPresetDesc", "Overall visual layout style — applies to the shell, sidebar and backdrop")} />
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="flex gap-3">
+              {layoutPresets.map((preset) => {
+                const isActive = (layout.layoutPreset || "default") === preset.value;
+                return (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => set("layoutPreset", preset.value)}
+                    className={`flex-1 max-w-[200px] flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? "border-highlight bg-highlight/10 text-primary"
+                        : "border-foreground/30 bg-background text-secondary hover:border-foreground/60 hover:text-primary"
+                    }`}
+                  >
+                    <span className="text-2xl">{preset.icon}</span>
+                    <span className="text-sm font-medium">{preset.label}</span>
+                    <span className="text-[11px] text-secondary text-center leading-tight">{preset.desc}</span>
+                    {isActive && (
+                      <span className="flex items-center gap-1 text-[10px] text-highlight font-medium">
+                        <IoCheckmark className="text-xs" /> Active
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </SettingItem>
 
         <SettingItem>
           <SettingTitle title={tr("settings.theme.lay.borderRadius", "Border Radius")} description={tr("settings.theme.lay.borderRadiusDesc", "Corner radius applied to cards and inputs")} />

@@ -19,6 +19,7 @@ import { SessionContext } from "@/app/components/contexts/SessionContext";
 import { RouterContext } from "../contexts/RouterContext";
 import { CollectionContext } from "../contexts/CollectionContext";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useTheme } from "@/app/components/theme/ThemeContext";
 
 const StartDialog: React.FC = () => {
   const { changePage } = useContext(RouterContext);
@@ -26,6 +27,8 @@ const StartDialog: React.FC = () => {
   const { correctSettings } = useContext(SessionContext);
   const { collections } = useContext(CollectionContext);
   const { t } = useLocalization();
+  const { theme } = useTheme();
+  const wl = theme.whiteLabel;
 
   const [open, setOpen] = useState(() => {
     // Check if we're in the browser environment
@@ -116,7 +119,7 @@ const StartDialog: React.FC = () => {
                     variant="default"
                     className="w-full "
                     onClick={() =>
-                      window.open("https://weaviate.github.io/elysia/", "_blank")
+                      window.open(wl.docsUrl || "https://weaviate.github.io/elysia/", "_blank")
                     }
                   >
                     <HiMiniSparkles />

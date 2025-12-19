@@ -1,4 +1,4 @@
-﻿// Theme System Types — shared across frontend and backend (mirrored in themeService.ts)
+// Theme System Types — shared across frontend and backend (mirrored in themeService.ts)
 
 import type { GlobeSettings } from "@/app/components/threejs/globeConfig";
 
@@ -41,6 +41,8 @@ export interface PaletteTokens {
   accent: string;
   accentForeground: string;
   destructive: string;
+  /** Warning / caution indicator color. null = auto-derived (warm amber fallback). */
+  warning: string | null;
   border: string;
   /** Primary body text color. null = auto-derived from mode. */
   textPrimary: string | null;
@@ -51,9 +53,9 @@ export interface PaletteTokens {
 }
 
 export interface ColorPalette extends PaletteTokens {
-  mode: "light" | "dark" | "system";
+  mode: "light" | "dark";
   blobSyncFromPalette: boolean;
-  /** Separate palette used when the resolved mode is "light". null = use dark palette for both. */
+  /** Separate palette used when mode is "light". null = use dark palette for both. */
   lightPalette: PaletteTokens | null;
 }
 
@@ -75,6 +77,8 @@ export interface LayoutConfig {
   spacingDensity: "compact" | "default" | "comfortable";
   sidebarVariant: "default" | "floating" | "inset";
   sidebarCollapsedByDefault: boolean;
+  /** Overall layout preset — "default" is the classic look, "enviria" is the cinematic violet theme from reference_frontend. */
+  layoutPreset: "default" | "enviria";
 }
 
 export interface ComponentsConfig {

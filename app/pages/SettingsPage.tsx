@@ -5,6 +5,9 @@ import { motion } from "framer-motion";
 import { getModels } from "../api/getModels";
 import { SessionContext } from "../components/contexts/SessionContext";
 import { ModelProvider } from "../types/objects";
+import { useAuth } from "../components/contexts/AuthContext";
+import { useLocalization } from "../components/contexts/LocalizationContext";
+import { MdLock } from "react-icons/md";
 
 // Custom hooks
 import { useConfigState } from "../components/configuration/hooks/useConfigState";
@@ -60,6 +63,9 @@ export default function Home() {
     savingConfig,
     updateUnsavedChanges,
   } = useContext(SessionContext);
+
+  const { isGuest } = useAuth();
+  const { t } = useLocalization();
 
   // Configuration state management
   const {
@@ -261,8 +267,28 @@ export default function Home() {
   }, [changedConfig]);
 
   return (
-    <div className="flex flex-col w-full h-screen">
-      <div className="flex flex-col w-full gap-4 min-h-0 items-start justify-start h-full fade-in p-2 lg:p-4">
+    <div className="relative flex flex-col w-full h-full">
+      {/* Guest read-only curtain. The frost is the heavy layer — it blurs and
+          dims the whole configuration so it reads as untouchable, and it also
+          eats pointer events. The banner is lifted out of flow and pinned ABOVE
+          the frost (z-30 over z-20) so it stays crisp: crisp text on a frosted
+          curtain, rather than blurred text floating over a blurred page. */}
+      {isGuest && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl"
+          />
+          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
+            <MdLock className="h-4 w-4 shrink-0 text-accent" />
+            <p className="text-sm font-medium text-accent">
+              {t("settings.guestReadOnly")}
+            </p>
+          </div>
+        </>
+      )}
+
+      <div className={`flex flex-col w-full gap-4 min-h-0 items-start justify-start h-full fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}>
         {/* Mobile Config Selector - Only visible on small screens */}
         <ConfigSidebar
           currentUserConfig={currentUserConfig}

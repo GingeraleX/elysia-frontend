@@ -11,7 +11,8 @@ node_modules/
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-bun.lock
+# bun.lock is intentionally NOT ignored: CI runs `bun install --frozen-lockfile`
+# and reproducible installs need the lockfile in the repo.
 
 # Environment Variables (CRITICAL - NEVER COMMIT!)
 .env
@@ -47,7 +48,14 @@ dist/
 *.swo
 *~
 *.code-workspace
-.vscode/
+
+# Editor / stray backups
+*.bak
+*.bak-*
+*.orig
+*.rej
+.eslintcache
+.turbo/
 
 # OS Files
 .DS_Store

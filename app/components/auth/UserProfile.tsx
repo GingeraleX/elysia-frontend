@@ -2,23 +2,20 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "@/app/components/contexts/AuthContext";
-import { LogOut, Settings, FlaskConical, Sun, Moon, Monitor } from "lucide-react";
+import { LogOut, Settings, FlaskConical, Sun, Moon } from "lucide-react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 
 // ── Color mode types & helpers ────────────────────────────────────────────────
-type ColorMode = "dark" | "light" | "system";
-const COLOR_MODE_KEY = "colorMode";
-const MODE_CYCLE: ColorMode[] = ["dark", "light", "system"];
+type ColorMode = "dark" | "light";
+const MODE_CYCLE: ColorMode[] = ["dark", "light"];
 const MODE_ICONS: Record<ColorMode, React.ReactNode> = {
   dark:   <Moon size={15} />,
   light:  <Sun size={15} />,
-  system: <Monitor size={15} />,
 };
 const MODE_LABELS: Record<ColorMode, string> = {
   dark:   "Dark",
   light:  "Light",
-  system: "System",
 };
 
 
@@ -37,42 +34,33 @@ const isMockEnvEnabled = process.env.NEXT_PUBLIC_MOCK_MODE === "true";
 /**
  * UserProfile Component — avatar bubble + dropdown with:
  *  • Settings link
- *  • Color mode cycle (dark → light → system)
+ *  • Color mode cycle (dark → light)
  *  • Mock mode toggle (only when NEXT_PUBLIC_MOCK_MODE=true)
  *  • Logout / exit guest mode
  */
-export function UserProfile({ inline = false }: { inline?: boolean }) {
+export function UserProfile({ inline = false, variant = "avatar" }: { inline?: boolean; variant?: "avatar" | "sidebar" }) {
   const { user, isGuest, logout } = useAuth();
-  const { theme, updateSection } = useTheme();
+  const { theme, setColorMode } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { t } = useLocalization();
 
-  // ── Color mode state ─────────────────────────────────────────────────────
-  const [colorMode, setColorMode] = useState<ColorMode>(() => {
-    // Initialise from ThemeContext (source of truth), fallback to localStorage
-    const saved = (typeof localStorage !== "undefined" && localStorage.getItem(COLOR_MODE_KEY) as ColorMode) || "dark";
-    return saved;
-  });
+  // Generate display name & initials
+  const defaultName = user?.email?.split("@")[0] || (isGuest ? "Ospite" : "");
+  const label = defaultName;
+  const subtitle = user?.email || (isGuest ? "Account" : "");
 
-  // Sync local state with ThemeContext on mount
-  useEffect(() => {
-    const saved = (localStorage.getItem(COLOR_MODE_KEY) as ColorMode) || "dark";
-    const mode = theme.colors.mode as ColorMode ?? saved;
-    setColorMode(mode);
-    if (!localStorage.getItem(COLOR_MODE_KEY)) {
-      localStorage.setItem(COLOR_MODE_KEY, mode);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // ── Color mode state ─────────────────────────────────────────────────────
+  // The live mode comes straight from ThemeContext, which already resolves the
+  // user's personal choice (single canonical key) over the tenant Default Color
+  // Mode — so this cycle button always reflects and drives the same synced
+  // preference used by the landing toggle and the login panel.
+  const colorMode: ColorMode = theme.colors.mode;
 
   const cycleColorMode = useCallback(() => {
     const next = MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length];
     setColorMode(next);
-    localStorage.setItem(COLOR_MODE_KEY, next);
-    // Update ThemeContext so writeToCssVars re-runs with the correct mode and palette
-    updateSection("colors", { ...theme.colors, mode: next });
-  }, [colorMode, theme.colors, updateSection]);
+  }, [colorMode, setColorMode]);
 
   // ── Mock mode state ──────────────────────────────────────────────────────
   const [mockActive, setMockActive] = useState(false);
@@ -109,20 +97,45 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
 
   const initials = user ? user.email.substring(0, 2).toUpperCase() : "GU";
 
+  const menuPosition =
+    variant === "sidebar"
+      ? "absolute bottom-12 left-0 mb-1 w-full min-w-56"
+      : "absolute top-11 right-0 mt-1 w-60";
+
   return (
-    <div className={inline ? "relative" : "fixed top-4 right-4 z-50"} ref={menuRef}>
+    <div className={`${inline ? "relative" : "fixed top-4 right-4 z-50"} ${variant === "sidebar" ? "w-full" : ""}`} ref={menuRef}>
       {/* Avatar Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-highlight flex items-center justify-center text-background font-semibold text-sm hover:shadow-lg hover:shadow-accent/50 transition-all duration-300 cursor-pointer border border-accent/30 scale-100 hover:scale-105 active:scale-95"
-        title={user ? user.email : "Guest Mode"}
-      >
-        {initials}
-      </button>
+      {variant === "sidebar" ? (
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex h-11 w-full items-center gap-3 rounded-md border border-border/60 bg-background_alt/20 px-2.5 text-left transition-colors hover:bg-foreground_alt"
+          title={label}
+        >
+          <span className="flex shrink-0 items-center justify-center h-8 w-8 overflow-hidden rounded-full border border-accent/30 bg-gradient-to-br from-accent to-highlight font-semibold text-sm text-background">
+            {initials}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm font-semibold leading-tight text-primary">
+              {label}
+            </span>
+            <span className="truncate text-xs leading-tight text-secondary">
+              Account
+            </span>
+          </span>
+        </button>
+      ) : (
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-highlight flex items-center justify-center text-background font-semibold text-sm hover:shadow-lg hover:shadow-accent/50 transition-all duration-300 cursor-pointer border border-accent/30 scale-100 hover:scale-105 active:scale-95"
+          title={user ? user.email : "Guest Mode"}
+        >
+          {initials}
+        </button>
+      )}
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-11 right-0 mt-1 w-60 bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50">
+        <div className={`${menuPosition} bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50`}>
           {/* User Info */}
           <div className="p-4 border-b border-border">
             <p className="text-xs text-secondary">
@@ -205,4 +218,3 @@ export function UserProfile({ inline = false }: { inline?: boolean }) {
     </div>
   );
 }
-

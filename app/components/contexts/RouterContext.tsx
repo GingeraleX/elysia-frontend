@@ -66,7 +66,11 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
       finalParams = { ...currentParams, page, ...params };
     }
 
-    const url = `/?${new URLSearchParams(finalParams).toString()}`;
+    /* Stay on the document you are already in. This used to spell out "/",
+       which was the app's address when one route served everything; the
+       workspace now lives at "/app" (or "/it/app"), and writing "/" here would
+       put ?page=settings onto the marketing page's URL. */
+    const url = `${window.location.pathname}?${new URLSearchParams(finalParams).toString()}`;
 
     if (replace) {
       window.history.replaceState(null, "", url);
@@ -80,11 +84,12 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
     // Get page from URL parameter
     const pageParam = searchParams.get("page");
 
-    // If no page parameter exists, use default based on auth status
+    // If no page parameter exists, open the workspace on chat.
+    // It used to fall back to "landing", because this provider also served the
+    // root route. The landing is its own document now, so a bare "/app" means
+    // "the workspace, no view asked for" and has exactly one sensible default.
     if (!pageParam) {
-      // We'll handle this in the main page.tsx component
-      // Just set to "landing" for now
-      setCurrentPage("landing");
+      setCurrentPage("chat");
       return;
     }
 
@@ -101,7 +106,6 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
       "theme",
       "display",
       "login",
-      "landing",
       "files",
     ];
     const validatedPage = validPages.includes(pageParam) ? pageParam : "chat";
@@ -115,7 +119,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
         }
       });
 
-      const url = `/?${new URLSearchParams({ page: "chat", ...currentParams }).toString()}`;
+      const url = `${window.location.pathname}?${new URLSearchParams({ page: "chat", ...currentParams }).toString()}`;
       window.history.replaceState(null, "", url);
     }
 
