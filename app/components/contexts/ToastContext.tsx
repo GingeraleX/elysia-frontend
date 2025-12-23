@@ -8,6 +8,7 @@ import { Toast } from "@/app/types/objects";
 import { MdContentCopy } from "react-icons/md";
 import { IoCheckmarkOutline } from "react-icons/io5";
 import { Button } from "@/components/ui/button";
+import { getBrandName } from "@/app/config/brand";
 
 // Component for error toast actions with copy and close buttons
 const ErrorToastActions: React.FC<{ errorText: string }> = ({ errorText }) => {
@@ -229,7 +230,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
           } else {
             showErrorToast(
               "Error analyzing " + collection.name + "...",
-              "Connection to Elysia lost (Socket: " +
+              `Connection to ${getBrandName()} lost (Socket: ` +
                 socket +
                 ") (ID: " +
                 user_id +

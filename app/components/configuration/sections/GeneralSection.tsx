@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useMemo } from "react";
 import { IoSettingsSharp } from "react-icons/io5";
@@ -30,6 +30,7 @@ import {
   type TimeFormat,
   type SupportedLocale,
 } from "@/app/components/contexts/LocalizationContext";
+import { useLocale } from "@/app/i18n/useLocale";
 
 // ─── Timezone grouped by region ───────────────────────────────────────────────
 
@@ -58,11 +59,16 @@ function useDateTimePreview() {
  * General Settings card — Localization sub-section.
  *
  * State:  LocalizationContext (localStorage-backed)
- * i18n:   /messages/{locale}.json loaded by LocalizationContext
+ * i18n:   /locales/{locale}.json, loaded by LocalizationContext
+ * URL:    the language is also the address, so changing it goes through
+ *         useLocale().setLocaleInPlace, which moves /app to /it/app rather
+ *         than letting the two disagree. Timezone and formats stay local to
+ *         this device and never touch the URL.
  * UI:     Radix Select for Language + Timezone; SettingToggle for formats
  */
 export default function GeneralSection() {
   const { prefs, setPrefs, t, isHydrated } = useLocalization();
+  const { setLocaleInPlace } = useLocale();
   const groupedTimezones = useGroupedTimezones();
   const { datePreview, timePreview } = useDateTimePreview();
 
@@ -110,7 +116,7 @@ export default function GeneralSection() {
           <div className="flex flex-1 items-center justify-start">
             <Select
               value={prefs.language}
-              onValueChange={(v) => setPrefs({ language: v as SupportedLocale })}
+              onValueChange={(v) => setLocaleInPlace(v as SupportedLocale)}
             >
               <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:border-highlight focus:ring-0 transition-colors">
                 <div className="flex items-center gap-2">

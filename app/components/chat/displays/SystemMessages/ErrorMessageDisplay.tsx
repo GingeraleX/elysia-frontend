@@ -39,9 +39,12 @@ const ErrorMessageDisplay: React.FC<ErrorMessageDisplayProps> = ({ error }) => {
             <p className="text-error text-sm font-bold">{title}</p>
           </div>
           <MarkdownFormat text={error} />
+          {/* Query-only href: the browser keeps the path it is on, so this still
+              points at the settings view of whichever workspace locale is
+              loaded. "/?page=settings" would jump to the marketing page. */}
           {(isAuthError || isRateLimit) && (
             <a
-              href="/?page=settings"
+              href="?page=settings"
               className="text-xs text-primary underline mt-1 hover:opacity-80 transition-opacity"
             >
               → Open Settings → AI Configuration

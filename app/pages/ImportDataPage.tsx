@@ -6,6 +6,7 @@ import { ToastContext } from "../components/contexts/ToastContext";
 import { CollectionContext } from "../components/contexts/CollectionContext";
 import { LoadingSpinner } from "../components/loading/LoadingSpinner";
 import { useMode } from "../components/contexts/ModeContext";
+import { useLocalization } from "../components/contexts/LocalizationContext";
 import { useStackMode } from "../components/contexts/StackModeContext";
 import StackModeSlider, {
   BIG_BRAIN_OCR_ALIASES,
@@ -56,13 +57,16 @@ function ProgressBar({
   percent,
   label,
   visionActive,
+  visionOnLabel,
+  visionOffLabel,
 }: {
   percent: number;
   label: string;
   visionActive: boolean | null;
+  visionOnLabel?: string;
+  visionOffLabel?: string;
 }) {
   const done = percent >= 100;
-  const barColor = done ? "#6bd4a1" : "#5ea5cf";
   return (
     <div style={{ marginTop: "12px" }}>
       <div className="flex items-center justify-between mb-1.5 gap-2">
@@ -73,24 +77,25 @@ function ProgressBar({
             <span
               className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-all ${
                 visionActive
-                  ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-400"
+                  ? "border-accent/40 bg-accent/10 text-accent"
                   : "border-foreground bg-background text-secondary"
               }`}
             >
               {visionActive ? <BsEye size={11} /> : <BsEyeSlash size={11} />}
-              <span>{visionActive ? "Vision" : "Text"}</span>
+              <span>{visionActive ? (visionOnLabel ?? "Vision") : (visionOffLabel ?? "Text")}</span>
             </span>
           )}
-          <span className="text-sm font-mono" style={{ color: barColor }}>{percent}%</span>
+          <span className={`text-sm font-mono ${done ? "text-accent" : "text-highlight"}`}>{percent}%</span>
         </div>
       </div>
-      <div className="w-full h-[3px] rounded-sm overflow-hidden" style={{ backgroundColor: "#2e2e2e" }}>
+      <div className="w-full h-[3px] rounded-sm overflow-hidden bg-foreground">
         <div
-          className="h-full rounded-sm"
+          className={`h-full rounded-sm ${done ? "bg-gradient-to-r from-accent to-accent/60" : "bg-gradient-to-r from-highlight to-accent"}`}
           style={{
             width: `${percent}%`,
-            background: `linear-gradient(90deg, ${barColor}, #89cff0)`,
-            boxShadow: `0 0 10px ${done ? "rgba(107,212,161,0.4)" : "rgba(94,165,207,0.4)"}`,
+            boxShadow: done
+              ? "0 0 10px hsl(var(--accent) / 0.4)"
+              : "0 0 10px hsl(var(--highlight) / 0.4)",
             transition: "width 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
         />
@@ -105,36 +110,37 @@ function ResultCard({
   duration,
   collectionName,
   onClose,
+  t,
 }: {
   total: number;
   duration: number;
   collectionName: string;
   onClose: () => void;
+  t: (key: string) => string;
 }) {
   const hasRecords = total > 0;
   return (
     <div className="mt-4 flex flex-col gap-0 border border-foreground rounded-md overflow-hidden">
       <div className={`flex items-center justify-between px-4 py-3 border-b border-foreground ${hasRecords ? "bg-background_alt" : "bg-background"}`}>
         <span className={`font-bold text-sm ${hasRecords ? "text-primary" : "text-secondary"}`}>
-          {hasRecords ? `✓ ${total} records ingested` : "⚠ No records extracted"}
+          {hasRecords ? `✓ ${total} ${t("data.ingest.recordsIngested")}` : t("data.ingest.noRecordsExtracted")}
         </span>
         <button
           onClick={onClose}
           className="text-xs px-3 py-1 rounded border border-foreground text-secondary hover:text-primary transition-colors bg-background"
         >
-          Reset
+          {t("data.ingest.reset")}
         </button>
       </div>
       <div className="px-4 py-3 bg-background_alt">
         {hasRecords ? (
           <p className="text-sm text-secondary">
-            Stored in <span className="text-primary font-mono">{collectionName}</span>{" "}
+            {t("data.ingest.storedIn")} <span className="text-primary font-mono">{collectionName}</span>{" "}
             · <span className="text-primary font-semibold">{duration.toFixed(1)}s</span>
           </p>
         ) : (
           <p className="text-sm text-secondary">
-            Pipeline completed in <span className="text-primary font-semibold">{duration.toFixed(1)}s</span> but no structured records were produced.
-            Try a different file or check the extraction model in Settings.
+            {t("data.ingest.pipelineCompleted")} <span className="text-primary font-semibold">{duration.toFixed(1)}s</span> — {t("data.ingest.noRecordsDesc")}
           </p>
         )}
       </div>
@@ -341,7 +347,7 @@ export default function ImportDataPage() {
 
   async function handleIngest() {
     if (!files.length || !collectionName.trim()) {
-      showErrorToast("Missing fields", "Upload at least one file and enter a collection name.");
+      showErrorToast(t("data.ingest.missingFields"), t("data.ingest.missingFieldsDesc"));
       return;
     }
     if (running) return;
@@ -442,7 +448,7 @@ export default function ImportDataPage() {
           setFileProgress(new Map());
           setResult({ total, duration });
           if (total > 0) {
-            showSuccessToast("Import complete", `${total} records ingested`);
+            showSuccessToast(t("data.ingest.importComplete"), `${total} ${t("data.ingest.recordsIngested")}`);
             setTimeout(() => fetchCollections(), 1500);
           }
           setRunning(false);
@@ -453,7 +459,7 @@ export default function ImportDataPage() {
 
     ws.onerror = () => {
       logPipelineEvent({ type: "ws_error", message: "WebSocket connection failed — is the backend running?" } as unknown as Record<string, unknown>);
-      setError("WebSocket connection failed — is the backend running on port 3000?");
+      setError(t("data.ingest.wsError"));
       setVisionActive(null);
       setRunning(false);
     };
@@ -569,13 +575,13 @@ export default function ImportDataPage() {
             <TbDatabaseImport className="text-background" size={14} />
           </div>
           <div>
-            <p className="text-primary text-lg">Data Ingestion</p>
-            <p className="text-sm text-secondary">Extract → embed → index pipeline</p>
+            <p className="text-primary text-lg">{t("data.ingest.title")}</p>
+            <p className="text-sm text-secondary">{t("data.ingest.subtitle")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 px-3 py-1.5 border border-foreground rounded-md text-sm font-medium text-secondary">
           {isLocal ? <FaServer size={12} /> : <MdCloudQueue size={14} />}
-          <span>{isLocal ? "Local" : "Cloud"}</span>
+          <span>{isLocal ? t("data.ingest.modeLocal") : t("data.ingest.modeCloud")}</span>
         </div>
       </div>
 
@@ -586,8 +592,8 @@ export default function ImportDataPage() {
         <SettingCard>
           <SettingGroup>
             <div>
-              <p className="text-secondary text-xs font-bold uppercase tracking-widest">01 / Source</p>
-              <p className="text-primary text-base mt-0.5">Upload Files</p>
+              <p className="text-secondary text-xs font-bold uppercase tracking-widest">{t("data.ingest.stepSource")}</p>
+              <p className="text-primary text-base mt-0.5">{t("data.ingest.uploadFiles")}</p>
             </div>
 
             <div
@@ -599,7 +605,7 @@ export default function ImportDataPage() {
                 ${isDragging ? "border-highlight bg-highlight/5" : "border-foreground hover:border-secondary"}`}
             >
               <IoCloudUploadOutline size={24} className="text-secondary" />
-              <span className="text-xs text-secondary text-center">Click or drag & drop</span>
+              <span className="text-xs text-secondary text-center">{t("data.ingest.clickOrDrop")}</span>
               <span className="text-xs text-secondary opacity-50">{ACCEPT_LABEL}</span>
               <input
                 ref={fileInputRef}
@@ -632,69 +638,63 @@ export default function ImportDataPage() {
         <SettingCard>
           <SettingGroup>
             <div>
-              <p className="text-secondary text-xs font-bold uppercase tracking-widest">02 / Destination</p>
-              <p className="text-primary text-base mt-0.5">Target Collection</p>
+              <p className="text-secondary text-xs font-bold uppercase tracking-widest">{t("data.ingest.stepDest")}</p>
+              <p className="text-primary text-base mt-0.5">{t("data.ingest.targetCollection")}</p>
             </div>
 
             <div className="flex flex-col gap-1">
-              <p className="text-xs text-secondary">Collection name</p>
+              <p className="text-xs text-secondary">{t("data.ingest.collectionName")}</p>
               <input
                 type="text"
                 value={collectionName}
                 onChange={(e) => setCollectionName(sanitizeClassName(e.target.value))}
-                placeholder="e.g. Finance_Docs_2024"
+                placeholder={t("data.ingest.collectionNamePlaceholder")}
                 className="w-full px-3 py-2 text-sm bg-background border border-foreground rounded-md text-primary placeholder-secondary focus:outline-none focus:border-secondary transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <p className="text-xs text-secondary">Context label <span className="opacity-50">(optional)</span></p>
+              <p className="text-xs text-secondary">{t("data.ingest.contextLabel")} <span className="opacity-50">{t("data.ingest.contextLabelOptional")}</span></p>
               <input
                 type="text"
                 value={context}
                 onChange={(e) => setContext(e.target.value)}
-                placeholder="e.g. Studio Martelli 2024"
+                placeholder={t("data.ingest.contextLabelPlaceholder")}
                 className="w-full px-3 py-2 text-sm bg-background border border-foreground rounded-md text-primary placeholder-secondary focus:outline-none focus:border-secondary transition-colors"
               />
             </div>
 
             {/* Active model read-out — always synced to stackMode + settings + live readiness */}
             <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
-              <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-0.5">Active pipeline</p>
+              <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-0.5">{t("data.ingest.activePipeline")}</p>
 
               {/* Big Brain mode notice */}
               {isLocal && isBigBrain && (
                 <p className="text-[11px] text-purple-400/80 mb-1 leading-snug">
-                  🧠 Brain mode — single model handles all steps (configured in Settings → Complex Model)
+                  {t("data.ingest.brainModeNote")}
                 </p>
               )}
 
               {/* Router unreachable hint (non-big-brain) */}
               {isLocal && !isBigBrain && modelStatus?.mode === "local" && modelStatus.router_reachable === false && (
                 <p className="text-[11px] text-amber-500/60 mb-1 leading-snug">
-                  ⚠ Router unreachable — open SSH tunnel
+                  {t("data.ingest.routerUnreachable")}
                 </p>
               )}
 
-              {/* Extraction row
-                  · big_brain: uses brain slot (Qwen3-VL-32B handles vision + text)
-                  · ingestion / ingestion-full / ocr-solo: uses OCR slot
-                  · conversation / flash: OCR slot not started — text extraction routes
-                    through the Complex/Brain model on :8081 */}
+              {/* Extraction row */}
               {isBigBrain ? (
                 <SlotStatusRow
                   variant="user"
-                  label="Extraction"
+                  label={t("settings.models.slotRoleExtraction")}
                   ready={modelStatus?.slots?.brain?.ready ?? false}
                   model={ocrModel}
                   loading={isLocal && (stackBooting || slotApplying) && !(modelStatus?.slots?.brain?.ready)}
                 />
               ) : isLocal && (stackMode === "conversation" || stackMode === "flash") ? (
-                // Chat-only stack modes: OCR slot is not running, but text extraction
-                // still works via the Complex model (Brain slot :8081).
                 <SlotStatusRow
                   variant="user"
-                  label="Extraction"
+                  label={t("settings.models.slotRoleExtraction")}
                   ready={modelStatus?.slots?.brain?.ready ?? false}
                   model={(() => {
                     const raw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-1.5-flash";
@@ -705,29 +705,26 @@ export default function ImportDataPage() {
               ) : (
                 <SlotStatusRow
                   variant="user"
-                  label="Extraction"
+                  label={t("settings.models.slotRoleExtraction")}
                   ready={!isLocal || (modelStatus?.slots?.ocr?.ready ?? false)}
                   model={ocrModel}
                   loading={isLocal && (stackBooting || slotApplying) && !(modelStatus?.slots?.ocr?.ready)}
                 />
               )}
 
-              {/* Embedding row — always "ready" (runs in-process) */}
+              {/* Embedding row */}
               <SlotStatusRow
                 variant="user"
-                label="Embedding"
+                label={t("settings.models.slotRoleEmbedding")}
                 ready={true}
                 model={embedModel}
               />
 
-              {/* Flash / Processing row (local only)
-                  · big_brain: brain handles everything → not applicable
-                  · ocr-solo: flash not started → not applicable
-                  · otherwise: show flash slot status */}
+              {/* Processing row */}
               {isLocal && (
                 <SlotStatusRow
                   variant="user"
-                  label="Processing"
+                  label={t("settings.models.slotRoleProcessing")}
                   ready={modelStatus?.slots?.flash?.ready ?? false}
                   model={modelStatus?.slots?.flash?.ready
                     ? (modelStatus.slots.flash?.model ?? LOCAL_OCR_DISPLAY[(settings?.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ?? "Qwen3.5 4B")
@@ -737,15 +734,9 @@ export default function ImportDataPage() {
                 />
               )}
 
-              {/* ── Combo warnings — non-technical language ─────────────────────
-                  Shown when the current stack mode + OCR model combination has
-                  a known limitation the user needs to know about. */}
+              {/* Combo warnings */}
               {isLocal && !isBigBrain && (
                 <>
-                  {/* Case 1: Auto OCR or brain-slot model in Ingest mode
-                      Text-only files (CSV, TXT, MD, JSON) route to the Complex model
-                      which is on the Brain slot (port 8081) — NOT started in Ingest.
-                      PDFs and images still work because they go directly to port 8083. */}
                   {isIngestionMode && ocrUsesBrainForText && (
                     <p className="text-[11px] text-amber-400/80 mt-1.5 leading-snug">
                       ⚠️ <strong>Text files</strong> (.txt, .csv, .md) won&apos;t extract in Ingest mode
@@ -754,9 +745,6 @@ export default function ImportDataPage() {
                       or pick a vision OCR model (e.g. VL-8B).
                     </p>
                   )}
-
-                  {/* Case 2: Solo OCR mode is active (30B model, Flash not loaded)
-                      The Ingest button auto-routed to ocr-solo. User should know Flash isn't running. */}
                   {stackMode === "ocr-solo" && (
                     <p className="text-[11px] text-green-400/70 mt-1.5 leading-snug">
                       📡 <strong>Solo OCR mode</strong> — only the vision model is running
@@ -764,10 +752,6 @@ export default function ImportDataPage() {
                       are handled by the OCR model directly.
                     </p>
                   )}
-
-                  {/* Case 3: Big Brain OCR alias selected but stack is not big_brain
-                      (already narrowed by !isBigBrain parent condition)
-                      gemini-big-brain / gemini-vl-32b require Brain mode. */}
                   {ocrNeedsBigBrain && (
                     <p className="text-[11px] text-purple-400/80 mt-1.5 leading-snug">
                       🧠 Your OCR model requires <strong>Brain mode</strong>
@@ -775,8 +759,6 @@ export default function ImportDataPage() {
                       in the slider above, or choose a smaller OCR model.
                     </p>
                   )}
-
-                  {/* Case 4: DeepSeek-OCR-2 — text-based document OCR, 8k context limit */}
                   {ocrIsDeepSeekOcr2 && (
                     <p className="text-[11px] text-blue-400/60 mt-1.5 leading-snug">
                       📄 <strong>DeepSeek OCR 2</strong> is optimised for scanned documents
@@ -786,7 +768,7 @@ export default function ImportDataPage() {
                 </>
               )}
 
-              <p className="text-xs text-secondary opacity-40 mt-1">Settings → Models to change</p>
+              <p className="text-xs text-secondary opacity-40 mt-1">{t("data.ingest.settingsModelsLink")}</p>
             </div>
           </SettingGroup>
         </SettingCard>
@@ -795,27 +777,22 @@ export default function ImportDataPage() {
         <SettingCard>
           <SettingGroup>
             <div>
-              <p className="text-secondary text-xs font-bold uppercase tracking-widest">03 / Execute</p>
-              <p className="text-primary text-base mt-0.5">Run Pipeline</p>
+              <p className="text-secondary text-xs font-bold uppercase tracking-widest">{t("data.ingest.stepExecute")}</p>
+              <p className="text-primary text-base mt-0.5">{t("data.ingest.runPipeline")}</p>
             </div>
 
             {/* Stack mode slider — local only */}
             {isLocal && <StackModeSlider compact overrides={stackOverrides} />}
 
-            {/* Slot readiness guard — show a loading state while local models boot */}
+            {/* Slot readiness guard */}
             {isLocal && stackBooting && (
               <div className="flex items-center gap-2 text-xs text-secondary py-1">
                 <LoadingDots />
-                <span>Waiting for models to load — this may take 30–90 seconds…</span>
+                <span>{t("data.ingest.waitingModels")}</span>
               </div>
             )}
 
-            {/* Determine whether it's safe to ingest:
-                - Cloud mode: always safe (no local models to wait for)
-                - Local mode text-only files: safe in any mode (no OCR slot needed)
-                - Local mode with images/PDFs: requires an ingestion-capable stack mode */}
             {(() => {
-              // Text-only MIME types that don't need the OCR vision slot
               const TEXT_MIMES = new Set(["text/plain", "text/markdown", "text/csv", "application/json"]);
               const PDF_MIME = "application/pdf";
               const allFilesAreText = files.length > 0 && files.every((f) => {
@@ -826,7 +803,6 @@ export default function ImportDataPage() {
                 const mime = f.type || guessMimeFromExtension(f.name);
                 return !TEXT_MIMES.has(mime);
               });
-              // PDFs (and text) are processable in chat/flash mode — backend uses pdf-parse (text path)
               const allFilesArePdfOrText = files.length > 0 && files.every((f) => {
                 const mime = f.type || guessMimeFromExtension(f.name);
                 return TEXT_MIMES.has(mime) || mime === PDF_MIME;
@@ -834,20 +810,15 @@ export default function ImportDataPage() {
               const hasPdfInChatMode = isLocal &&
                 (stackMode === "conversation" || stackMode === "flash") &&
                 files.some((f) => (f.type || guessMimeFromExtension(f.name)) === PDF_MIME);
-              // Images still require an OCR-capable stack
               const hasImageFiles = files.some((f) => {
                 const mime = f.type || guessMimeFromExtension(f.name);
                 return mime.startsWith("image/");
               });
-
-              // Soft warning: text-only upload in non-ingestion mode (quality may be lower)
               const showSoftWarning = isLocal && !stackBooting && allFilesAreText &&
                 stackMode !== "ingestion" && stackMode !== "ingestion-full" && stackMode !== "big_brain";
-
               const safeToIngest = !isLocal || (
                 !stackBooting && (
-                  allFilesAreText ||  // text-only: safe in any running mode
-                  // PDFs + text in chat/flash: processed via text path (pdf-parse), no OCR slot needed
+                  allFilesAreText ||
                   (allFilesArePdfOrText && (stackMode === "conversation" || stackMode === "flash")) ||
                   stackMode === "ingestion" || stackMode === "ingestion-full" ||
                   stackMode === "ocr-solo" || stackMode === "big_brain"
@@ -883,17 +854,17 @@ export default function ImportDataPage() {
                     title={
                       !safeToIngest
                         ? isLocal && stackBooting
-                          ? "Models are still loading — please wait"
-                          : "Images require Ingestion mode and a running OCR slot"
+                          ? t("data.ingest.modelsStillLoading")
+                          : t("data.ingest.modelsRequireIngest")
                         : undefined
                     }
                     className="w-full py-2 text-sm font-semibold rounded-md border border-highlight text-highlight hover:bg-highlight/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {running
-                      ? "Ingesting…"
+                      ? t("data.ingest.ingesting")
                       : isLocal && stackBooting
-                      ? "Models loading…"
-                      : "Analyse & Ingest"}
+                      ? t("data.ingest.modelsLoading")
+                      : t("data.ingest.analyseIngest")}
                   </button>
                 </>
               );
@@ -901,28 +872,28 @@ export default function ImportDataPage() {
 
             {/* Progress + vision indicator */}
             {(running || (percent > 0 && !result && !error)) && (
-              <ProgressBar percent={percent} label={label} visionActive={visionActive} />
+              <ProgressBar percent={percent} label={label} visionActive={visionActive} visionOnLabel={t("data.ingest.visionOn")} visionOffLabel={t("data.ingest.visionOff")} />
             )}
 
-            {/* Abort button — only while actively ingesting */}
+            {/* Abort button */}
             {running && (
               <button
                 onClick={() => {
                   wsRef.current?.close();
                   setRunning(false);
                   setPercent(0);
-                  setLabel("Cancelled");
+                  setLabel(t("data.ingest.cancelled"));
                   setVisionActive(null);
                   setFileProgress(new Map());
-                  setError("Ingestion cancelled by user.");
+                  setError(t("data.ingest.cancelledMessage"));
                 }}
                 className="w-full py-1.5 text-xs font-medium rounded-md border border-error/60 text-error hover:bg-error/10 transition-all"
               >
-                ✕ Stop ingestion
+                {t("data.ingest.stopIngestion")}
               </button>
             )}
 
-            {/* Per-file extraction status rows (driven by ingestion_progress WS events) */}
+            {/* Per-file extraction status rows */}
             {running && fileProgress.size > 0 && (
               <div className="flex flex-col gap-0.5 mt-1">
                 {Array.from(fileProgress.entries()).map(([filename, fp]) => {
@@ -947,15 +918,15 @@ export default function ImportDataPage() {
 
             {error && (
               <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
-                <p className="text-xs font-semibold text-primary">Something went wrong</p>
+                <p className="text-xs font-semibold text-primary">{t("data.ingest.somethingWrong")}</p>
                 <p className="text-xs text-secondary">{toFriendlyError(error, mode, stackMode)}</p>
               </div>
             )}
 
-            {/* Extraction warnings — non-fatal issues like 0-records per file */}
+            {/* Extraction warnings */}
             {warnings.length > 0 && (
               <div className="flex flex-col gap-1 border border-amber-500/30 rounded px-3 py-2.5 bg-amber-500/5">
-                <p className="text-[11px] font-semibold text-amber-400/80 uppercase tracking-wide">Extraction warnings</p>
+                <p className="text-[11px] font-semibold text-amber-400/80 uppercase tracking-wide">{t("data.ingest.extractionWarnings")}</p>
                 {warnings.map((w, i) => (
                   <p key={i} className="text-[11px] text-amber-300/70 leading-snug">{w}</p>
                 ))}
@@ -968,6 +939,7 @@ export default function ImportDataPage() {
                 duration={result.duration}
                 collectionName={collectionName}
                 onClose={handleReset}
+                t={t}
               />
             )}
 
@@ -976,25 +948,23 @@ export default function ImportDataPage() {
                 onClick={handleReset}
                 className="text-xs text-secondary opacity-50 hover:opacity-100 transition-opacity underline text-left"
               >
-                Reset
+                {t("data.ingest.reset")}
               </button>
             )}
           </SettingGroup>
         </SettingCard>
 
-        {/* ── Pipeline Trace debug panel ──────────────────────────────────── */}
-        {/* Shows after the first WS event — always visible during active run and stays
-            until Reset. All events also go to console with [FRONTEND PIPELINE] prefix. */}
+        {/* Pipeline Trace debug panel */}
         {pipelineLogs.length > 0 && (
           <SettingCard>
             <SettingGroup>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-secondary uppercase tracking-wide">
-                    Pipeline Trace
+                    {t("data.ingest.pipelineTrace")}
                   </span>
                   <span className="text-[10px] text-secondary/50 bg-background_alt px-1.5 py-0.5 rounded">
-                    {pipelineLogs.length} events
+                    {pipelineLogs.length} {t("data.ingest.events")}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1008,13 +978,13 @@ export default function ImportDataPage() {
                     className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
                     title="Copy plain text log"
                   >
-                    Copy
+                    {t("data.ingest.copy")}
                   </button>
                   <button
                     onClick={() => setShowPipelineLog((v) => !v)}
                     className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
                   >
-                    {showPipelineLog ? "Hide" : "Show"}
+                    {showPipelineLog ? t("data.ingest.hide") : t("data.ingest.show")}
                   </button>
                 </div>
               </div>
@@ -1044,9 +1014,7 @@ export default function ImportDataPage() {
                     return (
                       <div key={i} className="flex gap-2 py-[1px] border-b border-white/5">
                         <span className="text-secondary/30 shrink-0 w-24">{log.ts}</span>
-                        <span className={`shrink-0 w-28 ${typeColor}`}>
-                          {log.type.toUpperCase()}
-                        </span>
+                        <span className={`shrink-0 w-28 ${typeColor}`}>{log.type.toUpperCase()}</span>
                         <span className="text-primary/70 truncate">{log.summary}</span>
                       </div>
                     );
@@ -1054,24 +1022,22 @@ export default function ImportDataPage() {
                 </div>
               )}
 
-              {/* Quick counters row — always visible */}
+              {/* Quick counters row */}
               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-secondary/60">
                 <span>
-                  📄 Files sent:{" "}
+                  {t("data.ingest.filesSent")}:{" "}
                   <span className="text-secondary">
-                    {pipelineLogs.find(l => l.type === "ws_open")
-                      ? String(files.length)
-                      : "—"}
+                    {pipelineLogs.find(l => l.type === "ws_open") ? String(files.length) : "—"}
                   </span>
                 </span>
                 <span>
-                  📋 Records extracted:{" "}
+                  {t("data.ingest.recordsExtractedLabel")}:{" "}
                   <span className="text-secondary">
                     {pipelineLogs.filter(l => l.type === "record").length || "—"}
                   </span>
                 </span>
                 <span>
-                  ✅ Stored:{" "}
+                  {t("data.ingest.storedLabel")}:{" "}
                   <span className="text-secondary">
                     {(() => {
                       const done = pipelineLogs.find(l => l.type === "done");
@@ -1082,14 +1048,14 @@ export default function ImportDataPage() {
                   </span>
                 </span>
                 <span>
-                  ⚠ Warnings:{" "}
+                  {t("data.ingest.warningsLabel")}:{" "}
                   <span className={warnings.length > 0 ? "text-amber-400" : "text-secondary"}>
                     {warnings.length || "0"}
                   </span>
                 </span>
                 {pipelineLogs.find(l => l.type === "done") && (
                   <span>
-                    ⏱ Duration:{" "}
+                    {t("data.ingest.durationLabel")}:{" "}
                     <span className="text-secondary">
                       {(() => {
                         const done = pipelineLogs.find(l => l.type === "done");

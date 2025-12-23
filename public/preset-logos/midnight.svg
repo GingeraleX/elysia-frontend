@@ -1,0 +1,12 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Deep space background -->
+  <circle cx="100" cy="100" r="100" fill="#0f0e17"/>
+  <!-- Three overlapping rings forming a vortex -->
+  <circle cx="100" cy="72" r="40" stroke="#a78bfa" stroke-width="7" fill="none"/>
+  <circle cx="69" cy="128" r="40" stroke="#7c3aed" stroke-width="7" fill="none"/>
+  <circle cx="131" cy="128" r="40" stroke="#c4b5fd" stroke-width="7" fill="none" opacity="0.6"/>
+  <!-- Glowing center -->
+  <circle cx="100" cy="110" r="10" fill="#a78bfa"/>
+  <circle cx="100" cy="110" r="18" fill="#a78bfa" opacity="0.2"/>
+</svg>
+

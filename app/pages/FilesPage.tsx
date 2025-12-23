@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useContext, useEffect, useState } from "react";
 import { LuFolder, LuFile, LuExternalLink, LuRefreshCw, LuDownload, LuTrash2 } from "react-icons/lu";
@@ -172,11 +172,15 @@ export default function FilesPage() {
             <LuFolder size={48} className="opacity-40" />
             <p className="text-lg font-medium">{t("data.noCollectionsFound")}</p>
             <p className="text-sm text-center max-w-md">
-              {t("data.noCollectionsDesc").split("Import Data page.")[0]}
+              {t("data.noCollectionsDescBefore")}
               <span className="text-accent cursor-pointer underline" onClick={() => changePage("import", {}, true)}>
-                {t("nav.importData") ?? t("data.importData")}
-              </span>{" "}
-              {t("data.noCollectionsDesc").split("Import Data page.")[1] ?? ""}
+                {/* There is no nav.importData key, and t() answers a missing key
+                    with the key path rather than undefined, so the ?? that used
+                    to stand here never reached the fallback it was written for.
+                    data.importData is the label of the page this link opens. */}
+                {t("data.importData")}
+              </span>
+              {t("data.noCollectionsDescAfter")}
             </p>
           </div>
         ) : !hasMetadata ? (

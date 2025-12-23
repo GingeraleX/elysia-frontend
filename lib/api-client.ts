@@ -22,6 +22,7 @@ export class ApiError extends Error {
 }
 
 import { host as _defaultHost } from "@/app/components/host";
+import { appUrl, documentLocale } from "@/app/i18n/paths";
 import { handleMockRequest } from "./mock-handlers";
 
 export class ApiClient {
@@ -157,11 +158,13 @@ export class ApiClient {
           const isAuthEndpoint = endpoint.includes('/auth/login') || endpoint.includes('/auth/register');
           
           if (!isAuthEndpoint) {
-            // Token expired during normal operation - redirect to login
+            // Token expired during normal operation - redirect to login.
+            // The sign-in screen belongs to the workspace document, so this has
+            // to carry the locale the expired session was being used in;
+            // "/?page=login" now means the marketing page with a stray query.
             this.clearAuthToken();
             if (typeof window !== 'undefined') {
-              // Use router if available, fallback to window.location
-              window.location.href = '/?page=login';
+              window.location.href = appUrl(documentLocale(), 'login');
             }
           }
         }

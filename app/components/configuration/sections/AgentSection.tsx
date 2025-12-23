@@ -14,6 +14,7 @@ import SettingTextarea from "../SettingTextarea";
 import SettingCheckbox from "../SettingCheckbox";
 import { BackendConfig } from "@/app/types/objects";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useTheme } from "@/app/components/theme/ThemeContext";
 
 interface AgentSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -43,6 +44,8 @@ export default function AgentSection({
   showFeedbackSetting = true,
 }: AgentSectionProps) {
   const { t } = useLocalization();
+  const { theme } = useTheme();
+  const wl = theme.whiteLabel;
   return (
     <SettingCard>
       <SettingHeader
@@ -51,7 +54,7 @@ export default function AgentSection({
         header={title}
         buttonIcon={showDocumentation ? <SiDocsify /> : undefined}
         buttonText={showDocumentation ? t("general.documentation") : undefined}
-        onClick={showDocumentation ? () => { window.open("https://weaviate.github.io/elysia/", "_blank"); } : undefined}
+        onClick={showDocumentation ? () => { window.open(wl.docsUrl || "https://weaviate.github.io/elysia/", "_blank"); } : undefined}
       />
       <SettingGroup>
         <SettingItem>

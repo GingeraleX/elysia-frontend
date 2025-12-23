@@ -18,6 +18,10 @@ export interface GlobeSettings {
   fresnelPower: number;
   noiseStrength: number;
   noiseFrequency: number;
+  /** Base body color of the blob (hex string) */
+  baseColor: string;
+  /** CSS color string for the canvas background, or "transparent" */
+  backgroundColor: string;
 }
 
 export const DEFAULT_GLOBE_SETTINGS: GlobeSettings = {
@@ -39,6 +43,8 @@ export const DEFAULT_GLOBE_SETTINGS: GlobeSettings = {
   fresnelPower: 9.0,
   noiseStrength: 1.5,
   noiseFrequency: 1,
+  baseColor: "#191919",
+  backgroundColor: "transparent",
 };
 
 export const GLOBE_SETTINGS_STORAGE_KEY = "globe_settings";

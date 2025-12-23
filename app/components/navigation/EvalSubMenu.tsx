@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarGroupLabel,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 import { MdOutlineSpaceDashboard } from "react-icons/md";
@@ -26,15 +27,11 @@ const EvalSubMenu: React.FC = () => {
   const { changeEvalPage } = useContext(EvaluationContext);
   const { changePage, currentPage } = useContext(RouterContext);
   const { t } = useLocalization();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
 
-  const toDashboard = () => {
-    changePage("eval", {}, true);
-  };
-
-  const toDisplay = (display: string) => {
-    changeEvalPage(null);
-    changePage("display", { type: display }, true);
-  };
+  const toDashboard = () => { changePage("eval", {}, true); closeIfMobile(); };
+  const toDisplay = (display: string) => { changeEvalPage(null); changePage("display", { type: display }, true); closeIfMobile(); };
 
   const displays = [
     { name: "Text Response", path: "text_response" },
@@ -75,7 +72,7 @@ const EvalSubMenu: React.FC = () => {
         <SidebarMenuItem className="list-none" key={"Feedback Button"}>
           <SidebarMenuButton
             variant={currentPage === "feedback" ? "active" : "default"}
-            onClick={() => changePage("feedback", {}, true)}
+            onClick={() => { changePage("feedback", {}, true); closeIfMobile(); }}
           >
             <MdOutlineFeedback />
             <p>{t("evaluation.feedback")}</p>

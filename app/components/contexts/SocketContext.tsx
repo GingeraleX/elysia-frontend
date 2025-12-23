@@ -8,6 +8,7 @@ import { ConversationContext } from "./ConversationContext";
 import { ToastContext } from "./ToastContext";
 import { AuthContext } from "./AuthContext";
 import { getModeStatus } from "@/app/api/modeToggle";
+import { getBrandName } from "@/app/config/brand";
 
 export const SocketContext = createContext<{
   socketOnline: boolean;
@@ -100,7 +101,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     localSocket.onopen = () => {
       setSocketOnline(true);
-      showSuccessToast("Connected to Elysia");
+      showSuccessToast(`Connected to ${getBrandName()}`);
       if (process.env.NODE_ENV === "development") {
         console.log("Socket opened");
       }

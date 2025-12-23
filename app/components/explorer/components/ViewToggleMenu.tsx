@@ -2,10 +2,11 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { FaTable } from "react-icons/fa6";
 import { RiFilePaperLine } from "react-icons/ri";
-import { LuSettings2 } from "react-icons/lu";
+import { LuSettings2, LuFolder } from "react-icons/lu";
 import { motion } from "framer-motion";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
-type ViewType = "table" | "metadata" | "configuration";
+type ViewType = "table" | "metadata" | "configuration" | "files";
 
 interface ViewToggleMenuProps {
   view: ViewType;
@@ -18,6 +19,8 @@ const ViewToggleMenu: React.FC<ViewToggleMenuProps> = ({
   setView,
   processed,
 }) => {
+  const { t } = useLocalization();
+
   // Animation variants for the buttons
   const buttonVariants = {
     hidden: { opacity: 0, y: 20, scale: 0.9 },
@@ -37,7 +40,7 @@ const ViewToggleMenu: React.FC<ViewToggleMenuProps> = ({
 
   return (
     <motion.div
-      className="flex flex-row flex-wrap gap-1 w-fit justify-end items-center rounded-md bg-background mb-2"
+      className="flex flex-row flex-wrap gap-1 w-fit justify-end items-center rounded-md bg-background"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
@@ -50,10 +53,8 @@ const ViewToggleMenu: React.FC<ViewToggleMenuProps> = ({
           <FaTable
             className={`${view === "table" ? "text-accent" : "text-secondary"}`}
           />
-          <p
-            className={`${view === "table" ? "text-accent" : "text-secondary"}`}
-          >
-            Table
+          <p className={`hidden sm:block ${view === "table" ? "text-accent" : "text-secondary"}`}>
+            {t("data.tabTable")}
           </p>
         </Button>
       </motion.div>
@@ -66,10 +67,21 @@ const ViewToggleMenu: React.FC<ViewToggleMenuProps> = ({
           <RiFilePaperLine
             className={`${view === "metadata" ? "text-highlight" : "text-secondary"}`}
           />
-          <p
-            className={`${view === "metadata" ? "text-highlight" : "text-secondary"}`}
-          >
-            Metadata
+          <p className={`hidden sm:block ${view === "metadata" ? "text-highlight" : "text-secondary"}`}>
+            {t("data.tabMetadata")}
+          </p>
+        </Button>
+      </motion.div>
+      <motion.div variants={buttonVariants}>
+        <Button
+          onClick={() => setView("files")}
+          className={`flex flex-1 border ${view === "files" ? "bg-highlight/10 border-highlight text-highlight hover:bg-highlight/20" : "border-foreground bg-transparent hover:bg-background_alt"}`}
+        >
+          <LuFolder
+            className={`${view === "files" ? "text-highlight" : "text-secondary"}`}
+          />
+          <p className={`hidden sm:block ${view === "files" ? "text-highlight" : "text-secondary"}`}>
+            {t("data.tabFiles")}
           </p>
         </Button>
       </motion.div>
@@ -77,15 +89,13 @@ const ViewToggleMenu: React.FC<ViewToggleMenuProps> = ({
         <Button
           onClick={() => setView("configuration")}
           disabled={!processed}
-          className={`flex flex-1 border ${view === "configuration" ? "bg-alt_color_a/10 border-alt_color_a text-alt_color_a hover:bg-alt_color_a/20" : "border-foreground bg-transparent hover:bg-background_alt "}`}
+          className={`flex flex-1 border ${view === "configuration" ? "bg-alt_color_a/10 border-alt_color_a text-alt_color_a hover:bg-alt_color_a/20" : "border-foreground bg-transparent hover:bg-background_alt"}`}
         >
           <LuSettings2
             className={`${view === "configuration" ? "text-alt_color_a" : "text-secondary"}`}
           />
-          <p
-            className={`${view === "configuration" ? "text-alt_color_a" : "text-secondary"}`}
-          >
-            Configuration
+          <p className={`hidden sm:block ${view === "configuration" ? "text-alt_color_a" : "text-secondary"}`}>
+            {t("data.tabConfiguration")}
           </p>
         </Button>
       </motion.div>

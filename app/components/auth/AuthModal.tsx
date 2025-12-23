@@ -1,16 +1,25 @@
 "use client";
 
 import React, { useContext } from "react";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/app/components/contexts/AuthContext";
 import { ToastContext } from "@/app/components/contexts/ToastContext";
-import { FEATURE_FLAGS } from "@/lib/config"; // reserved for future feature gating
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useTheme } from "@/app/components/theme/ThemeContext";
+import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
+import { public_path } from "@/app/components/host";
+import { resolveBrandName } from "@/app/config/brand";
+
+const BlobPreviewCanvas = dynamic(
+  () => import("@/app/components/threejs/BlobPreviewCanvas"),
+  { ssr: false, loading: () => null }
+);
 
 /**
  * Unified Auth Modal
@@ -22,6 +31,8 @@ export function AuthModal() {
   const { login, register, continueAsGuest, isLoading } = useAuth();
   const { showErrorToast } = useContext(ToastContext);
   const { t } = useLocalization();
+  const { theme } = useTheme();
+  const { settings: blobSettings } = useGlobeSettingsBridge();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [registerData, setRegisterData] = useState({
@@ -30,6 +41,14 @@ export function AuthModal() {
     confirmPassword: "",
     companyName: "",
   });
+
+  /* The tenant's own identity, same convention as the sidebar, the mobile
+     header and the landing page. This is the page a client's customers see
+     first, so a leftover product name here is the loudest possible tell that the
+     white-label is cosmetic. */
+  const wl = theme.whiteLabel;
+  const brandName = resolveBrandName(wl);
+  const logoUrl = wl?.logoUrl || `${public_path}logo.svg`;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,23 +88,51 @@ export function AuthModal() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 fade-in text-primary">
+    <div className="relative min-h-screen bg-background flex items-center justify-center px-4 fade-in text-primary">
+      {/* Blob background — controlled by theme.components.showBlobOnLogin */}
+      {theme.components.showBlobOnLogin && (
+        <div className="absolute inset-0 z-0 opacity-25 pointer-events-none">
+          <BlobPreviewCanvas settings={blobSettings} className="w-full h-full" />
+        </div>
+      )}
       <motion.div
-        className="w-full max-w-sm md:max-w-md lg:max-w-lg"
+        className="relative z-10 w-full max-w-sm md:max-w-md lg:max-w-lg"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeInOut" }}
       >
         <Card className="w-full bg-foreground border-border">
           <CardHeader className="text-center">
+            {/* Brand lockup — the same construction as the sidebar's and the
+                landing page's: gradient plate, dark inset, logo on top. The
+                inset is load-bearing, not decoration: a tenant logo arrives in
+                whatever colours their designer chose, and a pale one dropped
+                straight onto the bright gradient would vanish. */}
             <div className="flex items-center justify-center mb-4">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-highlight flex items-center justify-center">
-                <span className="text-background font-bold">E</span>
+              <div className="relative grid h-10 w-10 place-items-center">
+                <div
+                  aria-hidden
+                  className="absolute inset-0 rounded-xl opacity-80"
+                  style={{ background: "var(--grad-enviria)" }}
+                />
+                <div className="absolute inset-[2px] rounded-[10px] bg-background_alt/90" />
+                <img
+                  src={logoUrl}
+                  alt={brandName}
+                  className="relative h-5 w-5 object-contain"
+                />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold text-primary">Elysia</CardTitle>
+            <CardTitle className="text-2xl font-bold text-primary">{brandName}</CardTitle>
+            {/* wl.loginTagline is editable in ThemePage and ships set in all five
+                presets, described there as "Hero subtitle on the login page" —
+                and nothing on this page ever read it, so the control did nothing.
+                Only over the sign-in view, and only when a tenant actually wrote
+                one: the register tab's line is localised product copy, and the
+                default case must keep resolving through t() for every locale. */}
             <CardDescription className="text-secondary">
-              {activeTab === "login" ? t("auth.signInToAccount") : t("auth.createYourAccount")}
+              {(activeTab === "login" && wl?.loginTagline) ||
+                (activeTab === "login" ? t("auth.signInToAccount") : t("auth.createYourAccount"))}
             </CardDescription>
           </CardHeader>
 

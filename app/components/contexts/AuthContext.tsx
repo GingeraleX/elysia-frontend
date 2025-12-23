@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api-client";
+import { documentLocale, localePath } from "@/app/i18n/paths";
 
 interface User {
   id: string;
@@ -76,9 +77,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(response.user);
         setIsGuest(false);
 
-        // Soft redirect to chat page (no full reload)
+        // Soft redirect to chat page (no full reload).
+        // The auth form lives inside the workspace document, so the address
+        // only has to lose its ?page=login — the path itself, locale prefix
+        // included, is already where the user needs to be.
         if (typeof window !== "undefined") {
-          window.history.replaceState(null, "", "/?page=chat");
+          window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}?page=chat`
+          );
         }
       }
     } catch (error) {
@@ -123,10 +131,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setIsGuest(false);
     
-    // Soft redirect to landing page (no full reload)
+    // Back to the landing page. This one is a real navigation rather than the
+    // history patch the other two use: the marketing page is now a different
+    // document, not a view inside this one, and leaving the workspace mounted
+    // under an address that no longer describes it would show a signed-out
+    // user an authenticated app. Reloading also drops every store that was
+    // filled with the previous account's data, which a patch cannot do.
     if (typeof window !== "undefined") {
-      // Use history.replaceState to not do a full page reload
-      window.history.replaceState(null, "", "/");
+      window.location.assign(localePath(documentLocale(), ""));
     }
   };
 
@@ -136,7 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     
     // Soft redirect to chat page (no full reload)
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "/?page=chat");
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}?page=chat`
+      );
     }
   };
 

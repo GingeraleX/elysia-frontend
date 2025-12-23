@@ -38,6 +38,7 @@ import { addFeedback } from "@/app/api/addFeedback";
 import { deleteFeedback } from "@/app/api/deleteFeedback";
 import { RouterContext } from "./RouterContext";
 import { usePathname, useSearchParams } from "next/navigation";
+import { isAppPathname } from "@/app/i18n/paths";
 
 export const ConversationContext = createContext<{
   conversations: Conversation[];
@@ -1070,9 +1071,16 @@ export const ConversationProvider = ({
   }, [fetchConversationFlag]);
 
   useEffect(() => {
+    // "the workspace, on chat". This used to test pathname === "/", which was
+    // the workspace's address when one route served the whole app; "/" is now
+    // the marketing page, so the test had to move to the workspace path itself
+    // rather than be dropped, or this effect would quietly stop ever firing.
+    // The bare "/" stays as a partner because an old "/?page=chat" link is
+    // served from the workspace through a rewrite, and this hook reports the
+    // address in the bar, not the one the router matched.
     const pageParam = searchParams.get("page");
-    const isChatPageOrRoot =
-      pathname === "/" && (pageParam === "chat" || pageParam === null);
+    const onWorkspace = isAppPathname(pathname) || pathname === "/";
+    const isChatPageOrRoot = onWorkspace && (pageParam === "chat" || pageParam === null);
 
     if (process.env.NODE_ENV === "development") {
       console.log("Conversation selection logic:", {

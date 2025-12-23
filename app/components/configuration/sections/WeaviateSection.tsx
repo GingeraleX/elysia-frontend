@@ -105,6 +105,7 @@ export default function WeaviateSection({
 
               onUpdateSettings(updates);
             }}
+            values={["Cloud", "Local", "Custom"]}
             labels={[t("settings.weaviate.cloud"), t("settings.weaviate.local"), t("settings.weaviate.custom")]}
             icons={[
               <FaCloud key="cloud" />,

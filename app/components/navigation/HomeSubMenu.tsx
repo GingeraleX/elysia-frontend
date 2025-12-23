@@ -18,6 +18,7 @@ import {
   SidebarGroupLabel,
   SidebarGroupAction,
   SidebarMenuAction,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 import {
@@ -128,6 +129,8 @@ const HomeSubMenu: React.FC = () => {
     renameConversation,
   } = useContext(ConversationContext);
   const { t } = useLocalization();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
 
   return (
     <SidebarGroup>
@@ -172,7 +175,7 @@ const HomeSubMenu: React.FC = () => {
               convId={key}
               title={value.title}
               isActive={currentConversation === key}
-              onSelect={() => selectConversation(key)}
+              onSelect={() => { selectConversation(key); closeIfMobile(); }}
               onDelete={() => removeConversation(key)}
               onRename={(newTitle) => renameConversation(key, newTitle)}
             />

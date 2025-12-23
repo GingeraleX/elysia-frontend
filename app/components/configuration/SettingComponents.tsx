@@ -107,10 +107,13 @@ export const SettingToggle: React.FC<{
   onChange: (value: string) => void;
   value: string;
   labels: string[];
+  values?: string[];
   icons?: React.ReactNode[];
   disabled?: boolean;
-}> = ({ onChange, value, labels, icons = [], disabled = false }) => {
-  const selectedIndex = labels.indexOf(value);
+}> = ({ onChange, value, labels, values, icons = [], disabled = false }) => {
+  // Use internal `values` array for key comparison if provided (supports translated labels)
+  const keys = values ?? labels;
+  const selectedIndex = keys.indexOf(value);
   const numOptions = labels.length;
 
   return (
@@ -143,11 +146,12 @@ export const SettingToggle: React.FC<{
         {/* Dynamic Options */}
         {labels.map((label, index) => {
           const icon = icons[index];
-          const isSelected = value === label;
+          const key = keys[index];
+          const isSelected = value === key;
 
           return (
             <motion.button
-              key={label}
+              key={key}
               type="button"
               className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all duration-300 ${
                 isSelected
@@ -158,7 +162,7 @@ export const SettingToggle: React.FC<{
                     ? "text-muted-foreground"
                     : "text-secondary hover:text-highlight"
               }`}
-              onClick={() => !disabled && onChange(label)}
+              onClick={() => !disabled && onChange(key)}
               disabled={disabled}
               whileHover={!disabled && isSelected ? { scale: 1.05 } : {}}
             >

@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Forest circle background -->
+  <circle cx="100" cy="100" r="100" fill="#0f1a0f"/>
+  <!-- Leaf body -->
+  <path d="M100 165 C55 145 35 105 55 62 C75 18 145 18 165 62 C185 105 145 145 100 165Z" fill="#4ade80" opacity="0.88"/>
+  <!-- Leaf veins -->
+  <path d="M100 165 L100 58" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>
+  <path d="M100 105 L135 75" stroke="#052e16" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <path d="M100 128 L68 98" stroke="#052e16" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <path d="M100 82 L125 62" stroke="#052e16" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+  <!-- Gold accent stem dot -->
+  <circle cx="100" cy="165" r="7" fill="#fbbf24"/>
+</svg>

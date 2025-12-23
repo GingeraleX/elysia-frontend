@@ -2,6 +2,7 @@
 
 import { createContext, useEffect, useRef, useState, useContext, useCallback, useMemo } from "react";
 import { usePathname } from "next/navigation";
+import { isAppPathname } from "@/app/i18n/paths";
 import { initializeUser } from "@/app/api/initializeUser";
 import { saveConfig } from "@/app/api/saveConfig";
 import { UserConfig } from "@/app/types/objects";
@@ -18,6 +19,7 @@ import { loadConfig } from "@/app/api/loadConfig";
 import { deleteConfig } from "@/app/api/deleteConfig";
 import { ToastContext } from "./ToastContext";
 import { useDeviceId } from "@/app/getDeviceId";
+import { GUEST_USER_CONFIG, GUEST_CONFIG_LIST_ENTRY, GUEST_CORRECT_SETTINGS } from "@/app/config/guestConfig";
 
 export const SessionContext = createContext<{
   mode: string;
@@ -122,6 +124,9 @@ export const SessionProvider = ({
     return deviceId;
   };
   
+  // Guest mode flag — when true, all backend config calls are bypassed
+  const isGuestMode = useRef(false);
+
   const [userId, setUserId] = useState<string | null>(null);
   const previousUserIdRef = useRef<string | null>(null);
   
@@ -137,6 +142,30 @@ export const SessionProvider = ({
       // If user has token, they're authenticated - clear guest mode flag
       if (isAuth && guestMode === "true") {
         localStorage.removeItem("guest_mode");
+      }
+
+      // ── Guest mode: inject static config instantly, skip all backend calls ──
+      const nowGuest = !isAuth && guestMode === "true";
+      if (nowGuest && !isGuestMode.current) {
+        isGuestMode.current = true;
+        console.log("[SessionContext] Guest mode detected — using static config");
+        setUserConfig(GUEST_USER_CONFIG);
+        setConfigIDs([GUEST_CONFIG_LIST_ENTRY]);
+        setCorrectSettings(GUEST_CORRECT_SETTINGS);
+        setLoadingConfig(false);
+        setLoadingConfigs(false);
+        initialized.current = true;
+        previousUserIdRef.current = deviceId;
+        setUserId(deviceId);
+        return;
+      }
+      // Leaving guest mode (e.g. user just logged in) — reset static state
+      if (!nowGuest && isGuestMode.current) {
+        isGuestMode.current = false;
+        initialized.current = false;
+        setUserConfig(null);
+        setConfigIDs([]);
+        setCorrectSettings(null);
       }
       
       const actualId = getActualUserId();
@@ -201,6 +230,9 @@ export const SessionProvider = ({
   };
 
   const getConfigIDs = useCallback(async (user_id: string) => {
+    // Guest mode — static list already set
+    if (isGuestMode.current) return;
+
     // Prevent duplicate fetches - if we fetched this user within 1 second, skip
     const now = Date.now();
     if (lastConfigFetchRef.current?.userId === user_id && 
@@ -241,6 +273,9 @@ export const SessionProvider = ({
   // TODO : Add fetching all possible model names from the API
 
   const fetchCurrentConfig = useCallback(async () => {
+    // Guest mode — static config already set
+    if (isGuestMode.current) return;
+
     // Prevent duplicate fetches - if we fetched this user within 1 second, skip
     const now = Date.now();
     if (lastCurrentConfigFetchRef.current?.userId === userId && 
@@ -274,7 +309,8 @@ export const SessionProvider = ({
 
   // Reset initialization when user ID changes (e.g., guest → registered user)
   useEffect(() => {
-    if (userId) {
+    // Don't reset for guest mode — static config is already in place
+    if (userId && !isGuestMode.current) {
       initialized.current = false; // Reset so we re-initialize
     }
   }, [userId]);
@@ -284,27 +320,47 @@ export const SessionProvider = ({
     initUser();
   }, [userId]);
 
+  // The sidebar "mode" is which group of nav items is highlighted. It was
+  // derived from the pathname back when each view had its own path; every view
+  // is a ?page= value on one document now, so that chain could only ever hit
+  // the first branch and set "home" inside the product. Reading the param puts
+  // it back in sync with what is actually on screen.
   useEffect(() => {
-    if (pathname === "/") {
-      setMode("home");
-    } else if (
-      pathname.startsWith("/data") ||
-      pathname.startsWith("/collection")
-    ) {
-      setMode("data-explorer");
-    } else if (pathname.startsWith("/eval")) {
-      setMode("evaluation");
-    } else if (pathname.startsWith("/about/data")) {
-      setMode("about-data");
-    } else if (pathname.startsWith("/about")) {
-      setMode("about");
-    } else if (pathname.startsWith("/settings")) {
-      setMode("settings");
+    // Only the workspace document has a mode. "/" is the marketing page.
+    if (!isAppPathname(pathname)) return;
+
+    const page =
+      typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("page");
+
+    switch (page) {
+      case "data":
+      case "collection":
+      case "import":
+      case "files":
+        setMode("data-explorer");
+        break;
+      case "eval":
+      case "display":
+      case "feedback":
+        setMode("evaluation");
+        break;
+      case "settings":
+      case "theme":
+      case "elysia":
+        setMode("settings");
+        break;
+      default:
+        setMode("home");
     }
   }, [pathname]);
 
   const initUser = async () => {
     if (!userId) {
+      return;
+    }
+
+    // Guest mode — static config already injected by checkAuthState
+    if (isGuestMode.current) {
       return;
     }
 
@@ -348,6 +404,15 @@ export const SessionProvider = ({
     config: UserConfig,
     setDefault: boolean = false
   ) => {
+    // Guest mode — config changes are not persisted
+    if (isGuestMode.current) {
+      showWarningToast(
+        "Guest Mode",
+        "Configuration changes are temporary and will be lost when you sign in or refresh the page."
+      );
+      return false;
+    }
+
     setLoadingConfig(true);
     setSavingConfig(true);
     const response: ConfigPayload = await saveConfig(
@@ -396,6 +461,9 @@ export const SessionProvider = ({
   }, [userId, showErrorToast, showSuccessToast, showWarningToast]);
 
   const handleLoadConfig = useCallback(async (user_id: string, config_id: string) => {
+    // Guest mode — only one static config, nothing to load
+    if (isGuestMode.current) return;
+
     if (!user_id || !config_id) {
       return;
     }
@@ -418,6 +486,12 @@ export const SessionProvider = ({
   }, [showErrorToast, showSuccessToast]);
 
   const handleCreateConfig = useCallback(async (user_id: string) => {
+    // Guest mode — cannot create additional configs
+    if (isGuestMode.current) {
+      showWarningToast("Guest Mode", "Sign in to create additional configurations.");
+      return;
+    }
+
     if (!user_id || loadingConfig) {
       // Prevent duplicate calls while already creating
       console.log('[SessionContext] Config creation already in progress, ignoring duplicate call');
@@ -477,6 +551,9 @@ export const SessionProvider = ({
     config_id: string,
     selectedConfig: boolean
   ) => {
+    // Guest mode — cannot delete config
+    if (isGuestMode.current) return;
+
     if (!user_id || !config_id) {
       return;
     }

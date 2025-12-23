@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * LocalizationContext
@@ -21,6 +21,7 @@ import React, {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 // ─── Static JSON locale imports (resolved at build time) ──────────────────────
@@ -30,6 +31,8 @@ import de from "../../../locales/de.json";
 import fr from "../../../locales/fr.json";
 import es from "../../../locales/es.json";
 import pt from "../../../locales/pt.json";
+
+import { getBrandName, subscribeBrandName } from "@/app/config/brand";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,7 +64,7 @@ interface LocalizationContextValue {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = "elysia_localization";
+const STORAGE_KEY = "enviria_localization";
 
 export const SUPPORTED_LANGUAGES: {
   value: SupportedLocale;
@@ -141,6 +144,17 @@ function getBrowserTimezone(): string {
   }
 }
 
+function getBrowserLanguage(): SupportedLocale {
+  if (typeof window === "undefined") return "en";
+  try {
+    const lang = navigator.language.split("-")[0] as SupportedLocale;
+    const supported: SupportedLocale[] = ["en", "it", "de", "fr", "es", "pt"];
+    return supported.includes(lang) ? lang : "en";
+  } catch {
+    return "en";
+  }
+}
+
 const DEFAULT_PREFS: LocalizationPreferences = {
   language:   "en",
   timezone:   "UTC", // replaced after hydration
@@ -154,7 +168,7 @@ function loadPrefs(): LocalizationPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_PREFS, timezone: getBrowserTimezone() };
+    if (!raw) return { ...DEFAULT_PREFS, timezone: getBrowserTimezone(), language: getBrowserLanguage() };
     const parsed = JSON.parse(raw) as Partial<LocalizationPreferences>;
     return {
       language:   parsed.language   ?? DEFAULT_PREFS.language,
@@ -212,20 +226,46 @@ const LocalizationContext = createContext<LocalizationContextValue>({
 
 export const LocalizationProvider = ({
   children,
+  initialLocale,
 }: {
   children: React.ReactNode;
+  /**
+   * Language resolved from the URL by middleware and handed down by the root
+   * layout. Once /{locale} routing exists the address bar owns the language:
+   * seeding state with it is what makes the server-rendered HTML and the
+   * hydrated tree say the same thing. Timezone/date/time preferences stay in
+   * localStorage because they are device settings, not location settings.
+   */
+  initialLocale?: SupportedLocale;
 }) => {
-  const [prefs, setPrefsState]   = useState<LocalizationPreferences>(DEFAULT_PREFS);
-  const [messages, setMessages]  = useState<Messages>(MESSAGE_MAP.en);
+  const [prefs, setPrefsState]   = useState<LocalizationPreferences>({
+    ...DEFAULT_PREFS,
+    language: initialLocale ?? DEFAULT_PREFS.language,
+  });
+  const [messages, setMessages]  = useState<Messages>(
+    getMessages(initialLocale ?? DEFAULT_PREFS.language)
+  );
   const [isHydrated, setHydrated] = useState(false);
 
-  // Hydrate from localStorage on mount (avoids SSR mismatch)
+  // The brand every {brand} placeholder resolves to. ThemeContext publishes the
+  // tenant's whiteLabel.brandName through app/config/brand as soon as it lands;
+  // this provider sits ABOVE ThemeProvider in the tree (app/layout.tsx vs
+  // AppShell / LandingScreen), so useTheme() is not an option here and the store
+  // is. The server snapshot is the build-time default, which is also the
+  // client's first value, so hydration cannot mismatch.
+  const brand = useSyncExternalStore(subscribeBrandName, getBrandName, getBrandName);
+
+  // Hydrate from localStorage on mount (avoids SSR mismatch), and re-run when
+  // navigation changes the locale so the URL stays authoritative over a stale
+  // stored preference.
   useEffect(() => {
     const stored = loadPrefs();
-    setPrefsState(stored);
-    setMessages(getMessages(stored.language));
+    setPrefsState({
+      ...stored,
+      language: initialLocale ?? stored.language,
+    });
     setHydrated(true);
-  }, []);
+  }, [initialLocale]);
 
   // Update messages when language changes after initial hydration
   useEffect(() => {
@@ -249,10 +289,25 @@ export const LocalizationProvider = ({
   }, []);
 
   const t = useCallback<TranslateFn>((key, params) => {
-    const value = resolveDotKey(messages as Record<string, unknown>, key);
+    const value =
+      resolveDotKey(messages as Record<string, unknown>, key) ??
+      /* A locale that has not been updated with a newer key must not put its
+         raw path on screen. This is not hypothetical: the landing's 112
+         oracle* keys and its heroLine* exist only in en and it, so de/fr/es/pt
+         were rendering literal "landing.oracle1Question" text. Falling back to
+         English keeps the string readable and the layout roughly stable, and
+         is loud in a much better way than a key path — an untranslated
+         sentence is obvious to a reader, a dotted identifier just looks like a
+         bug. Skipped when we are already reading English. */
+      (messages === MESSAGE_MAP.en
+        ? undefined
+        : resolveDotKey(MESSAGE_MAP.en as Record<string, unknown>, key));
     if (value === undefined) return key;
-    return interpolate(value, params);
-  }, [messages]);
+    /* {brand} is injected for every key, so the locale files can say
+       "{brand} is your private AI studio" instead of hardcoding a product name
+       that a white-label tenant has replaced. An explicit param still wins. */
+    return interpolate(value, { brand, ...params });
+  }, [messages, brand]);
 
   const formatDate = useCallback((date: Date | string | number): string => {
     try {

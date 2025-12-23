@@ -95,15 +95,15 @@ export default function ApiKeysConfigPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-6"
+      className="min-h-screen bg-background p-6"
     >
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <IoKeyOutline className="text-red-600" />
+          <h1 className="text-3xl font-bold text-primary flex items-center gap-3">
+            <IoKeyOutline className="text-error" />
             API Keys Configuration
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
+          <p className="text-secondary mt-2">
             Manage API keys for external services and providers
           </p>
         </div>
@@ -122,18 +122,18 @@ export default function ApiKeysConfigPage() {
 
         {/* Custom Keys Section */}
         <motion.div
-          className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+          className="bg-background_alt rounded-lg border border-border overflow-hidden"
         >
-          <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20">
+          <div className="flex items-center justify-between p-6 border-b border-border bg-foreground/20">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Custom API Keys</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Add keys for custom or third-party providers</p>
+              <h3 className="text-lg font-semibold text-primary">Custom API Keys</h3>
+              <p className="text-sm text-secondary">Add keys for custom or third-party providers</p>
             </div>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setShowAddForm(!showAddForm)}
-              className="p-2 rounded hover:bg-purple-100 dark:hover:bg-purple-800 text-purple-600 dark:text-purple-400"
+              className="p-2 rounded hover:bg-accent/10 text-accent border border-transparent hover:border-accent/20 transition-colors"
             >
               <IoAdd size={24} />
             </motion.button>
@@ -145,33 +145,33 @@ export default function ApiKeysConfigPage() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 border border-dashed border-purple-300 dark:border-purple-700 rounded-lg space-y-4"
+                className="p-4 border border-dashed border-accent/40 rounded-lg space-y-4"
               >
                 <input
                   type="text"
                   placeholder="Key name (e.g., custom_provider)"
                   value={newKey.name}
                   onChange={(e) => setNewKey({ ...newKey, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 rounded border border-border bg-background_alt text-primary focus:outline-none focus:ring-2 focus:ring-accent/50"
                 />
                 <input
                   type="password"
                   placeholder="API key value"
                   value={newKey.value}
                   onChange={(e) => setNewKey({ ...newKey, value: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 rounded border border-border bg-background_alt text-primary focus:outline-none focus:ring-2 focus:ring-accent/50"
                 />
                 <div className="flex gap-2">
                   <button
                     onClick={handleAddCustomKey}
                     disabled={!newKey.name || !newKey.value}
-                    className="flex-1 py-2 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded font-medium disabled:opacity-50"
+                    className="flex-1 py-2 px-4 bg-accent/10 hover:bg-accent/20 text-accent border border-accent/25 hover:border-accent/40 rounded font-medium disabled:opacity-50 transition-colors"
                   >
                     Add Key
                   </button>
                   <button
                     onClick={() => setShowAddForm(false)}
-                    className="py-2 px-4 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded font-medium"
+                    className="py-2 px-4 bg-foreground/30 hover:bg-foreground/50 text-secondary rounded font-medium transition-colors"
                   >
                     Cancel
                   </button>
@@ -187,15 +187,15 @@ export default function ApiKeysConfigPage() {
                     key={keyName}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded"
+                    className="flex items-center justify-between p-3 bg-foreground/30 border border-border/50 rounded"
                   >
                     <div className="flex-1">
-                      <p className="font-mono text-sm">{keyName}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">Custom key</p>
+                      <p className="font-mono text-sm text-primary">{keyName}</p>
+                      <p className="text-xs text-secondary">Custom key</p>
                     </div>
                     <button
                       onClick={() => handleRemoveCustomKey(keyName)}
-                      className="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-800/50 rounded"
+                      className="p-2 text-error hover:bg-error/10 border border-transparent hover:border-error/20 rounded transition-colors"
                     >
                       <IoClose size={20} />
                     </button>
@@ -203,7 +203,7 @@ export default function ApiKeysConfigPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+              <p className="text-sm text-secondary text-center py-4">
                 No custom keys added yet
               </p>
             )}
@@ -213,11 +213,11 @@ export default function ApiKeysConfigPage() {
         {/* Security Warning */}
         <motion.div
           whileHover={{ y: -2 }}
-          className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+          className="p-4 bg-error/10 rounded-lg border border-error/30"
         >
-          <h4 className="font-semibold text-red-900 dark:text-red-200 mb-2">⚠️ Security Notice</h4>
-          <ul className="text-sm text-red-800 dark:text-red-300 space-y-1">
-            <li>• API keys are displayed as <code className="bg-red-100 dark:bg-red-900/50 px-1">***</code> in the UI</li>
+          <h4 className="font-semibold text-error mb-2">⚠️ Security Notice</h4>
+          <ul className="text-sm text-secondary space-y-1">
+            <li>• API keys are displayed as <code className="bg-error/10 text-error px-1">***</code> in the UI</li>
             <li>• Never share your API keys in logs or with unauthorized users</li>
             <li>• Rotate keys regularly for enhanced security</li>
             <li>• Use environment variables in production</li>
@@ -227,10 +227,10 @@ export default function ApiKeysConfigPage() {
         {/* Supported Providers */}
         <motion.div
           whileHover={{ y: -2 }}
-          className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
+          className="p-4 bg-highlight/10 rounded-lg border border-highlight/30"
         >
-          <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-3">📚 Supported Providers</h4>
-          <div className="grid grid-cols-2 gap-3 text-sm text-blue-800 dark:text-blue-300">
+          <h4 className="font-semibold text-highlight mb-3">📚 Supported Providers</h4>
+          <div className="grid grid-cols-2 gap-3 text-sm text-secondary">
             <div>
               <p className="font-medium">OpenAI</p>
               <p className="text-xs">GPT-4, GPT-3.5-turbo</p>

@@ -109,37 +109,8 @@ export function MockToggle() {
   };
 
   return (
-    <button
-      onClick={toggle}
-      title={active ? "Mock mode ON — click to disable" : "Mock mode OFF — click to enable"}
-      style={{
-        position: "fixed",
-        bottom: "16px",
-        right: "16px",
-        zIndex: 9999,
-        display: "flex",
-        alignItems: "center",
-        gap: "6px",
-        padding: "6px 12px",
-        borderRadius: "9999px",
-        fontSize: "11px",
-        fontWeight: 600,
-        fontFamily: "monospace",
-        letterSpacing: "0.05em",
-        cursor: "pointer",
-        border: "1.5px solid",
-        transition: "all 0.15s ease",
-        // Inline styles so this works regardless of Tailwind purge settings
-        backgroundColor: active ? "#16a34a" : "#1e293b",
-        borderColor: active ? "#22c55e" : "#475569",
-        color: active ? "#dcfce7" : "#94a3b8",
-        boxShadow: active
-          ? "0 0 0 3px rgba(34,197,94,0.25)"
-          : "0 2px 8px rgba(0,0,0,0.3)",
-      }}
-    >
-      <span>{active ? "🟢" : "⚫"}</span>
-      <span>MOCK {active ? "ON" : "OFF"}</span>
-    </button>
+    // UI moved to UserProfile dropdown — this component only exists for the
+    // module-level fetch override side-effect and the useMockToggle hook.
+    null
   );
 }
