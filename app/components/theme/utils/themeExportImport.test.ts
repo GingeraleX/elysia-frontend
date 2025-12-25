@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "bun:test";
+import { describe, it, expect } from "bun:test";
 import { exportThemeJson, importThemeJson, encodeThemeToUrlParam, decodeThemeFromUrlParam } from "./themeExportImport";
 import { DEFAULT_THEME } from "./themeDefaults";
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * SlotStatusRow — unified slot status indicator used in BOTH:

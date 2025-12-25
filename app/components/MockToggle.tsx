@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 // frontend/app/components/MockToggle.tsx
 // ─────────────────────────────────────────────────────────────────────────────
 // Floating mock-mode toggle — only renders when NEXT_PUBLIC_MOCK_MODE is set.

@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export const scatterOrLineResponse: any = {
   id: "12345",
   query: "Plot temperature vs apparent temperature as a scatter chart",
