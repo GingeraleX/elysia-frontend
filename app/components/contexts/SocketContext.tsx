@@ -6,7 +6,7 @@ import { getWebsocketHost } from "../host";
 import { useContext, useRef } from "react";
 import { ConversationContext } from "./ConversationContext";
 import { ToastContext } from "./ToastContext";
-import { AuthContext } from "./AuthContext";
+import { useAuth } from "./AuthContext";
 import { getModeStatus } from "@/app/api/modeToggle";
 import { getBrandName } from "@/app/config/brand";
 
@@ -36,7 +36,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   } = useContext(ConversationContext);
 
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
-  const { user, isGuest } = useContext(AuthContext); // Get auth status
+  const { user, isGuest } = useAuth(); // Get auth status
 
   const [socketOnline, setSocketOnline] = useState(false);
   const [socket, setSocket] = useState<WebSocket>();

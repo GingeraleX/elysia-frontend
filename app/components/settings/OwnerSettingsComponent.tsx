@@ -25,7 +25,7 @@ export default function OwnerSettingsComponent({
   isOwner,
 }: OwnerSettingsProps) {
   const [editingSystem, setEditingSystem] = useState(false);
-  const [formData, setFormData] = useState(settings || {});
+  const [formData, setFormData] = useState<Partial<OwnerSettings>>(settings || {});
   const [activeTab, setActiveTab] = useState<
     "system" | "infrastructure" | "features" | "scaling" | "monitoring"
   >("system");
@@ -386,4 +386,169 @@ export default function OwnerSettingsComponent({
                 <input
                   type="number"
                   value={formData.maxTenants || 0}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      maxTenants: parseInt(e.target.value) || 0,
+                    })
+                  }
+                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </label>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Max Users (Global)
+                </span>
+                <input
+                  type="number"
+                  value={formData.maxUsersGlobal || 0}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      maxUsersGlobal: parseInt(e.target.value) || 0,
+                    })
+                  }
+                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                <label className="block">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Global Rate Limit (req/min)
+                  </span>
+                  <input
+                    type="number"
+                    value={formData.globalRateLimit || 0}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        globalRateLimit: parseInt(e.target.value) || 0,
+                      })
+                    }
+                    className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                </label>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                <label className="block">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    User Rate Limit (req/min)
+                  </span>
+                  <input
+                    type="number"
+                    value={formData.userRateLimit || 0}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        userRateLimit: parseInt(e.target.value) || 0,
+                      })
+                    }
+                    className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MONITORING TAB */}
+        {activeTab === "monitoring" && (
+          <div className="space-y-6">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={formData.monitoringEnabled || false}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      monitoringEnabled: e.target.checked,
+                    })
+                  }
+                  className="w-5 h-5 rounded cursor-pointer"
+                />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Enable Monitoring
+                </span>
+              </label>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Logging Level
+                </span>
+                <select
+                  value={formData.loggingLevel || "info"}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      loggingLevel: e.target.value as any,
+                    })
+                  }
+                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                >
+                  <option value="debug">Debug</option>
+                  <option value="info">Info</option>
+                  <option value="warn">Warning</option>
+                  <option value="error">Error</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={formData.alertingEnabled || false}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      alertingEnabled: e.target.checked,
+                    })
+                  }
+                  className="w-5 h-5 rounded cursor-pointer"
+                />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Enable Alerting
+                </span>
+              </label>
+              {formData.alertingEnabled && (
+                <input
+                  type="email"
+                  value={formData.alertEmail || ""}
+                  onChange={(e) =>
+                    setFormData({ ...formData, alertEmail: e.target.value })
+                  }
+                  placeholder="alerts@example.com"
+                  className="mt-4 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </motion.div>
+
+      {/* Save Button */}
+      {editingSystem && (
+        <motion.button
+          onClick={handleSave}
+          disabled={saving}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {saving ? "Saving..." : "Save Changes"}
+        </motion.button>
+      )}
+    </div>
+  );
+}
 

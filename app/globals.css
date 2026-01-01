@@ -218,33 +218,36 @@ body {
 @layer base {
   :root,
   [data-color-mode="dark"] {
-    --background: 0 0% 9%;
-    --background_alt: 0 0% 14%;
-    --foreground: 0 0% 18%;
-    --foreground_alt: 0 0% 20%;
-    --primary: 0 0% 95%;
-    --secondary: 0 0% 50%;
-    --accent: 151 46% 51%;
-    --background_accent: 151 52% 28%;
-    --highlight: 202 54% 59%;
-    --error: 353 49% 44%;
-    --background_error: 340 52% 25%;
-    --warning: 18 72% 49%;
-    --accent-foreground: 134 80% 32%;
+    /* Enviria default palette — mirrors DEFAULT_THEME in
+       app/components/theme/utils/themeDefaults.ts. These are the values the
+       very first paint uses, before cssVarInjector rewrites them at runtime. */
+    --background: 0 0% 7%;
+    --background_alt: 240 9% 13%;
+    --foreground: 0 0% 15%;
+    --foreground_alt: 0 0% 17%;
+    --primary: 210 20% 98%;
+    --secondary: 218 11% 65%;
+    --accent: 144 43% 51%;
+    --background_accent: 144 43% 29%;
+    --highlight: 202 61% 59%;
+    --error: 0 84% 60%;
+    --background_error: 0 84% 38%;
+    --warning: 38 92% 50%;
+    --accent-foreground: 0 0% 4%;
     --alt_color_a: 172 83% 55%;
     --alt_color_b: 71 61% 64%;
 
-    --muted: 0 0% 18%;
-    --muted-foreground: 0 0% 50%;
-    --destructive: 353 49% 44%;
-    --destructive-foreground: 0 0% 95%;
-    --border: 0 0% 31%;
-    --input: 0 0% 20%;
-    --ring: 151 46% 51%;
-    --card: 0 0% 14%;
-    --card-foreground: 0 0% 95%;
-    --popover: 0 0% 14%;
-    --popover-foreground: 0 0% 95%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 218 11% 65%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 21%;
+    --input: 0 0% 17%;
+    --ring: 144 43% 51%;
+    --card: 0 0% 15%;
+    --card-foreground: 210 20% 98%;
+    --popover: 0 0% 15%;
+    --popover-foreground: 210 20% 98%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -255,33 +258,34 @@ body {
 
   /* ── Light theme ─────────────────────────────────────────────────────────── */
   [data-color-mode="light"] {
-    --background: 0 0% 97%;
-    --background_alt: 0 0% 92%;
-    --foreground: 0 0% 88%;
-    --foreground_alt: 0 0% 84%;
-    --primary: 0 0% 10%;
-    --secondary: 0 0% 40%;
-    --accent: 151 46% 38%;
-    --background_accent: 151 52% 85%;
-    --highlight: 202 54% 40%;
-    --error: 353 55% 38%;
-    --background_error: 0 60% 90%;
-    --warning: 18 72% 40%;
-    --accent-foreground: 134 80% 28%;
+    /* Enviria light palette — the lightPalette of DEFAULT_THEME. */
+    --background: 0 0% 100%;
+    --background_alt: 220 16% 96%;
+    --foreground: 0 0% 94%;
+    --foreground_alt: 0 0% 92%;
+    --primary: 221 39% 11%;
+    --secondary: 215 14% 34%;
+    --accent: 149 75% 34%;
+    --background_accent: 149 75% 54%;
+    --highlight: 203 62% 44%;
+    --error: 0 72% 51%;
+    --background_error: 0 72% 71%;
+    --warning: 32 95% 44%;
+    --accent-foreground: 0 0% 100%;
     --alt_color_a: 172 60% 35%;
     --alt_color_b: 71 50% 40%;
 
-    --muted: 0 0% 88%;
-    --muted-foreground: 0 0% 40%;
-    --destructive: 353 55% 38%;
-    --destructive-foreground: 0 0% 97%;
-    --border: 0 0% 72%;
-    --input: 0 0% 88%;
-    --ring: 151 46% 38%;
-    --card: 0 0% 92%;
-    --card-foreground: 0 0% 10%;
-    --popover: 0 0% 92%;
-    --popover-foreground: 0 0% 10%;
+    --muted: 220 16% 96%;
+    --muted-foreground: 215 14% 34%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 0 0% 92%;
+    --ring: 149 75% 34%;
+    --card: 0 0% 94%;
+    --card-foreground: 221 39% 11%;
+    --popover: 0 0% 94%;
+    --popover-foreground: 221 39% 11%;
     --chart-1: 12 76% 48%;
     --chart-2: 173 58% 30%;
     --chart-3: 197 37% 35%;

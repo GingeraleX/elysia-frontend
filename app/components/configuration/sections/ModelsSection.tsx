@@ -270,13 +270,31 @@ export default function ModelsSection({
   const { stackMode, stackSwitching, stackBooting, slotApplying, switchStack, applyModels, scriptsConfigured, swapConfigured, sshMode, modelWarnings } = useStackMode();
   const { t } = useLocalization();
 
-  // Poll model readiness when viewing local tab
-  const { status: modelStatus } = useModelStatus(viewTab === "local", 5000);
+  // ── Arcanode Local offline target ──────────────────────────────────────────
+  // When the offline provider is the Arcanode gateway (our own llama.cpp on c01
+  // reached through freellmapi) there is no local GPU stack to control: hide the
+  // whole GPU console (stack slider, VRAM plan, Apply, slot rows, temp/ctx
+  // sliders, OCR picker) and show a compact gateway block instead. Switching
+  // back to provider "local" restores the llama.cpp console untouched.
+  const ARCANODE_PROVIDER = "arcanode-local";
+  const offlineIsArcanode =
+    ((currentUserConfig?.settings?.LOCAL_BASE_PROVIDER as string) || "") === ARCANODE_PROVIDER ||
+    ((currentUserConfig?.settings?.LOCAL_COMPLEX_PROVIDER as string) || "") === ARCANODE_PROVIDER;
+  const isArcanode = viewTab === "local" && offlineIsArcanode;
+
+  // Arcanode "Test connection" state — sends one tiny completion through the gateway
+  const [arcanodeTesting, setArcanodeTesting] = useState(false);
+  const [arcanodeTestResult, setArcanodeTestResult] = useState<{ success: boolean; message: string } | null>(null);
+
+  // Poll model readiness when viewing local tab — pass the provider so the
+  // backend probes the Arcanode gateway instead of the GPU router when selected.
+  const { status: modelStatus } = useModelStatus(viewTab === "local", 5000, offlineIsArcanode ? ARCANODE_PROVIDER : undefined);
 
   // ── Dynamic catalog maps — fetched from backend, override static fallback tables ──
   // Enables any new model added to MODEL_SWAP_CATALOG to immediately get correct
   // ctx/temp slider behaviour without a frontend code change.
-  const { maps: catalogMaps } = useModelCatalog(viewTab === "local");
+  // GPU-only — skipped for the Arcanode target (no slots, no VRAM plans).
+  const { maps: catalogMaps } = useModelCatalog(viewTab === "local" && !offlineIsArcanode);
 
   // Merged lookup helpers — dynamic catalog wins, static tables are the fallback
   const maxCtxFor     = (alias: string): number =>
@@ -346,7 +364,7 @@ export default function ModelsSection({
   const fetchPlan = useCallback(() => {
     if (planTimerRef.current) clearTimeout(planTimerRef.current);
     planTimerRef.current = setTimeout(async () => {
-      if (viewTab === "cloud") return; // Only relevant for local mode
+      if (viewTab === "cloud" || offlineIsArcanode) return; // GPU stack only — no VRAM plan for the gateway
       setPlanLoading(true);
       setPlanError(null);
       try {
@@ -378,7 +396,7 @@ export default function ModelsSection({
         setPlanLoading(false);
       }
     }, 300);
-  }, [viewTab, currentUserConfig?.settings, flashCtx, brainCtx, ocrCtx, gpuMemGb, stackMode]);
+  }, [viewTab, offlineIsArcanode, currentUserConfig?.settings, flashCtx, brainCtx, ocrCtx, gpuMemGb, stackMode]);
 
   // Trigger plan-stack on model/ctx/gpu changes
   useEffect(() => {
@@ -463,6 +481,42 @@ export default function ModelsSection({
       else if (r.slot === "ocr")   { onUpdateSettings("LOCAL_OCR_MODEL",     ""); markPending(); }
     }
     await handleApply();
+  }
+
+  /**
+   * Arcanode "Test connection" — asks the backend to push one tiny completion
+   * through the exact resolution path a real chat uses (resolveModelEndpoint),
+   * proving the call reached llama.cpp on c01 instead of a cloud fallback.
+   */
+  async function handleArcanodeTest() {
+    if (arcanodeTesting) return;
+    setArcanodeTesting(true);
+    setArcanodeTestResult(null);
+    try {
+      const res = await fetch(`${host}/api/custom/arcanode-test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: (currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL as string)
+              || (currentUserConfig?.settings?.LOCAL_BASE_MODEL    as string)
+              || undefined,
+          api_base: (currentUserConfig?.settings?.LOCAL_ARCANODE_API_BASE as string) || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}) as Record<string, unknown>);
+      if (res.ok && data.success) {
+        setArcanodeTestResult({
+          success: true,
+          message: `${String(data.served_model ?? data.requested_model ?? "")} · ${String(data.latency_ms ?? "?")} ms${data.served_local ? " · llama.cpp on c01 ✓" : ""}`,
+        });
+      } else {
+        setArcanodeTestResult({ success: false, message: String(data.error ?? `HTTP ${res.status}`) });
+      }
+    } catch (e) {
+      setArcanodeTestResult({ success: false, message: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setArcanodeTesting(false);
+    }
   }
 
 
@@ -641,8 +695,8 @@ export default function ModelsSection({
           </div>
         )}
 
-        {/* ── GPU stack mode (local tab only) ── */}
-        {!isCloud && (
+        {/* ── GPU stack mode (local tab only — hidden for the Arcanode gateway) ── */}
+        {!isCloud && !isArcanode && (
           <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.stackMode")}</span>
             <StackModeSlider overrides={stackOverrides} />
@@ -658,8 +712,8 @@ export default function ModelsSection({
           </div>
         )}
 
-        {/* ── VRAM / RAM estimate chart (local tab only) ── */}
-        {!isCloud && (
+        {/* ── VRAM / RAM estimate chart (GPU stack only) ── */}
+        {!isCloud && !isArcanode && (
           <div className="flex flex-col gap-2 rounded-md border border-foreground/20 px-3 py-2.5 bg-background_alt">
             {/* GPU total input inline with chart header */}
             <div className="flex items-center justify-between gap-3">
@@ -695,8 +749,8 @@ export default function ModelsSection({
           </div>
         )}
 
-        {/* ── Apply button (local tab only) ─────────────────────────────── */}
-        {!isCloud && (
+        {/* ── Apply button (GPU stack only) ─────────────────────────────── */}
+        {!isCloud && !isArcanode && (
           <button
             type="button"
             disabled={stackBooting || stackSwitching || slotApplying || (planResult !== null && !planResult.fits)}
@@ -730,8 +784,8 @@ export default function ModelsSection({
           </button>
         )}
 
-        {/* ── GPU slot status (local tab only) ── */}
-        {!isCloud && (
+        {/* ── GPU slot status (GPU stack only) ── */}
+        {!isCloud && !isArcanode && (
           <div className="flex flex-col gap-1.5 rounded-md border border-foreground/20 px-3 py-2.5 bg-background_alt">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.gpuStackStatus")}</p>
@@ -888,8 +942,8 @@ export default function ModelsSection({
                 />
               </div>
             )}
-            {/* ── Flash slot tuning ── */}
-            {!isCloud && baseModel && (
+            {/* ── Flash slot tuning (GPU stack only) ── */}
+            {!isCloud && !isArcanode && baseModel && (
               <div className="flex flex-col gap-3 pl-1 pt-0.5 border-l border-foreground/15 ml-1">
                 <TempSlider
                   label={t("settings.models.temperature")}
@@ -980,8 +1034,8 @@ export default function ModelsSection({
                 />
               </div>
             )}
-            {/* ── Brain slot tuning ── */}
-            {!isCloud && complexModel && (
+            {/* ── Brain slot tuning (GPU stack only) ── */}
+            {!isCloud && !isArcanode && complexModel && (
               <div className="flex flex-col gap-3 pl-1 pt-0.5 border-l border-foreground/15 ml-1">
                 <TempSlider
                   label={t("settings.models.temperature")}
@@ -1040,7 +1094,8 @@ export default function ModelsSection({
           />
         </SettingItem>
 
-        {!isCloud && (
+        {/* ── OCR slot picker (GPU stack only — gateway ingestion is separate) ── */}
+        {!isCloud && !isArcanode && (
           <div className={isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}>
           <SettingItem>
             <SettingTitle
@@ -1151,6 +1206,79 @@ export default function ModelsSection({
               onChange={(value) => onUpdateSettings("MODEL_API_BASE", value)}
             />
           </SettingItem>
+        ) : isArcanode ? (
+          /* ── Arcanode gateway — compact replacement for the GPU console ── */
+          <div className="flex flex-col gap-2.5 rounded-md border border-accent/30 px-3 py-2.5 bg-background_alt">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+                🌐 {t("settings.models.arcanodeGateway")}
+              </span>
+              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                modelStatus?.gateway_reachable
+                  ? "border-accent/40 text-accent bg-accent/10"
+                  : "border-warning/40 text-warning/80 bg-warning/5"
+              }`}>
+                {modelStatus
+                  ? modelStatus.gateway_reachable
+                    ? t("settings.models.arcanodeReachable")
+                    : t("settings.models.arcanodeUnreachable")
+                  : t("general.checkingServer")}
+              </span>
+            </div>
+
+            {/* Endpoint — persisted as LOCAL_ARCANODE_API_BASE, never touches LOCAL_MODEL_API_BASE */}
+            <div className="flex flex-col gap-1">
+              <p className="text-sm text-secondary">{t("settings.models.arcanodeEndpoint")}</p>
+              <input
+                type="text"
+                value={(currentUserConfig?.settings?.LOCAL_ARCANODE_API_BASE as string) || ""}
+                onChange={(e) => onUpdateSettings("LOCAL_ARCANODE_API_BASE", e.target.value)}
+                placeholder="https://llm.arcanode.io/v1"
+                className="w-full px-2.5 py-1.5 text-sm font-mono bg-background border border-foreground/30 rounded text-primary focus:outline-none focus:border-secondary"
+              />
+            </div>
+
+            {/* Pinned model — one llama.cpp instance on c01 addressed by a fixed gateway id */}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-sm text-secondary">{t("settings.models.arcanodePinnedModel")}</p>
+              <code className="text-xs font-mono text-accent">
+                {modelStatus?.model || complexModel || baseModel || "qwen3.8-27b-mtp"}
+              </code>
+            </div>
+
+            {modelStatus?.available_models && modelStatus.available_models.length > 1 && (
+              <p className="text-xs text-secondary/60">
+                {t("settings.models.arcanodeAvailable")}: {modelStatus.available_models.join(", ")}
+              </p>
+            )}
+
+            {modelStatus?.gateway_error && (
+              <p className="text-xs text-warning/80 leading-relaxed break-all">{modelStatus.gateway_error}</p>
+            )}
+            {modelStatus && modelStatus.key_configured === false && (
+              <p className="text-xs text-warning/80 leading-relaxed">{t("settings.models.arcanodeNoKey")}</p>
+            )}
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                disabled={arcanodeTesting}
+                onClick={handleArcanodeTest}
+                className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border border-accent/50
+                  text-accent bg-accent/8 hover:bg-accent/15 transition-all
+                  disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {arcanodeTesting
+                  ? <><FaSpinner className="animate-spin" size={10} /> {t("settings.models.arcanodeTesting")}</>
+                  : <>⚡ {t("settings.models.arcanodeTest")}</>}
+              </button>
+              {arcanodeTestResult && (
+                <span className={`text-xs leading-relaxed break-all ${arcanodeTestResult.success ? "text-accent" : "text-error"}`}>
+                  {arcanodeTestResult.message}
+                </span>
+              )}
+            </div>
+          </div>
         ) : (
           <div className={isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}>
           <SettingItem>
@@ -1173,7 +1301,9 @@ export default function ModelsSection({
           <span>
             {isCloud
               ? t("settings.models.cloudApiKeyWarning")
-              : t("settings.models.localNoApiKey")}
+              : isArcanode
+                ? t("settings.models.arcanodeKeyHint")
+                : t("settings.models.localNoApiKey")}
           </span>
         </div>
 

@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: localStorage.getItem("user_email") || "",
         role: localStorage.getItem("user_role") || "MEMBER",
         tenantId: localStorage.getItem("tenant_id") || "",
-        tenantName: localStorage.getItem("tenant_name"),
+        tenantName: localStorage.getItem("tenant_name") ?? undefined,
       };
       setUser(userData);
       setIsLoading(false);

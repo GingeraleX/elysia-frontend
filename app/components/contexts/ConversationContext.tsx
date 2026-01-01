@@ -520,9 +520,9 @@ export const ConversationProvider = ({
     const auth_key = "";
     // Pass enabled collection names so the LLM can generate collection-aware suggestions
     const currentConv = conversations.find((c) => c.id === conversationId);
-    const collectionNames = (currentConv?.collections ?? [])
-      .filter((col) => col.enabled)
-      .map((col) => col.name)
+    const collectionNames = Object.entries(currentConv?.enabled_collections ?? {})
+      .filter(([, enabled]) => enabled)
+      .map(([name]) => name)
       .join(", ");
 
     const data: SuggestionPayload = await getSuggestions(

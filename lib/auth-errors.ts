@@ -20,6 +20,8 @@ export interface AuthError {
   userMessage: string;
   technicalMessage: string;
   statusCode?: number;
+  /** Transient failures worth offering a "Try again" affordance for. */
+  retryable?: boolean;
 }
 
 /**
@@ -117,6 +119,7 @@ export function parseAuthError(error: any, _defaultMessage: string = "Authentica
       userMessage: "Request timed out. Please check your connection and try again.",
       technicalMessage: message,
       statusCode: statusCode || 408,
+      retryable: true,
     };
   }
 
@@ -126,6 +129,7 @@ export function parseAuthError(error: any, _defaultMessage: string = "Authentica
       userMessage: "Network error. Please check your internet connection and try again.",
       technicalMessage: message,
       statusCode: statusCode || 0,
+      retryable: true,
     };
   }
 
@@ -136,6 +140,7 @@ export function parseAuthError(error: any, _defaultMessage: string = "Authentica
       userMessage: "Server is temporarily unavailable. Please try again later.",
       technicalMessage: message,
       statusCode,
+      retryable: true,
     };
   }
 

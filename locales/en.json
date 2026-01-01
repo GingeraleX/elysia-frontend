@@ -296,7 +296,17 @@
                                     "portRouter":  "Router :8090",
                                     "portFlash":  "Flash :8082",
                                     "portBrain":  "Brain :8081",
-                                    "portOcr":  "OCR-VL :8083"
+                                    "portOcr":  "OCR-VL :8083",
+                                    "arcanodeGateway":  "Arcanode Gateway",
+                                    "arcanodeEndpoint":  "Gateway endpoint (OpenAI-compatible base URL)",
+                                    "arcanodePinnedModel":  "Pinned offline model",
+                                    "arcanodeReachable":  "Gateway reachable",
+                                    "arcanodeUnreachable":  "Gateway unreachable",
+                                    "arcanodeAvailable":  "Live models",
+                                    "arcanodeNoKey":  "⚠ No gateway key configured — set ARCANODE_API_KEY in backend/.env",
+                                    "arcanodeTest":  "Test connection",
+                                    "arcanodeTesting":  "Testing…",
+                                    "arcanodeKeyHint":  "The Arcanode gateway forwards to your own llama.cpp on c01 — inference stays on your hardware. The gateway key comes from ARCANODE_API_KEY in backend/.env, not from this page."
                                 },
                      "apiKeys":  {
                                      "title":  "API Keys",

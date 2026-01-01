@@ -122,7 +122,9 @@ const SidebarComponent: React.FC = () => {
       },
       {
         title: t("nav.settings"),
-        mode: ["settings", "elysia"],
+        // "theme" is a sub-page of Settings: without it the parent item loses its
+        // active state as soon as the theme editor is open.
+        mode: ["settings", "elysia", "theme"],
         icon: <MdOutlineSettingsInputComponent />,
         onClick: () => { changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); },
       },
@@ -325,7 +327,7 @@ const SidebarComponent: React.FC = () => {
               <HomeSubMenu />
             </>
           )}
-          {(currentPage === "settings" || currentPage === "elysia") && (
+          {(currentPage === "settings" || currentPage === "elysia" || currentPage === "theme") && (
             <>
               <div className="mx-3 my-1 h-px bg-border/40" />
               <SettingsSubMenu />

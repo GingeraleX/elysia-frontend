@@ -20,7 +20,7 @@ export default function AdminSettingsComponent({
   isAdmin,
 }: AdminSettingsProps) {
   const [editingGeneral, setEditingGeneral] = useState(false);
-  const [formData, setFormData] = useState(settings || {});
+  const [formData, setFormData] = useState<Partial<AdminSettings>>(settings || {});
   const [activeTab, setActiveTab] = useState<
     "general" | "knowledge" | "permissions" | "billing" | "security" | "compliance"
   >("general");
@@ -54,6 +54,17 @@ export default function AdminSettingsComponent({
       setEditingGeneral(false);
     }
   };
+
+  // passwordPolicy is a fully-required object on AdminSettings, so a partial
+  // edit merges onto explicit defaults instead of spreading a maybe-undefined.
+  const policy = (updates: Partial<AdminSettings["passwordPolicy"]>) => ({
+    minLength: 8,
+    requireUppercase: false,
+    requireNumbers: false,
+    requireSpecialChars: false,
+    ...formData.passwordPolicy,
+    ...updates,
+  });
 
   const tabs = [
     { id: "general", label: t("settings.admin.tabs.general"), icon: "🏢" },
@@ -415,10 +426,7 @@ export default function AdminSettingsComponent({
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        passwordPolicy: {
-                          ...formData.passwordPolicy,
-                          minLength: parseInt(e.target.value),
-                        },
+                        passwordPolicy: policy({ minLength: parseInt(e.target.value) }),
                       })
                     }
                     className="mt-1 w-full px-3 py-1 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
@@ -432,10 +440,7 @@ export default function AdminSettingsComponent({
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        passwordPolicy: {
-                          ...formData.passwordPolicy,
-                          requireUppercase: e.target.checked,
-                        },
+                        passwordPolicy: policy({ requireUppercase: e.target.checked }),
                       })
                     }
                     className="w-4 h-4 rounded cursor-pointer"
@@ -452,10 +457,7 @@ export default function AdminSettingsComponent({
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        passwordPolicy: {
-                          ...formData.passwordPolicy,
-                          requireNumbers: e.target.checked,
-                        },
+                        passwordPolicy: policy({ requireNumbers: e.target.checked }),
                       })
                     }
                     className="w-4 h-4 rounded cursor-pointer"
@@ -472,10 +474,7 @@ export default function AdminSettingsComponent({
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        passwordPolicy: {
-                          ...formData.passwordPolicy,
-                          requireSpecialChars: e.target.checked,
-                        },
+                        passwordPolicy: policy({ requireSpecialChars: e.target.checked }),
                       })
                     }
                     className="w-4 h-4 rounded cursor-pointer"
@@ -569,4 +568,8 @@ export default function AdminSettingsComponent({
         >
           {saving ? "Saving..." : "Save Changes"}
         </motion.button>
+      )}
+    </div>
+  );
+}
 

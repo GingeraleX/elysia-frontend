@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useAuth } from "@/app/components/contexts/AuthContext";
 import { BUILT_IN_PRESETS } from "@/app/components/theme/utils/themePresets";
 import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
 import type { TenantTheme, PaletteTokens, PaletteAdvancedOverrides } from "@/app/types/theme";
@@ -29,7 +30,7 @@ import {
   IoAppsOutline,
   IoCheckmark,
 } from "react-icons/io5";
-import { MdOutlineBrandingWatermark, MdAutoAwesome } from "react-icons/md";
+import { MdOutlineBrandingWatermark, MdAutoAwesome, MdLock } from "react-icons/md";
 import { GiAbstract053 } from "react-icons/gi";
 import GlobeControlsPanel from "@/app/components/threejs/GlobeControlsPanel";
 import BlobPreviewCanvas from "@/app/components/threejs/BlobPreviewCanvas";
@@ -135,6 +136,7 @@ function SliderValueInput({
 
 export default function ThemePage() {
   const { theme, updateSection, saveUserOverride, resetToTenantDefault, hasUnsavedChanges } = useTheme();
+  const { isGuest } = useAuth();
   const tr = useTr();
   const [activeSection, setActiveSection] = useState<Section>("colors");
   // Derive the active preset from the live theme name so the highlighted preset
@@ -189,8 +191,28 @@ export default function ThemePage() {
   }));
 
   return (
-    <div className="flex flex-col w-full">
-      <div className="flex flex-col w-full gap-4 items-start justify-start p-2 lg:p-4">
+    <div className="relative flex flex-col w-full h-full">
+      {/* Guest read-only curtain — same treatment as the Settings page: a frost
+          that blurs and eats pointer events, with the banner pinned above it so
+          the message stays crisp. A guest has no tenant to save a theme into. */}
+      {isGuest && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl"
+          />
+          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
+            <MdLock className="h-4 w-4 shrink-0 text-accent" />
+            <p className="text-sm font-medium text-accent">
+              {tr("settings.guestReadOnly", "Configuration is read-only in guest mode. Sign in to make changes.")}
+            </p>
+          </div>
+        </>
+      )}
+
+      {/* The body scrolls on its own so the pinned banner above (and the frost)
+          stay fixed while the sections scroll underneath them. */}
+      <div className={`flex flex-col w-full flex-1 min-h-0 overflow-y-auto gap-4 items-start justify-start p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}>
 
         {/* Preset strip */}
         <div className="w-full flex flex-wrap items-center gap-2">
@@ -581,7 +603,8 @@ function AdvancedOverridesSection({
     onChange(allNull ? null : next);
   };
 
-  const fields: [keyof PaletteAdvancedOverrides, string, string, string, string][] = [
+  // [key, title, description, auto-derived preview value]
+  const fields: [keyof PaletteAdvancedOverrides, string, string, string][] = [
     ["foreground",       tr("settings.theme.col.adv.foreground",       "Card / Panel Background"),       tr("settings.theme.col.adv.foregroundDesc",       `--foreground — elevated surface bg; auto: surface lightness ${isLight ? "-6%" : "+8%"}`),       isLight ? "#e8ece9" : "#262626"],
     ["foregroundAlt",    tr("settings.theme.col.adv.foregroundAlt",    "Input / Deep Panel Background"),  tr("settings.theme.col.adv.foregroundAltDesc",    `--foreground_alt — deeper elevated bg (inputs); auto: surface lightness ${isLight ? "-4%" : "+10%"}`),    isLight ? "#e0e4e1" : "#2e2e2e"],
     ["backgroundAccent", tr("settings.theme.col.adv.backgroundAccent", "Accent Hover Background"),        tr("settings.theme.col.adv.backgroundAccentDesc", "--background_accent — tinted hover bg derived from Brand"),        isLight ? "#d4f0e0" : "#1a3a28"],

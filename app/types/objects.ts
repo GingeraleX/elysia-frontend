@@ -163,6 +163,12 @@ export type Settings = {
   LOCAL_COMPLEX_PROVIDER: string;
   LOCAL_COMPLEX_MODEL: string;
   LOCAL_MODEL_API_BASE: string | null;
+  /**
+   * Arcanode gateway base URL (freellmapi) — used by the offline tab when the
+   * provider is `arcanode-local`. Separate from LOCAL_MODEL_API_BASE, which
+   * stays the llama.cpp / temp_router address.
+   */
+  LOCAL_ARCANODE_API_BASE?: string | null;
   // Ingestion / Embedding models (set-and-forget in config, not per-import)
   CLOUD_EMBED_PROVIDER: string;
   CLOUD_EMBED_MODEL: string;

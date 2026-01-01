@@ -260,7 +260,17 @@
       "portRouter": "Router :8090",
       "portFlash": "Flash :8082",
       "portBrain": "Brain :8081",
-      "portOcr": "OCR-VL :8083"
+      "portOcr": "OCR-VL :8083",
+      "arcanodeGateway": "Gateway Arcanode",
+      "arcanodeEndpoint": "Endpoint del gateway (URL base OpenAI-compatibile)",
+      "arcanodePinnedModel": "Modello offline fissato",
+      "arcanodeReachable": "Gateway raggiungibile",
+      "arcanodeUnreachable": "Gateway non raggiungibile",
+      "arcanodeAvailable": "Modelli attivi",
+      "arcanodeNoKey": "⚠ Nessuna chiave gateway configurata — imposta ARCANODE_API_KEY in backend/.env",
+      "arcanodeTest": "Prova la connessione",
+      "arcanodeTesting": "Prova in corso…",
+      "arcanodeKeyHint": "Il gateway Arcanode raggiunge il tuo llama.cpp su c01 — l'inferenza resta sul tuo hardware. La chiave viene da ARCANODE_API_KEY in backend/.env, non da questa pagina."
     },
     "weaviate": {
       "title": "Cluster Weaviate",

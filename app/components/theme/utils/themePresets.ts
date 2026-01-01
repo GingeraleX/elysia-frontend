@@ -6,60 +6,17 @@ import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
 /** Built-in read-only presets. Each preset now carries both a dark palette (main tokens) and a light palette. */
 export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created_at" | "updated_at">[] = [
   {
-    name: "Enviria",
+    // Derived from the packaged default so there is exactly one Enviria palette:
+    // whatever DEFAULT_THEME says is what a fresh install renders AND what this
+    // preset re-applies. Tuning brand colours only ever needs one edit.
+    name: DEFAULT_THEME.name,
     is_default: true,
-    whiteLabel: {
-      brandName: "Enviria",
-      logoUrl: "/preset-logos/Enviria.svg",
-      faviconUrl: "/preset-logos/Enviria.svg",
-      loginTagline: "Intelligence that grows with your data.",
-      supportEmail: null,
-      primaryDomain: null,
-      showPoweredBy: true,
-      showGithubLink: false,
-      docsUrl: null,
-    },
-    colors: {
-      // Dark palette — vibrant Enviria green/blue from logo
-      mode: "dark",
-      brand: "#4DB878",
-      brandForeground: "#0A0A0A",
-      surface: "#121212",
-      surfaceMuted: "#1E1E24",
-      accent: "#58A8D6",
-      accentForeground: "#0A0A0A",
-      destructive: "#EF4444",
-      warning: "#F59E0B",
-      border: "#333338",
-      textPrimary: "#F9FAFB",
-      textSecondary: "#9CA3AF",
-      blobSyncFromPalette: true,
-      // Light palette — deeper emerald/azure for contrast on white
-      lightPalette: {
-        brand: "#159653",
-        brandForeground: "#FFFFFF",
-        surface: "#FFFFFF",
-        surfaceMuted: "#F4F5F7",
-        accent: "#2B81B6",
-        accentForeground: "#FFFFFF",
-        destructive: "#DC2626",
-        warning: "#D97706",
-        border: "#E5E7EB",
-        textPrimary: "#111827",
-        textSecondary: "#4B5563",
-      },
-    },
+    whiteLabel: DEFAULT_THEME.whiteLabel,
+    colors: DEFAULT_THEME.colors,
     typography: DEFAULT_THEME.typography,
     layout: DEFAULT_THEME.layout,
     components: DEFAULT_THEME.components,
-    blob: {
-      ...DEFAULT_GLOBE_SETTINGS,
-      colorSource: "palette",
-      visibility: "sidebar",
-      size: "md",
-      interactiveOnHover: true,
-      distortionStrength: 0.25,
-    },
+    blob: DEFAULT_THEME.blob,
   },
   {
     name: "Elysia",
@@ -76,8 +33,28 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       docsUrl: null,
     },
     colors: {
-      ...DEFAULT_THEME.colors,
+      /* Elysia's own palette, written out on purpose rather than spread from
+         DEFAULT_THEME: the packaged default is now the Enviria identity, so
+         inheriting it made this preset a second copy of the Enviria preset and
+         silently deleted the upstream look. These are the values Weaviate's app
+         shipped with (globals.css before the rebrand — --accent 151 46% 51%,
+         --highlight 202 54% 59%, --background 0 0% 9%, --error 353 49% 44%),
+         and textPrimary/textSecondary stay null so the greys come from the
+         stylesheet instead of a hard-coded hex. */
       mode: "dark",
+      brand: "#4db878",
+      brandForeground: "#0a0a0a",
+      surface: "#171717",
+      surfaceMuted: "#242424",
+      accent: "#58a8d6",
+      accentForeground: "#ffffff",
+      destructive: "#a8323a",
+      warning: "#e67e22",
+      border: "#4f4f4f",
+      textPrimary: null,
+      textSecondary: null,
+      advancedOverrides: null,
+      blobSyncFromPalette: true,
       // Light palette — softer greens on white
       lightPalette: {
         brand: "#2d7a50",
@@ -91,6 +68,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
         border: "#d1d5db",
         textPrimary: "#111827",
         textSecondary: "#6b7280",
+        advancedOverrides: null,
       },
     },
     typography: DEFAULT_THEME.typography,

@@ -7,6 +7,7 @@ import { CollectionContext } from "../components/contexts/CollectionContext";
 import { LoadingSpinner } from "../components/loading/LoadingSpinner";
 import { useMode } from "../components/contexts/ModeContext";
 import { useLocalization } from "../components/contexts/LocalizationContext";
+import { useAuth } from "../components/contexts/AuthContext";
 import { useStackMode } from "../components/contexts/StackModeContext";
 import StackModeSlider, {
   BIG_BRAIN_OCR_ALIASES,
@@ -17,7 +18,7 @@ import SlotStatusRow from "../components/configuration/SlotStatusRow";
 import LoadingDots from "../components/configuration/LoadingDots";
 import { host } from "../components/host";
 import { FaServer } from "react-icons/fa";
-import { MdCloudQueue } from "react-icons/md";
+import { MdCloudQueue, MdLock } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import { TbDatabaseImport } from "react-icons/tb";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
@@ -193,6 +194,7 @@ function toFriendlyError(raw: string, mode: string, stackMode: string): string {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ImportDataPage() {
   const { id, userConfig } = useContext(SessionContext);
+  const { isGuest } = useAuth();
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { fetchCollections } = useContext(CollectionContext);
 
@@ -566,7 +568,27 @@ export default function ImportDataPage() {
       })();
 
   return (
-    <div className="flex flex-col w-full h-full overflow-auto fade-in p-2 lg:p-4">
+    <div className="relative flex flex-col w-full h-full">
+      {/* Guest read-only curtain — same treatment as the Settings page: a frost
+          that blurs and eats pointer events, with the banner pinned above it so
+          the explanation stays crisp. Importing needs a tenant the guest has no
+          access to, so the whole pipeline is disabled. */}
+      {isGuest && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl"
+          />
+          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
+            <MdLock className="h-4 w-4 shrink-0 text-accent" />
+            <p className="text-sm font-medium text-accent">
+              {t("settings.guestReadOnly")}
+            </p>
+          </div>
+        </>
+      )}
+
+      <div className={`flex flex-col w-full h-full overflow-auto fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}>
 
       {/* Header */}
       <div className="flex items-center justify-between gap-4 py-4 flex-shrink-0 border-b border-foreground mb-6">
@@ -1069,7 +1091,7 @@ export default function ImportDataPage() {
             </SettingGroup>
           </SettingCard>
         )}
-
+        </div>
       </div>
     </div>
   );

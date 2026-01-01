@@ -5,6 +5,7 @@ import { ThemeContextProvider } from "./ThemeContext";
 import type { TenantTheme, WhiteLabelConfig } from "@/app/types/theme";
 import { DEFAULT_THEME } from "./utils/themeDefaults";
 import { host } from "@/app/components/host";
+import { getAuthToken } from "@/lib/auth";
 
 interface ThemeProviderProps {
   children: React.ReactNode;
@@ -32,12 +33,15 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
     const controller = new AbortController();
 
     /* Authenticated: the tenant's whole active theme — palette, typography,
-       blob, everything. tenantId comes from the JWT, so this needs a token. */
-    async function fetchActiveTheme() {
+       blob, everything. tenantId comes from the JWT, so this needs a token.
+       The token lives under `auth_token` (see lib/auth): reading a bare "token"
+       key here used to send `Bearer ` and made this call 401 for everybody,
+       which is why the saved theme never came back. */
+    async function fetchActiveTheme(token: string) {
       try {
         const res = await fetch(`${host}/settings/theme/active`, {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token") ?? ""}`,
+            Authorization: `Bearer ${token}`,
           },
           signal: controller.signal,
         });
@@ -98,7 +102,11 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
       }
     }
 
-    if (userId) fetchActiveTheme();
+    // Guest mode has a device fingerprint as its user id but no JWT, so the
+    // tenant theme is out of reach; fall through to the public branding lookup
+    // rather than firing a request that is guaranteed to 401.
+    const token = getAuthToken();
+    if (userId && token) fetchActiveTheme(token);
     else fetchPublicBranding();
 
     return () => controller.abort();

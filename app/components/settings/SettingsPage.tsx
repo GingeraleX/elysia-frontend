@@ -8,6 +8,7 @@
 import React, { useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { SessionContext } from "../contexts/SessionContext";
+import { useAuth } from "../contexts/AuthContext";
 import { useSettings } from "./hooks/useSettings";
 import UserSettingsComponent from "./UserSettingsComponent";
 import AdminSettingsComponent from "./AdminSettingsComponent";
@@ -22,7 +23,12 @@ import { useLocalization } from "@/app/components/contexts/LocalizationContext";
  * - OWNER: System infrastructure (endpoints, scaling, monitoring)
  */
 export default function SettingsPage() {
-  const { id: userId, tenantId, userRole } = useContext(SessionContext);
+  const { id: userId } = useContext(SessionContext);
+  // Role and tenant live on the authenticated user — SessionContext only
+  // carries the active user id.
+  const { user } = useAuth();
+  const tenantId = user?.tenantId;
+  const userRole = user?.role;
   const [activeCategory, setActiveCategory] = useState<"user" | "admin" | "owner">("user");
   const { t } = useLocalization();
 

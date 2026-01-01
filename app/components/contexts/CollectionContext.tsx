@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Collection } from "@/app/types/objects";
-import { getCollections } from "@/app/api/getCollections";
+import { getCollections, getGuestCollections } from "@/app/api/getCollections";
 import { SessionContext } from "./SessionContext";
+import { AuthContext } from "./AuthContext";
 import { deleteCollectionMetadata } from "@/app/api/deleteCollectionMetadata";
 import { ToastContext } from "./ToastContext";
 import { getBrandName } from "@/app/config/brand";
@@ -29,6 +30,7 @@ export const CollectionProvider = ({
   children: React.ReactNode;
 }) => {
   const { id, fetchCollectionFlag } = useContext(SessionContext);
+  const { isGuest } = useContext(AuthContext) ?? { isGuest: false };
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loadingCollections, setLoadingCollections] = useState(false);
@@ -40,17 +42,24 @@ export const CollectionProvider = ({
     toastRef.current = { showErrorToast, showSuccessToast };
   }, [showErrorToast, showSuccessToast]);
 
-  // Core fetch logic shared by both triggers
+  // Core fetch logic shared by every trigger.
+  // Guests have no tenant of their own: the device fingerprint they pass as a
+  // user id is not in UserTenantRole, so the tenant-scoped list is empty. They
+  // read the showcase tenant's collections instead.
   const fetchCollectionsInternal = async () => {
-    if (!id) {
+    if (!isGuest && !id) {
       console.log(`[CollectionContext] fetchCollectionsInternal called but id is empty`);
       return;
     }
 
     setLoadingCollections(true);
     try {
-      console.log(`[CollectionContext] Calling getCollections API for id: ${id}`);
-      const result = await getCollections(id);
+      console.log(
+        isGuest
+          ? `[CollectionContext] Calling guest showcase collections API`
+          : `[CollectionContext] Calling getCollections API for id: ${id}`
+      );
+      const result = isGuest ? await getGuestCollections() : await getCollections(id);
       console.log(`[CollectionContext] Received ${result.length} collections`);
       setCollections(result);
       if (result.length > 0) {
@@ -66,41 +75,46 @@ export const CollectionProvider = ({
     }
   };
 
-  // Listen for fetchCollectionFlag from SessionContext (triggered on login/init)
+  // Single fetch trigger: the id becoming available (first load, account switch)
+  // and the refresh flag toggled by SessionContext both land here. Without this
+  // the Data page stayed empty until the user pressed Refresh, and guest mode
+  // never asked for anything at all.
+  const flagRef = useRef(fetchCollectionFlag);
   useEffect(() => {
-    if (!id) {
-      console.log(`[CollectionContext] fetchCollectionFlag received but id is empty, skipping`);
-      return;
-    }
-    console.log(`[CollectionContext] fetchCollectionFlag triggered for id: ${id}`);
-    fetchCollectionsInternal();
-  }, [fetchCollectionFlag]);
+    const flagChanged = flagRef.current !== fetchCollectionFlag;
+    flagRef.current = fetchCollectionFlag;
 
-  // Also fetch when ID initially changes (fallback for cases where flag isn't used)
-  useEffect(() => {
-    if (!id) {
+    if (!isGuest && !id) {
       setCollections([]);
       lastFetchedIdRef.current = null;
       return;
     }
 
-    // Skip if we already fetched this exact ID (but allow first fetch per component lifetime)
-    if (lastFetchedIdRef.current === id) {
-      console.log(`[CollectionContext] Skipping duplicate fetch for id: ${id}`);
+    const fetchKey = isGuest ? "guest" : id;
+    if (!flagChanged && lastFetchedIdRef.current === fetchKey) {
+      console.log(`[CollectionContext] Skipping duplicate fetch for: ${fetchKey}`);
       return;
     }
 
-    console.log(`[CollectionContext] ID changed to: ${id}, will fetch via flag instead`);
-    lastFetchedIdRef.current = id;
-  }, [id]);
+    console.log(`[CollectionContext] Fetching collections for: ${fetchKey}`);
+    lastFetchedIdRef.current = fetchKey;
+    fetchCollectionsInternal();
+  }, [id, isGuest, fetchCollectionFlag]);
 
   const fetchCollections = async () => {
-    if (!id) return;
-    
+    if (!isGuest && !id) return;
+
     await fetchCollectionsInternal();
   };
 
   const deleteCollection = async (collection_name: string) => {
+    if (isGuest) {
+      toastRef.current.showErrorToast(
+        "Guest Mode",
+        "Sign in to modify collections."
+      );
+      return;
+    }
     if (!id) return;
     const result = await deleteCollectionMetadata(id, collection_name);
 
