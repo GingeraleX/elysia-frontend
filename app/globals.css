@@ -323,8 +323,15 @@ code, kbd, samp, pre { font-family: var(--font-mono, ui-monospace, monospace); }
 [data-spacing="compact"]     { --spacing-scale: 0.75; }
 [data-spacing="comfortable"] { --spacing-scale: 1.33; }
 
-[data-spacing="compact"] main    { padding: calc(0.5rem * var(--spacing-scale)); }
-[data-spacing="comfortable"] main { padding: calc(1.5rem * var(--spacing-scale)); }
+/* The page padding is published as a variable rather than written into main's
+   own class list: full-bleed children (the chat mode bar) cancel it with a
+   negative margin, and they must cancel exactly what is applied — including
+   when a density preset rewrites it. */
+main { --page-pad: 0.5rem; }
+@media (min-width: 768px)  { main { --page-pad: 1rem; } }
+@media (min-width: 1024px) { main { --page-pad: 1.5rem; } }
+[data-spacing="compact"] main     { --page-pad: calc(0.5rem * var(--spacing-scale)); }
+[data-spacing="comfortable"] main { --page-pad: calc(1.5rem * var(--spacing-scale)); }
 
 /* ── Card styles ──────────────────────────────────────────────────────────── */
 :root { --card-elevation: 1; }

@@ -146,7 +146,7 @@ const Dashboard: React.FC = () => {
   const handleDeleteAllCollectionMetadata = async () => {
     // Guests read the showcase tenant — they must not clear its registry.
     if (isGuest) {
-      showErrorToast("Guest Mode", "Sign in to modify collections.");
+      showErrorToast(t("guest.title"), t("guest.signInModifyCollections"));
       return;
     }
     const response = await deleteAllCollectionMetadata(id ?? "");

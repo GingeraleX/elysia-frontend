@@ -7,7 +7,7 @@ import { SessionContext } from "./SessionContext";
 import { AuthContext } from "./AuthContext";
 import { deleteCollectionMetadata } from "@/app/api/deleteCollectionMetadata";
 import { ToastContext } from "./ToastContext";
-import { getBrandName } from "@/app/config/brand";
+import { useLocalization } from "./LocalizationContext";
 // example_prompts removed — replaced by context-aware generation in getRandomPrompts
 
 export const CollectionContext = createContext<{
@@ -32,6 +32,9 @@ export const CollectionProvider = ({
   const { id, fetchCollectionFlag } = useContext(SessionContext);
   const { isGuest } = useContext(AuthContext) ?? { isGuest: false };
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
+  // Starter questions and toasts follow the UI language. {brand} is injected
+  // automatically by t() from the locale templates.
+  const { t } = useLocalization();
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loadingCollections, setLoadingCollections] = useState(false);
   const toastRef = useRef({ showErrorToast, showSuccessToast });
@@ -110,8 +113,8 @@ export const CollectionProvider = ({
   const deleteCollection = async (collection_name: string) => {
     if (isGuest) {
       toastRef.current.showErrorToast(
-        "Guest Mode",
-        "Sign in to modify collections."
+        t("guest.title"),
+        t("guest.signInModifyCollections")
       );
       return;
     }
@@ -119,11 +122,11 @@ export const CollectionProvider = ({
     const result = await deleteCollectionMetadata(id, collection_name);
 
     if (result.error) {
-      toastRef.current.showErrorToast("Failed to Remove Analysis", result.error);
+      toastRef.current.showErrorToast(t("collections.failedRemoveAnalysis"), result.error);
     } else {
       toastRef.current.showSuccessToast(
-        "Analysis Removed",
-        `Analysis for "${collection_name}" has been removed successfully.`
+        t("collections.analysisRemoved"),
+        t("collections.analysisRemovedDesc", { name: collection_name })
       );
       // Refetch after deletion
       await fetchCollections();
@@ -131,7 +134,9 @@ export const CollectionProvider = ({
   };
 
   const getRandomPrompts = (amount: number = 4) => {
-    // 1. Prefer per-collection prompts stored from analysis
+    // 1. Prefer per-collection prompts stored from analysis.
+    //    These are tenant data generated at ingestion time and intentionally
+    //    keep their generation-time language (content, not UI chrome).
     const collectionPrompts = collections.reduce((acc: string[], collection) => {
       return acc.concat(collection.prompts || []);
     }, []);
@@ -156,14 +161,23 @@ export const CollectionProvider = ({
         try { meta = JSON.parse(col.metadata_json!); } catch { /* ignore */ }
 
         const recordCount = (meta.record_count as number | undefined) ?? col.total ?? 0;
-        const sourceFile = (meta.source_files as string[] | undefined)?.[0] ?? "";
+        const sourceFiles = (meta.source_files as string[] | undefined) ?? [];
 
-        derived.push(`What does the ${label} dataset contain?`);
-        derived.push(`Summarize the key insights from ${label}`);
-        if (recordCount > 0) derived.push(`Show me the most important records from ${label}`);
-        if (sourceFile) derived.push(`What are the main findings in ${sourceFile.replace(/\.[^.]+$/, "")}?`);
-        derived.push(`What trends can you identify in ${label}?`);
-        derived.push(`Give me a breakdown of the data in ${label}`);
+        derived.push(t("chat.starters.datasetContent", { label }));
+        // File names are the most concrete thing available without touching the
+        // records: "What are the main findings in Piani e listino 2026?" beats
+        // "What trends can you identify in Prodotto?".
+        for (const file of sourceFiles.slice(0, 2)) {
+          const readable = file
+            .replace(/\.[^.]+$/, "")
+            .replace(/[-_]+/g, " ")
+            .trim();
+          if (readable) derived.push(t("chat.starters.mainFindings", { file: readable }));
+        }
+        derived.push(t("chat.starters.summarizeInsights", { label }));
+        if (recordCount > 0) derived.push(t("chat.starters.importantRecords", { label }));
+        derived.push(t("chat.starters.trends", { label }));
+        derived.push(t("chat.starters.breakdown", { label }));
       }
       if (derived.length > 0) {
         return [...derived].sort(() => 0.5 - Math.random()).slice(0, amount);
@@ -176,19 +190,19 @@ export const CollectionProvider = ({
         c.name.replace(/_+/g, " ").trim()
       );
       return [
-        `What's in the ${names[0]} collection?`,
-        "Summarize the available data sources",
-        "What can you tell me about my imported data?",
-        "Show me an overview of the knowledge base",
+        t("chat.starters.collectionContents", { label: names[0] }),
+        t("chat.starters.summarizeSources"),
+        t("chat.starters.importedData"),
+        t("chat.starters.knowledgeOverview"),
       ].slice(0, amount);
     }
 
     // 4. No collections at all — product capability questions
     return [
-      "What can you help me with?",
-      `How do I import data into ${getBrandName()}?`,
-      "What types of files can I upload for analysis?",
-      `How does ${getBrandName()} search through my documents?`,
+      t("chat.starters.helpMe"),
+      t("chat.starters.importData"),
+      t("chat.starters.fileTypes"),
+      t("chat.starters.howSearch"),
     ].slice(0, amount);
   };
 

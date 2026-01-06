@@ -21,6 +21,15 @@ interface DataTableProps {
   stickyHeaders?: boolean;
   maxHeight?: string;
   loadingData?: boolean;
+  /**
+   * Let long cells wrap instead of forcing a fixed column width.
+   *
+   * The chat renders tables inside a ~700px column: with `whitespace-nowrap`
+   * and a 150px minimum per column, a wide table pushed its content out of view
+   * and had to be scrolled sideways. The explorer keeps the nowrap default
+   * because there the table has the whole page and comparing rows matters.
+   */
+  wrapCells?: boolean;
 }
 
 const DataTable: React.FC<DataTableProps> = ({
@@ -32,6 +41,7 @@ const DataTable: React.FC<DataTableProps> = ({
   stickyHeaders = false,
   maxHeight,
   loadingData,
+  wrapCells = false,
 }) => {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
 
@@ -76,7 +86,9 @@ const DataTable: React.FC<DataTableProps> = ({
       {/* Scrollable wrapper */}
       <div className="overflow-x-auto w-full max-w-full">
         {selectedRow === null ? (
-          <table className="table-auto w-full whitespace-nowrap">
+          <table
+            className={`table-auto w-full ${wrapCells ? "whitespace-normal break-words" : "whitespace-nowrap"}`}
+          >
             <thead
               className={stickyHeaders ? "sticky top-0 bg-background z-10" : ""}
             >
@@ -85,7 +97,7 @@ const DataTable: React.FC<DataTableProps> = ({
                 {Object.keys(header).map((key) => (
                   <th
                     key={key}
-                    className="cursor-pointer p-2 items-center gap-2 min-w-[150px]"
+                    className={`cursor-pointer p-2 items-center gap-2 ${wrapCells ? "break-words" : "min-w-[150px]"}`}
                     onClick={() =>
                       setSortOn && header[key] != "uuid" && setSortOn(key)
                     }

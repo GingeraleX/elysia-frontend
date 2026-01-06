@@ -13,6 +13,7 @@ import {
   SuggestionPayload,
   SelfHealingErrorPayload,
   MergedSelfHealingErrorPayload,
+  countResultObjects,
 } from "@/app/types/chat";
 
 import UserMessageDisplay from "./displays/SystemMessages/UserMessageDisplay";
@@ -21,6 +22,7 @@ import TextDisplay from "./displays/Generic/TextDisplay";
 import WarningDisplay from "./displays/SystemMessages/WarningDisplay";
 import SummaryDisplay from "./displays/Summary/SummaryDisplay";
 import CodeDisplay from "./components/ViewCodeButton";
+import SourceDataSection from "./components/SourceDataSection";
 import FeedbackButtons from "./components/FeedbackButtons";
 import InfoMessageDisplay from "./displays/SystemMessages/InfoMessageDisplay";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -271,10 +273,10 @@ const RenderChat: React.FC<RenderChatProps> = ({
 
   return (
     <div
-      className={`flex justify-start items-start w-full p-4 transition-all  duration-300`}
+      className={`flex justify-start items-start w-full min-w-0 max-w-full p-4 transition-all  duration-300`}
     >
       {currentView === "chat" && (
-        <div className="flex flex-col gap-4 w-full relative z-10 rounded-lg">
+        <div className="flex flex-col gap-4 w-full min-w-0 max-w-full relative z-10 rounded-lg">
           {displayMessages
             .filter((m) => m.type === "User")
             .map((message, index) => (
@@ -339,14 +341,28 @@ const RenderChat: React.FC<RenderChatProps> = ({
                         {/* Result Messages */}
                         {item.type !== "merged_result" &&
                           message.type === "result" && (
-                            <div className="w-full flex flex-col justify-start items-start gap-3">
-                              {(message.payload as ResultPayload).code && (
-                                <CodeDisplay
-                                  payload={[message.payload as ResultPayload]}
-                                  merged={false}
-                                  handleViewChange={handleViewChange}
-                                />
+                            <SourceDataSection
+                              displayType={
+                                (message.payload as ResultPayload).type
+                              }
+                              itemCount={countResultObjects(
+                                message.payload as ResultPayload
                               )}
+                              collectionNames={[
+                                (message.payload as ResultPayload).metadata
+                                  ?.collection_name,
+                              ]}
+                              actions={
+                                (message.payload as ResultPayload).code && (
+                                  <CodeDisplay
+                                    payload={[
+                                      message.payload as ResultPayload,
+                                    ]}
+                                    handleViewChange={handleViewChange}
+                                  />
+                                )
+                              }
+                            >
                               <RenderDisplay
                                 payload={message.payload as ResultPayload}
                                 index={index}
@@ -355,12 +371,12 @@ const RenderChat: React.FC<RenderChatProps> = ({
                                   handleResultPayloadChange
                                 }
                               />
-                            </div>
+                            </SourceDataSection>
                           )}
                         {/* Text Messages */}
                         {item.type !== "merged_result" &&
                           message.type === "text" && (
-                            <div className="w-full flex flex-col justify-start items-start ">
+                            <div className="w-full min-w-0 max-w-full flex flex-col justify-start items-start ">
                               {(message.payload as ResponsePayload).type ===
                                 "response" && (
                                 <TextDisplay

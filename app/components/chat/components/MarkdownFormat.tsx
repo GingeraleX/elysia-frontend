@@ -159,6 +159,37 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
 
       return <span {...props} />;
     },
+
+    // Tables: scroller + wrapping cells.
+    //
+    // A GFM table has no intrinsic width limit, so a long cell pushed the whole
+    // chat column to the right — worst while streaming, when the delimiter row
+    // has not arrived yet and the rows render as one long line. Scrolling the
+    // table inside its own box and letting cells wrap keeps the conversation
+    // width stable no matter what the model emits.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    table: ({ node, ...props }: any) => (
+      <div className="my-3 w-full max-w-full overflow-x-auto rounded-md border border-foreground/10">
+        <table
+          className="w-full table-auto border-collapse text-left text-sm"
+          {...props}
+        />
+      </div>
+    ),
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    th: ({ node, ...props }: any) => (
+      <th
+        className="whitespace-normal break-words px-3 py-2 align-top font-semibold"
+        {...props}
+      />
+    ),
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    td: ({ node, ...props }: any) => (
+      <td
+        className="whitespace-normal break-words px-3 py-2 align-top"
+        {...props}
+      />
+    ),
   };
 
   const paragraph_class = `${
@@ -183,7 +214,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
       : "prose-code:text-secondary"
   } prose-code:font-mono prose-code:text-sm prose-code:font-normal`;
   const pre_class =
-    "prose-pre:bg-background_alt prose-pre:p-4 prose-pre:text-sm prose-pre:font-light prose-pre:w-full prose-pre:my-2";
+    "prose-pre:bg-background_alt prose-pre:p-4 prose-pre:text-sm prose-pre:font-light prose-pre:w-full prose-pre:overflow-x-auto prose-pre:my-2";
 
   // TODO: Figure out how to add some stripy colors to the table
   const table_class =
@@ -200,7 +231,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
 
   return (
     <div
-      className={`markdown-container flex-grow justify-start items-start text-wrap prose max-w-none prose:w-full break-words ${paragraph_class} ${img_class} ${strong_class} ${a_class} ${heading_class} ${ol_class} ${ul_class} ${code_class} ${pre_class} ${table_class}`}
+      className={`markdown-container flex-grow justify-start items-start text-wrap prose max-w-none prose:w-full break-words min-w-0 ${paragraph_class} ${img_class} ${strong_class} ${a_class} ${heading_class} ${ol_class} ${ul_class} ${code_class} ${pre_class} ${table_class}`}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}

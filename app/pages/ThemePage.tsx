@@ -412,13 +412,16 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
     ["loginTagline",  "settings.theme.wl.loginTagline",  "Login Tagline",   "settings.theme.wl.loginTaglineDesc",  "Hero subtitle on the login page"],
     ["supportEmail",  "settings.theme.wl.supportEmail",  "Support Email",   "settings.theme.wl.supportEmailDesc",  "Shown in error dialogs and footer"],
     ["primaryDomain", "settings.theme.wl.primaryDomain", "Primary Domain",  "settings.theme.wl.primaryDomainDesc", "Shown in 'sign in to …' text"],
-    ["docsUrl",       "settings.theme.wl.docsUrl",       "Docs URL",        "settings.theme.wl.docsUrlDesc",       `Custom documentation link (null = default ${DEFAULT_BRAND_NAME} docs)`],
+    ["githubUrl",     "settings.theme.wl.githubUrl",      "GitHub URL",      "settings.theme.wl.githubUrlDesc",      "Target of the GitHub entry (null = upstream Elysia repository)"],
+    ["docsUrl",       "settings.theme.wl.docsUrl",        "Docs URL",        "settings.theme.wl.docsUrlDesc",        "Custom documentation link"],
+    ["poweredByText", "settings.theme.wl.poweredByText",  "Powered By Text", "settings.theme.wl.poweredByTextDesc",  "Sidebar attribution text (null = 'Powered by' + the brand name)"],
   ];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
+  const poweredByLogoInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileUpload = useCallback((field: "logoUrl" | "faviconUrl", file: File | null) => {
+  const handleFileUpload = useCallback((field: "logoUrl" | "faviconUrl" | "poweredByLogoUrl", file: File | null) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -491,6 +494,35 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
           </div>
         </SettingItem>
 
+        {/* Powered-by attribution logo — the mark shown next to "Powered by" */}
+        <SettingItem>
+          <SettingTitle title={tr("settings.theme.wl.poweredByLogoUrl", "Powered By Logo")} description={tr("settings.theme.wl.poweredByLogoUrlDesc", "Attribution mark in the sidebar footer (null = the tenant logo)")} />
+          <div className="flex flex-1 items-center gap-3">
+            {wl.poweredByLogoUrl && (
+              <img src={wl.poweredByLogoUrl} alt="Powered by logo preview" className="h-6 w-6 object-contain rounded border border-foreground" />
+            )}
+            <input
+              ref={poweredByLogoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => handleFileUpload("poweredByLogoUrl", e.target.files?.[0] ?? null)}
+            />
+            <button
+              type="button"
+              onClick={() => poweredByLogoInputRef.current?.click()}
+              className="text-xs border-2 border-foreground rounded-md px-3 py-2 bg-background text-primary hover:border-highlight transition-colors cursor-pointer"
+            >
+              {wl.poweredByLogoUrl ? tr("settings.theme.wl.logoReplace", "Replace Logo") : tr("settings.theme.wl.logoUpload", "Upload Logo")}
+            </button>
+            {wl.poweredByLogoUrl && (
+              <button type="button" onClick={() => set("poweredByLogoUrl")(null)} className="text-xs text-secondary hover:text-error transition-colors">
+                {tr("settings.theme.wl.remove", "Remove")}
+              </button>
+            )}
+          </div>
+        </SettingItem>
+
         {/* Text fields */}
         {textFields.map(([key, titleKey, titleFb, descKey, descFb]) => (
           <SettingItem key={key}>
@@ -508,6 +540,13 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
 
         {/* Sidebar toggles */}
         <SettingItem>
+          <SettingTitle title={tr("settings.theme.wl.showDocumentation", "Show Documentation Link")} description={tr("settings.theme.wl.showDocumentationDesc", "Display the Documentation link in the sidebar footer")} />
+          <div className="flex flex-1 items-center">
+            <Toggle value={wl.showDocumentation ?? true} onChange={(v) => set("showDocumentation")(v)} />
+          </div>
+        </SettingItem>
+
+        <SettingItem>
           <SettingTitle title={tr("settings.theme.wl.showGithub", "Show GitHub Link")} description={tr("settings.theme.wl.showGithubDesc", "Display GitHub link in sidebar footer")} />
           <div className="flex flex-1 items-center">
             <Toggle value={wl.showGithubLink ?? true} onChange={(v) => set("showGithubLink")(v)} />
@@ -515,7 +554,7 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
         </SettingItem>
 
         <SettingItem>
-          <SettingTitle title={tr("settings.theme.wl.showPoweredBy", "Show 'Powered by Weaviate'")} description={tr("settings.theme.wl.showPoweredByDesc", "Display 'Powered by Weaviate' in sidebar footer")} />
+          <SettingTitle title={tr("settings.theme.wl.showPoweredBy", "Show 'Powered by' Attribution")} description={tr("settings.theme.wl.showPoweredByDesc", "Display the 'Powered by' attribution in the sidebar footer")} />
           <div className="flex flex-1 items-center">
             <Toggle value={wl.showPoweredBy ?? true} onChange={(v) => set("showPoweredBy")(v)} />
           </div>

@@ -2,15 +2,12 @@
 
 import { ResultPayload } from "@/app/types/chat";
 import { Button } from "@/components/ui/button";
-import DisplayIcon from "./DisplayIcon";
 import { FaCode } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface CodeDisplayProps {
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  merged?: boolean;
   payload: ResultPayload[];
   handleViewChange: (
     view: "chat" | "code" | "result",
@@ -20,7 +17,6 @@ interface CodeDisplayProps {
 
 const CodeDisplay: React.FC<CodeDisplayProps> = ({
   payload,
-  merged,
   handleViewChange,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -41,18 +37,6 @@ const CodeDisplay: React.FC<CodeDisplayProps> = ({
       }}
     >
       <div className="flex flex-row gap-2 items-center">
-        <motion.div
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{
-            type: "spring",
-            stiffness: 300,
-            damping: 20,
-            delay: 0.2,
-          }}
-        >
-          <DisplayIcon payload={payload} />
-        </motion.div>
         <motion.div
           onHoverStart={() => setIsHovered(true)}
           onHoverEnd={() => setIsHovered(false)}
@@ -92,21 +76,6 @@ const CodeDisplay: React.FC<CodeDisplayProps> = ({
             </AnimatePresence>
           </Button>
         </motion.div>
-        {!merged && (
-          <motion.div
-            className="text-primary text-sm flex items-center justify-center rounded-md"
-            initial={{ y: 15, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{
-              type: "spring",
-              stiffness: 300,
-              damping: 20,
-              delay: 0.4,
-            }}
-          >
-            {payload[0].metadata.collection_name}
-          </motion.div>
-        )}
       </div>
     </motion.div>
   );

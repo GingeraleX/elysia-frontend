@@ -292,6 +292,8 @@ export default function ImportDataPage() {
   }
 
   const wsRef = useRef<WebSocket | null>(null);
+  // Cloudflare's ~100 s idle limit on client→origin WS traffic — see the onopen comment.
+  const keepAliveRef = useRef<number | null>(null);
   const startTsRef = useRef<number>(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -406,6 +408,17 @@ export default function ImportDataPage() {
         context: context || collectionName,
         files: filePayloads,
       }));
+
+      // Cloudflare closes a WebSocket after ~100 s without traffic in the
+      // client→origin direction (silently — no close event, no error). Progress
+      // frames only travel server→client, so a long import used to hang at the
+      // last percent it reached. A no-op frame every 25 s keeps it alive; the
+      // backend ignores anything that is not "start".
+      keepAliveRef.current = window.setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          try { ws.send(JSON.stringify({ type: "ping" })); } catch { /* socket already gone */ }
+        }
+      }, 25_000);
     };
 
     ws.onmessage = (ev) => {
@@ -440,6 +453,7 @@ export default function ImportDataPage() {
           setLabel("Error");
           setVisionActive(null);
           setRunning(false);
+          if (keepAliveRef.current) { clearInterval(keepAliveRef.current); keepAliveRef.current = null; }
           ws.close();
         } else if (msg.type === "done") {
           const duration = (Date.now() - startTsRef.current) / 1000;
@@ -454,6 +468,7 @@ export default function ImportDataPage() {
             setTimeout(() => fetchCollections(), 1500);
           }
           setRunning(false);
+          if (keepAliveRef.current) { clearInterval(keepAliveRef.current); keepAliveRef.current = null; }
           ws.close();
         }
       } catch { /* malformed frame — skip */ }
@@ -468,6 +483,7 @@ export default function ImportDataPage() {
   }
 
   function handleReset() {
+    if (keepAliveRef.current) { clearInterval(keepAliveRef.current); keepAliveRef.current = null; }
     wsRef.current?.close();
     setFiles([]);
     setCollectionName("");

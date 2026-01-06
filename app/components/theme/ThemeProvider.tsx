@@ -16,8 +16,11 @@ interface ThemeProviderProps {
 type PublicBranding = {
   found?: boolean;
   domain?: string;
+  guest?: boolean;
 } & Partial<Pick<WhiteLabelConfig,
-  "brandName" | "logoUrl" | "faviconUrl" | "loginTagline" | "supportEmail" | "docsUrl" | "showPoweredBy" | "showGithubLink"
+  "brandName" | "logoUrl" | "faviconUrl" | "loginTagline" | "supportEmail" | "docsUrl" |
+  "showPoweredBy" | "poweredByText" | "poweredByLogoUrl" |
+  "showGithubLink" | "githubUrl" | "showDocumentation"
 >>;
 
 /**
@@ -55,6 +58,47 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
       }
     }
 
+    /* Shared application step for both public lookups: null means "this
+       tenant left it blank", not "clear it", so only real values are taken.
+       That matters beyond tidiness: an object that is still byte-for-byte the
+       packaged theme is what ThemeContext reads as "nothing arrived", and
+       applying such an object would only wipe a saved local override for no
+       reason. Note the booleans are tested by type — `false` is a value the
+       tenant chose. */
+    function mergeBranding(data: PublicBranding) {
+      const branding: Partial<WhiteLabelConfig> = {};
+      if (data.brandName)    branding.brandName = data.brandName;
+      if (data.logoUrl)      branding.logoUrl = data.logoUrl;
+      if (data.faviconUrl)   branding.faviconUrl = data.faviconUrl;
+      if (data.loginTagline) branding.loginTagline = data.loginTagline;
+      if (data.supportEmail) branding.supportEmail = data.supportEmail;
+      if (data.docsUrl)      branding.docsUrl = data.docsUrl;
+      if (data.poweredByText)    branding.poweredByText = data.poweredByText;
+      if (data.poweredByLogoUrl) branding.poweredByLogoUrl = data.poweredByLogoUrl;
+      if (data.githubUrl)        branding.githubUrl = data.githubUrl;
+      if (typeof data.showPoweredBy === "boolean")     branding.showPoweredBy = data.showPoweredBy;
+      if (typeof data.showGithubLink === "boolean")    branding.showGithubLink = data.showGithubLink;
+      if (typeof data.showDocumentation === "boolean") branding.showDocumentation = data.showDocumentation;
+      if (Object.keys(branding).length === 0) return;
+
+      setTenantDefault((prev) => ({
+        ...prev,
+        whiteLabel: { ...prev.whiteLabel, ...branding },
+      }));
+    }
+
+    async function fetchBranding(url: string): Promise<PublicBranding | null> {
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) return null;
+        const data = (await res.json()) as PublicBranding;
+        return data?.found ? data : null;
+      } catch {
+        // Network error or abort — the caller decides whether to fall back
+        return null;
+      }
+    }
+
     /* Unauthenticated: the public white-label lookup, resolved by domain.
        This is the landing and login pages, and until now neither had any way
        to learn who it was representing: /settings/theme/active answers
@@ -66,47 +110,37 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
        localhost dev resolves to nothing and keeps the defaults, which is the
        right answer for an unrecognised domain. */
     async function fetchPublicBranding() {
-      try {
-        const domain = typeof window === "undefined" ? "" : window.location.host;
-        const res = await fetch(
-          `${host}/public/branding?domain=${encodeURIComponent(domain)}`,
-          { signal: controller.signal }
-        );
-        if (!res.ok) return;
-        const data = (await res.json()) as PublicBranding;
-        if (!data?.found) return;
-
-        /* null means "this tenant left it blank", not "clear it", so only real
-           values are taken. That matters beyond tidiness: an object that is
-           still byte-for-byte the packaged theme is what ThemeContext reads as
-           "nothing arrived", and applying such an object would only wipe a
-           saved local override for no reason. Note the booleans are tested by
-           type — `false` is a value the tenant chose. */
-        const branding: Partial<WhiteLabelConfig> = {};
-        if (data.brandName)    branding.brandName = data.brandName;
-        if (data.logoUrl)      branding.logoUrl = data.logoUrl;
-        if (data.faviconUrl)   branding.faviconUrl = data.faviconUrl;
-        if (data.loginTagline) branding.loginTagline = data.loginTagline;
-        if (data.supportEmail) branding.supportEmail = data.supportEmail;
-        if (data.docsUrl)      branding.docsUrl = data.docsUrl;
-        if (typeof data.showPoweredBy === "boolean")  branding.showPoweredBy = data.showPoweredBy;
-        if (typeof data.showGithubLink === "boolean") branding.showGithubLink = data.showGithubLink;
-        if (Object.keys(branding).length === 0) return;
-
-        setTenantDefault((prev) => ({
-          ...prev,
-          whiteLabel: { ...prev.whiteLabel, ...branding },
-        }));
-      } catch {
-        // Same silent fallback as the authenticated path
-      }
+      const domain = typeof window === "undefined" ? "" : window.location.host;
+      const data = await fetchBranding(
+        `${host}/public/branding?domain=${encodeURIComponent(domain)}`
+      );
+      if (data) mergeBranding(data);
     }
 
-    // Guest mode has a device fingerprint as its user id but no JWT, so the
-    // tenant theme is out of reach; fall through to the public branding lookup
-    // rather than firing a request that is guaranteed to 401.
+    /* Guest mode: a device fingerprint has no JWT, so this browser cannot name
+       its tenant, and the demo tenant usually has no primaryDomain — the
+       domain lookup above found nothing and the guest kept the packaged
+       Enviria theme, i.e. the sidebar footer went on offering "Powered by
+       Weaviate" and Documentation after the operator had switched them off
+       in the Theme editor. The backend resolves the showcase tenant (the same
+       one /guest/collections reads) and answers with its white label. With no
+       saved theme yet, the domain lookup still runs. */
+    async function fetchGuestBranding() {
+      const data = await fetchBranding(`${host}/public/branding?guest=1`);
+      if (data) return mergeBranding(data);
+      if (controller.signal.aborted) return;
+      await fetchPublicBranding();
+    }
+
     const token = getAuthToken();
+    // Guest mode is a localStorage flag rather than a context value: the
+    // landing and login trees mount this provider without an auth context,
+    // and the flag is what AuthContext itself reads.
+    let guestMode = false;
+    try { guestMode = localStorage.getItem("guest_mode") === "true"; } catch { /* ignore */ }
+
     if (userId && token) fetchActiveTheme(token);
+    else if (guestMode) fetchGuestBranding();
     else fetchPublicBranding();
 
     return () => controller.abort();

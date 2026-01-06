@@ -18,6 +18,7 @@ import { createConfig } from "@/app/api/createConfig";
 import { loadConfig } from "@/app/api/loadConfig";
 import { deleteConfig } from "@/app/api/deleteConfig";
 import { ToastContext } from "./ToastContext";
+import { useLocalization } from "./LocalizationContext";
 import { useDeviceId } from "@/app/getDeviceId";
 import { GUEST_USER_CONFIG, GUEST_CONFIG_LIST_ENTRY, GUEST_CORRECT_SETTINGS } from "@/app/config/guestConfig";
 
@@ -82,6 +83,7 @@ export const SessionProvider = ({
 }) => {
   const { showErrorToast, showSuccessToast, showWarningToast } =
     useContext(ToastContext);
+  const { t } = useLocalization();
 
   const [mode, setMode] = useState<string>("home");
 
@@ -407,8 +409,8 @@ export const SessionProvider = ({
     // Guest mode — config changes are not persisted
     if (isGuestMode.current) {
       showWarningToast(
-        "Guest Mode",
-        "Configuration changes are temporary and will be lost when you sign in or refresh the page."
+        t("guest.title"),
+        t("guest.configTemporary")
       );
       return false;
     }
@@ -458,7 +460,7 @@ export const SessionProvider = ({
     triggerFetchConversation();
     setSavingConfig(false);
     return true;
-  }, [userId, showErrorToast, showSuccessToast, showWarningToast]);
+  }, [userId, showErrorToast, showSuccessToast, showWarningToast, t]);
 
   const handleLoadConfig = useCallback(async (user_id: string, config_id: string) => {
     // Guest mode — only one static config, nothing to load
@@ -488,7 +490,7 @@ export const SessionProvider = ({
   const handleCreateConfig = useCallback(async (user_id: string) => {
     // Guest mode — cannot create additional configs
     if (isGuestMode.current) {
-      showWarningToast("Guest Mode", "Sign in to create additional configurations.");
+      showWarningToast(t("guest.title"), t("guest.signInCreateConfigurations"));
       return;
     }
 
@@ -544,7 +546,7 @@ export const SessionProvider = ({
     } finally {
       setLoadingConfig(false);
     }
-  }, [configIDs, loadingConfig, showErrorToast, showSuccessToast, getConfigIDs]);
+  }, [configIDs, loadingConfig, showErrorToast, showSuccessToast, getConfigIDs, t]);
 
   const handleDeleteConfig = useCallback(async (
     user_id: string,

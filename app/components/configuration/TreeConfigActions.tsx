@@ -4,24 +4,30 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { FaSave } from "react-icons/fa";
-import { TbArrowBackUp } from "react-icons/tb";
+import { TbArrowBackUp, TbRestore } from "react-icons/tb";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface TreeConfigActionsProps {
   changedConfig: boolean;
+  saving?: boolean;
+  overridden?: boolean;
   onSaveConfig: () => void;
   onCancelConfig: () => void;
+  onResetConfig: () => void;
   onBack: () => void;
 }
 
 /**
- * Component for tree configuration actions (save, cancel, reset, back)
- * Specialized for tree settings with unique actions like reset and back to chat
+ * Component for conversation configuration actions (save, cancel, reset, back).
+ * "Reset" drops the conversation override, so the chat follows Settings again.
  */
 export default function TreeConfigActions({
   changedConfig,
+  saving = false,
+  overridden = false,
   onSaveConfig,
   onCancelConfig,
+  onResetConfig,
   onBack,
 }: TreeConfigActionsProps) {
   const { t } = useLocalization();
@@ -39,6 +45,17 @@ export default function TreeConfigActions({
 
       {/* Action buttons */}
       <div className="flex flex-row items-center gap-3">
+        <Button
+          variant="ghost"
+          className="text-secondary hover:text-primary"
+          onClick={onResetConfig}
+          disabled={saving || !overridden}
+          title={t("general.reset")}
+        >
+          <TbRestore size={16} />
+          {t("general.reset")}
+        </Button>
+
         <motion.div
           animate={
             changedConfig
@@ -53,7 +70,7 @@ export default function TreeConfigActions({
           }}
         >
           <Button
-            disabled={!changedConfig}
+            disabled={!changedConfig || saving}
             className="bg-accent text-primary"
             onClick={onSaveConfig}
           >
@@ -65,7 +82,7 @@ export default function TreeConfigActions({
         <Button
           variant="destructive"
           onClick={onCancelConfig}
-          disabled={!changedConfig}
+          disabled={!changedConfig || saving}
         >
           {t("general.cancel")}
         </Button>

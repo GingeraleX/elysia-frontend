@@ -13,6 +13,7 @@ import { MdStorage, MdTimer, MdMonitor } from "react-icons/md";
 import { IoKeyOutline } from "react-icons/io5";
 import { TbManualGearboxFilled } from "react-icons/tb";
 import { useSystemConfig } from "@/hooks/useSystemConfig";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 interface ConfigCard {
   title: string;
@@ -23,10 +24,12 @@ interface ConfigCard {
   badge?: string;
 }
 
-const configCards: ConfigCard[] = [
+// Built per render so the agent card follows the UI language; the other
+// cards are not yet in the locale files and keep their English literals.
+const getConfigCards = (t: (key: string) => string): ConfigCard[] => [
   {
-    title: "Agent Configuration",
-    description: "Configure agent behavior, style, and learning capabilities",
+    title: t("chat.agentConfiguration"),
+    description: t("admin.agentCardDesc"),
     icon: <FaRobot size={24} />,
     href: "/admin/agent-config",
     color: "blue",
@@ -85,6 +88,8 @@ const colorMap = {
 
 export default function AdminDashboard() {
   const { validate, validationResults, loading } = useSystemConfig();
+  const { t } = useLocalization();
+  const configCards = getConfigCards(t);
   const [isValidating, setIsValidating] = useState(false);
 
   const handleValidate = async () => {

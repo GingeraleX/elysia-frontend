@@ -58,6 +58,12 @@ const jetbrains_mono = JetBrains_Mono({
  */
 export const metadata: Metadata = {
   ...coreMetadata,
+  // The UI language is chosen server-side (cookie → Accept-Language → default)
+  // and rendered into <html lang>. Browser auto-translate would then translate
+  // already-correct copy into the same language the page is written in, mangling
+  // product names, and it desynchronises the visible text from the strings the
+  // backend sends (toasts, agent answers). Keep the page untranslatable.
+  other: { google: "notranslate" },
 };
 
 export const viewport: Viewport = {
@@ -83,7 +89,7 @@ export default async function RootLayout({
   const locale = normalizeLocaleTag(headerList.get("x-locale")) ?? DEFAULT_LOCALE;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} translate="no" suppressHydrationWarning>
       {/* Guarded rather than fed an empty id: with one, @next/third-parties
           still injects the gtag script and it then requests
           /gtag/js?id=, a guaranteed 404 plus a blocked-request line in every
@@ -97,9 +103,11 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         {/* Minimal providers - only auth needed for login screen */}
+        {/* LocalizationProvider wraps ToastProvider so toast strings inside
+            ToastProvider itself (e.g. analysis connection-lost) can use t() */}
         <AuthProvider>
-          <ToastProvider>
-            <LocalizationProvider initialLocale={locale}>
+          <LocalizationProvider initialLocale={locale}>
+            <ToastProvider>
               <SessionProvider>
               <ModeProvider>
                 <StackModeProvider>
@@ -110,8 +118,8 @@ export default async function RootLayout({
                 <MockToggle /> {/* no-op in prod if NEXT_PUBLIC_MOCK_MODE not set */}
               </ModeProvider>
             </SessionProvider>
-            </LocalizationProvider>
-          </ToastProvider>
+            </ToastProvider>
+          </LocalizationProvider>
         </AuthProvider>
         <JsonLd data={jsonLdGraph(locale)} />
       </body>

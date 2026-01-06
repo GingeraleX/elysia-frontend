@@ -65,12 +65,12 @@ const CollectionSelection: React.FC = () => {
           />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
+      <DropdownMenuContent className="w-56 max-w-[calc(100vw-1.5rem)]">
         <DropdownMenuLabel className="text-secondary">
           {t("chat.selectDataSources")}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup className="flex gap-2">
+        <DropdownMenuGroup className="flex flex-col gap-1 sm:flex-row sm:gap-2">
           <DropdownMenuItem className="flex flex-grow">
             <Button
               onClick={() => triggerAllCollections(currentConversation, true)}

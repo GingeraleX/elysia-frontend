@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaShareNodes } from "react-icons/fa6";
 import { IoMdClose } from "react-icons/io";
 import { Button } from "@/components/ui/button";
+import { useLocalization } from "../contexts/LocalizationContext";
 
 export interface NodeData {
   text: string;
@@ -26,6 +27,7 @@ const NodeDetailsSidebar: React.FC<NodeDetailsSidebarProps> = ({
   nodeData,
   onClose,
 }) => {
+  const { t } = useLocalization();
   return (
     <AnimatePresence>
       {isOpen && nodeData && (
@@ -99,7 +101,7 @@ const NodeDetailsSidebar: React.FC<NodeDetailsSidebarProps> = ({
               {nodeData.instruction && (
                 <div className="space-y-2">
                   <h4 className="text-sm font-semibold text-highlight uppercase tracking-wide">
-                    Instructions
+                    {t("chat.instructions")}
                   </h4>
                   <div className="p-4 bg-highlight/5 border border-highlight/20 rounded-lg">
                     <p className="text-primary text-sm leading-relaxed whitespace-pre-wrap">

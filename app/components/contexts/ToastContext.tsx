@@ -8,7 +8,7 @@ import { Toast } from "@/app/types/objects";
 import { MdContentCopy } from "react-icons/md";
 import { IoCheckmarkOutline } from "react-icons/io5";
 import { Button } from "@/components/ui/button";
-import { getBrandName } from "@/app/config/brand";
+import { useLocalization } from "./LocalizationContext";
 
 // Component for error toast actions with copy and close buttons
 const ErrorToastActions: React.FC<{ errorText: string }> = ({ errorText }) => {
@@ -90,6 +90,7 @@ export const ToastContext = createContext<{
 
 export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const { toast } = useToast();
+  const { t } = useLocalization();
 
   const [currentToasts, setCurrentToasts] = useState<Toast[]>([]);
   const timerIntervalRef = useRef<NodeJS.Timeout>();
@@ -230,11 +231,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
           } else {
             showErrorToast(
               "Error analyzing " + collection.name + "...",
-              `Connection to ${getBrandName()} lost (Socket: ` +
-                socket +
-                ") (ID: " +
-                user_id +
-                ")"
+              t("chat.connectionLostBackend", { socket: String(socket), userId: user_id })
             );
             setCurrentToasts((prev) =>
               prev.filter((toast) => toast.collection_name !== collection.name)
@@ -246,7 +243,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         });
       }, 0);
     },
-    [currentToasts, toast]
+    [currentToasts, toast, t]
   );
 
   const updateProcessingSocket = (

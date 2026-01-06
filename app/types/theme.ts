@@ -9,10 +9,18 @@ export interface WhiteLabelConfig {
   loginTagline: string | null;
   supportEmail: string | null;
   primaryDomain: string | null;
-  /** Show "Powered by Weaviate" footer entry. Defaults to true. */
+  /** Show "Powered by …" footer entry. Defaults to true. */
   showPoweredBy: boolean;
+  /** Text of the "Powered by …" entry. null = "Powered by {brand}". */
+  poweredByText: string | null;
+  /** Logo of the "Powered by …" entry. null = the tenant logo. */
+  poweredByLogoUrl: string | null;
   /** Show GitHub link in sidebar footer. Defaults to true. */
   showGithubLink: boolean;
+  /** Target of the GitHub entry. null = the upstream Elysia repository. */
+  githubUrl: string | null;
+  /** Show Documentation link in sidebar footer. Defaults to true. */
+  showDocumentation: boolean;
   /** Custom documentation URL. null = use the default Elysia docs URL. */
   docsUrl: string | null;
 }

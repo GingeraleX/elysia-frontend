@@ -17,17 +17,17 @@ import type { ConfigListEntry, CorrectSettings } from "@/app/types/payloads";
 const GUEST_SETTINGS: Settings = {
   API_KEYS: {},
 
-  // Active model (cloud by default)
-  BASE_MODEL: "gemini-2.0-flash-001",
-  BASE_PROVIDER: "gemini",
-  COMPLEX_MODEL: "gemini-2.5-pro",
-  COMPLEX_PROVIDER: "gemini",
+  // Active model — Arcanode is our own gateway, "auto" lets it pick the upstream
+  BASE_MODEL: "auto",
+  BASE_PROVIDER: "arcanode",
+  COMPLEX_MODEL: "auto",
+  COMPLEX_PROVIDER: "arcanode",
 
   // Cloud
-  CLOUD_BASE_PROVIDER: "gemini",
-  CLOUD_BASE_MODEL: "gemini-2.0-flash-001",
-  CLOUD_COMPLEX_PROVIDER: "gemini",
-  CLOUD_COMPLEX_MODEL: "gemini-2.5-pro",
+  CLOUD_BASE_PROVIDER: "arcanode",
+  CLOUD_BASE_MODEL: "auto",
+  CLOUD_COMPLEX_PROVIDER: "arcanode",
+  CLOUD_COMPLEX_MODEL: "auto",
 
   // Local / Offline
   LOCAL_BASE_PROVIDER: "local",

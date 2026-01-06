@@ -257,8 +257,9 @@ function AuthenticatedApp() {
         <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-x-hidden">
           <MobileHeader />
 
-          {/* Main Content Area */}
-          <main className="flex-1 overflow-y-auto p-2 md:p-4 lg:p-6">
+          {/* Main Content Area — padding comes from --page-pad (globals.css) so
+              the density presets and full-bleed children agree on one value. */}
+          <main className="flex-1 overflow-y-auto p-[var(--page-pad)]">
             {isConfirmModalOpen && <ConfirmationModal />}
             {currentPage === "chat" && <ChatPage />}
             {currentPage === "data" && <DataPage />}

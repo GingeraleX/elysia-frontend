@@ -25,7 +25,11 @@ export const DEFAULT_THEME: TenantTheme = {
     supportEmail: null,
     primaryDomain: null,
     showPoweredBy: true,
+    poweredByText: null,
+    poweredByLogoUrl: null,
     showGithubLink: false,
+    githubUrl: null,
+    showDocumentation: true,
     docsUrl: null,
   },
   colors: {

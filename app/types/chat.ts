@@ -137,6 +137,10 @@ export type ResultPayload = {
     | HistogramPayload[];
 };
 
+/** Number of records carried by a result payload, 0 when it has none. */
+export const countResultObjects = (payload: ResultPayload): number =>
+  Array.isArray(payload?.objects) ? payload.objects.length : 0;
+
 export type TextWithCitationsPayload = {
   text: string;
   ref_ids: string[];

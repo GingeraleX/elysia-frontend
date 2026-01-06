@@ -1,17 +1,27 @@
 import { TreeConfigPayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
-import { BackendConfig } from "../types/objects";
+
+/**
+ * The agent configuration a conversation can override. Models, API keys and
+ * connection settings are intentionally absent: they always come from Settings.
+ */
+export type TreeAgentConfig = {
+  style: string;
+  agent_description: string;
+  end_goal: string;
+  branch_initialisation: string;
+};
 
 export async function saveTreeConfig(
   user_id: string | null | undefined,
   conversation_id: string | null | undefined,
-  backend_config: BackendConfig | null
+  agent_config: TreeAgentConfig
 ): Promise<TreeConfigPayload> {
   const startTime = performance.now();
   try {
-    if (!user_id || !conversation_id || !backend_config) {
+    if (!user_id || !conversation_id || !agent_config) {
       return {
-        error: "No user id or backend config",
+        error: "No user id or agent config",
         config: null,
       };
     }
@@ -21,7 +31,7 @@ export async function saveTreeConfig(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(backend_config),
+        body: JSON.stringify(agent_config),
       }
     );
 

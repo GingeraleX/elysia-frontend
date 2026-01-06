@@ -73,12 +73,18 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     // (there is no JWT to read a tenant from) yet it is the only thing that can
     // brand the login and landing pages, and ThemeProvider builds it from
     // non-null fields alone. So an identity field being set proves the payload
-    // is real. Without this carve-out the branding would be fetched, merged,
-    // and then dropped on the floor right here.
+    // is real. The footer switches count too — a tenant whose demo page only
+    // differs by hiding "Powered by Weaviate" and Documentation changes
+    // nothing else, and that decision must not be dropped here. Without this
+    // carve-out the branding would be fetched, merged, and then dropped on the
+    // floor right here.
     const wl = tenantDefault.whiteLabel;
     const branded = Boolean(
       wl?.brandName || wl?.logoUrl || wl?.faviconUrl ||
-      wl?.loginTagline || wl?.supportEmail || wl?.docsUrl
+      wl?.loginTagline || wl?.supportEmail || wl?.docsUrl ||
+      wl?.poweredByText || wl?.poweredByLogoUrl || wl?.githubUrl ||
+      wl?.showPoweredBy === false || wl?.showDocumentation === false ||
+      wl?.showGithubLink === true
     );
     if (tenantDefault.uuid === "default" && !branded) return;
     setTenantTheme(tenantDefault);

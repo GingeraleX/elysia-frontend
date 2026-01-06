@@ -3,11 +3,12 @@
 import React, { useContext, useEffect, useState } from "react";
 
 import { SocketContext } from "../contexts/SocketContext";
+import { AuthContext } from "../contexts/AuthContext";
 
 import { MdChatBubbleOutline } from "react-icons/md";
 import { GoDatabase } from "react-icons/go";
 import { AiOutlineExperiment } from "react-icons/ai";
-import { FaCircle, FaSquareXTwitter } from "react-icons/fa6";
+import { FaCircle } from "react-icons/fa6";
 import { MdOutlineSettingsInputComponent } from "react-icons/md";
 import { IoIosWarning } from "react-icons/io";
 import {
@@ -27,13 +28,7 @@ import ModeToggle from "@/app/components/navigation/ModeToggle";
 
 import { CgFileDocument } from "react-icons/cg";
 
-import { CgWebsite } from "react-icons/cg";
-import { IoNewspaperOutline } from "react-icons/io5";
 import { FaGithub } from "react-icons/fa";
-import { FaLinkedin } from "react-icons/fa";
-import { FaYoutube } from "react-icons/fa";
-
-import { RiRobot2Line } from "react-icons/ri";
 
 import { public_path } from "@/app/components/host";
 import { useTheme } from "@/app/components/theme/ThemeContext";
@@ -62,12 +57,6 @@ const BlobPreviewCanvas = dynamic(
 
 import { Separator } from "@/components/ui/separator";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import SettingsSubMenu from "./SettingsSubMenu";
 import { RouterContext } from "../contexts/RouterContext";
 import { CollectionContext } from "../contexts/CollectionContext";
@@ -81,6 +70,10 @@ const SidebarComponent: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
   const { collections, loadingCollections } = useContext(CollectionContext);
   const { unsavedChanges, updateUnsavedChanges } = useContext(SessionContext);
+  /* Guests run on the default cloud configuration (Arcanode / Auto). Letting
+     them flip the toggle to "local" would point their messages at the GPU
+     stack, which they have no access to. */
+  const { isGuest } = useContext(AuthContext) ?? { isGuest: false };
   const { t } = useLocalization();
   const { isMobile } = useSidebar();
   const { theme } = useTheme();
@@ -270,7 +263,7 @@ const SidebarComponent: React.FC = () => {
               </span>
             </div>
 
-            <ModeToggle />
+            {!isGuest && <ModeToggle />}
 
             {/* Server status pill */}
             <div className="flex items-center justify-between rounded-lg border border-border/40 bg-background/40 px-3 py-1.5 backdrop-blur-sm">
@@ -373,7 +366,7 @@ const SidebarComponent: React.FC = () => {
             <p className="text-sm font-bold text-primary">{resolveBrandName(wl)}</p>
           </div>
           <div className="flex items-center justify-center gap-1 ml-3">
-            <ModeToggle />
+            {!isGuest && <ModeToggle />}
             {/* Desktop collapse toggle — hidden on mobile (MobileHeader has its own trigger) */}
             {!isMobile && (
               <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-primary transition-colors" />
@@ -446,97 +439,42 @@ const SidebarComponent: React.FC = () => {
           </div>
         )}
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              className="w-full justify-start items-center"
-              onClick={() => openNewTab(wl.docsUrl || "https://weaviate.github.io/elysia/")}
-            >
-              <CgFileDocument />
-              <span>{t("nav.documentation")}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {(wl.showDocumentation ?? true) && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                className="w-full justify-start items-center"
+                onClick={() => openNewTab(wl.docsUrl || "https://weaviate.github.io/elysia/")}
+              >
+                <CgFileDocument />
+                <span>{t("nav.documentation")}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           {(wl.showGithubLink ?? true) && (
             <SidebarMenuItem>
               <SidebarMenuButton
                 className="w-full justify-start items-center"
-                onClick={() => openNewTab("https://github.com/weaviate/elysia")}
+                onClick={() => openNewTab(wl.githubUrl || "https://github.com/weaviate/elysia")}
               >
                 <FaGithub />
                 <span>{t("nav.github")}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           )}
+          {/* Attribution, not navigation: the tenant decides both the logo and
+              the wording, and there is nowhere generic to send a click — the
+              old Weaviate menu opened a product this deployment does not sell. */}
           {(wl.showPoweredBy ?? true) && (
             <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <SidebarMenuButton>
-                    <img
-                      src={`${public_path}weaviate-logo.svg`}
-                      alt="Weaviate"
-                      className="w-4 h-4"
-                    />
-                    <p>{t("nav.poweredByWeaviate")}</p>
-                  </SidebarMenuButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="top"
-                  className="w-[--radix-popper-anchor-width]"
-                >
-                  <DropdownMenuItem
-                    onClick={() => openNewTab("https://weaviate.io/")}
-                  >
-                    <CgWebsite />
-                    <span>{t("nav.website")}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() =>
-                      openNewTab("https://weaviate.io/product/query-agent")
-                    }
-                  >
-                    <RiRobot2Line />
-                    <span>{t("nav.weaviateQueryAgent")}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => openNewTab("https://newsletter.weaviate.io/")}
-                  >
-                    <IoNewspaperOutline />
-                    <span>{t("nav.newsletter")}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() =>
-                      openNewTab("https://github.com/weaviate/weaviate")
-                    }
-                  >
-                    <FaGithub />
-                    <span>GitHub</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() =>
-                      openNewTab(
-                        "https://www.linkedin.com/company/weaviate-io/posts/?feedView=all"
-                      )
-                    }
-                  >
-                    <FaLinkedin />
-                    <span>LinkedIn</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => openNewTab("https://x.com/weaviate_io")}
-                  >
-                    <FaSquareXTwitter />
-                    <span>X</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() =>
-                      openNewTab("https://www.youtube.com/@Weaviate")
-                    }
-                  >
-                    <FaYoutube />
-                    <span>YouTube</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="flex h-8 w-full items-center gap-2 px-2 text-sm text-secondary">
+                <img
+                  src={wl.poweredByLogoUrl || wl.logoUrl || `${public_path}logo.svg`}
+                  alt=""
+                  aria-hidden
+                  className="h-4 w-4 shrink-0 object-contain"
+                />
+                <p className="truncate">{wl.poweredByText || t("nav.poweredBy")}</p>
+              </div>
             </SidebarMenuItem>
           )}
         </SidebarMenu>

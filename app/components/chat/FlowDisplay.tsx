@@ -20,6 +20,7 @@ import "@xyflow/react/dist/style.css";
 import DecisionNode from "./nodes/decision";
 import NodeDetailsSidebar, { NodeData } from "./NodeDetailsSidebar";
 import { DecisionTreeNode } from "@/app/types/objects";
+import { hasChosenBranch } from "@/app/utils/decisionTree";
 
 interface FlowDisplayProps {
   currentTrees: DecisionTreeNode[];
@@ -222,11 +223,16 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
         rootNodeId: string | null;
       }> = [];
 
-      // Process each tree and collect results
-      (currentTrees.length > 1
-        ? currentTrees.slice(0, -1)
-        : currentTrees
-      ).forEach((tree, index) => {
+      // Render one tree per turn that actually ran.
+      //
+      // `trees[0]` is the untouched base tree and each turn appends a copy that
+      // the backend marks — so the previous "drop the last element" rule threw
+      // away the turn that had just finished and drew the unmarked placeholder
+      // instead. Turns that haven't run yet carry no chosen branch and are
+      // skipped; before the first answer the base tree is still shown so the
+      // canvas is not empty.
+      const chosenTrees = currentTrees.filter(hasChosenBranch);
+      (chosenTrees.length > 0 ? chosenTrees : currentTrees).forEach((tree, index) => {
         const result = createNodesEdges(tree, index);
         treeResults.push(result);
       });
