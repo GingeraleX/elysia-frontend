@@ -624,16 +624,20 @@ export const ConversationProvider = ({
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId) {
-          const new_enabled_collections = Object.keys(
-            c.enabled_collections
-          ).reduce(
-            (acc, key) => {
-              acc[key] = enable;
-              return acc;
-            },
-            {} as { [key: string]: boolean }
-          );
-          return { ...c, enabled_collections: new_enabled_collections };
+          // Every collection that exists, not only the names this conversation
+          // happens to remember: enabled_collections is seeded when the
+          // conversation is built, so a collection imported afterwards was
+          // missing from the map and "select all" left it untouched.
+          const names = new Set([
+            ...Object.keys(c.enabled_collections ?? {}),
+            ...(collections ?? []).map((col) => col.name),
+          ]);
+          return {
+            ...c,
+            enabled_collections: Object.fromEntries(
+              [...names].map((name) => [name, enable])
+            ),
+          };
         }
         return c;
       })
