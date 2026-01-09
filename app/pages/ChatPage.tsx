@@ -151,10 +151,6 @@ export default function ChatPage() {
     }
   };
 
-  const selectSettings = () => {
-    setMode("settings");
-  };
-
   const selectChat = () => {
     setMode("chat");
   };
@@ -300,7 +296,8 @@ export default function ChatPage() {
 
   return (
     <div className="relative flex flex-col w-full h-full items-center justify-start">
-      {/* Alt reveals the view switcher — chat / decision tree / chat config. */}
+      {/* Alt reveals the view switcher — chat / decision tree; chat config is
+          the gear beside them. */}
       <ChatModeBar
         mode={mode}
         onSelectMode={setMode}
@@ -357,7 +354,6 @@ export default function ChatPage() {
               handleSendQuery={handleSendQuery}
               addDisplacement={addDisplacement}
               addDistortion={addDistortion}
-              selectSettings={selectSettings}
             />
           </div>
           {Object.keys(currentQuery).length === 0 && (

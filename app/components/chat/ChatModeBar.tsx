@@ -42,10 +42,15 @@ const BAR_HEIGHT = "3.5rem";
  *     ended mid-screen);
  *   - the views are a segmented control, so the bar shows what exists instead
  *     of hiding two thirds of it behind a dropdown;
+ *   - chat configuration is not one of those views: it is a page with its own
+ *     back/save row, so it is a plain gear icon just after the segments rather
+ *     than a fourth state that has to light up;
  *   - the title is the reading anchor, centred at body size rather than a 12px
  *     muted string glued to the switcher;
- *   - the right edge says how to dismiss it — the Alt chip on pointer devices,
- *     nothing on touch, where the bar is permanent and would just be noise.
+ *   - the right edge carries only the close button. An Alt chip used to sit
+ *     there, which is the one place it could not help: it was inside the bar
+ *     Alt reveals, so it only explained itself to whoever had already found
+ *     the key.
  *
  * Alt is a keyboard affordance, so on touch — where the key does not exist —
  * the bar stays visible.
@@ -117,12 +122,6 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
       label: t("chat.tree"),
       disabled: !treeAvailable,
     },
-    {
-      id: "settings" as ChatViewMode,
-      icon: Settings2,
-      label: t("chat.chatConfiguration"),
-      disabled: !conversationAvailable,
-    },
     ...(isDebugBuild
       ? [
           {
@@ -155,37 +154,58 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             className="pointer-events-auto overflow-hidden border-b border-border/60 bg-background/85 backdrop-blur-xl"
           >
             <div className="grid h-14 grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-2 px-2 md:gap-3 md:px-4">
-              {/* Left — the views. Segments beat a dropdown: nothing is hidden. */}
-              <div
-                role="group"
-                aria-label={t("chat.switchView")}
-                className="flex min-w-0 items-center gap-0.5 justify-self-start rounded-md border border-border/60 bg-background_alt/30 p-0.5"
-              >
-                {views.map(({ id, icon: Icon, label, disabled }) => {
-                  const active = mode === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => onSelectMode(id)}
-                      disabled={disabled}
-                      aria-pressed={active}
-                      aria-label={disabled ? undefined : label}
-                      title={disabled ? undefined : label}
-                      className={cn(
-                        "flex items-center gap-1.5 rounded-[5px] border px-2 py-1 text-[11.5px] font-medium transition-colors",
-                        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60",
-                        active
-                          ? "border-accent/50 bg-accent/15 text-accent"
-                          : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary",
-                        "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
-                      )}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
-                      <span className="hidden whitespace-nowrap lg:inline">{label}</span>
-                    </button>
-                  );
-                })}
+              {/* Left — the views, then the way into chat config. */}
+              <div className="flex min-w-0 items-center gap-1 justify-self-start">
+                <div
+                  role="group"
+                  aria-label={t("chat.switchView")}
+                  className="flex min-w-0 items-center gap-0.5 rounded-md border border-border/60 bg-background_alt/30 p-0.5"
+                >
+                  {views.map(({ id, icon: Icon, label, disabled }) => {
+                    const active = mode === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => onSelectMode(id)}
+                        disabled={disabled}
+                        aria-pressed={active}
+                        aria-label={disabled ? undefined : label}
+                        title={disabled ? undefined : label}
+                        className={cn(
+                          "flex items-center gap-1.5 rounded-[5px] border px-2 py-1 text-[11.5px] font-medium transition-colors",
+                          "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60",
+                          active
+                            ? "border-accent/50 bg-accent/15 text-accent"
+                            : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary",
+                          "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+                        <span className="hidden whitespace-nowrap lg:inline">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Chat config opens a page rather than swapping a panel, so it
+                    is deliberately not a segment: no label to translate into
+                    three widths, no active state to invent. */}
+                <button
+                  type="button"
+                  onClick={() => onSelectMode("settings")}
+                  disabled={!conversationAvailable}
+                  aria-label={t("chat.chatConfiguration")}
+                  title={t("chat.chatConfiguration")}
+                  className={cn(
+                    "grid h-8 w-8 shrink-0 place-items-center rounded-md border border-transparent text-secondary transition-colors",
+                    "hover:bg-foreground/50 hover:text-primary",
+                    "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60",
+                    "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
+                  )}
+                >
+                  <Settings2 className="h-4 w-4" strokeWidth={1.9} />
+                </button>
               </div>
 
               {/* Centre — the conversation, named. The grid's equal side columns
@@ -202,23 +222,18 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
               </div>
 
               {/* Right — how to dismiss it. On touch the bar is permanent, so
-                  both the hint and the close button would be dead weight. */}
+                  even the close button would be dead weight. */}
               <div className="flex items-center gap-1.5 justify-self-end">
                 {!isMobile && (
-                  <>
-                    <kbd className="hidden items-center rounded border border-border/70 bg-background_alt/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-secondary/70 sm:inline-flex">
-                      Alt
-                    </kbd>
-                    <button
-                      type="button"
-                      onClick={() => setVisible(false)}
-                      aria-label={t("general.close")}
-                      title={t("general.close")}
-                      className="rounded-md p-1 text-secondary/60 transition-colors hover:bg-background_alt/70 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
-                    >
-                      <X className="h-3.5 w-3.5" strokeWidth={1.9} />
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => setVisible(false)}
+                    aria-label={t("general.close")}
+                    title={t("general.close")}
+                    className="rounded-md p-1 text-secondary/60 transition-colors hover:bg-background_alt/70 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={1.9} />
+                  </button>
                 )}
               </div>
             </div>

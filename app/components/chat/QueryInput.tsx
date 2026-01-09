@@ -6,10 +6,8 @@ import {
   GitBranch,
   Trash2,
   X,
-  Settings2,
   Sparkles,
 } from "lucide-react";
-import CollectionSelection from "./components/CollectionSelection";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
@@ -21,7 +19,6 @@ interface QueryInputProps {
   currentStatus: string;
   addDisplacement: (value: number) => void;
   addDistortion: (value: number) => void;
-  selectSettings: () => void;
 }
 
 const QueryInput: React.FC<QueryInputProps> = ({
@@ -30,7 +27,6 @@ const QueryInput: React.FC<QueryInputProps> = ({
   currentStatus,
   addDisplacement,
   addDistortion,
-  selectSettings,
 }) => {
   const [query, setQuery] = useState("");
   const [route, setRoute] = useState<string>("");
@@ -167,20 +163,12 @@ const QueryInput: React.FC<QueryInputProps> = ({
           }}
         />
 
-        {/* Bottom toolbar */}
+        {/* Bottom toolbar. Data sources and chat configuration used to live
+            here as two unlabelled 32px icons inside the typing surface: the
+            picker is now a card in the chat config page and the gear sits in
+            the view bar, so what is left is the dev route override and Send. */}
         <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
           <div className="flex items-center gap-1">
-            <CollectionSelection />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => selectSettings()}
-              className="h-8 w-8 text-secondary hover:text-primary"
-              aria-label={t("chat.chatConfiguration")}
-              title={t("chat.chatConfiguration")}
-            >
-              <Settings2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </Button>
             {process.env.NODE_ENV === "development" && (
               <Button
                 variant="ghost"

@@ -9,14 +9,21 @@ import { useTreeConfigState } from "./hooks/useTreeConfigState";
 
 // Components
 import AgentSection from "./sections/AgentSection";
+import DataSourceSection from "./sections/DataSourceSection";
 import TreeConfigActions from "./TreeConfigActions";
 
 /**
- * TreeSettingsView - agent configuration for a single conversation.
+ * TreeSettingsView - configuration for a single conversation.
  *
- * Whatever is saved here overrides the agent configuration from Settings for
- * this conversation only. Models, API keys and connection settings are not part
- * of this view: they always come from Settings.
+ * Two things live here, in the order they affect an answer: which sources the
+ * conversation may read, then how the agent behaves. Whatever is saved here
+ * overrides the agent configuration from Settings for this conversation only.
+ * Models, API keys and connection settings are not part of this view: they
+ * always come from Settings.
+ *
+ * Data sources belong here rather than in the composer because the selection is
+ * saved with the conversation — it is state, not an input mode, and it outlives
+ * whatever is typed next.
  */
 export default function TreeSettingsView({
   user_id,
@@ -99,6 +106,8 @@ export default function TreeSettingsView({
           transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
           className="flex flex-col gap-6 h-full overflow-y-auto mb-48 w-full px-2 sm:px-4 lg:px-0 fade-in"
         >
+          <DataSourceSection conversation_id={conversation_id || ""} />
+
           <AgentSection
             currentUserConfig={currentConfig}
             onUpdateFields={updateFields}
