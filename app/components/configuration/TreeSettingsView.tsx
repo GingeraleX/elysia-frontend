@@ -72,7 +72,11 @@ export default function TreeSettingsView({
   }
 
   return (
-    <div className="flex flex-col w-full h-screen items-center justify-center">
+    // h-full, not h-screen: this renders inside <main>, which already sits
+    // under a 56px mobile header and carries page padding. A 100vh child here
+    // overflowed its own centred parent, which clipped the action row off the
+    // top where no scroll could reach it.
+    <div className="flex flex-col w-full h-full items-center justify-center">
       <div className="flex flex-col gap-4 w-full md:w-[80vw] lg:w-[60vw] min-h-0 h-full fade-in">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -104,7 +108,7 @@ export default function TreeSettingsView({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
-          className="flex flex-col gap-6 h-full overflow-y-auto mb-48 w-full px-2 sm:px-4 lg:px-0 fade-in"
+          className="flex flex-col gap-6 min-h-0 flex-1 overflow-y-auto pb-8 w-full px-2 sm:px-4 lg:px-0 fade-in"
         >
           <DataSourceSection conversation_id={conversation_id || ""} />
 

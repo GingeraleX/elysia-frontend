@@ -43,11 +43,17 @@ export default function TreeConfigActions({
         )}
       </div>
 
-      {/* Action buttons */}
-      <div className="flex flex-row items-center gap-3">
+      {/* Action buttons.
+          Four labelled buttons at h-9/px-4 measure ~380px together, which is
+          wider than a small phone and used to push the row out of the page —
+          taking "back" with it, on the only view reached through the gear.
+          They ship compact and wrap instead, and return to full size from sm up
+          where there is room for one line. */}
+      <div className="flex flex-row flex-wrap items-center gap-2 sm:gap-3">
         <Button
+          size="sm"
           variant="ghost"
-          className="text-secondary hover:text-primary"
+          className="text-secondary hover:text-primary sm:h-9 sm:px-4 sm:text-sm"
           onClick={onResetConfig}
           disabled={saving || !overridden}
           title={t("general.reset")}
@@ -70,8 +76,9 @@ export default function TreeConfigActions({
           }}
         >
           <Button
+            size="sm"
             disabled={!changedConfig || saving}
-            className="bg-accent text-primary"
+            className="bg-accent text-primary sm:h-9 sm:px-4 sm:text-sm"
             onClick={onSaveConfig}
           >
             <FaSave />
@@ -80,14 +87,21 @@ export default function TreeConfigActions({
         </motion.div>
 
         <Button
+          size="sm"
           variant="destructive"
+          className="sm:h-9 sm:px-4 sm:text-sm"
           onClick={onCancelConfig}
           disabled={!changedConfig || saving}
         >
           {t("general.cancel")}
         </Button>
 
-        <Button variant="outline" onClick={onBack}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="sm:h-9 sm:px-4 sm:text-sm"
+          onClick={onBack}
+        >
           <TbArrowBackUp size={16} />
           {t("general.back")}
         </Button>
