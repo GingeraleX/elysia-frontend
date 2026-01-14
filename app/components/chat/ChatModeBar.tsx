@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Bug, MessageSquare, Settings2, Waypoints, X } from "lucide-react";
 
@@ -52,8 +52,12 @@ const BAR_HEIGHT = "3.5rem";
  *     Alt reveals, so it only explained itself to whoever had already found
  *     the key.
  *
- * Alt is a keyboard affordance, so on touch — where the key does not exist —
- * the bar stays visible.
+ * Alt is a keyboard affordance, so on touch it has no counterpart. There the
+ * bar is hidden by default and a pull handle rides on its lower edge: drag it
+ * down and the bar docks, flick it up and the bar retracts. The handle moves
+ * with the bar rather than sitting at a fixed spot, so the direction of the
+ * gesture always matches the direction the bar travels — which is also why it is
+ * a drag and not a tap-first control: nothing is revealed by accident.
  */
 const ChatModeBar: React.FC<ChatModeBarProps> = ({
   mode,
@@ -68,11 +72,15 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   const [visible, setVisible] = useState(false);
   const isDebugBuild = process.env.NODE_ENV === "development";
 
+  // A drag leaves a click behind when the pointer is released, which would
+  // toggle the bar a second time and undo the gesture. Set on dragStart, cleared
+  // on the next macrotask — after the click has already run.
+  const draggedRef = useRef(false);
+
   useEffect(() => {
-    if (isMobile) {
-      setVisible(true);
-      return;
-    }
+    // Nothing to bind on a phone: there is no Alt key, and the pull handle
+    // below is how the bar is reached instead.
+    if (isMobile) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       // A bare Alt press only. altKey is already true on Alt's own keydown, so
@@ -93,16 +101,12 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   }, [isMobile]);
 
   // The tree and debug views ship no chrome of their own, so the switcher is
-  // the only way out — it stays docked there. Chat config has its own back/save
-  // row, and chat is reached with Alt alone, so the bar steps out of the way
-  // instead of covering the conversation. On touch the key does not exist, so
-  // chat keeps the bar permanently (a fixed `false` would leave a phone with no
-  // way back from the config view).
+  // the only way out — it stays docked there. Chat and chat config retract it:
+  // on desktop Alt brings it back, on touch the pull handle does, and the config
+  // page has its own back row.
   useEffect(() => {
-    if (mode === "flow" || mode === "debug") setVisible(true);
-    else if (mode === "chat") setVisible(isMobile);
-    else setVisible(false);
-  }, [mode, isMobile]);
+    setVisible(mode === "flow" || mode === "debug");
+  }, [mode]);
 
   // Conversations are created with this default name server-side, so it is
   // compared rather than translated — showing it would only repeat what the
@@ -221,8 +225,9 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                 )}
               </div>
 
-              {/* Right — how to dismiss it. On touch the bar is permanent, so
-                  even the close button would be dead weight. */}
+              {/* Right — how to dismiss it. On touch the same thing is done by
+                  flicking the pull handle up, so a close button here would be a
+                  second control for one gesture. */}
               <div className="flex items-center gap-1.5 justify-self-end">
                 {!isMobile && (
                   <button
@@ -240,6 +245,50 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Pull handle. It rides the bar's lower edge and is deliberately the
+          narrow 64px pill rather than a full-width strip: the conversation
+          scrolls vertically underneath, and anything wider would steal the
+          first fingers of every swipe. Hidden on chat config, where the page's
+          own back row is the way out. */}
+      {isMobile && mode !== "settings" && (
+        <div
+          className="pointer-events-none absolute inset-x-0 flex justify-center transition-[top] ease-out"
+          style={{
+            top: visible ? BAR_HEIGHT : "0px",
+            transitionDuration: reduceMotion ? "0ms" : "240ms",
+          }}
+        >
+          <motion.button
+            type="button"
+            drag="y"
+            dragSnapToOrigin
+            dragMomentum={false}
+            dragElastic={0.18}
+            onDragStart={() => {
+              draggedRef.current = true;
+            }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 18 || info.velocity.y > 350) setVisible(true);
+              else if (info.offset.y < -18 || info.velocity.y < -350)
+                setVisible(false);
+              window.setTimeout(() => {
+                draggedRef.current = false;
+              }, 0);
+            }}
+            onClick={() => {
+              if (draggedRef.current) return;
+              setVisible((prev) => !prev);
+            }}
+            aria-label={t("chat.switchView")}
+            aria-expanded={visible}
+            whileTap={{ scale: 0.94 }}
+            className="pointer-events-auto flex h-5 w-16 shrink-0 items-center justify-center rounded-b-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+          >
+            <span className="h-[3px] w-7 rounded-full bg-secondary/50" />
+          </motion.button>
+        </div>
+      )}
     </div>
   );
 };

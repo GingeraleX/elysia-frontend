@@ -297,7 +297,8 @@ export default function ChatPage() {
   return (
     <div className="relative flex flex-col w-full h-full items-center justify-start">
       {/* Alt reveals the view switcher — chat / decision tree; chat config is
-          the gear beside them. */}
+          the gear beside them. On touch, where there is no Alt key, the same
+          bar is pulled down from the handle at the top of the page. */}
       <ChatModeBar
         mode={mode}
         onSelectMode={setMode}
