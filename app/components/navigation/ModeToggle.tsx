@@ -10,13 +10,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * ModeToggle — Fast switch between Cloud (Online) and Local (Offline/Safe) mode.
- * Lives in the top-left sidebar header.
+ * Lives in the sidebar header, in the row beside the wordmark.
  *
- * Deliberately a tiny icon-only segmented control (~56×24px). It renders in two
- * layouts: the enviria header, which stacks it in a column, and the default
- * header, which sits it in a ROW beside the wordmark and the collapse trigger.
- * The old version carried w-full and two lines of label per option — correct in
- * the column, but in the row it demanded the sidebar's full width and overlapped
+ * Deliberately a tiny icon-only segmented control (~56×24px). Both layout
+ * presets now place it in a ROW next to the brand — the default one also carries
+ * the collapse trigger there — so it must never claim the sidebar's width. The
+ * old version carried w-full and two lines of label per option, which overlapped
  * the brand. So: no w-full, shrink-0, and the wording moved into title/aria-label.
  * A 1px border is kept in both states so the active tint can't shift the box.
  *

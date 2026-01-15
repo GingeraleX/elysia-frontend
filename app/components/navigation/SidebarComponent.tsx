@@ -61,7 +61,6 @@ import SettingsSubMenu from "./SettingsSubMenu";
 import { RouterContext } from "../contexts/RouterContext";
 import { CollectionContext } from "../contexts/CollectionContext";
 import { SessionContext } from "../contexts/SessionContext";
-import packageJson from "../../../package.json";
 import { resolveBrandName } from "@/app/config/brand";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
@@ -233,7 +232,11 @@ const SidebarComponent: React.FC = () => {
       <Sidebar className="fade-in border-r border-border/40 bg-background_alt/45 backdrop-blur-2xl">
         <SidebarHeader className="px-3 pt-4 pb-3">
           <div className="flex w-full flex-col gap-3">
-            {/* Wordmark */}
+            {/* Wordmark + inference-mode toggle.
+                The toggle rides in this row instead of standing on one of its
+                own: a bare 56px icon pair under the brand read as a stray
+                control, and the version number it used to sit beside is already
+                reported by the shell's bottom-right status line. */}
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2.5">
                 <div className="relative grid h-8 w-8 place-items-center">
@@ -258,12 +261,8 @@ const SidebarComponent: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <span className="font-mono-soft text-[10px] text-secondary/60">
-                v{packageJson.version}
-              </span>
+              {!isGuest && <ModeToggle />}
             </div>
-
-            {!isGuest && <ModeToggle />}
 
             {/* Server status pill */}
             <div className="flex items-center justify-between rounded-lg border border-border/40 bg-background/40 px-3 py-1.5 backdrop-blur-sm">
