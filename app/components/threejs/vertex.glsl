@@ -1,5 +1,11 @@
 #define M_PI 3.1415926535897932384626433832795
 
+/* Two quality switches, driven by the Theme page's performance settings:
+   ANALYTIC_NORMALS — re-sample the displacement field twice more per vertex to
+     get the true surface normal. 7 noise evaluations per vertex instead of 3.
+   SURFACE_NOISE   — carry the grain sample in vNoiseVal. One more evaluation.
+   Undefined defines evaluate to 0 in `#if`, so the cheap path is the default. */
+
 varying vec3 vNormal;
 varying vec3 vColor;
 varying float vNoiseVal;
@@ -48,7 +54,11 @@ void main() {
   vec4 viewPosition = viewMatrix * vec4(displacedPosition, 1.0);
   gl_Position = projectionMatrix * viewPosition;
 
-  // Bi tngents
+  // Normals
+#if ANALYTIC_NORMALS
+  // Three probes per vertex: the surface, and two tangent steps, differenced
+  // into a normal. Accurate under displacement, and the most expensive thing
+  // this shader can do.
   float distanceA = (M_PI * 2.0) / uSubdivision.x;
   float distanceB = M_PI / uSubdivision.x;
 
@@ -62,6 +72,12 @@ void main() {
 
   vec3 computedNormal = cross(displacedPositionA - displacedPosition, displacedPositionB - displacedPosition);  
   computedNormal = normalize(computedNormal);
+#else
+  // One probe: the normal comes straight off the tessellated sphere. The rim
+  // light follows the smooth body instead of every bulge, which is the whole
+  // visual price of dropping 4 of the 7 noise evaluations.
+  vec3 computedNormal = normalize(normal);
+#endif
 
   // Fresenl
   vec3 viewDirection = normalize(displacedPosition - cameraPosition);
@@ -81,6 +97,10 @@ void main() {
 
   vNormal = normal;
   vColor = color;
+#if SURFACE_NOISE
   vNoiseVal = perlin4d(vec4(position * uNoiseStrength, uTime * uNoiseFrequency));
+#else
+  vNoiseVal = 0.0;
+#endif
 }
 

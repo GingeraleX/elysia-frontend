@@ -578,7 +578,20 @@
           "geometry": "Geometria",
           "subdivWarning": "Valori di suddivisione elevati potrebbero influire sulle prestazioni",
           "subdivX": "Suddivisione X",
-          "subdivY": "Suddivisione Y"
+          "subdivY": "Suddivisione Y",
+          "perf": "Prestazioni",
+          "perfHint": "Quanto costa un fotogramma. Il blob è limitato dai vertici: la tassellatura e i due interruttori di shading qui sotto decidono se resta fluido su schede integrate e telefoni.",
+          "vertexNormals": "Normali dettagliate",
+          "surfaceNoise": "Granulazione della superficie",
+          "antialias": "Antialiasing",
+          "pauseHidden": "Sospendi quando nascosto",
+          "pixelRatio": "Limite pixel ratio",
+          "maxFps": "Limite fotogrammi",
+          "vsync": "frequenza dello schermo",
+          "cost": "Costo stimato dei vertici",
+          "vertices": "vertici",
+          "noisePerVertex": "campioni di rumore",
+          "noiseOff": "La granulazione è disattivata: questi cursori non hanno effetto finché non la attivi in Prestazioni."
         }
       }
     },

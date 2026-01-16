@@ -312,7 +312,24 @@
                        "preview": { "title": "Förhandsgranskning", "tabSidebar": "Sidofält", "tabChat": "Chatt", "tabLogin": "Logga in" },
                        "export": "Exportera JSON", "import": "Importera JSON", "copyLink": "Kopiera länk",
                        "saved": "Spara tema", "savedDescription": "Ditt tema har tillämpats.", "setDefault": "Ange som standard"
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "Prestanda",
+                           "perfHint": "Vad en bildruta kostar. Bloben är vertexbunden: tesselleringen och de två skuggomkopplarna nedan avgör om den flyter på integrerad grafik och mobil.",
+                           "vertexNormals": "Detaljerade normaler",
+                           "surfaceNoise": "Ytkornighet",
+                           "antialias": "Kantutjämning",
+                           "pauseHidden": "Pausa när dold",
+                           "pixelRatio": "Gräns för pixelratio",
+                           "maxFps": "Bildfrekvensgräns",
+                           "vsync": "skärmens uppdateringsfrekvens",
+                           "cost": "Uppskattad vertexkostnad",
+                           "vertices": "vertiser",
+                           "noisePerVertex": "brussamplingar",
+                           "noiseOff": "Ytkornigheten är av — reglagen gör inget förrän du slår på den under Prestanda."
+                         }
+                       }},
                      "loadingSettings":  "Läser in inställningar...",
                      "subtitle":  "Hantera dina inställningar och konfiguration",
                      "locked":  "Låst",

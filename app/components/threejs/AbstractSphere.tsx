@@ -1,6 +1,6 @@
 // pages/index.js
 
-import React, { useEffect, useRef, useContext } from "react";
+import React, { useEffect, useMemo, useRef, useContext } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,7 +8,8 @@ import vertex from "./vertex.glsl";
 import fragment from "./fragment.glsl";
 import { useGlobeSettingsBridge as useGlobeSettings } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
 import { ToastContext } from "@/app/components/contexts/ToastContext";
-import { GlobeSettings, DEFAULT_GLOBE_SETTINGS } from "./globeConfig";
+import { GlobeSettings, DEFAULT_GLOBE_SETTINGS, normalizeGlobeSettings } from "./globeConfig";
+import { FrameTicker, useFrameLoop } from "./frameBudget";
 import GlobeControlsPanel from "./GlobeControlsPanel";
 
 function BasicSphere({
@@ -27,6 +28,28 @@ function BasicSphere({
   const meshRef = useRef<THREE.Mesh>();
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const materialRef = useRef<any>();
+
+  const current = settings || DEFAULT_GLOBE_SETTINGS;
+
+  /* Shader quality switches. A define alone does not rebuild the program —
+     three only recompiles when the material is flagged — so the effect below
+     flips `needsUpdate` whenever either switch changes. */
+  const defines = useMemo<Record<string, string>>(() => {
+    const bag: Record<string, string> = {
+      ANALYTIC_NORMALS: current.analyticNormals ? "1" : "0",
+      SURFACE_NOISE: current.surfaceNoise ? "1" : "0",
+    };
+    // The tangent attribute is only read by the analytic-normal branch.
+    if (current.analyticNormals) bag.USE_TANGENT = "";
+    return bag;
+  }, [current.analyticNormals, current.surfaceNoise]);
+
+  useEffect(() => {
+    const material = materialRef.current;
+    if (!material) return;
+    material.defines = { ...defines };
+    material.needsUpdate = true;
+  }, [defines]);
 
   const uniformsRef = useRef({
     uTime: { value: 0 },
@@ -220,15 +243,19 @@ function BasicSphere({
 
   return (
     <mesh ref={meshRef} scale={[1, 1, 1]} {...props}>
-      {/* Using sphereGeometry with computed tangents */}
+      {/* Geometry is rebuilt when the tessellation or the normal mode changes:
+          the tangent attribute only exists for the analytic-normal branch, and
+          computing it is the mount stall (276 ms at 512²), so it is skipped
+          outright when nothing reads it. */}
       <sphereGeometry
+        key={`${current.subdivisionX}x${current.subdivisionY}-${current.analyticNormals ? "tangent" : "vertex"}`}
         args={[
           1,
-          (settings || DEFAULT_GLOBE_SETTINGS).subdivisionX,
-          (settings || DEFAULT_GLOBE_SETTINGS).subdivisionY,
+          current.subdivisionX,
+          current.subdivisionY,
         ]}
         onUpdate={(geometry) => {
-          geometry.computeTangents();
+          if (current.analyticNormals) geometry.computeTangents();
         }}
       />
       <shaderMaterial
@@ -236,9 +263,7 @@ function BasicSphere({
         vertexShader={vertex}
         fragmentShader={fragment}
         uniforms={uniformsRef.current}
-        defines={{
-          USE_TANGENT: "",
-        }}
+        defines={defines}
       />
     </mesh>
   );
@@ -283,6 +308,19 @@ export default function AbstractSphereScene({
 
   const { showSuccessToast, showErrorToast } = useContext(ToastContext);
 
+  /* One normalized object drives both the scene and the canvas itself, so a
+     theme saved before a knob existed still resolves to a value for it. */
+  const blob = useMemo(() => normalizeGlobeSettings(settings), [settings]);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const frameloop = useFrameLoop(hostRef, blob.pauseWhenHidden, blob.maxFps);
+
+  /* The caller's dpr is already a fit budget ("as much as this box can afford");
+     maxPixelRatio is the tenant's ceiling on top of it. */
+  const pixelCap = Math.min(2, Math.max(0.5, blob.maxPixelRatio));
+  const canvasDpr = Array.isArray(dpr)
+    ? ([Math.min(dpr[0], pixelCap), Math.min(dpr[1], pixelCap)] as [number, number])
+    : Math.min(dpr, pixelCap);
+
   // Enhanced save function with toast feedback
   const handleSaveSettings = () => {
     const success = saveSettings();
@@ -326,8 +364,13 @@ export default function AbstractSphereScene({
           onReset={handleResetToDefaults}
         />
       )}
+      <div ref={hostRef} className="w-full h-full">
       <Canvas
-        dpr={dpr}
+        /* Antialiasing is fixed when the context is created, so the canvas is
+           remounted when the toggle flips instead of silently ignoring it. */
+        key={`blob-gl-${blob.antialias ? "aa" : "noaa"}`}
+        dpr={canvasDpr}
+        frameloop={frameloop}
         camera={{ position: [0, 0, 3.2], fov }}
         style={{
           background: "transparent",
@@ -353,9 +396,10 @@ export default function AbstractSphereScene({
         resize={{ scroll: false, offsetSize: true }}
         gl={{
           alpha: true,
-          antialias: true,
+          antialias: blob.antialias,
         }}
       >
+      <FrameTicker maxFps={blob.maxFps} />
       {/* CameraRotation removed: the shader's uTime animation already gives
           the sphere life (displacement + distortion morph every frame), and
           the CSS scale in LandingPage handles the story movement. Running both
@@ -375,9 +419,10 @@ export default function AbstractSphereScene({
         dispose={null}
         displacementStrength={displacementStrength}
         distortionStrength={distortionStrength}
-        settings={settings || DEFAULT_GLOBE_SETTINGS}
+        settings={blob}
       />
     </Canvas>
+    </div>
     </>
   );
 }

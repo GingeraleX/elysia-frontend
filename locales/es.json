@@ -342,7 +342,24 @@
                        "lay": { "header": "Diseño y espaciado", "borderRadius": "Radio de borde", "borderRadiusDesc": "Radio de esquinas para tarjetas y entradas", "spacingDensity": "Densidad de espaciado", "spacingDensityDesc": "Escala de padding y espaciado", "sidebarVariant": "Variante de barra lateral", "sidebarVariantDesc": "Estilo de diseño de la navegación principal", "sidebarCollapsed": "Iniciar barra lateral contraída", "sidebarCollapsedDesc": "La barra lateral inicia contraída en cada carga" },
                        "comp": { "header": "Componentes", "buttonRoundness": "Redondez de botones", "buttonRoundnessDesc": "Forma de esquinas de todos los botones", "cardStyle": "Estilo de tarjeta", "cardStyleDesc": "Tratamiento visual de componentes de tarjeta", "animations": "Animaciones", "animationsDesc": "Habilitar movimientos y transiciones de la interfaz", "reduceMotion": "Reducir movimiento", "reduceMotionDesc": "Accesibilidad — minimizar movimientos", "blobSidebar": "Blob en barra lateral", "blobSidebarDesc": "Esfera 3D en el pie de la barra lateral", "blobLogin": "Blob en página de inicio de sesión", "blobLoginDesc": "Blob a pantalla completa en la página de inicio de sesión", "blobBackground": "Blob de fondo ambiental", "blobBackgroundDesc": "Blob sutil a pantalla completa detrás del Chat" },
                        "blobSection": { "header": "Blob / Elemento 3D", "livePreview": "Vista previa en vivo · arrastre para rotar" }
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "Rendimiento",
+                           "perfHint": "Lo que cuesta un fotograma. El blob está limitado por vértices: el teselado y los dos interruptores de sombreado de abajo deciden si va fluido en gráficas integradas y móviles.",
+                           "vertexNormals": "Normales detalladas",
+                           "surfaceNoise": "Grano de superficie",
+                           "antialias": "Suavizado de bordes",
+                           "pauseHidden": "Pausar cuando está oculto",
+                           "pixelRatio": "Límite de pixel ratio",
+                           "maxFps": "Límite de fotogramas",
+                           "vsync": "frecuencia de la pantalla",
+                           "cost": "Coste estimado de vértices",
+                           "vertices": "vértices",
+                           "noisePerVertex": "muestras de ruido",
+                           "noiseOff": "El grano de superficie está desactivado: estos controles no hacen nada hasta que lo actives en Rendimiento."
+                         }
+                       }},
                      "loadingSettings":  "Cargando configuración...",
                      "subtitle":  "Gestione sus preferencias y configuración",
                      "locked":  "Bloqueado",

@@ -312,7 +312,24 @@
                        "preview": { "title": "Voorbeeld", "tabSidebar": "Zijbalk", "tabChat": "Chat", "tabLogin": "Inloggen" },
                        "export": "JSON exporteren", "import": "JSON importeren", "copyLink": "Link kopiëren",
                        "saved": "Thema opslaan", "savedDescription": "Uw thema is toegepast.", "setDefault": "Als standaard instellen"
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "Prestaties",
+                           "perfHint": "Wat één frame kost. De blob is vertex-gebonden: tessellatie en de twee shading-schakelaars hieronder bepalen of hij soepel loopt op geïntegreerde grafiek en telefoons.",
+                           "vertexNormals": "Gedetailleerde normalen",
+                           "surfaceNoise": "Oppervlaktekorrel",
+                           "antialias": "Antialiasing",
+                           "pauseHidden": "Pauzeren wanneer verborgen",
+                           "pixelRatio": "Limiet pixelratio",
+                           "maxFps": "Framelimiet",
+                           "vsync": "verversingssnelheid",
+                           "cost": "Geschatte vertexkosten",
+                           "vertices": "vertices",
+                           "noisePerVertex": "ruisbemonsteringen",
+                           "noiseOff": "Oppervlaktekorrel staat uit — deze schuifregelaars doen niets tot je hem aanzet onder Prestaties."
+                         }
+                       }},
                      "loadingSettings":  "Instellingen laden...",
                      "subtitle":  "Beheer uw voorkeuren en configuratie",
                      "locked":  "Vergrendeld",

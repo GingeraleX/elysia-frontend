@@ -318,7 +318,24 @@
                        "preview": { "title": "プレビュー", "tabSidebar": "サイドバー", "tabChat": "チャット", "tabLogin": "ログイン" },
                        "export": "JSONエクスポート", "import": "JSONインポート", "copyLink": "リンクをコピー",
                        "saved": "テーマを保存", "savedDescription": "テーマが適用されました。", "setDefault": "デフォルトに設定"
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "パフォーマンス",
+                           "perfHint": "1フレームのコストです。このブロブは頂点処理が支配的なため、テッセレーションと下の2つのシェーディング設定で、内蔵GPUやスマートフォンでも滑らかに動くかが決まります。",
+                           "vertexNormals": "詳細な法線",
+                           "surfaceNoise": "表面のノイズ",
+                           "antialias": "アンチエイリアス",
+                           "pauseHidden": "非表示時は停止",
+                           "pixelRatio": "ピクセル比の上限",
+                           "maxFps": "フレームレート上限",
+                           "vsync": "ディスプレイのリフレッシュレート",
+                           "cost": "推定頂点コスト",
+                           "vertices": "頂点",
+                           "noisePerVertex": "ノイズ評価",
+                           "noiseOff": "表面のノイズはオフです。パフォーマンスでオンにするまで、このスライダーは効果がありません。"
+                         }
+                       }},
                      "loadingSettings":  "設定を読み込み中...",
                      "subtitle":  "設定と構成を管理",
                      "locked":  "ロック済み",

@@ -342,7 +342,24 @@
                        "lay": { "header": "Layout & Abstände", "borderRadius": "Eckenradius", "borderRadiusDesc": "Eckenradius für Karten und Eingaben", "spacingDensity": "Abstands-Dichte", "spacingDensityDesc": "Padding- und Gap-Skalierung", "sidebarVariant": "Seitenleisten-Variante", "sidebarVariantDesc": "Layoutstil der Hauptnavigation", "sidebarCollapsed": "Seitenleiste eingeklappt starten", "sidebarCollapsedDesc": "Seitenleiste startet bei jedem Laden eingeklappt" },
                        "comp": { "header": "Komponenten", "buttonRoundness": "Schaltflächen-Rundung", "buttonRoundnessDesc": "Eckenform aller Schaltflächen", "cardStyle": "Kartenstil", "cardStyleDesc": "Visuelle Gestaltung der Karten", "animations": "Animationen", "animationsDesc": "UI-Bewegungen und Übergänge aktivieren", "reduceMotion": "Bewegung reduzieren", "reduceMotionDesc": "Barrierefreiheit — Bewegungen minimieren", "blobSidebar": "Blob in Seitenleiste", "blobSidebarDesc": "3D-Kugel im Seitenleisten-Footer", "blobLogin": "Blob auf Anmeldeseite", "blobLoginDesc": "Vollbild-Blob auf der Anmeldeseite", "blobBackground": "Ambient-Hintergrund-Blob", "blobBackgroundDesc": "Subtiler Vollbild-Blob hinter dem Chat" },
                        "blobSection": { "header": "Blob / 3D-Element", "livePreview": "Live-Vorschau · ziehen zum Drehen" }
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "Leistung",
+                           "perfHint": "Was ein Frame kostet. Der Blob hängt an der Vertexlast: Tessellierung und die beiden Shading-Schalter unten entscheiden, ob er auf integrierten Grafikchips und Smartphones flüssig läuft.",
+                           "vertexNormals": "Detaillierte Normalen",
+                           "surfaceNoise": "Oberflächenkörnung",
+                           "antialias": "Kantenglättung",
+                           "pauseHidden": "Pausieren, wenn verborgen",
+                           "pixelRatio": "Obergrenze Pixelverhältnis",
+                           "maxFps": "Obergrenze Bildrate",
+                           "vsync": "Bildwiederholrate",
+                           "cost": "Geschätzte Vertex-Kosten",
+                           "vertices": "Vertices",
+                           "noisePerVertex": "Rauschabtastungen",
+                           "noiseOff": "Die Oberflächenkörnung ist aus — diese Regler wirken erst, wenn du sie unter Leistung einschaltest."
+                         }
+                       }},
                      "loadingSettings":  "Einstellungen laden...",
                      "subtitle":  "Präferenzen und Konfiguration verwalten",
                      "locked":  "Gesperrt",

@@ -312,7 +312,24 @@
                        "preview": { "title": "实时预览", "tabSidebar": "侧边栏", "tabChat": "聊天", "tabLogin": "登录" },
                        "export": "导出JSON", "import": "导入JSON", "copyLink": "复制链接",
                        "saved": "保存主题", "savedDescription": "您的主题已应用。", "setDefault": "设为默认"
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "性能",
+                           "perfHint": "单帧开销。此团块受顶点数量制约：细分程度和下方两个着色开关决定它在集成显卡和手机上能否流畅运行。",
+                           "vertexNormals": "精细法线",
+                           "surfaceNoise": "表面颗粒",
+                           "antialias": "抗锯齿",
+                           "pauseHidden": "隐藏时暂停",
+                           "pixelRatio": "像素比上限",
+                           "maxFps": "帧率上限",
+                           "vsync": "显示器刷新率",
+                           "cost": "顶点开销估算",
+                           "vertices": "顶点",
+                           "noisePerVertex": "噪声采样",
+                           "noiseOff": "表面颗粒已关闭：在性能中开启之前，这两个滑块不会生效。"
+                         }
+                       }},
                      "loadingSettings":  "加载设置中...",
                      "subtitle":  "管理您的偏好和配置",
                      "locked":  "已锁定",

@@ -325,7 +325,24 @@
                        "lay": { "header": "Layout & espaçamento", "borderRadius": "Raio de borda", "borderRadiusDesc": "Raio de cantos para cards e entradas", "spacingDensity": "Densidade de espaçamento", "spacingDensityDesc": "Escala de padding e espaçamento", "sidebarVariant": "Variante da barra lateral", "sidebarVariantDesc": "Estilo de layout da navegação principal", "sidebarCollapsed": "Iniciar barra lateral recolhida", "sidebarCollapsedDesc": "A barra lateral inicia recolhida em cada carregamento" },
                        "comp": { "header": "Componentes", "buttonRoundness": "Arredondamento de botões", "buttonRoundnessDesc": "Forma dos cantos de todos os botões", "cardStyle": "Estilo de card", "cardStyleDesc": "Tratamento visual dos componentes card", "animations": "Animações", "animationsDesc": "Ativar movimentos e transições da interface", "reduceMotion": "Reduzir movimento", "reduceMotionDesc": "Acessibilidade — minimizar movimentos", "blobSidebar": "Blob na barra lateral", "blobSidebarDesc": "Esfera 3D no rodapé da barra lateral", "blobLogin": "Blob na página de login", "blobLoginDesc": "Blob em ecrã inteiro na página de login", "blobBackground": "Blob de fundo ambiental", "blobBackgroundDesc": "Blob sutil em ecrã inteiro atrás do Chat" },
                        "blobSection": { "header": "Blob / Elemento 3D", "livePreview": "Pré-visualização ao vivo · arraste para rodar" }
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "Desempenho",
+                           "perfHint": "Quanto custa um frame. O blob é limitado por vértices: a tesselação e os dois interruptores de sombreamento abaixo decidem se corre fluido em gráficos integrados e telemóveis.",
+                           "vertexNormals": "Normais detalhadas",
+                           "surfaceNoise": "Granulado da superfície",
+                           "antialias": "Suavização de arestas",
+                           "pauseHidden": "Pausar quando oculto",
+                           "pixelRatio": "Limite de pixel ratio",
+                           "maxFps": "Limite de frames",
+                           "vsync": "taxa do ecrã",
+                           "cost": "Custo estimado de vértices",
+                           "vertices": "vértices",
+                           "noisePerVertex": "amostras de ruído",
+                           "noiseOff": "O granulado da superfície está desligado — estes controlos não fazem nada até o ativares em Desempenho."
+                         }
+                       }},
                      "loadingSettings":  "Carregando configurações...",
                      "subtitle":  "Gerencie suas preferências e configuração",
                      "locked":  "Bloqueado",

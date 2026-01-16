@@ -325,7 +325,24 @@
                        "lay": { "header": "Mise en page & espacement", "borderRadius": "Rayon de bordure", "borderRadiusDesc": "Rayon des coins pour les cartes et les entrées", "spacingDensity": "Densité d'espacement", "spacingDensityDesc": "Échelle de padding et d'espacement", "sidebarVariant": "Variante barre latérale", "sidebarVariantDesc": "Style de mise en page de la navigation principale", "sidebarCollapsed": "Barre latérale réduite au démarrage", "sidebarCollapsedDesc": "La barre latérale commence réduite à chaque chargement" },
                        "comp": { "header": "Composants", "buttonRoundness": "Arrondi des boutons", "buttonRoundnessDesc": "Forme des coins de tous les boutons", "cardStyle": "Style de carte", "cardStyleDesc": "Traitement visuel des composants carte", "animations": "Animations", "animationsDesc": "Activer les mouvements et transitions", "reduceMotion": "Réduire le mouvement", "reduceMotionDesc": "Accessibilité — minimiser les mouvements", "blobSidebar": "Blob dans la barre latérale", "blobSidebarDesc": "Sphère 3D dans le pied de la barre latérale", "blobLogin": "Blob sur la page de connexion", "blobLoginDesc": "Blob plein écran sur la page de connexion", "blobBackground": "Blob d'arrière-plan ambiant", "blobBackgroundDesc": "Blob plein écran subtil derrière le Chat" },
                        "blobSection": { "header": "Blob / Élément 3D", "livePreview": "Aperçu en direct · glisser pour faire pivoter" }
-                     },
+                     ,
+                       "blobSection": {
+                         "ctrl": {
+                           "perf": "Performances",
+                           "perfHint": "Ce que coûte une image. Le blob est limité par les sommets : la tessellation et les deux interrupteurs d'ombrage ci-dessous décident s'il reste fluide sur puce graphique intégrée et sur mobile.",
+                           "vertexNormals": "Normales détaillées",
+                           "surfaceNoise": "Grain de surface",
+                           "antialias": "Anticrénelage",
+                           "pauseHidden": "Suspendre si masqué",
+                           "pixelRatio": "Plafond de pixel ratio",
+                           "maxFps": "Plafond d'images",
+                           "vsync": "fréquence de l'écran",
+                           "cost": "Coût estimé des sommets",
+                           "vertices": "sommets",
+                           "noisePerVertex": "échantillons de bruit",
+                           "noiseOff": "Le grain de surface est désactivé : ces curseurs restent sans effet tant que vous ne l'activez pas dans Performances."
+                         }
+                       }},
                      "loadingSettings":  "Chargement des paramètres...",
                      "subtitle":  "Gérez vos préférences et votre configuration",
                      "locked":  "Verrouillé",

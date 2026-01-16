@@ -1,4 +1,4 @@
-import { GlobeSettings } from "./globeConfig";
+import { GlobeSettings, noiseSamplesPerVertex, vertexCountFor } from "./globeConfig";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +14,7 @@ import {
   IoSparklesSharp,
 } from "react-icons/io5";
 import { FaWaveSquare } from "react-icons/fa6";
-import { TbGeometry } from "react-icons/tb";
+import { TbGeometry, TbGauge } from "react-icons/tb";
 import { useState } from "react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
@@ -28,6 +28,26 @@ interface GlobeControlsPanelProps {
   onSave: () => void;
   onCancel: () => void;
   onReset: () => void;
+}
+
+/** Compact on/off switch — matches the toggle the Theme page uses elsewhere. */
+function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!value)}
+      aria-pressed={value}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none ${
+        value ? "bg-highlight" : "bg-foreground/20"
+      }`}
+    >
+      <span
+        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-primary transition-transform ${
+          value ? "translate-x-[1.15rem]" : "translate-x-1"
+        }`}
+      />
+    </button>
+  );
 }
 
 export default function GlobeControlsPanel({
@@ -383,6 +403,14 @@ export default function GlobeControlsPanel({
                 <FaWaveSquare className="text-primary" />
                 <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.noise", "Noise")}</p>
               </div>
+              {!settings.surfaceNoise && (
+                <p className="text-xs text-secondary mt-1">
+                  {c(
+                    "settings.theme.blobSection.ctrl.noiseOff",
+                    "Surface grain is off — these sliders do nothing until it is switched on under Performance."
+                  )}
+                </p>
+              )}
               <div className="space-y-2">
                 <div>
                   <Label className="text-xs">{c("settings.theme.blobSection.ctrl.strength", "Strength")}</Label>
@@ -392,6 +420,7 @@ export default function GlobeControlsPanel({
                     max="10"
                     step="0.01"
                     value={settings.noiseStrength}
+                    disabled={!settings.surfaceNoise}
                     onChange={(e) =>
                       updateSetting("noiseStrength", parseFloat(e.target.value))
                     }
@@ -409,6 +438,7 @@ export default function GlobeControlsPanel({
                     max="5"
                     step="0.01"
                     value={settings.noiseFrequency}
+                    disabled={!settings.surfaceNoise}
                     onChange={(e) =>
                       updateSetting(
                         "noiseFrequency",
@@ -471,6 +501,99 @@ export default function GlobeControlsPanel({
                   <span className="text-xs text-gray-300">
                     {settings.subdivisionY}
                   </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Performance Settings — what one frame costs */}
+            <div>
+              <div className="flex items-center gap-2">
+                <TbGauge className="text-primary" />
+                <p className="font-semibold"> {c("settings.theme.blobSection.ctrl.perf", "Performance")}</p>
+              </div>
+              <p className="text-xs text-secondary mt-1">
+                {c(
+                  "settings.theme.blobSection.ctrl.perfHint",
+                  "What one frame costs. The blob is vertex-bound, so tessellation and the two shading switches below decide whether it runs smoothly on integrated graphics and phones."
+                )}
+              </p>
+
+              <div className="space-y-2 mt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.vertexNormals", "Detailed normals")}</Label>
+                  <Toggle
+                    value={settings.analyticNormals}
+                    onChange={(v) => updateSetting("analyticNormals", v)}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.surfaceNoise", "Surface grain")}</Label>
+                  <Toggle
+                    value={settings.surfaceNoise}
+                    onChange={(v) => updateSetting("surfaceNoise", v)}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.antialias", "Antialiasing")}</Label>
+                  <Toggle
+                    value={settings.antialias}
+                    onChange={(v) => updateSetting("antialias", v)}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.pauseHidden", "Pause when hidden")}</Label>
+                  <Toggle
+                    value={settings.pauseWhenHidden}
+                    onChange={(v) => updateSetting("pauseWhenHidden", v)}
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.pixelRatio", "Pixel ratio cap")}</Label>
+                  <Input
+                    type="range"
+                    min="0.5"
+                    max="2"
+                    step="0.25"
+                    value={settings.maxPixelRatio}
+                    onChange={(e) =>
+                      updateSetting("maxPixelRatio", parseFloat(e.target.value))
+                    }
+                    className="w-full"
+                  />
+                  <span className="text-xs text-gray-300">
+                    {(settings.maxPixelRatio ?? 1).toFixed(2)}×
+                  </span>
+                </div>
+
+                <div>
+                  <Label className="text-xs">{c("settings.theme.blobSection.ctrl.maxFps", "Frame cap")}</Label>
+                  <Input
+                    type="range"
+                    min="15"
+                    max="120"
+                    step="5"
+                    value={settings.maxFps}
+                    onChange={(e) =>
+                      updateSetting("maxFps", parseInt(e.target.value))
+                    }
+                    className="w-full"
+                  />
+                  <span className="text-xs text-gray-300">
+                    {settings.maxFps >= 60
+                      ? `${settings.maxFps}+ (${c("settings.theme.blobSection.ctrl.vsync", "display refresh")})`
+                      : `${settings.maxFps} fps`}
+                  </span>
+                </div>
+
+                <div className="border border-foreground/40 rounded p-2 text-xs text-secondary">
+                  <span className="text-primary font-semibold">
+                    {c("settings.theme.blobSection.ctrl.cost", "Estimated vertex cost")}:
+                  </span>{" "}
+                  {vertexCountFor(settings).toLocaleString()}{" "}
+                  {c("settings.theme.blobSection.ctrl.vertices", "vertices")} ×{" "}
+                  {noiseSamplesPerVertex(settings)}{" "}
+                  {c("settings.theme.blobSection.ctrl.noisePerVertex", "noise samples")}
                 </div>
               </div>
             </div>

@@ -543,7 +543,20 @@
                             "geometry": "Geometry",
                             "subdivWarning": "High subdivision values may impact performance",
                             "subdivX": "Subdivision X",
-                            "subdivY": "Subdivision Y"
+                            "subdivY": "Subdivision Y",
+                            "perf": "Performance",
+                            "perfHint": "What one frame costs. The blob is vertex-bound, so tessellation and the two shading switches below decide whether it runs smoothly on integrated graphics and phones.",
+                            "vertexNormals": "Detailed normals",
+                            "surfaceNoise": "Surface grain",
+                            "antialias": "Antialiasing",
+                            "pauseHidden": "Pause when hidden",
+                            "pixelRatio": "Pixel ratio cap",
+                            "maxFps": "Frame cap",
+                            "vsync": "display refresh",
+                            "cost": "Estimated vertex cost",
+                            "vertices": "vertices",
+                            "noisePerVertex": "noise samples",
+                            "noiseOff": "Surface grain is off — these sliders do nothing until it is switched on under Performance."
                           }
                         }
                      },

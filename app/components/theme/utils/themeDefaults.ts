@@ -96,6 +96,10 @@ export const DEFAULT_THEME: TenantTheme = {
     showBlobInChat: false,
   },
   blob: {
+    // Tessellation, the two shading switches, antialiasing, the pixel-ratio cap
+    // and the frame pacing all come from DEFAULT_GLOBE_SETTINGS: every preset in
+    // themePresets.ts spreads the same object, so one edit there moves the
+    // packaged default and all seven presets together.
     ...DEFAULT_GLOBE_SETTINGS,
     colorSource: "palette",
     visibility: "sidebar",
