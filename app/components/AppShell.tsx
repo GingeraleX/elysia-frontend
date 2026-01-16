@@ -16,7 +16,7 @@ import { EvaluationProvider } from "./contexts/EvaluationContext";
 import { ProcessingProvider } from "./contexts/ProcessingContext";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { useTheme } from "./theme/ThemeContext";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { RouterProvider } from "./contexts/RouterContext";
 import SidebarComponent from "./navigation/SidebarComponent";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -135,10 +135,7 @@ function WorkspaceContent() {
   if (user || isGuest) {
     return (
       <AppProviders>
-        {/* Fixed avatar — desktop only. Mobile gets it inline in MobileHeader. */}
-        <div className="hidden lg:block">
-          <UserProfile />
-        </div>
+        <DesktopAccountEntry />
         <AuthenticatedApp />
       </AppProviders>
     );
@@ -152,6 +149,30 @@ function WorkspaceContent() {
           <LoginPage />
         </ThemeProvider>
       </RouterProvider>
+    </div>
+  );
+}
+
+/**
+ * The floating avatar bubble, for desktop only.
+ *
+ * It is the sole account entry point in the default layout. Enviria already
+ * carries a full profile row in the sidebar footer, so the bubble just
+ * duplicated it over the page header — it comes back only when that sidebar is
+ * collapsed off-canvas, where the footer row is out of reach. Mobile never uses
+ * it either: MobileHeader renders the inline avatar instead.
+ */
+function DesktopAccountEntry() {
+  const { theme } = useTheme();
+  const { state } = useSidebar();
+
+  if (theme.layout.layoutPreset === "enviria" && state === "expanded") {
+    return null;
+  }
+
+  return (
+    <div className="hidden lg:block">
+      <UserProfile />
     </div>
   );
 }
@@ -257,8 +278,9 @@ function AuthenticatedApp() {
         <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-x-hidden">
           <MobileHeader />
 
-          {/* Main Content Area */}
-          <main className="flex-1 overflow-y-auto p-2 md:p-4 lg:p-6">
+          {/* Main Content Area — padding comes from --page-pad (globals.css) so
+              the density presets and full-bleed children agree on one value. */}
+          <main className="flex-1 overflow-y-auto p-[var(--page-pad)]">
             {isConfirmModalOpen && <ConfirmationModal />}
             {currentPage === "chat" && <ChatPage />}
             {currentPage === "data" && <DataPage />}

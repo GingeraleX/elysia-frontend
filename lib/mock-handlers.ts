@@ -1,4 +1,4 @@
-﻿// frontend/lib/mock-handlers.ts
+// frontend/lib/mock-handlers.ts
 // ─────────────────────────────────────────────────────────────────────────────
 // Intercepts fetch requests and returns fixture data.
 // Patterns must match the actual URLs used in app/api/*.ts.

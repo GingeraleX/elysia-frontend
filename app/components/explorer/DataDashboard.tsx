@@ -38,6 +38,7 @@ import { deleteAllCollectionMetadata } from "@/app/api/deleteAllCollectionMetada
 import DeleteButton from "../navigation/DeleteButton";
 import { motion } from "framer-motion";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useAuth } from "../contexts/AuthContext";
 
 const Dashboard: React.FC = () => {
   const {
@@ -51,6 +52,7 @@ const Dashboard: React.FC = () => {
   const { triggerAnalysis } = useContext(ProcessingContext);
   const { changePage } = useContext(RouterContext);
   const { t } = useLocalization();
+  const { isGuest } = useAuth();
 
   const [loading, setLoading] = useState(true);
 
@@ -142,6 +144,11 @@ const Dashboard: React.FC = () => {
   };
 
   const handleDeleteAllCollectionMetadata = async () => {
+    // Guests read the showcase tenant — they must not clear its registry.
+    if (isGuest) {
+      showErrorToast(t("guest.title"), t("guest.signInModifyCollections"));
+      return;
+    }
     const response = await deleteAllCollectionMetadata(id ?? "");
     if (response.error) {
       showErrorToast("Error deleting all collection metadata", response.error);

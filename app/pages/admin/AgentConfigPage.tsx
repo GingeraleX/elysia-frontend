@@ -10,51 +10,53 @@ import { motion } from "framer-motion";
 import { FaRobot } from "react-icons/fa";
 import ConfigSection, { ConfigField } from "@/app/components/admin/ConfigSection";
 import { useSystemConfig } from "@/hooks/useSystemConfig";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 export default function AgentConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
+  const { t } = useLocalization();
 
   const agentConfig = sections.agent || {};
 
   const fields: ConfigField[] = [
     {
       name: "description",
-      label: "Agent Description",
+      label: t("admin.fieldDescription"),
       type: "textarea",
-      description: "System prompt and general behavior instructions for the agent",
+      description: t("admin.fieldDescriptionDesc"),
       placeholder: "You are a helpful AI assistant...",
     },
     {
       name: "endGoal",
-      label: "End Goal",
+      label: t("admin.fieldEndGoal"),
       type: "textarea",
-      description: "The primary objective or end goal for the agent",
+      description: t("admin.fieldEndGoalDesc"),
       placeholder: "Provide accurate information and insights...",
     },
     {
       name: "style",
-      label: "Communication Style",
+      label: t("admin.fieldStyle"),
       type: "select",
-      description: "How the agent should communicate",
+      description: t("admin.fieldStyleDesc"),
       options: [
-        { label: "Professional", value: "professional" },
-        { label: "Casual", value: "casual" },
-        { label: "Technical", value: "technical" },
-        { label: "Conversational", value: "conversational" },
-        { label: "Formal", value: "formal" },
+        { label: t("admin.styleProfessional"), value: "professional" },
+        { label: t("admin.styleCasual"), value: "casual" },
+        { label: t("admin.styleTechnical"), value: "technical" },
+        { label: t("admin.styleConversational"), value: "conversational" },
+        { label: t("admin.styleFormal"), value: "formal" },
       ],
     },
     {
       name: "improveOverTime",
-      label: "Improve Over Time",
+      label: t("admin.fieldImproveOverTime"),
       type: "boolean",
-      description: "Allow agent to learn and improve from feedback",
+      description: t("admin.fieldImproveOverTimeDesc"),
     },
     {
       name: "useFeedback",
-      label: "Use Feedback",
+      label: t("admin.fieldUseFeedback"),
       type: "boolean",
-      description: "Enable feedback mechanism for model improvement",
+      description: t("admin.fieldUseFeedbackDesc"),
     },
   ];
 
@@ -78,16 +80,16 @@ export default function AgentConfigPage() {
         <div>
           <h1 className="text-3xl font-bold text-primary flex items-center gap-3">
             <FaRobot className="text-highlight" />
-            Agent Configuration
+            {t("chat.agentConfiguration")}
           </h1>
           <p className="text-secondary mt-2">
-            Configure agent behavior, communication style, and learning capabilities
+            {t("admin.agentConfigSubtitle")}
           </p>
         </div>
 
         <ConfigSection
-          title="Agent Behavior"
-          description="Configure how your agent behaves and communicates"
+          title={t("admin.agentBehaviorTitle")}
+          description={t("admin.agentBehaviorDesc")}
           icon={<FaRobot />}
           config={agentConfig}
           fields={fields}
@@ -116,8 +118,8 @@ export default function AgentConfigPage() {
           >
             <h4 className="font-semibold text-alt_color_a mb-2">🎯 Current Settings</h4>
             <div className="text-sm text-secondary space-y-1">
-              <p>Style: <span className="font-mono text-primary">{agentConfig.style || "Not set"}</span></p>
-              <p>Learning: <span className="font-mono text-primary">{agentConfig.improveOverTime ? "Enabled" : "Disabled"}</span></p>
+              <p>{t("admin.currentSettingsStyle")} <span className="font-mono text-primary">{agentConfig.style || t("admin.notSet")}</span></p>
+              <p>{t("admin.currentSettingsLearning")} <span className="font-mono text-primary">{agentConfig.improveOverTime ? t("admin.enabled") : t("admin.disabled")}</span></p>
             </div>
           </motion.div>
         </div>

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * useModelCatalog — fetches GET /api/custom/model-catalog once (when local mode is
  * visible) and returns alias-keyed lookup maps for the ctx/temp/kv sliders.
  *

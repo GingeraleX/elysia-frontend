@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LuRefreshCw } from "react-icons/lu";
-import { getCollectionData } from "@/app/api/getCollection";
 import { GoTrash } from "react-icons/go";
-import { Filter } from "@/app/types/objects";
 import { motion } from "framer-motion";
 import { MdFeedback } from "react-icons/md";
 
-import { Feedback, FeedbackMetadata, FeedbackItem } from "../components/types";
+import { Feedback, FeedbackItem } from "../components/types";
+import {
+  getFeedbackList,
+  type FeedbackFilterValue,
+} from "@/app/api/getFeedbackList";
 
 // Type for feedback collection data that matches the Feedback structure
 type FeedbackCollectionData = {
@@ -44,13 +46,11 @@ import {
 
 import { SlOptions } from "react-icons/sl";
 
-import { useSearchParams, usePathname } from "next/navigation";
-
 import React, { useContext } from "react";
-import { SessionContext } from "@/app/components/contexts/SessionContext";
-import { getFeedback } from "@/app/api/getFeedback";
 import { deleteFeedback } from "@/app/api/deleteFeedback";
 import { RouterContext } from "../components/contexts/RouterContext";
+import { useAuth } from "../components/contexts/AuthContext";
+import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 // Import modern setting components
 import {
@@ -60,11 +60,12 @@ import {
 } from "../components/configuration/SettingComponents";
 
 export default function Home() {
-  const searchParams = useSearchParams();
   const { changePage } = useContext(RouterContext);
-  const pathname = usePathname();
-
-  const { id } = useContext(SessionContext);
+  const { t } = useLocalization();
+  const { user } = useAuth();
+  // Cross-tenant view is an OWNER-only privilege; the backend enforces the
+  // same rule, this only decides whether the toggle is offered.
+  const isOwner = user?.role === "OWNER";
 
   const [feedbackData, setFeedbackData] =
     useState<FeedbackCollectionData | null>(null);
@@ -75,71 +76,39 @@ export default function Home() {
   const [feedbackAscending, setFeedbackAscending] = useState<boolean>(false);
   const [feedbackPage, setFeedbackPage] = useState<number>(1);
   const feedbackPageSize = 20;
-  const [feedbackFilter, setFeedbackFilter] = useState<string>("all");
-  const [maxPage, setMaxPage] = useState<number>(0);
-
-  const fetchMetadata = async () => {
-    if (!id) {
-      return;
-    }
-    const data: FeedbackMetadata = await getFeedback(id);
-    setMaxPage(Math.ceil(data.total_feedback / feedbackPageSize) - 1);
-  };
+  const [feedbackFilter, setFeedbackFilter] =
+    useState<FeedbackFilterValue>("all");
+  const [feedbackScope, setFeedbackScope] = useState<"tenant" | "all">(
+    "tenant"
+  );
+  const [lastPage, setLastPage] = useState<number>(1);
 
   const fetchFeedbackData = async () => {
-    if (!id || feedbackLoading.current) {
+    if (feedbackLoading.current) {
       return;
     }
     feedbackLoading.current = true;
     setSelectedIndex(null);
 
-    const filters: Filter[] = [];
-
-    if (feedbackFilter === "positive") {
-      filters.push({
-        field: "feedback",
-        operator: "equal",
-        value: 1.0,
-      });
-    } else if (feedbackFilter === "negative") {
-      filters.push({
-        field: "feedback",
-        operator: "equal",
-        value: 0.0,
-      });
-    } else if (feedbackFilter === "very_positive") {
-      filters.push({
-        field: "feedback",
-        operator: "equal",
-        value: 2.0,
-      });
-    }
-
-    if (process.env.NODE_ENV != "development" && id) {
-      filters.push({
-        field: "user_id",
-        operator: "equal",
-        value: id,
-      });
-    }
-
-    const filter_config: { type: string; filters: Filter[] } = {
-      type: "all",
-      filters: filters,
-    };
-
-    const feedbackData = await getCollectionData(
-      id,
-      "Feedback",
-      feedbackPage - 1, // Convert from 1-based UI to 0-based API
+    // Feedback is read from its own endpoint: the generic collection viewer is
+    // gated on tenant membership (which hides every guest vote) and returns
+    // rows without the transcript they belong to. The backend scopes the list
+    // to the caller's tenant unless an OWNER explicitly asks for all tenants.
+    const data = await getFeedbackList(
+      feedbackPage,
       feedbackPageSize,
-      feedbackSortOn,
+      feedbackSortOn ?? "feedback_date",
       feedbackAscending,
-      filter_config,
-      ""
+      feedbackFilter,
+      isOwner ? feedbackScope : "tenant"
     );
-    setFeedbackData(feedbackData as FeedbackCollectionData);
-    fetchMetadata();
+
+    setFeedbackData({
+      properties: data.properties,
+      items: data.items,
+      error: data.error,
+    });
+    setLastPage(Math.max(1, Math.ceil(data.total_feedback / feedbackPageSize)));
     feedbackLoading.current = false;
   };
 
@@ -155,22 +124,21 @@ export default function Home() {
     feedbackSortOn,
     feedbackAscending,
     feedbackFilter,
-    id,
+    feedbackScope,
+    isOwner,
   ]);
 
-  useEffect(() => {
-    if (pathname === "/eval/feedback") {
-      const page = searchParams.get("page");
-      if (page) {
-        setFeedbackPage(parseInt(page));
-      }
-    }
-  }, [searchParams, pathname]);
-
-  const convert_date = (date: string) => {
+  const convert_date = (date?: string) => {
+    if (!date) return "—";
     const date_obj = new Date(date);
+    if (Number.isNaN(date_obj.getTime())) return "—";
     return date_obj.toLocaleDateString();
   };
+
+  const format_duration = (seconds?: number | null) =>
+    typeof seconds === "number" && seconds > 0
+      ? `${Math.round(seconds)}s`
+      : "—";
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -186,22 +154,16 @@ export default function Home() {
     changePage("eval", {}, true);
   };
 
-  const routerSetPage = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", page.toString());
-    changePage("eval", { page: "feedback" }, true);
-  };
-
   const pageDown = () => {
     if (feedbackPage === 1) return;
     setSelectedIndex(null);
-    routerSetPage(feedbackPage - 1);
+    setFeedbackPage((page) => Math.max(1, page - 1));
   };
 
   const pageUp = () => {
-    if (feedbackPage + 1 > maxPage) return;
+    if (feedbackPage + 1 > lastPage) return;
     setSelectedIndex(null);
-    routerSetPage(feedbackPage + 1);
+    setFeedbackPage((page) => Math.min(lastPage, page + 1));
   };
 
   const removeFeedback = async (index: number) => {
@@ -309,6 +271,36 @@ export default function Home() {
                     </DropdownMenuContent>
                   </DropdownMenu>
 
+                  {/* Tenant scope — offered only to OWNER accounts; the
+                      backend honours scope=all exclusively for them. */}
+                  {isOwner && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button size={"sm"} variant={"outline"}>
+                          {feedbackScope === "all"
+                            ? "All tenants"
+                            : "This tenant"}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuRadioGroup
+                          value={feedbackScope}
+                          onValueChange={(value) => {
+                            setFeedbackScope(value as "tenant" | "all");
+                            setFeedbackPage(1);
+                          }}
+                        >
+                          <DropdownMenuRadioItem value="tenant">
+                            This tenant
+                          </DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="all">
+                            All tenants
+                          </DropdownMenuRadioItem>
+                        </DropdownMenuRadioGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size={"sm"} variant={"outline"}>
@@ -318,7 +310,9 @@ export default function Home() {
                     <DropdownMenuContent>
                       <DropdownMenuRadioGroup
                         value={feedbackFilter}
-                        onValueChange={setFeedbackFilter}
+                        onValueChange={(value) =>
+                          setFeedbackFilter(value as FeedbackFilterValue)
+                        }
                       >
                         <DropdownMenuRadioItem value="all">
                           All
@@ -375,14 +369,14 @@ export default function Home() {
                         </Button>
                         <div className="flex items-center gap-2 px-3">
                           <span className="text-primary text-sm font-medium">
-                            Page {feedbackPage} of {maxPage + 1}
+                            Page {feedbackPage} of {lastPage}
                           </span>
                         </div>
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => pageUp()}
-                          disabled={feedbackPage + 1 > maxPage}
+                          disabled={feedbackPage + 1 > lastPage}
                           className="flex items-center gap-2"
                         >
                           Next
@@ -411,7 +405,7 @@ export default function Home() {
                             <div className="flex flex-col gap-3 w-full min-w-0">
                               <div className="flex items-start justify-between w-full gap-2">
                                 <p className="text-sm text-primary line-clamp-2 flex-1">
-                                  {item.user_prompt}
+                                  {item.user_prompt || "—"}
                                 </p>
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
@@ -445,7 +439,7 @@ export default function Home() {
                                   {convert_date(item.feedback_date)}
                                 </Badge>
                                 <Badge className="text-xs bg-background_alt text-secondary">
-                                  {Math.round(item.time_taken_seconds)}s
+                                  {format_duration(item.time_taken_seconds)}
                                 </Badge>
                                 {item.feedback === 2 && (
                                   <Badge className="text-highlight bg-highlight/10 border-highlight/20 text-xs">
@@ -466,6 +460,29 @@ export default function Home() {
                             </div>
                           </motion.div>
                         ))}
+
+                      {feedbackData &&
+                        (feedbackData.items?.length ?? 0) === 0 &&
+                        !feedbackData.error && (
+                          <div className="flex flex-col items-center justify-center gap-2 p-8 text-center bg-background_alt rounded-md border border-foreground">
+                            <MdFeedback
+                              size={28}
+                              className="text-secondary opacity-60"
+                            />
+                            <p className="text-primary text-sm font-medium">
+                              {t("evaluation.noFeedback")}
+                            </p>
+                            <p className="text-secondary text-xs max-w-xs">
+                              {t("evaluation.noFeedbackDesc")}
+                            </p>
+                          </div>
+                        )}
+
+                      {feedbackData?.error && (
+                        <p className="text-error text-xs px-1">
+                          {feedbackData.error}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -474,24 +491,9 @@ export default function Home() {
                     {selectedIndex !== null && feedbackData ? (
                       <div className="h-[40rem] overflow-y-scroll">
                         <FeedbackDetails
-                          feedbackData={{
-                            ...feedbackData,
-                            items: (feedbackData.items ?? []).map((item: any) => ({
-                              query_id:             item.query_id             ?? item.properties?.query_id             ?? "",
-                              conversation_id:      item.conversation_id      ?? item.properties?.conversation_id      ?? "",
-                              user_id:              item.user_id              ?? item.properties?.user_id              ?? "",
-                              feedback:             item.feedback             ?? item.properties?.feedback             ?? 0,
-                              feedback_date:        item.feedback_date        ?? item.properties?.feedback_date        ?? "",
-                              user_prompt:          item.user_prompt          ?? item.properties?.user_prompt          ?? "",
-                              time_taken_seconds:   item.time_taken_seconds   ?? item.properties?.time_taken_seconds   ?? 0,
-                              base_lm_used:         item.base_lm_used         ?? item.properties?.base_lm_used         ?? "—",
-                              complex_lm_used:      item.complex_lm_used      ?? item.properties?.complex_lm_used      ?? "—",
-                              conversation_history: item.conversation_history ?? item.properties?.conversation_history ?? [],
-                              action_information:   item.action_information   ?? item.properties?.action_information   ?? [],
-                              route:                item.route                ?? item.properties?.route                ?? [],
-                              tasks_completed:      item.tasks_completed      ?? item.properties?.tasks_completed      ?? [],
-                            })),
-                          } as Feedback}
+                          // getFeedbackList already normalises every optional
+                          // field, so the raw rows can be handed over as-is.
+                          feedbackData={feedbackData as Feedback}
                           selectedIndex={selectedIndex}
                           onClose={() => setSelectedIndex(null)}
                         />

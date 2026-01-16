@@ -6,11 +6,10 @@ import {
   GitBranch,
   Trash2,
   X,
-  Settings2,
   Sparkles,
 } from "lucide-react";
-import CollectionSelection from "./components/CollectionSelection";
 import { Button } from "@/components/ui/button";
+import { useSidebar } from "@/components/ui/sidebar";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 import { getBrandName } from "@/app/config/brand";
 
@@ -20,7 +19,6 @@ interface QueryInputProps {
   currentStatus: string;
   addDisplacement: (value: number) => void;
   addDistortion: (value: number) => void;
-  selectSettings: () => void;
 }
 
 const QueryInput: React.FC<QueryInputProps> = ({
@@ -29,7 +27,6 @@ const QueryInput: React.FC<QueryInputProps> = ({
   currentStatus,
   addDisplacement,
   addDistortion,
-  selectSettings,
 }) => {
   const [query, setQuery] = useState("");
   const [route, setRoute] = useState<string>("");
@@ -38,6 +35,15 @@ const QueryInput: React.FC<QueryInputProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [focused, setFocused] = useState(false);
   const { t } = useLocalization();
+  const { isMobile, open } = useSidebar();
+
+  /* The composer is position:fixed, so it is anchored to the viewport, while
+     the conversation is centred inside the column that sits beside the
+     sidebar. Shifting the anchor by half the sidebar gap keeps the composer
+     centred on the messages instead of on the whole window. On mobile the
+     sidebar is an overlay sheet and takes no room, hence the 0 offset. */
+  const sidebarShift =
+    !isMobile && open ? "calc(var(--sidebar-width) / 2)" : "0px";
 
   const isBusy = currentStatus !== "";
 
@@ -63,7 +69,10 @@ const QueryInput: React.FC<QueryInputProps> = ({
   const canSubmit = query.trim().length > 0 && !isBusy;
 
   return (
-    <div className="fixed bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 z-10 w-full md:w-[60vw] lg:w-[44vw] px-3 md:px-0 flex flex-col items-center gap-2">
+    <div
+      className="fixed bottom-6 md:bottom-8 -translate-x-1/2 z-10 w-full md:w-[60vw] lg:w-[44vw] px-3 md:px-0 flex flex-col items-center gap-2 transition-[left] duration-200 ease-linear"
+      style={{ left: `calc(50% + ${sidebarShift})` }}
+    >
       {/* Status pill */}
       {isBusy && (
         <div className="fade-in flex items-center gap-2 rounded-full border border-accent/30 bg-background_alt/60 backdrop-blur px-3 py-1 mb-1">
@@ -154,22 +163,12 @@ const QueryInput: React.FC<QueryInputProps> = ({
           }}
         />
 
-        {/* Bottom toolbar */}
+        {/* Bottom toolbar. Data sources and chat configuration used to live
+            here as two unlabelled 32px icons inside the typing surface: the
+            picker is now a card in the chat config page and the gear sits in
+            the view bar, so what is left is the dev route override and Send. */}
         <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
           <div className="flex items-center gap-1">
-            <CollectionSelection />
-            {query_length > 0 && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => selectSettings()}
-                className="h-8 w-8 text-secondary hover:text-primary"
-                aria-label="Impostazioni avanzate"
-                title="Impostazioni risposta"
-              >
-                <Settings2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-              </Button>
-            )}
             {process.env.NODE_ENV === "development" && (
               <Button
                 variant="ghost"

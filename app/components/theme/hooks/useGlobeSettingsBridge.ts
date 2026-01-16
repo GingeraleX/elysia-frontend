@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 import type { GlobeSettings } from "@/app/components/threejs/globeConfig";
+import { normalizeGlobeSettings } from "@/app/components/threejs/globeConfig";
 import type { PaletteTokens } from "@/app/types/theme";
 
 /**
@@ -66,7 +67,9 @@ export function useGlobeSettingsBridge() {
     if (isBright(resolved.baseColor ?? "#191919")) {
       resolved = { ...resolved, noiseStrength: 0 };
     }
-    return resolved;
+    // A theme saved before a knob existed has no value for it — fill the gaps
+    // from the defaults so the renderer never sees an undefined toggle.
+    return normalizeGlobeSettings(resolved);
   }, [theme.blob, resolvedPalette]);
 
   const updateSetting = useCallback(<K extends keyof GlobeSettings>(key: K, value: GlobeSettings[K]) => {

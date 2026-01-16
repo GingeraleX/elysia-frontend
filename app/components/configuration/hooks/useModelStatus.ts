@@ -1,4 +1,4 @@
-﻿/**
+/**
  * useModelStatus — polls GET /api/custom/model-status
  *
  * Works for both cloud (returns configured model names, always ready) and

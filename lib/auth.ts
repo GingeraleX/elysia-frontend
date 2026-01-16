@@ -5,6 +5,22 @@ interface ProtectedRouteProps {
 }
 
 /**
+ * The bearer token the app stores at login, or "" when signed out.
+ *
+ * AuthContext, SessionContext and api-client all write `auth_token`; read it
+ * through here so a surface cannot silently 401 itself by guessing the key.
+ */
+export function getAuthToken(): string {
+  if (typeof window === "undefined") return "";
+
+  try {
+    return localStorage.getItem("auth_token") ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Utility to check if user is authenticated
  */
 export function isAuthenticated(): boolean {

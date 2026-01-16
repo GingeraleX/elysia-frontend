@@ -84,6 +84,8 @@ export type ConfigPayload = BasePayload & {
 
 export type TreeConfigPayload = BasePayload & {
   config: BackendConfig | null;
+  /** True when the conversation overrides the agent configuration from Settings. */
+  overridden?: boolean;
 };
 
 export type MappingTypesPayload = BasePayload & {

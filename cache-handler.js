@@ -1,4 +1,4 @@
-﻿/**
+/**
  * cache-handler.js — Minimal Next.js cache handler (pass-through)
  * Required by next.config.js: cacheHandler in production.
  * Using a no-op keeps Next.js default in-memory behaviour while

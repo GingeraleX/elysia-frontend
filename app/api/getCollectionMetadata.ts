@@ -22,6 +22,7 @@ export async function getCollectionMetadata(
         metadata: {
           fields: {},
           mappings: {},
+          field_display_types: {},
           length: 0,
           summary: "",
           name: "",
@@ -43,6 +44,7 @@ export async function getCollectionMetadata(
       metadata: {
         fields: {},
         mappings: {},
+        field_display_types: {},
         length: 0,
         summary: "",
         name: "",

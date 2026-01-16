@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
-import { UserConfig } from "@/app/types/settings";
+import { UserConfig } from "@/app/types/objects";
 import { host } from "@/app/components/host";
 import {
   Select,
@@ -125,7 +125,7 @@ export default function EmbedderConfigSection({
       vectorField &&
       editingName &&
       /^[a-zA-Z0-9_-]+$/.test(editingName);
-    setIsValid(valid);
+    setIsValid(Boolean(valid));
   }, [selectedProvider, selectedModel, vectorField, editingName]);
 
   const handleApplyConfig = useCallback(() => {

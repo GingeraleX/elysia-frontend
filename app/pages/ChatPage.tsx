@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useContext } from "react";
+import React, { useCallback, useEffect, useState, useRef, useContext } from "react";
 import { motion } from "framer-motion";
 
 import { Query } from "@/app/types/chat";
@@ -10,6 +10,7 @@ import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 import QueryInput from "../components/chat/QueryInput";
 import RenderChat from "../components/chat/RenderChat";
 import FlowDisplay from "../components/chat/FlowDisplay";
+import ChatModeBar, { ChatViewMode } from "../components/chat/ChatModeBar";
 import { ReactFlowProvider } from "@xyflow/react";
 import DebugView from "../components/debugging/debug";
 import { SocketContext } from "../components/contexts/SocketContext";
@@ -22,6 +23,7 @@ import RateLimitDialog from "../components/navigation/RateLimitDialog";
 import { CollectionContext } from "../components/contexts/CollectionContext";
 import TreeSettingsView from "../components/configuration/TreeSettingsView";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { getStarters } from "@/app/api/getStarters";
 import dynamic from "next/dynamic";
 
 const AbstractSphereScene = dynamic(
@@ -45,18 +47,16 @@ export default function ChatPage() {
     addConversation,
   } = useContext(ConversationContext);
 
-  const { getRandomPrompts, collections } = useContext(CollectionContext);
+  const { getRandomPrompts, collections, loadingCollections } = useContext(CollectionContext);
   const { fetchDebug } = useDebug(id || "");
-  const { t } = useLocalization();
+  const { t, prefs } = useLocalization();
 
   const [currentQuery, setCurrentQuery] = useState<{
     [key: string]: Query;
   }>({});
   const [currentTitle, setCurrentTitle] = useState<string>("");
   const [currentStatus, setCurrentStatus] = useState<string>("");
-  const [mode, setMode] = useState<"chat" | "flow" | "debug" | "settings">(
-    "chat"
-  );
+  const [mode, setMode] = useState<ChatViewMode>("chat");
   const [currentTrees, setCurrentTrees] = useState<DecisionTreeNode[]>([]);
   // Ref for the scrollable chat container — used for jitter-free scroll-to-bottom
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -80,6 +80,11 @@ export default function ChatPage() {
   };
 
   const [randomPrompts, setRandomPrompts] = useState<string[]>([]);
+  // True while the backend is producing chips: the grid shows placeholders on
+  // first paint and dims the current ones on Regenerate.
+  const [startersLoading, setStartersLoading] = useState(false);
+  const startersRequestRef = useRef(0);
+  const startersKeyRef = useRef("");
 
   const handleSendQuery = async (
     query: string,
@@ -112,8 +117,11 @@ export default function ChatPage() {
         treeIndex
       );
       if (sent) {
-        changeBaseToQuery(newConv.id, trimmedQuery);
+        // Push the tree this turn will be drawn on, then name it — the order
+        // matters: changeBaseToQuery labels the last (new) copy, so naming
+        // first would rename the previous turn and leave this one generic.
         addTreeToConversation(newConv.id);
+        changeBaseToQuery(newConv.id, trimmedQuery);
         addQueryToConversation(newConv.id, trimmedQuery, query_id);
       }
       return;
@@ -135,15 +143,12 @@ export default function ChatPage() {
       // Skipping these when sendQuery returns false prevents dangling ghost
       // queries from appearing in the chat with no response.
       if (sent) {
-        changeBaseToQuery(_conversation.id, trimmedQuery);
+        // Same order as above: append the turn's tree, then label it.
         addTreeToConversation(_conversation.id);
+        changeBaseToQuery(_conversation.id, trimmedQuery);
         addQueryToConversation(_conversation.id, trimmedQuery, query_id);
       }
     }
-  };
-
-  const selectSettings = () => {
-    setMode("settings");
   };
 
   const selectChat = () => {
@@ -206,9 +211,67 @@ export default function ChatPage() {
   // Auto-selection is handled by ConversationContext's URL-sync effect.
   // Do NOT duplicate it here — it races with programmatic selectConversation().
 
+  // Collections drive the request: the backend samples these names, so a
+  // re-fetch that returns the same list must not spend another LLM call.
+  const collectionNamesKey = collections
+    .map((c) => c.name)
+    .filter(Boolean)
+    .join(",");
+
+  // getRandomPrompts is rebuilt on every render (it closes over the collection
+  // list), so a ref keeps the memoized loader stable without freezing an old
+  // copy of the templates.
+  const getRandomPromptsRef = useRef(getRandomPrompts);
   useEffect(() => {
-    setRandomPrompts(getRandomPrompts(4));
-  }, [collections]);
+    getRandomPromptsRef.current = getRandomPrompts;
+  }, [getRandomPrompts]);
+
+  // Single loader for both the first paint and Regenerate. Local templates are
+  // the fallback only: showing them first and swapping in the model's questions
+  // a second later read as a flicker of generic suggestions.
+  const loadStarters = useCallback(
+    async (refresh: boolean) => {
+      const request = ++startersRequestRef.current;
+      const names = collectionNamesKey.split(",").filter(Boolean).slice(0, 4);
+
+      if (!id || names.length === 0) {
+        setRandomPrompts(getRandomPromptsRef.current(4));
+        setStartersLoading(false);
+        return;
+      }
+
+      setStartersLoading(true);
+      const data = await getStarters(id, names.join(", "), prefs.language, refresh);
+      // A later Regenerate wins over this response.
+      if (request !== startersRequestRef.current) return;
+
+      if (data.starters.length >= 2) {
+        setRandomPrompts(data.starters.slice(0, 4));
+      } else {
+        // Nothing usable came back: keep what is on screen, or fall back to the
+        // localized templates on first paint.
+        setRandomPrompts((prev) =>
+          prev.length > 0 ? prev : getRandomPromptsRef.current(4)
+        );
+      }
+      setStartersLoading(false);
+    },
+    [collectionNamesKey, id, prefs.language]
+  );
+
+  useEffect(() => {
+    // The request answers for one account, collection list and language; any
+    // other combination asks again. While the collection list is still being
+    // fetched there is nothing to ask about yet — waiting keeps the generic
+    // templates from appearing and being replaced a moment later.
+    if (!id || (collectionNamesKey === "" && loadingCollections)) return;
+
+    const key = `${id}|${collectionNamesKey}|${prefs.language}`;
+    if (startersKeyRef.current === key) return;
+    startersKeyRef.current = key;
+    setRandomPrompts([]);
+    loadStarters(false);
+  }, [id, collectionNamesKey, prefs.language, loadingCollections, loadStarters]);
 
   if (!socketOnline) {
     return (
@@ -232,7 +295,17 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex flex-col w-full h-full items-center justify-start">
+    <div className="relative flex flex-col w-full h-full items-center justify-start">
+      {/* Alt reveals the view switcher — chat / decision tree; chat config is
+          the gear beside them. On touch, where there is no Alt key, the same
+          bar is pulled down from the handle at the top of the page. */}
+      <ChatModeBar
+        mode={mode}
+        onSelectMode={setMode}
+        title={currentTitle}
+        treeAvailable={currentTrees.length > 0}
+        conversationAvailable={currentConversation != null}
+      />
       {loadingConversation && (
         <div className="flex w-full h-screen justify-center items-center">
           <p className="text-[13px] text-primary shine">
@@ -241,8 +314,8 @@ export default function ChatPage() {
         </div>
       )}
       {mode === "chat" && !loadingConversation ? (
-        <div ref={chatScrollRef} className="flex flex-col w-full max-h-[calc(100dvh-8rem)] lg:max-h-[calc(100dvh-5rem)] overflow-y-auto justify-center items-center">
-          <div className="flex flex-col w-full md:w-[60vw] lg:w-[40vw] h-[80vh] ">
+        <div ref={chatScrollRef} className="flex flex-col w-full max-h-[calc(100dvh-8rem)] lg:max-h-[calc(100dvh-5rem)] overflow-y-auto overflow-x-hidden justify-center items-center">
+          <div className="flex flex-col w-full min-w-0 max-w-full md:w-[60vw] lg:w-[40vw] h-[80vh] ">
             {currentQuery &&
               Object.entries(currentQuery)
                 .sort((a, b) => a[1].index - b[1].index)
@@ -282,7 +355,6 @@ export default function ChatPage() {
               handleSendQuery={handleSendQuery}
               addDisplacement={addDisplacement}
               addDistortion={addDistortion}
-              selectSettings={selectSettings}
             />
           </div>
           {Object.keys(currentQuery).length === 0 && (
@@ -306,7 +378,7 @@ export default function ChatPage() {
                   {t("chat.askElysiaSubtitle") || "Domanda in linguaggio naturale sui tuoi dati."}
                 </p>
 
-                {randomPrompts.length > 0 && (
+                {(randomPrompts.length > 0 || startersLoading) && (
                   <div className="mt-7 w-full">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[11.5px] text-secondary/70">
@@ -314,10 +386,14 @@ export default function ChatPage() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setRandomPrompts(getRandomPrompts(4))}
-                        className="inline-flex items-center gap-1 text-[11px] text-secondary/70 hover:text-primary transition-colors"
+                        disabled={startersLoading}
+                        onClick={() => loadStarters(true)}
+                        className="inline-flex items-center gap-1 text-[11px] text-secondary/70 hover:text-primary transition-colors disabled:cursor-progress disabled:hover:text-secondary/70"
                       >
-                        <RefreshCw className="h-3 w-3" strokeWidth={1.8} />
+                        <RefreshCw
+                          className={`h-3 w-3 ${startersLoading ? "animate-spin" : ""}`}
+                          strokeWidth={1.8}
+                        />
                         {t("chat.regenerate") || "Rigenera"}
                       </button>
                     </div>
@@ -325,36 +401,43 @@ export default function ChatPage() {
                     <motion.div
                       className="grid grid-cols-1 md:grid-cols-2 gap-1.5"
                       initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
+                      animate={{ opacity: startersLoading ? 0.45 : 1 }}
                       transition={{ staggerChildren: 0.04, delayChildren: 0.05 }}
                     >
-                      {randomPrompts.map((prompt, index) => (
-                        <motion.button
-                          key={index + "prompt"}
-                          onClick={() => handleSendQuery(prompt)}
-                          className="group/p relative flex items-center gap-2.5 rounded-lg border border-border/40 bg-background_alt/25 backdrop-blur-sm px-3 py-2.5 text-left transition-all duration-200 hover:border-accent/40 hover:bg-background_alt/45"
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            duration: 0.2,
-                            delay: index * 0.04,
-                            ease: "easeOut",
-                          }}
-                          whileTap={{ scale: 0.99 }}
-                        >
-                          <Sparkles
-                            className="h-3 w-3 text-accent/70 shrink-0"
-                            strokeWidth={1.8}
-                          />
-                          <p className="flex-1 text-[12px] text-primary/90 leading-snug line-clamp-2">
-                            {prompt}
-                          </p>
-                          <ArrowRight
-                            className="h-3 w-3 text-secondary/50 group-hover/p:text-accent group-hover/p:translate-x-0.5 transition-all shrink-0"
-                            strokeWidth={1.8}
-                          />
-                        </motion.button>
-                      ))}
+                      {randomPrompts.length === 0
+                        ? [0, 1, 2, 3].map((slot) => (
+                            <div
+                              key={`starter-skeleton-${slot}`}
+                              className="h-[52px] rounded-lg border border-border/40 bg-background_alt/25 animate-pulse"
+                            />
+                          ))
+                        : randomPrompts.map((prompt, index) => (
+                            <motion.button
+                              key={index + "prompt"}
+                              onClick={() => handleSendQuery(prompt)}
+                              className="group/p relative flex items-center gap-2.5 rounded-lg border border-border/40 bg-background_alt/25 backdrop-blur-sm px-3 py-2.5 text-left transition-all duration-200 hover:border-accent/40 hover:bg-background_alt/45"
+                              initial={{ opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{
+                                duration: 0.2,
+                                delay: index * 0.04,
+                                ease: "easeOut",
+                              }}
+                              whileTap={{ scale: 0.99 }}
+                            >
+                              <Sparkles
+                                className="h-3 w-3 text-accent/70 shrink-0"
+                                strokeWidth={1.8}
+                              />
+                              <p className="flex-1 text-[12px] text-primary/90 leading-snug line-clamp-2">
+                                {prompt}
+                              </p>
+                              <ArrowRight
+                                className="h-3 w-3 text-secondary/50 group-hover/p:text-accent group-hover/p:translate-x-0.5 transition-all shrink-0"
+                                strokeWidth={1.8}
+                              />
+                            </motion.button>
+                          ))}
                     </motion.div>
                   </div>
                 )}

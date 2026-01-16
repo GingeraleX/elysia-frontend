@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * LoadingDots — three staggered bouncing dots.

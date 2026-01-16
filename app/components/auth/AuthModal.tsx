@@ -34,6 +34,10 @@ export function AuthModal() {
   const { theme } = useTheme();
   const { settings: blobSettings } = useGlobeSettingsBridge();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
+  /* Set when a registration lands in PENDING. Replaces the form with an
+     explanation instead of pretending the signup failed (the auto-login that
+     used to run here now returns 403 until an OWNER approves the account). */
+  const [pendingNotice, setPendingNotice] = useState<{ email: string } | null>(null);
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [registerData, setRegisterData] = useState({
     email: "",
@@ -60,6 +64,21 @@ export function AuthModal() {
     } catch (err) {
       // Extract error message from ApiError or Error object
       const errorMessage = err instanceof Error ? err.message : String(err);
+      // 403 = the account exists but the approval gate is closed. Not a failed
+      // login, so it gets its own title, and the wording comes from the locale
+      // files rather than the server: the API client maps Accept-Language to
+      // it/en only, so a French or German session would read English here.
+      if ((err as { status?: number })?.status === 403) {
+        const code = String(
+          (err as { data?: { status?: string } })?.data?.status ?? ""
+        ).toUpperCase();
+        const rejected = code === "REJECTED";
+        showErrorToast(
+          t(rejected ? "auth.accountRejectedTitle" : "auth.accountInactiveTitle"),
+          t(rejected ? "auth.accountRejectedBody" : "auth.pendingApprovalBody")
+        );
+        return;
+      }
       showErrorToast(t("auth.loginFailed"), errorMessage);
     }
   };
@@ -73,13 +92,18 @@ export function AuthModal() {
     }
 
     try {
-      await register(
+      const result = await register(
         registerData.email,
         registerData.password,
         registerData.companyName
       );
       // Clear form on successful registration
       setRegisterData({ email: "", password: "", confirmPassword: "", companyName: "" });
+      if (result.pending) {
+        // Stay on the page and explain: the account exists, it just needs an
+        // approver. A toast would vanish before the user could read it.
+        setPendingNotice({ email: registerData.email });
+      }
     } catch (err) {
       // Extract error message from ApiError or Error object
       const errorMessage = err instanceof Error ? err.message : String(err);
@@ -137,6 +161,35 @@ export function AuthModal() {
           </CardHeader>
 
           <CardContent className="space-y-6">
+            {pendingNotice ? (
+              /* Unapproved signup branch — the mirror of the approval gate in
+                 POST /auth/register. */
+              <div className="space-y-4">
+                <div className="rounded-lg border border-border bg-background_alt p-4 space-y-2">
+                  <p className="text-sm font-semibold text-primary">
+                    {t("auth.pendingApprovalHeading")}
+                  </p>
+                  <p className="text-sm text-secondary">
+                    {t("auth.pendingApprovalBody")}
+                  </p>
+                  <p className="text-xs text-secondary opacity-75 break-all">
+                    {pendingNotice.email}
+                  </p>
+                </div>
+                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                  <Button
+                    onClick={() => {
+                      setPendingNotice(null);
+                      setActiveTab("login");
+                    }}
+                    className="w-full bg-accent hover:bg-highlight text-background"
+                  >
+                    {t("auth.backToSignIn")}
+                  </Button>
+                </motion.div>
+              </div>
+            ) : (
+              <>
             {/* Tab Selector */}
             <div className="grid grid-cols-2 gap-1 bg-background_alt rounded-lg p-1 border border-border">
               <motion.button
@@ -229,6 +282,8 @@ export function AuthModal() {
                 {t("auth.guestLimitedFeatures")}
               </p>
             </motion.div>
+              </>
+            )}
           </CardContent>
         </Card>
       </motion.div>

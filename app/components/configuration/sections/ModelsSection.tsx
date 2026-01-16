@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { TbManualGearboxFilled, TbArrowBackUp } from "react-icons/tb";
 import { DeleteButton } from "@/app/components/navigation/DeleteButton";
 import { FaRobot, FaServer, FaSpinner } from "react-icons/fa";
@@ -24,6 +24,8 @@ import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 import StackModeSlider from "../StackModeSlider";
 import { useModelStatus } from "@/app/components/configuration/hooks/useModelStatus";
 import { useModelCatalog } from "@/app/components/configuration/hooks/useModelCatalog";
+import { useDownloadedModels } from "@/app/components/configuration/hooks/useDownloadedModels";
+import { AuthContext } from "@/app/components/contexts/AuthContext";
 import ModelMemoryBar, {
   type PlanResult,
   type Remediation,
@@ -278,6 +280,15 @@ export default function ModelsSection({
   // ctx/temp slider behaviour without a frontend code change.
   const { maps: catalogMaps } = useModelCatalog(viewTab === "local");
 
+  // Tenant admins only get to pick weights that exist on the machine. OWNER
+  // manages the library itself (Settings → Models tab) and keeps the full list.
+  const { user: authUser } = useContext(AuthContext) ?? {};
+  const isOwnerRole =
+    String((authUser as { role?: string } | null)?.role ?? "").toUpperCase() === "OWNER";
+  const { available: downloadedAliases } = useDownloadedModels(
+    viewTab === "local" && !isOwnerRole && !!authUser
+  );
+
   // Merged lookup helpers — dynamic catalog wins, static tables are the fallback
   const maxCtxFor     = (alias: string): number =>
     catalogMaps.maxCtx[alias]     ?? ALIAS_MAX_CTX[alias]     ?? 32768;
@@ -525,7 +536,15 @@ export default function ModelsSection({
 
   function modelOptions(provider: string): ComboboxOption[] {
     if (!modelsData || !provider || !modelsData[provider]) return [];
-    return Object.entries(modelsData[provider]).map(([id, info]) => ({
+    const entries = Object.entries(modelsData[provider]);
+    // Local provider + tenant admin: hide anything whose weights aren't on the
+    // box. Empty set = library unknown/unconfigured → show everything.
+    const restrict =
+      provider === "local" && !isOwnerRole && downloadedAliases.size > 0;
+    const visible = restrict
+      ? entries.filter(([id]) => downloadedAliases.has(id))
+      : entries;
+    return visible.map(([id, info]) => ({
       value: id,
       label: info.name && info.name !== id ? info.name : id,
     }));
@@ -1125,6 +1144,8 @@ export default function ModelsSection({
               value={(currentUserConfig?.settings?.CLOUD_OCR_MODEL as string) || ""}
               values={[
                 { value: "",                      label: t("settings.models.ocrAutoSameAsComplex") },
+                // The default cloud provider (Arcanode) exposes a single routing alias.
+                { value: "auto",                  label: "Auto" },
                 { value: "gemini-2.5-pro",         label: "Gemini 2.5 Pro  (Best quality)" },
                 { value: "gemini-2.5-flash",       label: "Gemini 2.5 Flash  (Fast · recommended)" },
                 { value: "gemini-2.0-flash-001",   label: "Gemini 2.0 Flash  (Lightweight)" },

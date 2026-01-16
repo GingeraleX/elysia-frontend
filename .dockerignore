@@ -1,4 +1,4 @@
-﻿# =============================================================================
+# =============================================================================
 # frontend/.dockerignore
 # Prevents dev environment files from being baked into the production image.
 # NEXT_PUBLIC_* vars in .env.local would override proxy mode and cause the

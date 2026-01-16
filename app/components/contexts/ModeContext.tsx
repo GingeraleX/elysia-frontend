@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * ModeContext — single source of truth for cloud/local processing mode.

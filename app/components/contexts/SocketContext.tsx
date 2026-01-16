@@ -6,9 +6,9 @@ import { getWebsocketHost } from "../host";
 import { useContext, useRef } from "react";
 import { ConversationContext } from "./ConversationContext";
 import { ToastContext } from "./ToastContext";
-import { AuthContext } from "./AuthContext";
+import { useAuth } from "./AuthContext";
+import { useLocalization } from "./LocalizationContext";
 import { getModeStatus } from "@/app/api/modeToggle";
-import { getBrandName } from "@/app/config/brand";
 
 export const SocketContext = createContext<{
   socketOnline: boolean;
@@ -36,7 +36,10 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   } = useContext(ConversationContext);
 
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
-  const { user, isGuest } = useContext(AuthContext); // Get auth status
+  const { user, isGuest } = useAuth(); // Get auth status
+  // UI language: sent with every query so backend statuses/errors localize,
+  // and used for the local optimistic "Thinking…" status + connect toast.
+  const { prefs, t } = useLocalization();
 
   const [socketOnline, setSocketOnline] = useState(false);
   const [socket, setSocket] = useState<WebSocket>();
@@ -101,7 +104,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     localSocket.onopen = () => {
       setSocketOnline(true);
-      showSuccessToast(`Connected to ${getBrandName()}`);
+      showSuccessToast(t("chat.connectedTo"));
       if (process.env.NODE_ENV === "development") {
         console.log("Socket opened");
       }
@@ -168,7 +171,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       return Promise.resolve(false);
     }
 
-    setConversationStatus("Thinking...", conversation_id);
+    setConversationStatus(t("chat.statusThinking"), conversation_id);
     const enabled_collections = getAllEnabledCollections();
 
     // Fetch the current mode (cloud | local) at send-time so each message
@@ -199,6 +202,8 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
           mimick,
           tree_index,
           processing_mode,
+          // Backend /ws/query resolves its statuses/errors from this
+          locale: prefs.language,
         })
       );
     } catch (err) {

@@ -37,8 +37,10 @@ import { saveConversation } from "@/app/api/saveConversation";
 import { addFeedback } from "@/app/api/addFeedback";
 import { deleteFeedback } from "@/app/api/deleteFeedback";
 import { RouterContext } from "./RouterContext";
+import { useLocalization } from "./LocalizationContext";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isAppPathname } from "@/app/i18n/paths";
+import { buildTreesForHistory } from "@/app/utils/decisionTree";
 
 export const ConversationContext = createContext<{
   conversations: Conversation[];
@@ -150,6 +152,8 @@ export const ConversationProvider = ({
     useContext(SessionContext);
 
   const { changePage, currentPage } = useContext(RouterContext);
+  // Suggestions follow the UI language — sent to /util/follow_up_suggestions
+  const { prefs } = useLocalization();
 
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -338,13 +342,7 @@ export const ConversationProvider = ({
             name: conversationName,
             tree_updates: [],
             tree: treeNode
-              ? [
-                  ...queries.map((query) => ({
-                    ...treeNode!,
-                    name: (query.payload as UserPromptPayload).prompt,
-                  })),
-                  treeNode,
-                ]
+              ? buildTreesForHistory(treeNode, normalizedRebuild, rawRebuild)
               : [],
             base_tree: treeNode || null,
             queries: prebuiltQueries,
@@ -353,13 +351,6 @@ export const ConversationProvider = ({
             error: false,
             timestamp: timestamp,
           };
-
-          if (treeNode != null) {
-            queries.forEach((query) => {
-              const prompt = (query.payload as UserPromptPayload).prompt;
-              changeBaseToQuery(conversationId, prompt);
-            });
-          }
 
           setConversations((prevConversations) => [
             ...prevConversations,
@@ -520,16 +511,17 @@ export const ConversationProvider = ({
     const auth_key = "";
     // Pass enabled collection names so the LLM can generate collection-aware suggestions
     const currentConv = conversations.find((c) => c.id === conversationId);
-    const collectionNames = (currentConv?.collections ?? [])
-      .filter((col) => col.enabled)
-      .map((col) => col.name)
+    const collectionNames = Object.entries(currentConv?.enabled_collections ?? {})
+      .filter(([, enabled]) => enabled)
+      .map(([name]) => name)
       .join(", ");
 
     const data: SuggestionPayload = await getSuggestions(
       user_id,
       conversationId,
       auth_key,
-      collectionNames
+      collectionNames,
+      prefs.language
     );
     if (data.error) {
       console.error("[addSuggestionToConversation] Backend error:", data.error);
@@ -632,16 +624,20 @@ export const ConversationProvider = ({
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId) {
-          const new_enabled_collections = Object.keys(
-            c.enabled_collections
-          ).reduce(
-            (acc, key) => {
-              acc[key] = enable;
-              return acc;
-            },
-            {} as { [key: string]: boolean }
-          );
-          return { ...c, enabled_collections: new_enabled_collections };
+          // Every collection that exists, not only the names this conversation
+          // happens to remember: enabled_collections is seeded when the
+          // conversation is built, so a collection imported afterwards was
+          // missing from the map and "select all" left it untouched.
+          const names = new Set([
+            ...Object.keys(c.enabled_collections ?? {}),
+            ...(collections ?? []).map((col) => col.name),
+          ]);
+          return {
+            ...c,
+            enabled_collections: Object.fromEntries(
+              [...names].map((name) => [name, enable])
+            ),
+          };
         }
         return c;
       })
@@ -730,7 +726,10 @@ export const ConversationProvider = ({
         if (c.id === conversationId && c.base_tree) {
           return {
             ...c,
-            tree: [...c.tree, { ...c.base_tree }],
+            // Deep copy: this turn's tree is marked in place by updateTree, and
+            // a shallow copy would share the options object with base_tree and
+            // with every other turn's tree.
+            tree: [...c.tree, JSON.parse(JSON.stringify(c.base_tree)) as DecisionTreeNode],
           };
         }
         return c;
@@ -739,16 +738,16 @@ export const ConversationProvider = ({
   };
 
   const changeBaseToQuery = (conversationId: string, query: string) => {
-    const treeIndex =
-      conversations.find((c) => c.id === conversationId)?.tree?.length || 1;
-
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId) {
           const newTrees = [...c.tree];
-          if (newTrees[treeIndex - 1]) {
-            newTrees[treeIndex - 1] = {
-              ...newTrees[treeIndex - 1],
+          // name the tree the turn is about to be drawn on — the one just
+          // appended by addTreeToConversation, not the previous turn's copy
+          const target = newTrees.length - 1;
+          if (newTrees[target]) {
+            newTrees[target] = {
+              ...newTrees[target],
               name: query,
             };
           }

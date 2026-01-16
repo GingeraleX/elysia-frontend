@@ -13,11 +13,16 @@ export interface ApiErrorResponse {
 
 export class ApiError extends Error {
   public status?: number;
+  /** Parsed response body, when the server sent JSON. Lets callers read a
+   *  machine-readable field (e.g. the account status on an auth 403) instead of
+   *  matching on the localised message. */
+  public data?: unknown;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, data?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -139,10 +144,12 @@ export class ApiClient {
       if (!response.ok) {
         const contentType = response.headers.get('content-type');
         let errorMessage = `HTTP ${response.status}`;
+        let errorBody: unknown;
         
         try {
           if (contentType && contentType.includes('application/json')) {
             const errorData: ApiErrorResponse = await response.json();
+            errorBody = errorData;
             // Try to extract message from various possible response formats
             errorMessage = errorData?.message || errorData?.detail || errorMessage;
           }
@@ -169,7 +176,7 @@ export class ApiClient {
           }
         }
         
-        throw new ApiError(errorMessage, response.status);
+        throw new ApiError(errorMessage, response.status, errorBody);
       }
 
       // Handle empty responses

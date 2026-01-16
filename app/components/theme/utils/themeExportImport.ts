@@ -1,4 +1,4 @@
-﻿import type { TenantTheme, TenantThemePayload } from "@/app/types/theme";
+import type { TenantTheme, TenantThemePayload } from "@/app/types/theme";
 
 /**
  * Exports a theme as a portable JSON string (strips tenant-specific IDs).

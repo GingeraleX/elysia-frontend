@@ -10,7 +10,7 @@ import { TooltipTrigger } from "@/components/ui/tooltip";
 import { IconType } from "react-icons";
 import { FaChartBar } from "react-icons/fa";
 
-interface DisplayConfig {
+export interface DisplayConfig {
   icon: IconType;
   bgColor: string;
   textColor: string;
@@ -81,9 +81,12 @@ const defaultConfig: DisplayConfig = {
   tooltip: "Unknown Type",
 };
 
+export const getDisplayConfig = (display_type: string): DisplayConfig =>
+  displayConfigs[display_type] || defaultConfig;
+
 export const getDisplayIcon = (display_type: string) => {
-  const config = displayConfigs[display_type] || defaultConfig;
-  const { icon: Icon, bgColor, textColor, tooltip } = config;
+  const { icon: Icon, bgColor, textColor, tooltip } =
+    getDisplayConfig(display_type);
 
   return (
     <Tooltip>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /**
  * StackModeContext — single source of truth for the GPU stack mode

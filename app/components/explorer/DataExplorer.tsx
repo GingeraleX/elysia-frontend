@@ -127,7 +127,9 @@ const DataExplorer = () => {
     if (sortOn === sort_on) {
       triggerAscending();
     } else {
-      changePage("collection", { sort_on: sort_on }, false);
+      // Back to the first page: page 5 of the previous ordering says nothing
+      // about page 5 of the new one.
+      changePage("collection", { sort_on: sort_on, page_number: "1" }, false);
       handleAscending(true);
     }
   };
@@ -467,7 +469,12 @@ const DataExplorer = () => {
             };
             return (
               <motion.div
-                className="flex flex-col gap-3 w-full"
+                // Same box as the table view: flex-1 + min-h-0 caps the height at the
+                // space left under the breadcrumb, and overflow-y-auto makes the list
+                // itself scroll. Without them this list grew past the viewport while
+                // its ancestors are h-full/overflow-hidden, so a collection with more
+                // than a screenful of files simply could not be scrolled.
+                className="flex flex-col gap-3 w-full flex-1 min-h-0 overflow-y-auto mb-16 pr-1"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}

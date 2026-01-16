@@ -18,7 +18,7 @@ interface AuthContextType {
   isLoading: boolean;
   isGuest: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, companyName?: string) => Promise<void>;
+  register: (email: string, password: string, companyName?: string) => Promise<{ pending: boolean; message: string }>;
   logout: () => void;
   continueAsGuest: () => void;
 }
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: localStorage.getItem("user_email") || "",
         role: localStorage.getItem("user_role") || "MEMBER",
         tenantId: localStorage.getItem("tenant_id") || "",
-        tenantName: localStorage.getItem("tenant_name"),
+        tenantName: localStorage.getItem("tenant_name") ?? undefined,
       };
       setUser(userData);
       setIsLoading(false);
@@ -101,16 +101,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string,
     companyName?: string
-  ) => {
+  ): Promise<{ pending: boolean; message: string }> => {
     setIsLoading(true);
     try {
-      await apiClient.request<any>("/auth/register", {
+      const response = await apiClient.request<any>("/auth/register", {
         method: "POST",
         body: { email, password, company_name: companyName },
       });
 
-      // After registration, auto-login
+      // Public signups now land in PENDING and cannot authenticate until a
+      // super-admin approves them. Auto-logging in here would turn a successful
+      // signup into a 403 that reads as "registration failed".
+      const pending = String(response?.status ?? "").toUpperCase() === "PENDING";
+      if (pending) {
+        return { pending: true, message: String(response?.message ?? "") };
+      }
+
+      // Allowlisted (OWNER) accounts are auto-approved and still walk straight in.
       await login(email, password);
+      return { pending: false, message: String(response?.message ?? "") };
     } catch (error) {
       // Re-throw error so AuthModal can catch it
       throw error;

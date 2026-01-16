@@ -1,24 +1,29 @@
 "use client";
 
-import { ModelProvider } from "@/app/types/objects";
-import { getModels } from "@/app/api/getModels";
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { TbArrowBackUp } from "react-icons/tb";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
 // Custom hooks
 import { useTreeConfigState } from "./hooks/useTreeConfigState";
-import { useConfigValidation } from "./hooks/useConfigValidation";
 
 // Components
 import AgentSection from "./sections/AgentSection";
-import ModelsSection from "./sections/ModelsSection";
+import DataSourceSection from "./sections/DataSourceSection";
 import TreeConfigActions from "./TreeConfigActions";
 
 /**
- * TreeSettingsView - Refactored to use shared components and hooks
- * Handles tree-specific configuration for individual conversations
+ * TreeSettingsView - configuration for a single conversation.
+ *
+ * Two things live here, in the order they affect an answer: which sources the
+ * conversation may read, then how the agent behaves. Whatever is saved here
+ * overrides the agent configuration from Settings for this conversation only.
+ * Models, API keys and connection settings are not part of this view: they
+ * always come from Settings.
+ *
+ * Data sources belong here rather than in the composer because the selection is
+ * saved with the conversation — it is state, not an input mode, and it outlives
+ * whatever is typed next.
  */
 export default function TreeSettingsView({
   user_id,
@@ -29,54 +34,19 @@ export default function TreeSettingsView({
   conversation_id: string | null | undefined;
   selectChat: () => void;
 }) {
-  // Tree configuration state management
   const {
     currentConfig,
     changedConfig,
+    overridden,
     loading,
+    saving,
     handleSaveConfig,
     resetConfig,
     cancelConfig,
     updateFields,
-    updateSettingsFields,
-    setCurrentConfig,
   } = useTreeConfigState(user_id, conversation_id);
 
   const { t } = useLocalization();
-
-  // Models data state
-  const [modelsData, setModelsData] = useState<{
-    [key: string]: ModelProvider;
-  } | null>(null);
-  const [loadingModels, setLoadingModels] = useState<boolean>(true);
-
-  // Configuration validation using shared hook
-  const { getAllModelsIssues } = useConfigValidation(
-    currentConfig,
-    null, // No frontend config for tree settings
-    modelsData
-  );
-
-  // Fetch models data on component mount
-  useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        setLoadingModels(true);
-        const modelsPayload = await getModels();
-        if (modelsPayload.error) {
-          console.error("Error fetching models:", modelsPayload.error);
-        } else {
-          setModelsData(modelsPayload.models);
-        }
-      } catch (error) {
-        console.error("Failed to fetch models:", error);
-      } finally {
-        setLoadingModels(false);
-      }
-    };
-
-    fetchModels();
-  }, []);
 
   if (loading) {
     return (
@@ -102,7 +72,11 @@ export default function TreeSettingsView({
   }
 
   return (
-    <div className="flex flex-col w-full h-screen items-center justify-center">
+    // h-full, not h-screen: this renders inside <main>, which already sits
+    // under a 56px mobile header and carries page padding. A 100vh child here
+    // overflowed its own centred parent, which clipped the action row off the
+    // top where no scroll could reach it.
+    <div className="flex flex-col w-full h-full items-center justify-center">
       <div className="flex flex-col gap-4 w-full md:w-[80vw] lg:w-[60vw] min-h-0 h-full fade-in">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -112,39 +86,38 @@ export default function TreeSettingsView({
         >
           <TreeConfigActions
             changedConfig={changedConfig}
+            saving={saving}
+            overridden={overridden}
             onSaveConfig={handleSaveConfig}
             onCancelConfig={cancelConfig}
+            onResetConfig={resetConfig}
             onBack={selectChat}
           />
         </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="w-full text-xs text-secondary px-2 sm:px-4 lg:px-0"
+        >
+          {t("chat.chatConfigHint")}
+        </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
-          className="flex flex-col gap-6 h-full overflow-y-auto mb-48 w-full px-2 sm:px-4 lg:px-0 fade-in"
+          className="flex flex-col gap-6 min-h-0 flex-1 overflow-y-auto pb-8 w-full px-2 sm:px-4 lg:px-0 fade-in"
         >
-          {/* Agent Configuration */}
+          <DataSourceSection conversation_id={conversation_id || ""} />
+
           <AgentSection
             currentUserConfig={currentConfig}
             onUpdateFields={updateFields}
-            onUpdateSettings={updateSettingsFields}
             title={t("chat.agentConfiguration")}
             showDocumentation={false}
             showFeedbackSetting={false}
-          />
-
-          {/* Models Configuration */}
-          <ModelsSection
-            currentUserConfig={currentConfig}
-            modelsData={modelsData}
-            loadingModels={loadingModels}
-            modelsIssues={getAllModelsIssues()}
-            onUpdateSettings={updateSettingsFields}
-            onUpdateConfig={setCurrentConfig}
-            setChangedConfig={() => {}} // Changes are tracked by the tree state hook
-            showDocumentation={false}
-            onResetConfig={resetConfig}
           />
         </motion.div>
       </div>

@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
+import { useAuth } from "@/app/components/contexts/AuthContext";
 import { BUILT_IN_PRESETS } from "@/app/components/theme/utils/themePresets";
 import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/useGlobeSettingsBridge";
 import type { TenantTheme, PaletteTokens, PaletteAdvancedOverrides } from "@/app/types/theme";
@@ -29,7 +30,7 @@ import {
   IoAppsOutline,
   IoCheckmark,
 } from "react-icons/io5";
-import { MdOutlineBrandingWatermark, MdAutoAwesome } from "react-icons/md";
+import { MdOutlineBrandingWatermark, MdAutoAwesome, MdLock } from "react-icons/md";
 import { GiAbstract053 } from "react-icons/gi";
 import GlobeControlsPanel from "@/app/components/threejs/GlobeControlsPanel";
 import BlobPreviewCanvas from "@/app/components/threejs/BlobPreviewCanvas";
@@ -135,6 +136,7 @@ function SliderValueInput({
 
 export default function ThemePage() {
   const { theme, updateSection, saveUserOverride, resetToTenantDefault, hasUnsavedChanges } = useTheme();
+  const { isGuest } = useAuth();
   const tr = useTr();
   const [activeSection, setActiveSection] = useState<Section>("colors");
   // Derive the active preset from the live theme name so the highlighted preset
@@ -189,8 +191,28 @@ export default function ThemePage() {
   }));
 
   return (
-    <div className="flex flex-col w-full">
-      <div className="flex flex-col w-full gap-4 items-start justify-start p-2 lg:p-4">
+    <div className="relative flex flex-col w-full h-full">
+      {/* Guest read-only curtain — same treatment as the Settings page: a frost
+          that blurs and eats pointer events, with the banner pinned above it so
+          the message stays crisp. A guest has no tenant to save a theme into. */}
+      {isGuest && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl"
+          />
+          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
+            <MdLock className="h-4 w-4 shrink-0 text-accent" />
+            <p className="text-sm font-medium text-accent">
+              {tr("settings.guestReadOnly", "Configuration is read-only in guest mode. Sign in to make changes.")}
+            </p>
+          </div>
+        </>
+      )}
+
+      {/* The body scrolls on its own so the pinned banner above (and the frost)
+          stay fixed while the sections scroll underneath them. */}
+      <div className={`flex flex-col w-full flex-1 min-h-0 overflow-y-auto gap-4 items-start justify-start p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}>
 
         {/* Preset strip */}
         <div className="w-full flex flex-wrap items-center gap-2">
@@ -390,13 +412,16 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
     ["loginTagline",  "settings.theme.wl.loginTagline",  "Login Tagline",   "settings.theme.wl.loginTaglineDesc",  "Hero subtitle on the login page"],
     ["supportEmail",  "settings.theme.wl.supportEmail",  "Support Email",   "settings.theme.wl.supportEmailDesc",  "Shown in error dialogs and footer"],
     ["primaryDomain", "settings.theme.wl.primaryDomain", "Primary Domain",  "settings.theme.wl.primaryDomainDesc", "Shown in 'sign in to …' text"],
-    ["docsUrl",       "settings.theme.wl.docsUrl",       "Docs URL",        "settings.theme.wl.docsUrlDesc",       `Custom documentation link (null = default ${DEFAULT_BRAND_NAME} docs)`],
+    ["githubUrl",     "settings.theme.wl.githubUrl",      "GitHub URL",      "settings.theme.wl.githubUrlDesc",      "Target of the GitHub entry (null = upstream Elysia repository)"],
+    ["docsUrl",       "settings.theme.wl.docsUrl",        "Docs URL",        "settings.theme.wl.docsUrlDesc",        "Custom documentation link"],
+    ["poweredByText", "settings.theme.wl.poweredByText",  "Powered By Text", "settings.theme.wl.poweredByTextDesc",  "Sidebar attribution text (null = 'Powered by' + the brand name)"],
   ];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
+  const poweredByLogoInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileUpload = useCallback((field: "logoUrl" | "faviconUrl", file: File | null) => {
+  const handleFileUpload = useCallback((field: "logoUrl" | "faviconUrl" | "poweredByLogoUrl", file: File | null) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -469,6 +494,35 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
           </div>
         </SettingItem>
 
+        {/* Powered-by attribution logo — the mark shown next to "Powered by" */}
+        <SettingItem>
+          <SettingTitle title={tr("settings.theme.wl.poweredByLogoUrl", "Powered By Logo")} description={tr("settings.theme.wl.poweredByLogoUrlDesc", "Attribution mark in the sidebar footer (null = the tenant logo)")} />
+          <div className="flex flex-1 items-center gap-3">
+            {wl.poweredByLogoUrl && (
+              <img src={wl.poweredByLogoUrl} alt="Powered by logo preview" className="h-6 w-6 object-contain rounded border border-foreground" />
+            )}
+            <input
+              ref={poweredByLogoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => handleFileUpload("poweredByLogoUrl", e.target.files?.[0] ?? null)}
+            />
+            <button
+              type="button"
+              onClick={() => poweredByLogoInputRef.current?.click()}
+              className="text-xs border-2 border-foreground rounded-md px-3 py-2 bg-background text-primary hover:border-highlight transition-colors cursor-pointer"
+            >
+              {wl.poweredByLogoUrl ? tr("settings.theme.wl.logoReplace", "Replace Logo") : tr("settings.theme.wl.logoUpload", "Upload Logo")}
+            </button>
+            {wl.poweredByLogoUrl && (
+              <button type="button" onClick={() => set("poweredByLogoUrl")(null)} className="text-xs text-secondary hover:text-error transition-colors">
+                {tr("settings.theme.wl.remove", "Remove")}
+              </button>
+            )}
+          </div>
+        </SettingItem>
+
         {/* Text fields */}
         {textFields.map(([key, titleKey, titleFb, descKey, descFb]) => (
           <SettingItem key={key}>
@@ -486,6 +540,13 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
 
         {/* Sidebar toggles */}
         <SettingItem>
+          <SettingTitle title={tr("settings.theme.wl.showDocumentation", "Show Documentation Link")} description={tr("settings.theme.wl.showDocumentationDesc", "Display the Documentation link in the sidebar footer")} />
+          <div className="flex flex-1 items-center">
+            <Toggle value={wl.showDocumentation ?? true} onChange={(v) => set("showDocumentation")(v)} />
+          </div>
+        </SettingItem>
+
+        <SettingItem>
           <SettingTitle title={tr("settings.theme.wl.showGithub", "Show GitHub Link")} description={tr("settings.theme.wl.showGithubDesc", "Display GitHub link in sidebar footer")} />
           <div className="flex flex-1 items-center">
             <Toggle value={wl.showGithubLink ?? true} onChange={(v) => set("showGithubLink")(v)} />
@@ -493,7 +554,7 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
         </SettingItem>
 
         <SettingItem>
-          <SettingTitle title={tr("settings.theme.wl.showPoweredBy", "Show 'Powered by Weaviate'")} description={tr("settings.theme.wl.showPoweredByDesc", "Display 'Powered by Weaviate' in sidebar footer")} />
+          <SettingTitle title={tr("settings.theme.wl.showPoweredBy", "Show 'Powered by' Attribution")} description={tr("settings.theme.wl.showPoweredByDesc", "Display the 'Powered by' attribution in the sidebar footer")} />
           <div className="flex flex-1 items-center">
             <Toggle value={wl.showPoweredBy ?? true} onChange={(v) => set("showPoweredBy")(v)} />
           </div>
@@ -581,7 +642,8 @@ function AdvancedOverridesSection({
     onChange(allNull ? null : next);
   };
 
-  const fields: [keyof PaletteAdvancedOverrides, string, string, string, string][] = [
+  // [key, title, description, auto-derived preview value]
+  const fields: [keyof PaletteAdvancedOverrides, string, string, string][] = [
     ["foreground",       tr("settings.theme.col.adv.foreground",       "Card / Panel Background"),       tr("settings.theme.col.adv.foregroundDesc",       `--foreground — elevated surface bg; auto: surface lightness ${isLight ? "-6%" : "+8%"}`),       isLight ? "#e8ece9" : "#262626"],
     ["foregroundAlt",    tr("settings.theme.col.adv.foregroundAlt",    "Input / Deep Panel Background"),  tr("settings.theme.col.adv.foregroundAltDesc",    `--foreground_alt — deeper elevated bg (inputs); auto: surface lightness ${isLight ? "-4%" : "+10%"}`),    isLight ? "#e0e4e1" : "#2e2e2e"],
     ["backgroundAccent", tr("settings.theme.col.adv.backgroundAccent", "Accent Hover Background"),        tr("settings.theme.col.adv.backgroundAccentDesc", "--background_accent — tinted hover bg derived from Brand"),        isLight ? "#d4f0e0" : "#1a3a28"],

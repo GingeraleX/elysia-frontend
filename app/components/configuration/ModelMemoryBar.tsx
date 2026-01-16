@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ModelMemoryBar — live VRAM/RAM estimate for the local GPU stack.
  *
  * Shows a stacked horizontal bar: Flash | Brain | OCR-VL | (KV) | Free

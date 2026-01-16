@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { ResultPayload } from "@/app/types/chat";
+import { ResultPayload, countResultObjects } from "@/app/types/chat";
 import RenderDisplay from "./RenderDisplay";
 import CodeDisplay from "./components/ViewCodeButton";
 import MergedDisplayTabs from "./components/MergedDisplayTabs";
+import SourceDataSection from "./components/SourceDataSection";
 
 interface MergeDisplaysProps {
   payloadsToMerge: ResultPayload[];
@@ -32,14 +33,26 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
     return null;
   }
 
+  const itemCount = payloadsToMerge.reduce(
+    (total, payload) => total + countResultObjects(payload),
+    0
+  );
+
   return (
-    <div className="w-full flex flex-col">
-      <div className="flex items-center gap-2 mb-1 w-full">
+    <SourceDataSection
+      displayType={payloadsToMerge[0].type}
+      itemCount={itemCount}
+      collectionNames={payloadsToMerge.map(
+        (payload) => payload.metadata?.collection_name
+      )}
+      actions={
         <CodeDisplay
           payload={payloadsToMerge}
-          merged={true}
           handleViewChange={handleViewChange}
         />
+      }
+    >
+      <div className="flex items-center gap-2 mb-3 w-full">
         <div className="flex overflow-x-auto gap-2 flex-nowrap scrollbar-thin scrollbar-thumb-foreground scrollbar-track-background_alt">
           {payloadsToMerge.map((payload, idx) => {
             const tabValue = `${baseKey}-tab-${idx}`;
@@ -59,7 +72,7 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
           })}
         </div>
       </div>
-      <div className="mt-2 flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {payloadsToMerge.map((payload, idx) => {
           const tabValue = `${baseKey}-tab-${idx}`;
           if (activeTab !== tabValue) return null;
@@ -76,7 +89,7 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
           );
         })}
       </div>
-    </div>
+    </SourceDataSection>
   );
 };
 

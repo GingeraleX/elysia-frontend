@@ -5,6 +5,7 @@ import type { TenantTheme } from "@/app/types/theme";
 import { DEFAULT_THEME, readUserColorMode, writeUserColorMode, USER_COLOR_MODE_KEY } from "./utils/themeDefaults";
 import { writeToCssVars } from "./utils/cssVarInjector";
 import { host } from "@/app/components/host";
+import { getAuthToken } from "@/lib/auth";
 import { resolveBrandName, setBrandName } from "@/app/config/brand";
 
 const THEME_USER_KEY = "theme.user";
@@ -72,12 +73,18 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     // (there is no JWT to read a tenant from) yet it is the only thing that can
     // brand the login and landing pages, and ThemeProvider builds it from
     // non-null fields alone. So an identity field being set proves the payload
-    // is real. Without this carve-out the branding would be fetched, merged,
-    // and then dropped on the floor right here.
+    // is real. The footer switches count too — a tenant whose demo page only
+    // differs by hiding "Powered by Weaviate" and Documentation changes
+    // nothing else, and that decision must not be dropped here. Without this
+    // carve-out the branding would be fetched, merged, and then dropped on the
+    // floor right here.
     const wl = tenantDefault.whiteLabel;
     const branded = Boolean(
       wl?.brandName || wl?.logoUrl || wl?.faviconUrl ||
-      wl?.loginTagline || wl?.supportEmail || wl?.docsUrl
+      wl?.loginTagline || wl?.supportEmail || wl?.docsUrl ||
+      wl?.poweredByText || wl?.poweredByLogoUrl || wl?.githubUrl ||
+      wl?.showPoweredBy === false || wl?.showDocumentation === false ||
+      wl?.showGithubLink === true
     );
     if (tenantDefault.uuid === "default" && !branded) return;
     setTenantTheme(tenantDefault);
@@ -103,7 +110,15 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     let base = baseline;
     try {
       const stored = localStorage.getItem(THEME_USER_KEY);
-      if (stored) base = JSON.parse(stored) as TenantTheme;
+      if (stored) {
+        const parsed = JSON.parse(stored) as TenantTheme;
+        // Only a real saved row (a UUID of its own) may outrank the packaged
+        // theme. Anything carrying uuid "default" is a snapshot of the old
+        // built-in palette taken before themes could be persisted at all, and
+        // keeping it would pin that palette forever on this device.
+        if (parsed?.uuid && parsed.uuid !== "default") base = parsed;
+        else localStorage.removeItem(THEME_USER_KEY);
+      }
     } catch { /* ignore corrupt data */ }
     const initial = applyUserMode(base);
     setTheme(initial);
@@ -177,7 +192,10 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
 
     // Step 2: backend DB — so settings survive across devices / cache clears
     try {
-      const token = localStorage.getItem("token") ?? "";
+      // The JWT the whole app writes (AuthContext, SessionContext, api-client);
+      // reading a "token" key here used to send an empty Bearer and the save
+      // was rejected with 401, silently keeping the change device-local.
+      const token = getAuthToken();
       const hasRealUuid = tenantTheme.uuid && tenantTheme.uuid !== "default";
 
       if (hasRealUuid) {

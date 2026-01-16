@@ -6,6 +6,7 @@ export async function getSuggestions(
   conversation_id: string,
   auth_key: string,
   collection_names?: string,
+  locale?: string,
 ) {
   const startTime = performance.now();
   try {
@@ -19,6 +20,8 @@ export async function getSuggestions(
         conversation_id,
         auth_key,
         collection_names: collection_names ?? "",
+        // Suggestions follow the UI language (backend /util/follow_up_suggestions)
+        locale: locale ?? "",
       }),
     });
 

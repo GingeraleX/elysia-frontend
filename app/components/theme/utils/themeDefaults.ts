@@ -1,56 +1,67 @@
 import type { TenantTheme } from "@/app/types/theme";
 import { DEFAULT_GLOBE_SETTINGS } from "@/app/components/threejs/globeConfig";
 
+/**
+ * The theme a tenant has before it saves one of its own — and, for an
+ * unauthenticated visitor, the only theme there is (no JWT means no tenant to
+ * read a row from). It therefore carries the Enviria identity rather than a
+ * neutral palette, so a fresh deployment, a restored snapshot or a failed
+ * theme fetch already lands on brand.
+ *
+ * This is the single source of truth for that palette: the "Enviria" built-in
+ * preset in themePresets.ts is derived from it, so tuning the brand here moves
+ * the packaged default and the preset together.
+ */
 export const DEFAULT_THEME: TenantTheme = {
   uuid: "default",
   tenant_id: "",
-  name: "Enviria Default",
+  name: "Enviria",
   is_default: true,
   whiteLabel: {
-    brandName: null,
-    logoUrl: null,
-    faviconUrl: null,
-    loginTagline: null,
+    brandName: "Enviria",
+    logoUrl: "/preset-logos/Enviria.svg",
+    faviconUrl: "/preset-logos/Enviria.svg",
+    loginTagline: "Intelligence that grows with your data.",
     supportEmail: null,
     primaryDomain: null,
     showPoweredBy: true,
-    showGithubLink: true,
+    poweredByText: null,
+    poweredByLogoUrl: null,
+    showGithubLink: false,
+    githubUrl: null,
+    showDocumentation: true,
     docsUrl: null,
   },
   colors: {
     mode: "dark",
-    // These hex values match the HSL defaults in globals.css:
-    // --accent: 151 46% 51%   → #4db878
-    // --highlight: 202 54% 59% → #58a8d6
-    // --background: 0 0% 9%   → #171717
-    // --background_alt: 0 0% 14% → #242424
-    // --error: 353 49% 44%    → #a8323a
-    // --border: 0 0% 31%      → #4f4f4f
-    brand: "#4db878",
-    brandForeground: "#0a0a0a",
-    surface: "#171717",
-    surfaceMuted: "#242424",
-    accent: "#58a8d6",
-    accentForeground: "#ffffff",
-    destructive: "#a8323a",
-    warning: "#e67e22",
-    border: "#4f4f4f",
-    textPrimary: null,
-    textSecondary: null,
+    // Enviria green/blue from the logo. globals.css carries the same values as
+    // HSL so the first paint of the landing page matches this object.
+    brand: "#4DB878",
+    brandForeground: "#0A0A0A",
+    surface: "#121212",
+    surfaceMuted: "#1E1E24",
+    accent: "#58A8D6",
+    accentForeground: "#0A0A0A",
+    destructive: "#EF4444",
+    warning: "#F59E0B",
+    border: "#333338",
+    textPrimary: "#F9FAFB",
+    textSecondary: "#9CA3AF",
     advancedOverrides: null,
     blobSyncFromPalette: true,
+    // Light palette — deeper emerald/azure for contrast on white
     lightPalette: {
-      brand: "#2d7a50",
-      brandForeground: "#ffffff",
-      surface: "#f9fafb",
-      surfaceMuted: "#f0f4f1",
-      accent: "#2980b9",
-      accentForeground: "#ffffff",
-      destructive: "#c0392b",
-      warning: "#d97706",
-      border: "#d1d5db",
+      brand: "#159653",
+      brandForeground: "#FFFFFF",
+      surface: "#FFFFFF",
+      surfaceMuted: "#F4F5F7",
+      accent: "#2B81B6",
+      accentForeground: "#FFFFFF",
+      destructive: "#DC2626",
+      warning: "#D97706",
+      border: "#E5E7EB",
       textPrimary: "#111827",
-      textSecondary: "#6b7280",
+      textSecondary: "#4B5563",
       advancedOverrides: null,
     },
   },
@@ -85,11 +96,16 @@ export const DEFAULT_THEME: TenantTheme = {
     showBlobInChat: false,
   },
   blob: {
+    // Tessellation, the two shading switches, antialiasing, the pixel-ratio cap
+    // and the frame pacing all come from DEFAULT_GLOBE_SETTINGS: every preset in
+    // themePresets.ts spreads the same object, so one edit there moves the
+    // packaged default and all seven presets together.
     ...DEFAULT_GLOBE_SETTINGS,
     colorSource: "palette",
     visibility: "sidebar",
     size: "md",
     interactiveOnHover: true,
+    distortionStrength: 0.25,
   },
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),

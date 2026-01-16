@@ -20,7 +20,7 @@ interface AgentSectionProps {
   currentUserConfig: BackendConfig | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onUpdateFields: (key: string, value: any) => void;
-  onUpdateSettings: (
+  onUpdateSettings?: (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     keyOrUpdates: string | Record<string, any>,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -72,7 +72,7 @@ export default function AgentSection({
         {showFeedbackSetting && (
           <SettingItem>
             <SettingTitle title={t("settings.agent.improveOverTime")} description={t("settings.agent.improveOverTimeDescription")} />
-            <SettingCheckbox value={currentUserConfig?.settings.USE_FEEDBACK || false} onChange={(value) => { onUpdateSettings("USE_FEEDBACK", value); }} />
+            <SettingCheckbox value={currentUserConfig?.settings.USE_FEEDBACK || false} onChange={(value) => { onUpdateSettings?.("USE_FEEDBACK", value); }} />
           </SettingItem>
         )}
       </SettingGroup>

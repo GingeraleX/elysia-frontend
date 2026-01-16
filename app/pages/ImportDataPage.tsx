@@ -7,6 +7,7 @@ import { CollectionContext } from "../components/contexts/CollectionContext";
 import { LoadingSpinner } from "../components/loading/LoadingSpinner";
 import { useMode } from "../components/contexts/ModeContext";
 import { useLocalization } from "../components/contexts/LocalizationContext";
+import { useAuth } from "../components/contexts/AuthContext";
 import { useStackMode } from "../components/contexts/StackModeContext";
 import StackModeSlider, {
   BIG_BRAIN_OCR_ALIASES,
@@ -17,7 +18,7 @@ import SlotStatusRow from "../components/configuration/SlotStatusRow";
 import LoadingDots from "../components/configuration/LoadingDots";
 import { host } from "../components/host";
 import { FaServer } from "react-icons/fa";
-import { MdCloudQueue } from "react-icons/md";
+import { MdCloudQueue, MdLock } from "react-icons/md";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import { TbDatabaseImport } from "react-icons/tb";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
@@ -193,6 +194,7 @@ function toFriendlyError(raw: string, mode: string, stackMode: string): string {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ImportDataPage() {
   const { id, userConfig } = useContext(SessionContext);
+  const { isGuest } = useAuth();
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { fetchCollections } = useContext(CollectionContext);
 
@@ -290,6 +292,8 @@ export default function ImportDataPage() {
   }
 
   const wsRef = useRef<WebSocket | null>(null);
+  // Cloudflare's ~100 s idle limit on client→origin WS traffic — see the onopen comment.
+  const keepAliveRef = useRef<number | null>(null);
   const startTsRef = useRef<number>(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -404,6 +408,17 @@ export default function ImportDataPage() {
         context: context || collectionName,
         files: filePayloads,
       }));
+
+      // Cloudflare closes a WebSocket after ~100 s without traffic in the
+      // client→origin direction (silently — no close event, no error). Progress
+      // frames only travel server→client, so a long import used to hang at the
+      // last percent it reached. A no-op frame every 25 s keeps it alive; the
+      // backend ignores anything that is not "start".
+      keepAliveRef.current = window.setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          try { ws.send(JSON.stringify({ type: "ping" })); } catch { /* socket already gone */ }
+        }
+      }, 25_000);
     };
 
     ws.onmessage = (ev) => {
@@ -438,6 +453,7 @@ export default function ImportDataPage() {
           setLabel("Error");
           setVisionActive(null);
           setRunning(false);
+          if (keepAliveRef.current) { clearInterval(keepAliveRef.current); keepAliveRef.current = null; }
           ws.close();
         } else if (msg.type === "done") {
           const duration = (Date.now() - startTsRef.current) / 1000;
@@ -452,6 +468,7 @@ export default function ImportDataPage() {
             setTimeout(() => fetchCollections(), 1500);
           }
           setRunning(false);
+          if (keepAliveRef.current) { clearInterval(keepAliveRef.current); keepAliveRef.current = null; }
           ws.close();
         }
       } catch { /* malformed frame — skip */ }
@@ -466,6 +483,7 @@ export default function ImportDataPage() {
   }
 
   function handleReset() {
+    if (keepAliveRef.current) { clearInterval(keepAliveRef.current); keepAliveRef.current = null; }
     wsRef.current?.close();
     setFiles([]);
     setCollectionName("");
@@ -566,7 +584,27 @@ export default function ImportDataPage() {
       })();
 
   return (
-    <div className="flex flex-col w-full h-full overflow-auto fade-in p-2 lg:p-4">
+    <div className="relative flex flex-col w-full h-full">
+      {/* Guest read-only curtain — same treatment as the Settings page: a frost
+          that blurs and eats pointer events, with the banner pinned above it so
+          the explanation stays crisp. Importing needs a tenant the guest has no
+          access to, so the whole pipeline is disabled. */}
+      {isGuest && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl"
+          />
+          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
+            <MdLock className="h-4 w-4 shrink-0 text-accent" />
+            <p className="text-sm font-medium text-accent">
+              {t("settings.guestReadOnly")}
+            </p>
+          </div>
+        </>
+      )}
+
+      <div className={`flex flex-col w-full h-full overflow-auto fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}>
 
       {/* Header */}
       <div className="flex items-center justify-between gap-4 py-4 flex-shrink-0 border-b border-foreground mb-6">
@@ -1069,7 +1107,7 @@ export default function ImportDataPage() {
             </SettingGroup>
           </SettingCard>
         )}
-
+        </div>
       </div>
     </div>
   );

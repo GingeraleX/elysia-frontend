@@ -244,7 +244,7 @@ const TextDisplay: React.FC<TextDisplayProps> = ({ payload }) => {
 
   return (
     <motion.div
-      className="w-full flex flex-col items-start justify-start gap-3"
+      className="w-full max-w-full min-w-0 flex flex-col items-start justify-start gap-3"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", damping: 20, stiffness: 300 }}

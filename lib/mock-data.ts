@@ -1,4 +1,4 @@
-﻿// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 // MOCK DATA — only used when NEXT_PUBLIC_MOCK_MODE=true
 // Safe to leave in production: tree-shaken when env var is absent.
 // HOW TO EXTEND: add export below, wire in mock-handlers.ts. That is all.
