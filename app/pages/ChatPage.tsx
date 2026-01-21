@@ -9,6 +9,7 @@ import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 
 import QueryInput from "../components/chat/QueryInput";
 import RenderChat from "../components/chat/RenderChat";
+import ChatStatusRow from "../components/chat/ChatStatusRow";
 import FlowDisplay from "../components/chat/FlowDisplay";
 import ChatModeBar, { ChatViewMode } from "../components/chat/ChatModeBar";
 import { ReactFlowProvider } from "@xyflow/react";
@@ -178,24 +179,35 @@ export default function ChatPage() {
     );
   }, [currentConversation, conversations]);
 
-  // Scroll to bottom only when a NEW query is added (count increases).
-  // Feedback updates change currentQuery without increasing the count — those
-  // must NOT trigger a scroll jump.
+  /**
+   * Keep the view pinned to the newest text, but never drag a reader who has
+   * scrolled up: `force` is only set for a turn the user just sent. The 160px
+   * window admits one token batch without treating a deliberate scroll back to
+   * the previous answer as "still following".
+   */
+  const pinToBottom = useCallback((force: boolean) => {
+    const el = chatScrollRef.current;
+    if (!el) return;
+    if (!force && el.scrollHeight - el.scrollTop - el.clientHeight > 160) return;
+    el.scrollTop = el.scrollHeight;
+  }, []);
+
+  // A new turn always lands at the bottom. The message list also grows on every
+  // streamed delta, which is what keeps the answer in view while it is written —
+  // keying on the count alone let the text run off below the fold, and keying on
+  // the status only followed the phase changes. Feedback updates change
+  // currentQuery without growing it; the near-bottom guard keeps those still.
   useEffect(() => {
     const newCount = Object.keys(currentQuery).length;
     const countIncreased = newCount > queryCountRef.current;
     queryCountRef.current = newCount;
-    if (countIncreased && chatScrollRef.current) {
-      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
-    }
-  }, [currentQuery]);
+    pinToBottom(countIncreased);
+  }, [currentQuery, pinToBottom]);
 
-  // Scroll to keep up with streaming tokens while the AI is responding.
+  // Phase changes (thinking → querying → writing) grow the status row.
   useEffect(() => {
-    if (currentStatus && chatScrollRef.current) {
-      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
-    }
-  }, [currentStatus]);
+    pinToBottom(false);
+  }, [currentStatus, pinToBottom]);
 
   // Instant jump to bottom when switching conversations (no animation needed).
   useEffect(() => {
@@ -340,6 +352,8 @@ export default function ChatPage() {
                     />
                   </ChatProvider>
                 ))}
+            {/* The assistant's phase, where the answer will appear */}
+            <ChatStatusRow status={currentStatus} />
             {/* Scroll anchor — always at the bottom of the message list */}
             <div ref={messagesEndRef} />
             {currentQuery && !(Object.keys(currentQuery).length === 0) && (
