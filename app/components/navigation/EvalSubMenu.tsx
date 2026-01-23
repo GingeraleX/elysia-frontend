@@ -33,6 +33,9 @@ const EvalSubMenu: React.FC = () => {
   const toDashboard = () => { changePage("eval", {}, true); closeIfMobile(); };
   const toDisplay = (display: string) => { changeEvalPage(null); changePage("display", { type: display }, true); closeIfMobile(); };
 
+  // Every sample DisplayPage knows how to render. Keep the two lists in step:
+  // a type missing here is a display nobody can look at, and a type missing
+  // there is a dead menu entry.
   const displays = [
     { name: "Text Response", path: "text_response" },
     { name: "Initial Response", path: "initial_response" },
@@ -45,6 +48,8 @@ const EvalSubMenu: React.FC = () => {
     { name: "Aggregation", path: "aggregation" },
     { name: "Chart", path: "chart" },
     { name: "Bar Chart", path: "bar_chart" },
+    { name: "Histogram Chart", path: "histogram_chart" },
+    { name: "Scatter / Line Chart", path: "scatter_or_line_chart" },
   ];
 
   useEffect(() => {

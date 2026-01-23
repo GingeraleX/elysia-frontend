@@ -25,7 +25,6 @@ import CodeDisplay from "./components/ViewCodeButton";
 import SourceDataSection from "./components/SourceDataSection";
 import FeedbackButtons from "./components/FeedbackButtons";
 import InfoMessageDisplay from "./displays/SystemMessages/InfoMessageDisplay";
-import { Skeleton } from "@/components/ui/skeleton";
 import { SocketContext } from "../contexts/SocketContext";
 import RateLimitMessageDisplay from "./displays/SystemMessages/RateLimitMessageDisplay";
 import SuggestionDisplay from "./displays/SystemMessages/SuggestionDisplay";
@@ -297,17 +296,6 @@ const RenderChat: React.FC<RenderChatProps> = ({
                 )}
               </div>
             ))}
-          {!collapsed &&
-            displayMessages.length < 2 &&
-            socketOnline &&
-            !finished && (
-              <div className="w-full flex-col flex gap-2 justify-start items-start fade-in">
-                <Skeleton className="w-full h-[1rem]" />
-                <Skeleton className="w-1/2 h-[1rem]" />
-                <Skeleton className="w-2/5 h-[1rem]" />
-                <Skeleton className="w-2/5 h-[1rem]" />
-              </div>
-            )}
           {!collapsed && (
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-5">

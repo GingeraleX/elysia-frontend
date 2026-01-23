@@ -2,7 +2,6 @@
 
 import { TextPayload, ResultPayload } from "@/app/types/chat";
 import MarkdownFormat from "../../components/MarkdownFormat";
-import { motion } from "framer-motion";
 import BoringGenericDisplay from "./BoringGeneric";
 import AggregationDisplay from "../ChartTable/AggregationDisplay";
 import BarDisplay from "../ChartTable/BarDisplay";
@@ -243,17 +242,16 @@ const TextDisplay: React.FC<TextDisplayProps> = ({ payload }) => {
   const { cleanText, payloads } = extractDisplayBlocks(fullText);
 
   return (
-    <motion.div
-      className="w-full max-w-full min-w-0 flex flex-col items-start justify-start gap-3"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", damping: 20, stiffness: 300 }}
-    >
+    // Same drop-in as every other display in the thread (SummaryDisplay,
+    // CitationDisplay, the system messages): the class is what makes an answer
+    // land rather than appear. This was the one component that had replaced it
+    // with a one-shot fade, so the answer was the only block that did not move.
+    <div className="chat-animation w-full max-w-full min-w-0 flex flex-col items-start justify-start gap-3">
       {cleanText && <MarkdownFormat text={cleanText} />}
       {payloads.map((p, i) => (
         <RenderInlinePayload key={`inline-payload-${i}`} payload={p} index={i} />
       ))}
-    </motion.div>
+    </div>
   );
 };
 

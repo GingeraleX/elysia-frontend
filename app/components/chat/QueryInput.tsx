@@ -73,18 +73,9 @@ const QueryInput: React.FC<QueryInputProps> = ({
       className="fixed bottom-6 md:bottom-8 -translate-x-1/2 z-10 w-full md:w-[60vw] lg:w-[44vw] px-3 md:px-0 flex flex-col items-center gap-2 transition-[left] duration-200 ease-linear"
       style={{ left: `calc(50% + ${sidebarShift})` }}
     >
-      {/* Status pill */}
-      {isBusy && (
-        <div className="fade-in flex items-center gap-2 rounded-full border border-accent/30 bg-background_alt/60 backdrop-blur px-3 py-1 mb-1">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-          </span>
-          <p className="text-[11px] text-accent font-mono-soft tracking-wider">
-            {currentStatus}
-          </p>
-        </div>
-      )}
+      {/* The phase used to be a pill on this edge of the screen. It now lives
+          inside the conversation, where the answer arrives — see
+          ChatStatusRow. Only the send control still reports the busy state. */}
 
       {/* Route bar (dev only) */}
       {showRoute && (
