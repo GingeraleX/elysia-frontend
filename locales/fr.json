@@ -570,6 +570,10 @@
                    "failedToFetchConversations":  "Impossible de charger les conversations"
                },
     "chat":  {
+                 "reasoning":  "Raisonnement",
+                 "reasoningShowAll":  "Tout afficher",
+                 "reasoningEmpty":  "Le raisonnement apparaîtra ici…",
+                 "selfHealingDetails":  "Détails de l'auto-réparation",
                  "title":  "Chat",
                  "placeholder":  "Saisissez votre message...",
                  "placeholderFollowUp":  "Posez une question de suivi...",

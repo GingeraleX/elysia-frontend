@@ -587,6 +587,10 @@
                    "failedToFetchConversations":  "Konversationen konnten nicht geladen werden"
                },
     "chat":  {
+                 "reasoning":  "Gedankengang",
+                 "reasoningShowAll":  "Alle anzeigen",
+                 "reasoningEmpty":  "Der Gedankengang erscheint hier…",
+                 "selfHealingDetails":  "Details zur Selbstheilung",
                  "title":  "Chat",
                  "placeholder":  "Nachricht eingeben...",
                  "placeholderFollowUp":  "Rückfrage stellen...",

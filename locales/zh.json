@@ -509,6 +509,10 @@
                    "failedToFetchConversations":  "加载对话失败"
                },
     "chat":  {
+                 "reasoning":  "推理",
+                 "reasoningShowAll":  "显示全部",
+                 "reasoningEmpty":  "推理过程将显示在此处…",
+                 "selfHealingDetails":  "自愈详情",
                  "title":  "对话",
                  "placeholder":  "输入您的消息...",
                  "placeholderFollowUp":  "提出后续问题...",

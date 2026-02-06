@@ -587,6 +587,10 @@
                    "failedToFetchConversations":  "Error al cargar las conversaciones"
                },
     "chat":  {
+                 "reasoning":  "Razonamiento",
+                 "reasoningShowAll":  "Mostrar todo",
+                 "reasoningEmpty":  "El razonamiento aparecerá aquí…",
+                 "selfHealingDetails":  "Detalles de la autocorrección",
                  "title":  "Chat",
                  "placeholder":  "Escriba su mensaje...",
                  "placeholderFollowUp":  "Haga una pregunta de seguimiento...",

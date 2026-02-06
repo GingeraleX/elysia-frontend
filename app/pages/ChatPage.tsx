@@ -10,6 +10,7 @@ import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 import QueryInput from "../components/chat/QueryInput";
 import RenderChat from "../components/chat/RenderChat";
 import ChatStatusRow from "../components/chat/ChatStatusRow";
+import ReasoningTab from "../components/chat/ReasoningTab";
 import FlowDisplay from "../components/chat/FlowDisplay";
 import ChatModeBar, { ChatViewMode } from "../components/chat/ChatModeBar";
 import { ReactFlowProvider } from "@xyflow/react";
@@ -476,6 +477,18 @@ export default function ChatPage() {
           selectChat={selectChat}
         />
       ) : null}
+      {/* Thinking trace, docked beside the conversation on wide screens. It is a
+          second column, so it stays out of the way where there is no room for
+          one — and it only appears once there is a turn to explain. */}
+      {mode === "chat" &&
+        !loadingConversation &&
+        Object.keys(currentQuery).length > 0 && (
+          <div className="pointer-events-none absolute inset-y-0 right-2 z-20 hidden lg:block">
+            <div className="pointer-events-auto">
+              <ReasoningTab />
+            </div>
+          </div>
+        )}
       {showRateLimitDialog && <RateLimitDialog />}
     </div>
   );

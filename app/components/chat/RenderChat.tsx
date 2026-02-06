@@ -94,7 +94,15 @@ const RenderChat: React.FC<RenderChatProps> = ({
   const filterMessages = (_messages: Message[]) => {
     return _messages.filter(
       (message) =>
-        message.type !== "training_update" && message.type !== "user_prompt"
+        message.type !== "training_update" &&
+        message.type !== "user_prompt" &&
+        // The 0.3 flow-view messages and the thinking lines the backend emits
+        // alongside them belong to the reasoning panel and the graph, not to the
+        // transcript. Dropping them here keeps empty wrappers out of the thread.
+        message.type !== "graph" &&
+        message.type !== "edge" &&
+        (message.payload as { metadata?: { reasoning?: boolean } })?.metadata
+          ?.reasoning !== true
     );
   };
 

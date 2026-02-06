@@ -570,6 +570,10 @@
                    "failedToFetchConversations":  "Falha ao carregar as conversas"
                },
     "chat":  {
+                 "reasoning":  "Raciocínio",
+                 "reasoningShowAll":  "Mostrar tudo",
+                 "reasoningEmpty":  "O raciocínio aparecerá aqui…",
+                 "selfHealingDetails":  "Detalhes da autocorreção",
                  "title":  "Chat",
                  "placeholder":  "Digite sua mensagem...",
                  "placeholderFollowUp":  "Faça uma pergunta de acompanhamento...",

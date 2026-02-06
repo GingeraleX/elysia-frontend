@@ -515,6 +515,10 @@
                    "failedToFetchConversations":  "会話の読み込みに失敗しました"
                },
     "chat":  {
+                 "reasoning":  "推論",
+                 "reasoningShowAll":  "すべて表示",
+                 "reasoningEmpty":  "推論はここに表示されます…",
+                 "selfHealingDetails":  "自己修復の詳細",
                  "title":  "チャット",
                  "placeholder":  "メッセージを入力...",
                  "placeholderFollowUp":  "フォローアップの質問を入力...",

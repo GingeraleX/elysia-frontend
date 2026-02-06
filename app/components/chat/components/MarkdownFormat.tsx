@@ -15,12 +15,15 @@ interface MarkdownFormatProps {
   text?: string;
   variant?: "primary" | "secondary" | "highlight";
   ref_ids?: string[];
+  /** Smaller body copy, for secondary surfaces such as the thinking panel. */
+  size?: "sm";
 }
 
 const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   text,
   variant = "primary",
   ref_ids = [],
+  size,
 }) => {
   const { getCitationPreview } = useContext(ChatContext);
 
@@ -198,7 +201,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
       : variant === "secondary"
         ? "prose-p:text-secondary"
         : "prose-p:text-highlight"
-  } prose-p:leading-relaxed prose-p:my-2`;
+  } prose-p:leading-relaxed prose-p:my-2 ${size === "sm" ? "prose-p:text-[13px]" : ""}`;
   const img_class = "prose-img:hidden";
   const strong_class = "prose-strong:text-primary prose-strong:font-bold";
   const a_class = "prose-a:text-primary";
