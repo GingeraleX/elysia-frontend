@@ -791,6 +791,10 @@
                    "failedToFetchConversations":  "Failed to load conversations"
                },
     "chat":  {
+                 "reasoning":  "Reasoning",
+                 "reasoningShowAll":  "Show all",
+                 "reasoningEmpty":  "Reasoning will appear here…",
+                 "selfHealingDetails":  "Self-healing details",
                  "title":  "Chat",
                  "placeholder":  "Type your message...",
                  "placeholderFollowUp":  "Ask a follow up question...",

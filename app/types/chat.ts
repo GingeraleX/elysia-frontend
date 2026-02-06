@@ -31,11 +31,18 @@ export type Message = {
     | "warning"
     | "tree_update"
     | "training_update"
+    // 0.3 frontend contract: the flow view is drawn from these two instead of
+    // tree_update. The Bun backend emits both, so the type has to know them
+    // even though this renderer ignores them.
+    | "graph"
+    | "edge"
     | "suggestion";
   conversation_id: string;
   id: string;
   user_id: string;
   query_id: string;
+  /** True while the backend is still appending to this message. */
+  streamed?: boolean;
   payload:
     | ResultPayload
     | TextPayload
@@ -168,6 +175,30 @@ export type ErrorPayload = {
 
 export type TextPayload = {
   text: string;
+};
+
+/** One text segment with the references it cites, as the 0.3 frontend sends it. */
+export type TextObject = {
+  text: string;
+  ref_ids?: string[];
+};
+
+/**
+ * A thinking entry: a text message whose metadata is flagged `reasoning`.
+ *
+ * Kept apart from `TextPayload` on purpose. The chat renderer's payload carries
+ * one `text` per object and is joined into the answer; a reasoning payload
+ * carries `objects` and a metadata bag describing which tool produced it, and
+ * only the reasoning panel reads it.
+ */
+export type ReasoningTextPayload = {
+  type?: string;
+  metadata?: {
+    reasoning?: boolean;
+    tool_name?: string;
+    title?: string | null;
+  };
+  objects: TextObject[];
 };
 
 export type Query = {

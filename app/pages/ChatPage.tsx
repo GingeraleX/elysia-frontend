@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState, useRef, useContext } from "react";
+import React, { useCallback, useEffect, useMemo, useState, useRef, useContext } from "react";
 import { motion } from "framer-motion";
 
 import { Query } from "@/app/types/chat";
@@ -10,6 +10,7 @@ import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 import QueryInput from "../components/chat/QueryInput";
 import RenderChat from "../components/chat/RenderChat";
 import ChatStatusRow from "../components/chat/ChatStatusRow";
+import ReasoningTab from "../components/chat/ReasoningTab";
 import FlowDisplay from "../components/chat/FlowDisplay";
 import ChatModeBar, { ChatViewMode } from "../components/chat/ChatModeBar";
 import { ReactFlowProvider } from "@xyflow/react";
@@ -219,6 +220,22 @@ export default function ChatPage() {
   useEffect(() => {
     setMode("chat");
   }, [currentConversation]);
+
+  // The thinking panel is fed by the reasoning lines the backend streams during
+  // a turn; transcripts saved before it emitted them carry none. An empty box
+  // parked beside the answer would read as a broken column, so it is mounted
+  // only once this conversation actually has a trace to show.
+  const conversationHasReasoning = useMemo(() => {
+    const conv = conversations.find((c) => c.id === currentConversation);
+    return Object.values(conv?.queries ?? {}).some((query) =>
+      query.messages.some(
+        (message) =>
+          message?.type === "text" &&
+          (message.payload as { metadata?: { reasoning?: boolean } })?.metadata
+            ?.reasoning === true
+      )
+    );
+  }, [conversations, currentConversation]);
 
   // Auto-selection is handled by ConversationContext's URL-sync effect.
   // Do NOT duplicate it here — it races with programmatic selectConversation().
@@ -476,6 +493,16 @@ export default function ChatPage() {
           selectChat={selectChat}
         />
       ) : null}
+      {/* Thinking trace, docked beside the conversation on wide screens. It is a
+          second column, so it stays out of the way where there is no room for
+          one — and it only appears once there is a trace to explain. */}
+      {mode === "chat" && !loadingConversation && conversationHasReasoning && (
+        <div className="pointer-events-none absolute inset-y-0 right-2 z-20 hidden lg:block">
+          <div className="pointer-events-auto">
+            <ReasoningTab />
+          </div>
+        </div>
+      )}
       {showRateLimitDialog && <RateLimitDialog />}
     </div>
   );

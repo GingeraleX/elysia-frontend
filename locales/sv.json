@@ -509,6 +509,10 @@
                    "failedToFetchConversations":  "Det gick inte att läsa in konversationer"
                },
     "chat":  {
+                 "reasoning":  "Resonemang",
+                 "reasoningShowAll":  "Visa alla",
+                 "reasoningEmpty":  "Resonemanget visas här…",
+                 "selfHealingDetails":  "Detaljer om självläkning",
                  "title":  "Chatt",
                  "placeholder":  "Skriv ditt meddelande...",
                  "placeholderFollowUp":  "Ställ en uppföljningsfråga...",

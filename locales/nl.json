@@ -509,6 +509,10 @@
                    "failedToFetchConversations":  "Conversaties laden mislukt"
                },
     "chat":  {
+                 "reasoning":  "Redenering",
+                 "reasoningShowAll":  "Alles tonen",
+                 "reasoningEmpty":  "De redenering verschijnt hier…",
+                 "selfHealingDetails":  "Details van zelfherstel",
                  "title":  "Chat",
                  "placeholder":  "Typ uw bericht...",
                  "placeholderFollowUp":  "Stel een vervolgvraag...",
