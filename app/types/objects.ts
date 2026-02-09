@@ -22,17 +22,41 @@ export type Collection = {
   metadata_json?: string | null;
 };
 
-export type DecisionTreeNode = {
-  name: string;
+/**
+ * One node of the flow-view graph. Mirrors `GraphNode` in the backend's
+ * `services/turnGraph.ts`. `description` carries the authored tool docstring;
+ * decision reasoning is never stored here — it rides on the traversal edges.
+ */
+export type GraphNode = {
   id: string;
-  description: string;
-  instruction: string;
+  name: string;
+  description: string | null;
+  instruction: string | null;
+  is_branch: boolean;
+  is_root: boolean;
+};
+
+/**
+ * The complete available graph for a turn: every node the agent could reach
+ * plus the structural edges between them. Emitted once per turn (`graph`) and
+ * persisted with it, so a reloaded conversation lays out the same picture.
+ */
+export type GraphPayload = {
+  nodes: { [key: string]: GraphNode };
+  edges: [string, string][];
+};
+
+/**
+ * One traversal hop (`edge`). The reasoning for the decision rides here, never
+ * on a node. `reset_tree` is true only on the first edge of a turn; `tree_index`
+ * tags the turn the hop belongs to.
+ */
+export type EdgePayload = {
+  from: string;
+  to: string;
   reasoning: string;
-  branch: boolean;
-  options: { [key: string]: DecisionTreeNode };
-  // Note: Added for frontend only - not from backend
-  choosen?: boolean;
-  blocked?: boolean;
+  tree_index: number;
+  reset_tree: boolean;
 };
 
 export type ModelProvider = {

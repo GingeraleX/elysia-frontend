@@ -13,16 +13,14 @@ import {
   UserPromptPayload,
   ResponsePayload,
 } from "@/app/types/chat";
-import { TreeUpdatePayload } from "@/app/components/types";
-
 import {
-  DecisionTreePayload,
+  GraphInitPayload,
   SavedConversationPayload,
   ConversationPayload,
   SavedTreeData,
   BasePayload,
 } from "@/app/types/payloads";
-import { DecisionTreeNode } from "@/app/types/objects";
+import { GraphPayload, EdgePayload } from "@/app/types/objects";
 import { v4 as uuidv4 } from "uuid";
 import { CollectionContext } from "./CollectionContext";
 
@@ -30,7 +28,7 @@ import { SessionContext } from "./SessionContext";
 
 import { loadConversations } from "@/app/api/loadConversations";
 import { loadConversation } from "@/app/api/loadConversation";
-import { initializeTree } from "@/app/api/InitializeTree";
+import { initializeGraph } from "@/app/api/InitializeGraph";
 import { getSuggestions } from "@/app/api/getSuggestions";
 import { deleteConversation } from "@/app/api/deleteConversation";
 import { saveConversation } from "@/app/api/saveConversation";
@@ -40,7 +38,7 @@ import { RouterContext } from "./RouterContext";
 import { useLocalization } from "./LocalizationContext";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isAppPathname } from "@/app/i18n/paths";
-import { buildTreesForHistory, type RebuildEntry } from "@/app/utils/decisionTree";
+import { type RebuildEntry } from "@/app/utils/flowGraph";
 
 export const ConversationContext = createContext<{
   conversations: Conversation[];
@@ -68,9 +66,16 @@ export const ConversationContext = createContext<{
     collection_id: string,
     conversationId: string
   ) => void;
-  updateTree: (tree_update_message: Message) => void;
-  addTreeToConversation: (conversationId: string) => void;
-  changeBaseToQuery: (conversationId: string, query: string) => void;
+  setGraphForQuery: (
+    conversationId: string,
+    queryId: string,
+    graph: GraphPayload
+  ) => void;
+  addEdgeToQuery: (
+    conversationId: string,
+    queryId: string,
+    edge: EdgePayload
+  ) => void;
   addQueryToConversation: (
     conversationId: string,
     query: string,
@@ -126,9 +131,8 @@ export const ConversationContext = createContext<{
   handleConversationError: () => {},
   toggleCollectionEnabled: () => {},
   handleWebsocketMessage: () => {},
-  updateTree: () => {},
-  addTreeToConversation: () => {},
-  changeBaseToQuery: () => {},
+  setGraphForQuery: () => {},
+  addEdgeToQuery: () => {},
   addQueryToConversation: () => {},
   finishQuery: () => {},
   updateNERForQuery: () => {},
@@ -178,11 +182,15 @@ export const ConversationProvider = ({
   const [creatingNewConversation, setCreatingNewConversation] = useState(false);
   const [loadingConversation, setLoadingConversation] = useState(false);
 
-  const getDecisionTree = async (user_id: string, conversation_id: string) => {
+  const getInitialGraph = async (user_id: string, conversation_id: string) => {
     if (user_id === "") return null;
-    const data: DecisionTreePayload = await initializeTree(
+    // Send the UI language so the graph's node names localize like the socket
+    // statuses do; the backend falls back to the browser default.
+    const data: GraphInitPayload = await initializeGraph(
       user_id,
-      conversation_id
+      conversation_id,
+      false,
+      prefs.language
     );
     return data;
   };
@@ -257,8 +265,8 @@ export const ConversationProvider = ({
         );
         setCreatingNewConversation(true);
         try {
-          const tree = await getDecisionTree(id || "", conversationId);
-          const treeNode = tree?.tree ?? null;
+          const graphData = await getInitialGraph(id || "", conversationId);
+          const initialGraph = graphData?.graph ?? null;
 
           // ── Normalise rebuild data ──────────────────────────────────────
           // The backend persists history as compact {role,content,query_id} objects.
@@ -319,8 +327,37 @@ export const ConversationProvider = ({
               typeof (m.payload as UserPromptPayload).prompt === "string"
           );
 
-          // Build queries unconditionally — tree is needed for FlowDisplay only,
-          // NOT for basic chat history. Assign sequential index for stable sort.
+          // Build queries unconditionally — the flow view is needed for
+          // FlowDisplay only, NOT for basic chat history. Assign sequential
+          // index for stable sort.
+          //
+          // Each assistant turn persisted its own graph snapshot + traversal
+          // edges; attach them to the matching query so a reloaded conversation
+          // lays out the same picture it showed while streaming.
+          const flowByQueryId = new Map<
+            string,
+            { graph?: GraphPayload; edges?: EdgePayload[]; preset_id?: string }
+          >();
+          let lastGraph: GraphPayload | null = null;
+          let lastPreset = "canonical";
+          for (const entry of rawRebuild) {
+            if (
+              entry?.role === "assistant" &&
+              typeof entry.query_id === "string"
+            ) {
+              const g = entry.graph as GraphPayload | undefined;
+              const e = entry.edges as EdgePayload[] | undefined;
+              const p = entry.preset_id as string | undefined;
+              flowByQueryId.set(entry.query_id, {
+                graph: g,
+                edges: e,
+                preset_id: p,
+              });
+              if (g) lastGraph = g;
+              if (p) lastPreset = p;
+            }
+          }
+
           const prebuiltQueries: { [key: string]: Query } = {};
           let queryIndex = 0;
           for (const query of queries) {
@@ -330,7 +367,13 @@ export const ConversationProvider = ({
               query.query_id,
               conversations
             );
-            prebuiltQueries[query.query_id] = { ...newQuery, index: queryIndex++ };
+            const flow = flowByQueryId.get(query.query_id);
+            prebuiltQueries[query.query_id] = {
+              ...newQuery,
+              index: queryIndex++,
+              graph: flow?.graph ?? null,
+              edges: flow?.edges ?? [],
+            };
           }
 
           const newConversation: Conversation = {
@@ -340,11 +383,10 @@ export const ConversationProvider = ({
             ),
             id: conversationId,
             name: conversationName,
-            tree_updates: [],
-            tree: treeNode
-              ? buildTreesForHistory(treeNode, normalizedRebuild, rawRebuild)
-              : [],
-            base_tree: treeNode || null,
+            // Prefer the freshly fetched canonical graph; fall back to the last
+            // persisted snapshot when /init/tree is unavailable.
+            graph: initialGraph ?? lastGraph,
+            preset_id: graphData?.preset_id ?? lastPreset,
             queries: prebuiltQueries,
             current: "",
             initialized: true,
@@ -393,11 +435,11 @@ export const ConversationProvider = ({
 
     const conversation_id = uuidv4();
     setCreatingNewConversation(true);
-    const [tree] = await Promise.all([
-      getDecisionTree(user_id, conversation_id),
+    const [graphData] = await Promise.all([
+      getInitialGraph(user_id, conversation_id),
     ]);
 
-    if (tree === null || collections === null || tree.tree === null) {
+    if (graphData === null || collections === null || graphData.graph === null) {
       setCreatingNewConversation(false);
       return null;
     }
@@ -406,8 +448,8 @@ export const ConversationProvider = ({
       ...initialConversation,
       id: conversation_id,
       timestamp: new Date(),
-      tree: [tree.tree],
-      base_tree: tree.tree,
+      graph: graphData.graph,
+      preset_id: graphData.preset_id ?? "canonical",
       enabled_collections: collections.reduce(
         (acc, c) => ({ ...acc, [c.name]: true }),
         {}
@@ -644,75 +686,24 @@ export const ConversationProvider = ({
     );
   };
 
-  const updateTree = (tree_update_message: Message) => {
-    const _payload = tree_update_message.payload as TreeUpdatePayload;
-
-    const findAndUpdateNode = (
-      tree: DecisionTreeNode | null,
-      base_tree: DecisionTreeNode | null,
-      payload: TreeUpdatePayload
-    ): DecisionTreeNode | null => {
-      if (!tree) {
-        return null;
-      }
-
-      // If this is the node we're looking for
-      if (tree.id === payload.node && !tree.blocked) {
-        // Update the specific option within tree.options where option.name === payload.decision
-        const updatedOptions = Object.entries(tree.options).reduce(
-          (acc, [key, option]) => {
-            if (key === payload.decision) {
-              acc[key] = {
-                ...option,
-                choosen: true,
-                reasoning: payload.reasoning,
-                options: payload.reset
-                  ? base_tree
-                    ? { base: base_tree }
-                    : {}
-                  : option.options || {},
-              };
-            } else {
-              acc[key] = option;
-            }
-            return acc;
-          },
-          {} as { [key: string]: DecisionTreeNode }
-        );
-        return { ...tree, options: updatedOptions, blocked: true };
-      } else if (tree.options && Object.keys(tree.options).length > 0) {
-        // Recurse into options
-        const updatedOptions = Object.entries(tree.options).reduce(
-          (acc, [key, option]) => {
-            const updatedNode = findAndUpdateNode(option, base_tree, _payload);
-            if (updatedNode) {
-              acc[key] = updatedNode;
-            }
-            return acc;
-          },
-          {} as { [key: string]: DecisionTreeNode }
-        );
-        return { ...tree, options: updatedOptions, blocked: true };
-      } else {
-        return tree;
-      }
-    };
-
+  // Flow-view state lives on each Query, never in its transcript. The backend
+  // emits the available `graph` once per turn and one `edge` per hop; both are
+  // routed here and stored on the query so the canvas can rebuild the traversal
+  // (and a reloaded conversation replays the same picture from persistence).
+  const setGraphForQuery = (
+    conversationId: string,
+    queryId: string,
+    graph: GraphPayload
+  ) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
-        if (c.id === tree_update_message.conversation_id) {
-          const trees = c.tree;
-          const tree = trees[_payload.tree_index];
-          const updatedTree = findAndUpdateNode(tree, c.base_tree, _payload);
-
-          const newTrees = [...(c.tree || [])];
-          if (updatedTree) {
-            newTrees[_payload.tree_index] = updatedTree;
-          }
+        if (c.id === conversationId && c.queries[queryId]) {
           return {
             ...c,
-            tree: newTrees,
-            tree_updates: [...c.tree_updates, _payload],
+            queries: {
+              ...c.queries,
+              [queryId]: { ...c.queries[queryId], graph },
+            },
           };
         }
         return c;
@@ -720,40 +711,21 @@ export const ConversationProvider = ({
     );
   };
 
-  const addTreeToConversation = (conversationId: string) => {
+  const addEdgeToQuery = (
+    conversationId: string,
+    queryId: string,
+    edge: EdgePayload
+  ) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
-        if (c.id === conversationId && c.base_tree) {
+        if (c.id === conversationId && c.queries[queryId]) {
+          const q = c.queries[queryId];
+          // Only the first edge of a turn carries reset semantics — it starts
+          // the traversal fresh; later hops append to it.
+          const edges = edge.reset_tree ? [edge] : [...(q.edges ?? []), edge];
           return {
             ...c,
-            // Deep copy: this turn's tree is marked in place by updateTree, and
-            // a shallow copy would share the options object with base_tree and
-            // with every other turn's tree.
-            tree: [...c.tree, JSON.parse(JSON.stringify(c.base_tree)) as DecisionTreeNode],
-          };
-        }
-        return c;
-      })
-    );
-  };
-
-  const changeBaseToQuery = (conversationId: string, query: string) => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          const newTrees = [...c.tree];
-          // name the tree the turn is about to be drawn on — the one just
-          // appended by addTreeToConversation, not the previous turn's copy
-          const target = newTrees.length - 1;
-          if (newTrees[target]) {
-            newTrees[target] = {
-              ...newTrees[target],
-              name: query,
-            };
-          }
-          return {
-            ...c,
-            tree: newTrees,
+            queries: { ...c.queries, [queryId]: { ...q, edges } },
           };
         }
         return c;
@@ -968,8 +940,19 @@ export const ConversationProvider = ({
         message.query_id,
         message.user_id
       );
-    } else if (message.type === "tree_update") {
-      updateTree(message);
+    } else if (message.type === "graph") {
+      // Store on the query, then stop: graph/edge never enter the transcript.
+      setGraphForQuery(
+        message.conversation_id,
+        message.query_id,
+        message.payload as GraphPayload
+      );
+    } else if (message.type === "edge") {
+      addEdgeToQuery(
+        message.conversation_id,
+        message.query_id,
+        message.payload as EdgePayload
+      );
     } else {
       if (
         [
@@ -1185,10 +1168,9 @@ export const ConversationProvider = ({
         addMessageToConversation,
         initializeEnabledCollections,
         toggleCollectionEnabled,
-        updateTree,
-        addTreeToConversation,
+        setGraphForQuery,
+        addEdgeToQuery,
         startNewConversation,
-        changeBaseToQuery,
         addQueryToConversation,
         creatingNewConversation,
         conversationPreviews,

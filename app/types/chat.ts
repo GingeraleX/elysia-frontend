@@ -1,4 +1,4 @@
-import { TreeUpdatePayload } from "@/app/components/types";
+import { GraphPayload, EdgePayload } from "@/app/types/objects";
 import {
   TicketPayload,
   SingleMessagePayload,
@@ -29,11 +29,10 @@ export type Message = {
     | "status"
     | "completed"
     | "warning"
-    | "tree_update"
     | "training_update"
-    // 0.3 frontend contract: the flow view is drawn from these two instead of
-    // tree_update. The Bun backend emits both, so the type has to know them
-    // even though this renderer ignores them.
+    // Flow-view protocol: the backend emits the available `graph` once per turn
+    // and one `edge` per hop. ConversationContext routes both to the query's
+    // graph/edge state and never into the transcript, so the renderer ignores them.
     | "graph"
     | "edge"
     | "suggestion";
@@ -49,7 +48,8 @@ export type Message = {
     | ErrorPayload
     | RateLimitPayload
     | ResponsePayload
-    | TreeUpdatePayload
+    | GraphPayload
+    | EdgePayload
     | SuggestionPayload
     | UserPromptPayload
     | SelfHealingErrorPayload
@@ -201,6 +201,20 @@ export type ReasoningTextPayload = {
   objects: TextObject[];
 };
 
+/**
+ * The single reasoning-entry predicate.
+ *
+ * A thinking entry is a `text` message whose payload metadata is flagged
+ * `reasoning`. The reasoning panel collects exactly these and the chat renderer
+ * excludes exactly these; both used to inline the same check and could drift,
+ * so this is the one place that decides.
+ */
+export const isReasoningEntry = (
+  message: Message | null | undefined
+): boolean =>
+  message?.type === "text" &&
+  (message.payload as ReasoningTextPayload)?.metadata?.reasoning === true;
+
 export type Query = {
   id: string;
   query: string;
@@ -211,4 +225,13 @@ export type Query = {
   feedback: number | null; // -1, 0 , +1
   NER: NERPayload | null;
   index: number;
+  /**
+   * The flow view for this turn, kept out of `messages` on purpose: `graph` is
+   * the available graph the backend emitted once, `edges` are the traversal hops
+   * it took (each carrying its reasoning). Both are optional, so a turn that has
+   * not routed yet — or a transcript saved before this protocol — renders chat
+   * normally with an empty flow view.
+   */
+  graph?: GraphPayload | null;
+  edges?: EdgePayload[];
 };
