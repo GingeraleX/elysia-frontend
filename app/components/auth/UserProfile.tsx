@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "@/app/components/contexts/AuthContext";
-import { LogOut, Settings, FlaskConical, Sun, Moon } from "lucide-react";
+import { LogOut, Settings, Sun, Moon } from "lucide-react";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 import { useTheme } from "@/app/components/theme/ThemeContext";
 
@@ -18,24 +18,10 @@ const MODE_LABELS: Record<ColorMode, string> = {
   light:  "Light",
 };
 
-
-// ── Mock mode helpers ─────────────────────────────────────────────────────────
-const MOCK_LS_KEY = "mockMode";
-const MOCK_SESSION: Record<string, string> = {
-  auth_token:  "mock.jwt.token",
-  user_id:     "mock-user-001",
-  user_email:  "demo@example.com",
-  user_role:   "ADMIN",
-  tenant_id:   "mock-tenant-001",
-  tenant_name: "Demo Organization",
-};
-const isMockEnvEnabled = process.env.NEXT_PUBLIC_MOCK_MODE === "true";
-
 /**
  * UserProfile Component — avatar bubble + dropdown with:
  *  • Settings link
  *  • Color mode cycle (dark → light)
- *  • Mock mode toggle (only when NEXT_PUBLIC_MOCK_MODE=true)
  *  • Logout / exit guest mode
  */
 export function UserProfile({ inline = false, variant = "avatar" }: { inline?: boolean; variant?: "avatar" | "sidebar" }) {
@@ -61,26 +47,6 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
     const next = MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length];
     setColorMode(next);
   }, [colorMode, setColorMode]);
-
-  // ── Mock mode state ──────────────────────────────────────────────────────
-  const [mockActive, setMockActive] = useState(false);
-  useEffect(() => {
-    setMockActive(localStorage.getItem(MOCK_LS_KEY) === "true");
-  }, []);
-
-  const toggleMock = useCallback(() => {
-    const next = !mockActive;
-    if (next) {
-      localStorage.setItem(MOCK_LS_KEY, "true");
-      Object.entries(MOCK_SESSION).forEach(([k, v]) => localStorage.setItem(k, v));
-      localStorage.removeItem("guest_mode");
-    } else {
-      localStorage.removeItem(MOCK_LS_KEY);
-      Object.keys(MOCK_SESSION).forEach((k) => localStorage.removeItem(k));
-      localStorage.removeItem("guest_mode");
-    }
-    window.location.reload();
-  }, [mockActive]);
 
   // ── Outside-click close ──────────────────────────────────────────────────
   useEffect(() => {
@@ -178,31 +144,6 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
                 → {MODE_LABELS[MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length]]}
               </span>
             </button>
-
-            {/* Mock mode toggle — only visible when env flag is set */}
-            {isMockEnvEnabled && (
-              <button
-                onClick={toggleMock}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm transition-colors duration-200 ${
-                  mockActive
-                    ? "bg-accent/15 text-accent hover:bg-accent/25"
-                    : "text-secondary hover:bg-background_alt hover:text-primary"
-                }`}
-                title={mockActive ? "Disable mock mode (reloads page)" : "Enable mock mode (reloads page)"}
-              >
-                <span className="flex items-center gap-3">
-                  <FlaskConical size={15} />
-                  <span>Mock mode</span>
-                </span>
-                <span
-                  className={`text-xs font-medium px-1.5 py-0.5 rounded ${
-                    mockActive ? "bg-accent/20 text-accent" : "bg-secondary/20 text-secondary"
-                  }`}
-                >
-                  {mockActive ? "ON" : "OFF"}
-                </span>
-              </button>
-            )}
 
             {/* Logout */}
             <button
