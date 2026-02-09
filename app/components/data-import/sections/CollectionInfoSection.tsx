@@ -4,11 +4,12 @@ import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { BiCheckCircle } from "react-icons/bi";
+import type { EmbedderSelection, ImportRecord } from "../types";
 
 interface CollectionInfoSectionProps {
-  filePreviewData: any[] | null;
+  filePreviewData: ImportRecord[] | null;
   collectionName: string;
-  selectedEmbedder: any;
+  selectedEmbedder: EmbedderSelection | null;
 }
 
 export default function CollectionInfoSection({

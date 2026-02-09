@@ -1,7 +1,7 @@
 interface ApiConfig {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
   headers?: Record<string, string>;
-  body?: any;
+  body?: unknown;
   timeout?: number;
 }
 
@@ -50,7 +50,7 @@ export class ApiClient {
     if (typeof window !== 'undefined') {
       try {
         this.authToken = localStorage.getItem('auth_token');
-      } catch (e) {
+      } catch {
         // localStorage might not be available in some environments
       }
     }
@@ -61,7 +61,7 @@ export class ApiClient {
     if (token && typeof window !== 'undefined') {
       try {
         localStorage.setItem('auth_token', token);
-      } catch (e) {
+      } catch {
         // localStorage might not be available
       }
     }
@@ -79,7 +79,7 @@ export class ApiClient {
         localStorage.removeItem('user_id');
         localStorage.removeItem('tenant_id');
         localStorage.removeItem('user_role');
-      } catch (e) {
+      } catch {
         // localStorage might not be available
       }
     }

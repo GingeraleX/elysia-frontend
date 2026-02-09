@@ -16,6 +16,9 @@ import OwnerSettingsComponent from "./OwnerSettingsComponent";
 import { MdSettings, MdPerson, MdBusiness, MdCode } from "react-icons/md";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 
+/** Which settings tier is currently selected in the sidebar/mobile selector. */
+type SettingsCategory = "user" | "admin" | "owner";
+
 /**
  * Multi-tiered Settings System:
  * - USER: Personal preferences (language, theme, notifications, privacy, accessibility)
@@ -29,7 +32,7 @@ export default function SettingsPage() {
   const { user } = useAuth();
   const tenantId = user?.tenantId;
   const userRole = user?.role;
-  const [activeCategory, setActiveCategory] = useState<"user" | "admin" | "owner">("user");
+  const [activeCategory, setActiveCategory] = useState<SettingsCategory>("user");
   const { t } = useLocalization();
 
   // Determine user permissions
@@ -72,7 +75,7 @@ export default function SettingsPage() {
       description: t("settings.systemInfrastructure"),
       available: isOwner,
     },
-  ];
+  ] as const;
 
   if (loading) {
     return (
@@ -121,7 +124,7 @@ export default function SettingsPage() {
             return (
               <motion.button
                 key={category.id}
-                onClick={() => setActiveCategory(category.id as any)}
+                onClick={() => setActiveCategory(category.id)}
                 disabled={!category.available}
                 className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-all text-left ${
                   activeCategory === category.id
@@ -174,7 +177,7 @@ export default function SettingsPage() {
         >
           <select
             value={activeCategory}
-            onChange={(e) => setActiveCategory(e.target.value as any)}
+            onChange={(e) => setActiveCategory(e.target.value as SettingsCategory)}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {categories.map((category) => (

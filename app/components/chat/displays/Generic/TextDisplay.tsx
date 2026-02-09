@@ -17,6 +17,14 @@ interface TextDisplayProps {
   payload: TextPayload[];
 }
 
+/** One `series` entry of a streamed ```chart_payload``` scatter/line block. */
+type ChartSeriesEntry = {
+  label: string;
+  kind: string;
+  x?: (number | string)[];
+  y?: (number | string)[];
+};
+
 // All payload type values we can render inline
 const DISPLAY_TYPES = new Set([
   "table",
@@ -68,7 +76,7 @@ function extractDisplayBlocks(text: string): {
             type: parsed.type,
             objects: parsed.objects,
             metadata: parsed.metadata ?? null,
-            code: parsed.code ?? (null as any),
+            code: parsed.code ?? null,
           } as ResultPayload);
           return ""; // strip from text
         }
@@ -102,7 +110,7 @@ function extractDisplayBlocks(text: string): {
             type: "bar_chart",
             objects: [barPayload],
             metadata: null,
-            code: null as any,
+            code: null,
           } as ResultPayload);
           return "";
         }
@@ -115,10 +123,10 @@ function extractDisplayBlocks(text: string): {
             y_axis_label: parsed.y_axis_label ?? "",
             data: {
               x_axis: [],
-              y_axis: (parsed.series as any[]).map((s) => ({
+              y_axis: (parsed.series as ChartSeriesEntry[]).map((s) => ({
                 label: s.label,
                 kind: s.kind as "scatter" | "line",
-                data_points: ((s.y as (number | string)[]) ?? []).map(
+                data_points: (s.y ?? []).map(
                   (v, i) => ({
                     value: v,
                     label: s.x ? String(s.x[i]) : null,
@@ -132,7 +140,7 @@ function extractDisplayBlocks(text: string): {
             type: "scatter_or_line_chart",
             objects: [scatterPayload],
             metadata: null,
-            code: null as any,
+            code: null,
           } as ResultPayload);
           return "";
         }
@@ -147,7 +155,7 @@ function extractDisplayBlocks(text: string): {
             type: parsed.type,
             objects: parsed.objects,
             metadata: null,
-            code: null as any,
+            code: null,
           } as ResultPayload);
           return "";
         }
@@ -175,7 +183,7 @@ function extractDisplayBlocks(text: string): {
             type: parsed.type,
             objects: parsed.objects,
             metadata: null,
-            code: null as any,
+            code: null,
           } as ResultPayload);
           return ""; // strip
         }

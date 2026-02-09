@@ -250,7 +250,6 @@ export default function ModelsSection({
   missingApiKeys = [],
   baseProviderValid = true,
   baseModelValid = true,
-  complexProviderValid = true,
   complexModelValid = true,
   onUpdateSettings,
   onUpdateConfig,
@@ -269,7 +268,7 @@ export default function ModelsSection({
   const [modeError, setModeError] = useState<string | null>(null);
 
   // Stack mode from shared StackModeContext — syncs with ImportDataPage
-  const { stackMode, stackSwitching, stackBooting, slotApplying, switchStack, applyModels, scriptsConfigured, swapConfigured, sshMode, modelWarnings } = useStackMode();
+  const { stackMode, stackSwitching, stackBooting, slotApplying, switchStack, applyModels, scriptsConfigured, sshMode, modelWarnings } = useStackMode();
   const { t } = useLocalization();
 
   // Poll model readiness when viewing local tab
@@ -556,7 +555,6 @@ export default function ModelsSection({
   // Validation applies to the active mode's fields
   const tabBaseProviderValid    = isViewingActive ? baseProviderValid    : true;
   const tabBaseModelValid       = isViewingActive ? baseModelValid       : true;
-  const tabComplexProviderValid = isViewingActive ? complexProviderValid : true;
   const tabComplexModelValid    = isViewingActive ? complexModelValid    : true;
 
   const borderCls  = isCloud ? "border-highlight/40"  : "border-accent/40";

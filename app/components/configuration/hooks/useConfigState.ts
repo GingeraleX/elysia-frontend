@@ -35,7 +35,7 @@ export function useConfigState(
       const backendConfig = { ...userConfig.backend };
       // Ensure settings object exists
       if (!backendConfig.settings) {
-        backendConfig.settings = {} as any;
+        backendConfig.settings = {} as BackendConfig["settings"];
       }
       setCurrentUserConfig(backendConfig);
       setCurrentFrontendConfig({ ...userConfig.frontend });

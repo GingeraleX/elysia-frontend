@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect } from "bun:test";
 import { writeToCssVars, themeToCssVarMap } from "./cssVarInjector";
 import { DEFAULT_THEME } from "./themeDefaults";
-import type { TenantTheme } from "@/app/types/theme";
 
 describe("cssVarInjector", () => {
   describe("themeToCssVarMap", () => {

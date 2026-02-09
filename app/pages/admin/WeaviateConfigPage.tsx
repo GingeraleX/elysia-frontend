@@ -163,7 +163,7 @@ export default function WeaviateConfigPage() {
           }}
           fields={getFields()}
           onSave={(updates) => {
-            if (updates.type) setClusterType(updates.type);
+            if (updates.type) setClusterType(updates.type as "cloud" | "local" | "custom");
             return updateSection("weaviate", updates);
           }}
           saving={saving}

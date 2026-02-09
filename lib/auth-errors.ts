@@ -27,7 +27,7 @@ export interface AuthError {
 /**
  * Parse backend error responses and map to user-friendly messages
  */
-export function parseAuthError(error: any, _defaultMessage: string = "Authentication failed"): AuthError {
+export function parseAuthError(error: unknown, _defaultMessage: string = "Authentication failed"): AuthError {
   let message = "";
   let statusCode: number | undefined;
 
@@ -36,12 +36,15 @@ export function parseAuthError(error: any, _defaultMessage: string = "Authentica
     message = error.message;
   } else if (typeof error === "string") {
     message = error;
-  } else if (error?.message) {
-    message = error.message;
-    statusCode = error?.status;
-  } else if (error?.detail) {
-    message = error.detail;
-    statusCode = error?.status;
+  } else if (error && typeof error === "object") {
+    const candidate = error as { message?: unknown; detail?: unknown; status?: number };
+    if (candidate.message) {
+      message = String(candidate.message);
+      statusCode = candidate.status;
+    } else if (candidate.detail) {
+      message = String(candidate.detail);
+      statusCode = candidate.status;
+    }
   }
 
   const lowerMessage = message.toLowerCase();

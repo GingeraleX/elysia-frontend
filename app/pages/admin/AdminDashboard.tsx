@@ -5,11 +5,11 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { FaRobot, FaDatabase } from "react-icons/fa";
-import { MdStorage, MdTimer, MdMonitor } from "react-icons/md";
+import { MdStorage, MdTimer } from "react-icons/md";
 import { IoKeyOutline } from "react-icons/io5";
 import { TbManualGearboxFilled } from "react-icons/tb";
 import { useSystemConfig } from "@/hooks/useSystemConfig";
@@ -87,7 +87,7 @@ const colorMap = {
 };
 
 export default function AdminDashboard() {
-  const { validate, validationResults, loading } = useSystemConfig();
+  const { validate, validationResults } = useSystemConfig();
   const { t } = useLocalization();
   const configCards = getConfigCards(t);
   const [isValidating, setIsValidating] = useState(false);

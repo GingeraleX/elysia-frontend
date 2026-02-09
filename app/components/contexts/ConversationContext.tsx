@@ -40,7 +40,7 @@ import { RouterContext } from "./RouterContext";
 import { useLocalization } from "./LocalizationContext";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isAppPathname } from "@/app/i18n/paths";
-import { buildTreesForHistory } from "@/app/utils/decisionTree";
+import { buildTreesForHistory, type RebuildEntry } from "@/app/utils/decisionTree";
 
 export const ConversationContext = createContext<{
   conversations: Conversation[];
@@ -263,7 +263,7 @@ export const ConversationProvider = ({
           // ── Normalise rebuild data ──────────────────────────────────────
           // The backend persists history as compact {role,content,query_id} objects.
           // Convert to equivalent Message objects so downstream logic is uniform.
-          const rawRebuild: any[] = data.rebuild ?? [];
+          const rawRebuild: RebuildEntry[] = data.rebuild ?? [];
           let normalizedRebuild: Message[];
 
           const isRoleFormat =

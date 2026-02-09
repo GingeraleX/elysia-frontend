@@ -34,7 +34,6 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
   // Generate display name & initials
   const defaultName = user?.email?.split("@")[0] || (isGuest ? "Ospite" : "");
   const label = defaultName;
-  const subtitle = user?.email || (isGuest ? "Account" : "");
 
   // ── Color mode state ─────────────────────────────────────────────────────
   // The live mode comes straight from ThemeContext, which already resolves the

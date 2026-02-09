@@ -1082,11 +1082,6 @@ function LayoutSection({ theme, updateSection }: SectionProps) {
     default: tr("settings.theme.lay.opt.default", "Default"),
     comfortable: tr("settings.theme.lay.opt.comfortable", "Comfortable"),
   };
-  const sidebarLabels: Record<string, string> = {
-    default: tr("settings.theme.lay.opt.sidebarDefault", "Default"),
-    floating: tr("settings.theme.lay.opt.floating", "Floating"),
-    inset: tr("settings.theme.lay.opt.inset", "Inset"),
-  };
 
   const layoutPresets: { value: "default" | "enviria"; label: string; desc: string; icon: string }[] = [
     {

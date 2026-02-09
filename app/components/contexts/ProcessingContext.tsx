@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext } from "react";
 import { ToastContext } from "./ToastContext";
 import { CollectionContext } from "./CollectionContext";
-import { analyzeCollection as analyzeCollectionApi, type AnalyzeCollectionResult } from "@/app/api/analyzeCollection";
+import { analyzeCollection as analyzeCollectionApi } from "@/app/api/analyzeCollection";
 
 export const ProcessingContext = createContext<{
   triggerAnalysis: (collectionName: string, userId: string) => Promise<void>;

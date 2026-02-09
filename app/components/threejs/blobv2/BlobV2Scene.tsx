@@ -1,7 +1,7 @@
 // Sphere made of spheres - Step by step implementation
 
 import React, { useRef, useMemo } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, type MeshProps, type InstancedMeshProps } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -10,7 +10,7 @@ import instanceFragment from "./instanceFragment.glsl";
 import coreVertex from "./coreVertex.glsl";
 import coreFragment from "./coreFragment.glsl";
 
-function CoreSphere({ debug, ...props }: { debug?: boolean } & any) {
+function CoreSphere({ debug, ...props }: { debug?: boolean } & MeshProps) {
   const coreRef = useRef<THREE.Mesh>(null);
   const coreMaterialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -50,7 +50,7 @@ function CoreSphere({ debug, ...props }: { debug?: boolean } & any) {
   );
 }
 
-function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & any) {
+function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & InstancedMeshProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 

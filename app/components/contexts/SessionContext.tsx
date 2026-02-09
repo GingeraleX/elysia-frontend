@@ -117,7 +117,7 @@ export const SessionProvider = ({
         if (payload.sub) {
           return payload.sub;
         }
-      } catch (e) {
+      } catch {
         // Silent fail on JWT parse
       }
     }
