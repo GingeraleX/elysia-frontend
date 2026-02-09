@@ -129,7 +129,7 @@ export type ResultPayload = {
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
   metadata: any;
-  code: CodePayload;
+  code: CodePayload | null;
   objects:
     | string[]
     | TicketPayload[]

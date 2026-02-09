@@ -62,6 +62,8 @@ export default function Home() {
         setCurrentQuery(queries[type as keyof typeof queries]);
       }
     }
+    // queries is a stable module-level map; reselect only when the route changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, searchParams]);
 
   return (

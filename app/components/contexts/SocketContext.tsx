@@ -58,15 +58,6 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       return;
     }
 
-    // No reconnect loop in mock mode
-    if (
-      process.env.NEXT_PUBLIC_MOCK_MODE === "true" &&
-      typeof window !== "undefined" &&
-      localStorage.getItem("mockMode") === "true"
-    ) {
-      return;
-    }
-
     const interval = setInterval(() => {
       if (!socketOnline || socket?.readyState === WebSocket.CLOSED || !socket) {
         initialRef.current = false;
@@ -80,16 +71,6 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     // Don't connect if not authenticated
     if (!user && !isGuest) {
-      return;
-    }
-
-    // Skip WebSocket in mock mode — no backend is running; pretend we're online
-    if (
-      process.env.NEXT_PUBLIC_MOCK_MODE === "true" &&
-      typeof window !== "undefined" &&
-      localStorage.getItem("mockMode") === "true"
-    ) {
-      setSocketOnline(true);
       return;
     }
 
@@ -150,6 +131,8 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     setSocket(localSocket);
+    // Socket lifecycle is gated on the reconnect counter only; the handlers/readers are stable refs read at event time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reconnect]);
 
   const sendQuery = async (

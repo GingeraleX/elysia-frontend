@@ -4,19 +4,11 @@ import "./globals.css";
 import { Manrope, Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from "./components/contexts/AuthContext";
 import { SessionProvider } from "./components/contexts/SessionContext";
-import { CollectionProvider } from "./components/contexts/CollectionContext";
-import { ConversationProvider } from "./components/contexts/ConversationContext";
-import { SocketProvider } from "./components/contexts/SocketContext";
-import { EvaluationProvider } from "./components/contexts/EvaluationContext";
 import { ToastProvider } from "./components/contexts/ToastContext";
 import { Toaster } from "@/components/ui/toaster";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { RouterProvider } from "./components/contexts/RouterContext";
-import { ProcessingProvider } from "./components/contexts/ProcessingContext";
 import { ModeProvider } from "./components/contexts/ModeContext";
 import { StackModeProvider } from "./components/contexts/StackModeContext";
-import { MockToggle } from "./components/MockToggle";
 import { LocalizationProvider } from "./components/contexts/LocalizationContext";
 import { JsonLd } from "./components/json-ld";
 import { coreMetadata, jsonLdGraph } from "./config/site";
@@ -115,7 +107,6 @@ export default async function RootLayout({
                   {children}
                 </StackModeProvider>
                 <Toaster />
-                <MockToggle /> {/* no-op in prod if NEXT_PUBLIC_MOCK_MODE not set */}
               </ModeProvider>
             </SessionProvider>
             </ToastProvider>

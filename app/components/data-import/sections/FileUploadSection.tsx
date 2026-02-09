@@ -4,9 +4,10 @@ import React, { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import { MdCloudUpload, MdError } from "react-icons/md";
 import { Collection } from "@/app/types/objects";
+import type { ImportRecord } from "../types";
 
 interface FileUploadSectionProps {
-  onFileUpload: (file: File, preview: any[]) => void;
+  onFileUpload: (file: File, preview: ImportRecord[]) => void;
   existingCollections: Collection[];
 }
 
@@ -21,7 +22,7 @@ export default function FileUploadSection({
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
-  const parseFile = async (file: File): Promise<any[]> => {
+  const parseFile = async (file: File): Promise<ImportRecord[]> => {
     const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
     setError("");
     setLoading(true);
@@ -34,7 +35,7 @@ export default function FileUploadSection({
         const headers = lines[0].split(",").map(h => h.trim());
         return lines.slice(1, 11).map((line) => {
           const values = line.split(",").map(v => v.trim());
-          const obj: any = {};
+          const obj: Record<string, string> = {};
           headers.forEach((header, idx) => {
             obj[header] = values[idx] || "";
           });
@@ -89,7 +90,7 @@ export default function FileUploadSection({
         return;
       }
       onFileUpload(file, parsed);
-    } catch (err) {
+    } catch {
       // Error already set in parseFile
     }
   }, [onFileUpload]);

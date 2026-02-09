@@ -1,7 +1,6 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api-client";
 import { documentLocale, localePath } from "@/app/i18n/paths";
 
@@ -11,6 +10,16 @@ interface User {
   role: string;
   tenantId: string;
   tenantName?: string;
+}
+
+interface LoginResponse {
+  access_token?: string;
+  user: User;
+}
+
+interface RegisterResponse {
+  status?: string;
+  message?: string;
 }
 
 interface AuthContextType {
@@ -29,7 +38,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isGuest, setIsGuest] = useState(false);
-  const router = useRouter();
 
   // Check if user is already logged in
   useEffect(() => {
@@ -58,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      const response = await apiClient.request<any>("/auth/login", {
+      const response = await apiClient.request<LoginResponse>("/auth/login", {
         method: "POST",
         body: { email, password },
       });
@@ -104,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   ): Promise<{ pending: boolean; message: string }> => {
     setIsLoading(true);
     try {
-      const response = await apiClient.request<any>("/auth/register", {
+      const response = await apiClient.request<RegisterResponse>("/auth/register", {
         method: "POST",
         body: { email, password, company_name: companyName },
       });

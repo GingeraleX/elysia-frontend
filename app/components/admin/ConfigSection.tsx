@@ -9,13 +9,19 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MdEdit, MdSave, MdClose, MdCheckCircle, MdError } from "react-icons/md";
 
+/** Coerce an unknown config value into a string for text-like inputs, keeping
+ *  the original falsy → "" behaviour. */
+function toInputValue(value: unknown): string {
+  return value ? String(value) : "";
+}
+
 interface ConfigSectionProps {
   title: string;
   description?: string;
   icon?: React.ReactNode;
-  config: Record<string, any>;
+  config: Record<string, unknown>;
   fields: ConfigField[];
-  onSave: (updates: Record<string, any>) => Promise<boolean>;
+  onSave: (updates: Record<string, unknown>) => Promise<boolean>;
   saving: boolean;
   error?: string | null;
 }
@@ -26,7 +32,7 @@ export interface ConfigField {
   type: "text" | "number" | "boolean" | "select" | "textarea" | "password";
   description?: string;
   placeholder?: string;
-  options?: { label: string; value: any }[];
+  options?: { label: string; value: string | number }[];
   required?: boolean;
   masked?: boolean; // Hide value in UI (for sensitive data)
 }
@@ -49,7 +55,7 @@ export default function ConfigSection({
   const handleSave = async () => {
     try {
       setLocalError(null);
-      const updates: Record<string, any> = {};
+      const updates: Record<string, unknown> = {};
 
       // Only include fields that have changed
       fields.forEach((field) => {
@@ -122,7 +128,7 @@ export default function ConfigSection({
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={value || false}
+                checked={Boolean(value)}
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.checked })
                 }
@@ -155,7 +161,7 @@ export default function ConfigSection({
                 </p>
               )}
               <select
-                value={value || ""}
+                value={toInputValue(value)}
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
@@ -185,7 +191,7 @@ export default function ConfigSection({
                 </p>
               )}
               <textarea
-                value={value || ""}
+                value={toInputValue(value)}
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
@@ -210,7 +216,7 @@ export default function ConfigSection({
               )}
               <input
                 type="password"
-                value={value || ""}
+                value={toInputValue(value)}
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }
@@ -235,7 +241,7 @@ export default function ConfigSection({
               )}
               <input
                 type="number"
-                value={value || ""}
+                value={toInputValue(value)}
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: parseInt(e.target.value) })
                 }
@@ -261,7 +267,7 @@ export default function ConfigSection({
               )}
               <input
                 type="text"
-                value={value || ""}
+                value={toInputValue(value)}
                 onChange={(e) =>
                   setFormData({ ...formData, [field.name]: e.target.value })
                 }

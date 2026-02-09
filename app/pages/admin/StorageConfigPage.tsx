@@ -174,7 +174,7 @@ export default function StorageConfigPage() {
           }}
           fields={getFields()}
           onSave={(updates) => {
-            if (updates.type) setStorageType(updates.type);
+            if (updates.type) setStorageType(updates.type as "cloud" | "local" | "custom");
             return updateSection("storage", updates);
           }}
           saving={saving}

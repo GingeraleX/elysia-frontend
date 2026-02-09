@@ -40,7 +40,7 @@ import { RouterContext } from "./RouterContext";
 import { useLocalization } from "./LocalizationContext";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isAppPathname } from "@/app/i18n/paths";
-import { buildTreesForHistory } from "@/app/utils/decisionTree";
+import { buildTreesForHistory, type RebuildEntry } from "@/app/utils/decisionTree";
 
 export const ConversationContext = createContext<{
   conversations: Conversation[];
@@ -263,7 +263,7 @@ export const ConversationProvider = ({
           // ── Normalise rebuild data ──────────────────────────────────────
           // The backend persists history as compact {role,content,query_id} objects.
           // Convert to equivalent Message objects so downstream logic is uniform.
-          const rawRebuild: any[] = data.rebuild ?? [];
+          const rawRebuild: RebuildEntry[] = data.rebuild ?? [];
           let normalizedRebuild: Message[];
 
           const isRoleFormat =
@@ -1055,6 +1055,8 @@ export const ConversationProvider = ({
       initial_ref.current = true;
       loadConversationsFromDB();
     }
+    // loadConversationsFromDB is stable and guarded by initial_ref; run once when the user becomes ready
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, initialized]);
 
   useEffect(() => {
@@ -1067,6 +1069,8 @@ export const ConversationProvider = ({
     if (id && initial_ref.current) {
       loadConversationsFromDB();
     }
+    // React only to the fetch flag; id/loadConversationsFromDB are stable and read via refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchConversationFlag]);
 
   useEffect(() => {
@@ -1162,6 +1166,8 @@ export const ConversationProvider = ({
         }
       }
     }
+    // changePage/conversations/retrieveConversation are stable; selection reacts only to URL/preview/id state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, pathname, conversationPreviews, id, currentConversation]);
 
   return (

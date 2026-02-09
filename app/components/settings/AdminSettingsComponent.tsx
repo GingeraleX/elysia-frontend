@@ -73,7 +73,7 @@ export default function AdminSettingsComponent({
     { id: "billing", label: t("settings.admin.tabs.billing"), icon: "💳" },
     { id: "security", label: t("settings.admin.tabs.security"), icon: "🛡️" },
     { id: "compliance", label: t("settings.admin.tabs.compliance"), icon: "✅" },
-  ];
+  ] as const;
 
   return (
     <div className="flex flex-col gap-6 w-full h-full p-6">
@@ -82,7 +82,7 @@ export default function AdminSettingsComponent({
         {tabs.map((tab) => (
           <motion.button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
               activeTab === tab.id
                 ? "bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border-b-2 border-purple-600"

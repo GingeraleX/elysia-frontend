@@ -35,7 +35,7 @@ export function useConfigState(
       const backendConfig = { ...userConfig.backend };
       // Ensure settings object exists
       if (!backendConfig.settings) {
-        backendConfig.settings = {} as any;
+        backendConfig.settings = {} as BackendConfig["settings"];
       }
       setCurrentUserConfig(backendConfig);
       setCurrentFrontendConfig({ ...userConfig.frontend });
@@ -91,6 +91,8 @@ export function useConfigState(
         !currentUserConfig.name || currentUserConfig.name.trim() === "";
       setNameIsEmpty(isEmpty);
     }
+    // Depend on the primitive name/id, not the whole object, to avoid re-running on every config mutation
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserConfig?.name, configIDs, currentUserConfig?.id]);
 
   // Update functions for different config sections

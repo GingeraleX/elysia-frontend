@@ -201,7 +201,7 @@ export default function ImportDataPage() {
   // Mirrors backend toWeaviateClassName — Weaviate class names must start with [A-Z]
   // and contain only [A-Za-z0-9_]. No leading underscores or digits.
   const sanitizeClassName = (raw: string): string => {
-    let name = raw
+    const name = raw
       .trim()
       .replace(/[^a-zA-Z0-9_]+/g, "_")  // non-alphanumeric → _
       .replace(/^[_0-9]+/, "")           // strip leading underscores/digits
@@ -233,7 +233,7 @@ export default function ImportDataPage() {
   const [warnings, setWarnings] = useState<string[]>([]);
 
   // Stack mode from shared context — stays in sync with Settings page
-  const { stackMode, stackBooting, slotApplying, scriptsConfigured } = useStackMode();
+  const { stackMode, stackBooting, slotApplying } = useStackMode();
 
   // Compute model overrides from user settings so the stack toggle on this page
   // loads the same models the user configured in Settings, not start_agents.sh defaults.
@@ -333,6 +333,8 @@ export default function ImportDataPage() {
     e.preventDefault();
     setIsDragging(false);
     addFiles(Array.from(e.dataTransfer.files));
+    // addFiles only calls stable setters; keep onDrop referentially stable for the drop zone
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function addFiles(incoming: File[]) {

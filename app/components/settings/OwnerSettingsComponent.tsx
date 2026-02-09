@@ -225,7 +225,7 @@ export default function OwnerSettingsComponent({
     { id: "monitoring", label: t("settings.owner.tabs.monitoring"), icon: "📊" },
     { id: "users", label: t("settings.owner.tabs.users"), icon: "👥" },
     { id: "models", label: t("settings.owner.tabs.models"), icon: "📦" },
-  ];
+  ] as const;
 
   const roleLabel = (role: string) =>
     role === "ADMIN"
@@ -258,7 +258,7 @@ export default function OwnerSettingsComponent({
         {tabs.map((tab) => (
           <motion.button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
               activeTab === tab.id
                 ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-b-2 border-red-600"
@@ -382,7 +382,7 @@ export default function OwnerSettingsComponent({
                   <select
                     value={formData.environment || "production"}
                     onChange={(e) =>
-                      setFormData({ ...formData, environment: e.target.value as any })
+                      setFormData({ ...formData, environment: e.target.value as OwnerSettings["environment"] })
                     }
                     className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                   >
@@ -544,7 +544,7 @@ export default function OwnerSettingsComponent({
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      updateChannel: e.target.value as any,
+                      updateChannel: e.target.value as OwnerSettings["updateChannel"],
                     })
                   }
                   className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
@@ -673,7 +673,7 @@ export default function OwnerSettingsComponent({
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      loggingLevel: e.target.value as any,
+                      loggingLevel: e.target.value as OwnerSettings["loggingLevel"],
                     })
                   }
                   className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"

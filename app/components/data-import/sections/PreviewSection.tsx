@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import type { EmbedderSelection, ImportRecord } from "../types";
 
 interface PreviewSectionProps {
-  filePreviewData: any[] | null;
+  filePreviewData: ImportRecord[] | null;
   collectionName: string;
-  embedderConfig: any;
-  vectorizerConfig: any;
+  embedderConfig: EmbedderSelection | null;
   onProceed: () => void;
 }
 
@@ -16,7 +15,6 @@ export default function PreviewSection({
   filePreviewData,
   collectionName,
   embedderConfig,
-  vectorizerConfig,
   onProceed,
 }: PreviewSectionProps) {
   const columns = useMemo(
@@ -53,7 +51,7 @@ export default function PreviewSection({
           <div className="text-xs space-y-2">
             {filePreviewData?.slice(0, 5).map((row, idx) => (
               <div key={idx} className="p-3 rounded border border-border/50">
-                {Object.entries(row).map(([key, value]: [string, any]) => (
+                {Object.entries(row).map(([key, value]: [string, unknown]) => (
                   <div key={key} className="flex gap-2 mb-1 last:mb-0">
                     <span className="text-muted-foreground font-medium">{key}:</span>
                     <span className={`${key === embedderConfig?.vectorField ? "text-primary font-semibold" : "text-foreground"}`}>

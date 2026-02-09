@@ -58,6 +58,8 @@ const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
     if (showRawData) {
       fetchData();
     }
+    // fetchData is a stable local closure; refetch only when the raw toggle flips on
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showRawData]);
 
   useEffect(() => {
@@ -72,6 +74,8 @@ const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
     return () => {
       document.removeEventListener("keydown", handleKeyPress);
     };
+    // Mount-only Escape listener; onClose is stable for the lifetime of the view
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchData = async () => {

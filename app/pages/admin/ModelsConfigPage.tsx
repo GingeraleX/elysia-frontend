@@ -110,7 +110,7 @@ export default function ModelsConfigPage() {
           >
             <h4 className="font-semibold text-accent mb-2">⚡ Base Model</h4>
             <p className="text-sm text-secondary mb-2">
-              Used for faster, simpler tasks that don't require high accuracy
+              Used for faster, simpler tasks that don&apos;t require high accuracy
             </p>
             <div className="text-xs font-mono text-secondary space-y-1">
               <p>Provider: {modelsConfig.baseProvider}</p>

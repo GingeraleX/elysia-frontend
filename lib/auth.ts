@@ -1,9 +1,3 @@
-import { ReactNode } from "react";
-
-interface ProtectedRouteProps {
-  children: ReactNode;
-}
-
 /**
  * The bearer token the app stores at login, or "" when signed out.
  *

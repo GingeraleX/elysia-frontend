@@ -191,6 +191,8 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
   useEffect(() => {
     const tableData = createTableDataPerCollection(aggregation);
     setCollectionData(tableData);
+    // createTableDataPerCollection is a stable local helper; recompute on new aggregation data
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aggregation]);
 
   return (

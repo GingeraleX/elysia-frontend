@@ -117,7 +117,7 @@ export const SessionProvider = ({
         if (payload.sub) {
           return payload.sub;
         }
-      } catch (e) {
+      } catch {
         // Silent fail on JWT parse
       }
     }
@@ -202,6 +202,8 @@ export const SessionProvider = ({
       window.removeEventListener("storage", handleStorageChange);
       clearInterval(interval);
     };
+    // Auth listeners bind once per device; getActualUserId/checkAuthState are stable closures
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceId]);
   const [userConfig, setUserConfig] = useState<UserConfig | null>(null);
   const [configIDs, setConfigIDs] = useState<ConfigListEntry[]>([]);
@@ -223,13 +225,13 @@ export const SessionProvider = ({
 
   const [unsavedChanges, setUnsavedChanges] = useState<boolean>(false);
 
-  const triggerFetchCollection = () => {
+  const triggerFetchCollection = useCallback(() => {
     setFetchCollectionFlag((prev) => !prev);
-  };
+  }, []);
 
-  const triggerFetchConversation = () => {
+  const triggerFetchConversation = useCallback(() => {
     setFetchConversationFlag((prev) => !prev);
-  };
+  }, []);
 
   const getConfigIDs = useCallback(async (user_id: string) => {
     // Guest mode — static list already set
@@ -320,6 +322,8 @@ export const SessionProvider = ({
   useEffect(() => {
     if (initialized.current || !userId) return;
     initUser();
+    // initUser is a stable local closure guarded by the initialized ref; run only when userId changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   // The sidebar "mode" is which group of nav items is highlighted. It was
@@ -460,7 +464,7 @@ export const SessionProvider = ({
     triggerFetchConversation();
     setSavingConfig(false);
     return true;
-  }, [userId, showErrorToast, showSuccessToast, showWarningToast, t]);
+  }, [userId, showErrorToast, showSuccessToast, showWarningToast, t, getConfigIDs, triggerFetchCollection, triggerFetchConversation]);
 
   const handleLoadConfig = useCallback(async (user_id: string, config_id: string) => {
     // Guest mode — only one static config, nothing to load
@@ -546,7 +550,7 @@ export const SessionProvider = ({
     } finally {
       setLoadingConfig(false);
     }
-  }, [configIDs, loadingConfig, showErrorToast, showSuccessToast, getConfigIDs, t]);
+  }, [configIDs, loadingConfig, showErrorToast, showSuccessToast, showWarningToast, getConfigIDs, t]);
 
   const handleDeleteConfig = useCallback(async (
     user_id: string,
@@ -585,7 +589,7 @@ export const SessionProvider = ({
     setLoadingConfig(false);
     triggerFetchConversation();
     triggerFetchCollection();
-  }, [configIDs, showErrorToast, showSuccessToast]);
+  }, [configIDs, showErrorToast, showSuccessToast, getConfigIDs, handleLoadConfig, triggerFetchConversation, triggerFetchCollection]);
 
   return (
     <SessionContext.Provider

@@ -2,9 +2,25 @@ import { CollectionPayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
 import { Collection } from "../types/objects";
 
+/** Raw collection shape returned by the backend list endpoints — richer than the
+ *  frontend `Collection`, which `mapCollections` normalises into. */
+type RawCollection = {
+  name?: string;
+  display_name?: string;
+  weaviate_collection_name?: string;
+  total?: number;
+  record_count?: number;
+  embedder_model?: string;
+  embedder_provider?: string;
+  vector_field?: string;
+  processed?: boolean;
+  status?: string;
+  metadata_json?: string | Record<string, unknown> | null;
+};
+
 /** Shared payload → Collection mapper, used by both the tenant and guest lists. */
 function mapCollections(data: CollectionPayload): Collection[] {
-  return (data.collections || []).map((col: any) => {
+  return (data.collections || []).map((col: RawCollection) => {
     // Resolve embedding model: direct field → metadata_json fallback → "not recorded"
     let embedModel: string = col.embedder_model || "";
     const embedProvider: string = col.embedder_provider || "";
@@ -29,7 +45,12 @@ function mapCollections(data: CollectionPayload): Collection[] {
       },
       processed: col.processed || col.status === "analyzed" || false,
       prompts: [],
-      metadata_json: col.metadata_json ?? null,
+      metadata_json:
+        typeof col.metadata_json === "string"
+          ? col.metadata_json
+          : col.metadata_json
+            ? JSON.stringify(col.metadata_json)
+            : null,
     };
   });
 }

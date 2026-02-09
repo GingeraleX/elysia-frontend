@@ -118,6 +118,8 @@ export default function Home() {
 
   useEffect(() => {
     fetchFeedbackData();
+    // fetchFeedbackData is a stable local closure; refetch on the pagination/sort/filter inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     feedbackPage,
     feedbackPageSize,

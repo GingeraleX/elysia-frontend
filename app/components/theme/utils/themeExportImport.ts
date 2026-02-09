@@ -4,7 +4,7 @@ import type { TenantTheme, TenantThemePayload } from "@/app/types/theme";
  * Exports a theme as a portable JSON string (strips tenant-specific IDs).
  */
 export function exportThemeJson(theme: TenantTheme): string {
-  const { uuid, tenant_id, created_at, updated_at, ...portable } = theme;
+  const { uuid: _uuid, tenant_id: _tenantId, created_at: _createdAt, updated_at: _updatedAt, ...portable } = theme;
   return JSON.stringify(portable, null, 2);
 }
 

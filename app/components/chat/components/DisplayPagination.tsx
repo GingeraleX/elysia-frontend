@@ -95,6 +95,8 @@ const DisplayPagination: React.FC<DisplayPaginationProps> = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // goToNext/goToPrevious are stable; rebind only when the page bounds change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, totalPages]);
 
   // Only render if there are children - moved after all hooks

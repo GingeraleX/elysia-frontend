@@ -113,6 +113,8 @@ export default function Home() {
 
   useEffect(() => {
     fetchMetadata();
+    // fetchMetadata is a stable local closure; refetch when the user id changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   return (

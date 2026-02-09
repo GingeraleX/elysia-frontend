@@ -50,7 +50,7 @@ export default function UserSettingsComponent({
     { id: "notifications", label: t("settings.user.tabs.notifications"), icon: "🔔" },
     { id: "privacy", label: t("settings.user.tabs.privacy"), icon: "🔒" },
     { id: "accessibility", label: t("settings.user.tabs.accessibility"), icon: "♿" },
-  ];
+  ] as const;
 
   return (
     <div className="flex flex-col gap-6 w-full h-full p-6">
@@ -59,7 +59,7 @@ export default function UserSettingsComponent({
         {tabs.map((tab) => (
           <motion.button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
               activeTab === tab.id
                 ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-b-2 border-blue-600"
@@ -90,6 +90,8 @@ export default function UserSettingsComponent({
               <div className="flex items-center gap-4">
                 {/* Avatar */}
                 <div className="relative">
+                  {/* User avatar or remote ui-avatars.com URL — not in next/image allowlist */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={
                       settings.avatar ||
@@ -216,7 +218,7 @@ export default function UserSettingsComponent({
                 <select
                   value={formData.language || "en"}
                   onChange={(e) =>
-                    setFormData({ ...formData, language: e.target.value as any })
+                    setFormData({ ...formData, language: e.target.value as UserSettings["language"] })
                   }
                   className="mt-2 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
@@ -240,7 +242,7 @@ export default function UserSettingsComponent({
                     <button
                       key={theme}
                       onClick={() =>
-                        setFormData({ ...formData, theme: theme as any })
+                        setFormData({ ...formData, theme: theme as UserSettings["theme"] })
                       }
                       className={`px-4 py-2 rounded-lg capitalize transition-colors ${
                         formData.theme === theme
@@ -338,7 +340,7 @@ export default function UserSettingsComponent({
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      digestFrequency: e.target.value as any,
+                      digestFrequency: e.target.value as UserSettings["digestFrequency"],
                     })
                   }
                   className="mt-2 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -372,7 +374,7 @@ export default function UserSettingsComponent({
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            dataPrivacy: e.target.value as any,
+                            dataPrivacy: e.target.value as UserSettings["dataPrivacy"],
                           })
                         }
                         className="w-4 h-4 cursor-pointer"
@@ -473,7 +475,7 @@ export default function UserSettingsComponent({
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            fontSize: e.target.value as any,
+                            fontSize: e.target.value as UserSettings["fontSize"],
                           })
                         }
                         className="w-4 h-4 cursor-pointer"

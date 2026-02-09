@@ -56,6 +56,8 @@ const QueryInput: React.FC<QueryInputProps> = ({
   useEffect(() => {
     addDisplacement(0.035);
     addDistortion(0.02);
+    // addDisplacement/addDistortion are stable context setters; react only to query changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   // Auto-grow textarea

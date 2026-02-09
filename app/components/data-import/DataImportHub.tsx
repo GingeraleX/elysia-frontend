@@ -19,6 +19,12 @@ import FileUploadSection from "./sections/FileUploadSection";
 import EmbedderConfigSection from "./sections/EmbedderConfigSection";
 import PreviewSection from "./sections/PreviewSection";
 import ImportProgressSection from "./sections/ImportProgressSection";
+import type {
+  ImportRecord,
+  EmbedderSelection,
+  VectorizerSelection,
+  EmbedderConfigPayload,
+} from "./types";
 import { host } from "@/app/components/host";
 import { useContext } from "react";
 import { ProcessingContext } from "@/app/components/contexts/ProcessingContext";
@@ -72,10 +78,10 @@ function detectFieldDisplayTypes(
 
 interface ImportState {
   uploadedFile: File | null;
-  filePreviewData: any[] | null;
+  filePreviewData: ImportRecord[] | null;
   collectionName: string;
-  selectedEmbedder: any | null;
-  vectorizerConfig: any | null;
+  selectedEmbedder: EmbedderSelection | null;
+  vectorizerConfig: VectorizerSelection | null;
   fieldDisplayTypes: Record<string, string>;
 }
 
@@ -113,7 +119,7 @@ export default function DataImportHub({
     errorMessage: "",
   });
 
-  const handleFileUpload = useCallback((file: File, preview: any[]) => {
+  const handleFileUpload = useCallback((file: File, preview: ImportRecord[]) => {
     setImportState((prev) => ({
       ...prev,
       uploadedFile: file,
@@ -124,7 +130,7 @@ export default function DataImportHub({
     showSuccessToast("File uploaded successfully");
   }, [showSuccessToast]);
 
-  const handleEmbedderConfig = useCallback((config: any) => {
+  const handleEmbedderConfig = useCallback((config: EmbedderConfigPayload) => {
     setImportState((prev) => ({
       ...prev,
       selectedEmbedder: config.embedder,
@@ -174,6 +180,7 @@ export default function DataImportHub({
       return;
     }
 
+    const embedder = importState.selectedEmbedder;
     const totalRecords = importState.filePreviewData.length;
 
     setImportProgress({
@@ -192,9 +199,9 @@ export default function DataImportHub({
           tenant_id: tenantId,
           collection_name: importState.collectionName,
           embedder_config: {
-            provider: importState.selectedEmbedder.provider,
-            model: importState.selectedEmbedder.model,
-            vectorField: importState.selectedEmbedder.vectorField,
+            provider: embedder.provider,
+            model: embedder.model,
+            vectorField: embedder.vectorField,
           },
           data_records: importState.filePreviewData,
           field_display_types: importState.fieldDisplayTypes,
@@ -314,7 +321,6 @@ export default function DataImportHub({
                 filePreviewData={importState.filePreviewData}
                 collectionName={importState.collectionName}
                 embedderConfig={importState.selectedEmbedder}
-                vectorizerConfig={importState.vectorizerConfig}
                 onProceed={handleProceedToMapping}
               />
             </motion.div>

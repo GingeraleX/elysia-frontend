@@ -17,6 +17,18 @@ export interface StoredTurnMeta {
   reasoning?: string;
 }
 
+/**
+ * One entry of the persisted `rebuild` array. The backend stores either a
+ * compact `{ role, content, query_id }` turn or a full `Message`, and both are
+ * read loosely here — so the shape stays open and consumers narrow on `role`.
+ */
+export type RebuildEntry = {
+  role?: string;
+  content?: string;
+  query_id?: string;
+  [key: string]: unknown;
+};
+
 /** Mark the branch a stored turn took (root option + its leaf). */
 export function markStoredTurn(
   tree: DecisionTreeNode,
@@ -77,12 +89,12 @@ export function hasChosenBranch(tree: DecisionTreeNode | null | undefined): bool
 export function buildTreesForHistory(
   tree: DecisionTreeNode,
   messages: { type?: string; query_id?: string; payload?: unknown }[],
-  rawRebuild: any[] = []
+  rawRebuild: RebuildEntry[] = []
 ): DecisionTreeNode[] {
   const metaByQueryId = new Map<string, StoredTurnMeta>();
   for (const entry of rawRebuild) {
     if (entry?.role === "assistant" && typeof entry.query_id === "string") {
-      metaByQueryId.set(entry.query_id, entry as StoredTurnMeta);
+      metaByQueryId.set(entry.query_id, entry as unknown as StoredTurnMeta);
     }
   }
 

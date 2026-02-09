@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import { UserConfig } from "@/app/types/objects";
 import { host } from "@/app/components/host";
+import type { EmbedderConfigPayload, ImportRecord } from "../types";
 import {
   Select,
   SelectContent,
@@ -24,9 +25,9 @@ interface EmbedModelEntry {
 
 interface EmbedderConfigSectionProps {
   userConfig: UserConfig;
-  filePreviewData: any[] | null;
+  filePreviewData: ImportRecord[] | null;
   collectionName: string;
-  onConfig: (config: any) => void;
+  onConfig: (config: EmbedderConfigPayload) => void;
   onCollectionNameChange: (name: string) => void;
 }
 
@@ -71,9 +72,9 @@ export default function EmbedderConfigSection({
   // Pre-select based on user's settings (LOCAL_EMBED_MODEL / CLOUD_EMBED_MODEL)
   useEffect(() => {
     if (!modelsLoaded) return;
-    const settings = (userConfig as any)?.backend?.settings;
-    const userLocalEmbed = settings?.LOCAL_EMBED_MODEL as string | undefined;
-    const userCloudEmbed = settings?.CLOUD_EMBED_MODEL as string | undefined;
+    const settings = userConfig.backend?.settings;
+    const userLocalEmbed = settings?.LOCAL_EMBED_MODEL;
+    const userCloudEmbed = settings?.CLOUD_EMBED_MODEL;
 
     if (userLocalEmbed && localEmbedModels.some(m => m.value === userLocalEmbed)) {
       setSelectedProvider("local");

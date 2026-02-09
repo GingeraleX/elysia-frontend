@@ -250,7 +250,6 @@ export default function ModelsSection({
   missingApiKeys = [],
   baseProviderValid = true,
   baseModelValid = true,
-  complexProviderValid = true,
   complexModelValid = true,
   onUpdateSettings,
   onUpdateConfig,
@@ -269,7 +268,7 @@ export default function ModelsSection({
   const [modeError, setModeError] = useState<string | null>(null);
 
   // Stack mode from shared StackModeContext — syncs with ImportDataPage
-  const { stackMode, stackSwitching, stackBooting, slotApplying, switchStack, applyModels, scriptsConfigured, swapConfigured, sshMode, modelWarnings } = useStackMode();
+  const { stackMode, stackSwitching, stackBooting, slotApplying, switchStack, applyModels, scriptsConfigured, sshMode, modelWarnings } = useStackMode();
   const { t } = useLocalization();
 
   // Poll model readiness when viewing local tab
@@ -389,6 +388,8 @@ export default function ModelsSection({
         setPlanLoading(false);
       }
     }, 300);
+    // t is a stable localization function; plan depends only on the model/ctx/gpu inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewTab, currentUserConfig?.settings, flashCtx, brainCtx, ocrCtx, gpuMemGb, stackMode]);
 
   // Trigger plan-stack on model/ctx/gpu changes
@@ -556,7 +557,6 @@ export default function ModelsSection({
   // Validation applies to the active mode's fields
   const tabBaseProviderValid    = isViewingActive ? baseProviderValid    : true;
   const tabBaseModelValid       = isViewingActive ? baseModelValid       : true;
-  const tabComplexProviderValid = isViewingActive ? complexProviderValid : true;
   const tabComplexModelValid    = isViewingActive ? complexModelValid    : true;
 
   const borderCls  = isCloud ? "border-highlight/40"  : "border-accent/40";

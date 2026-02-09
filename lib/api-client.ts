@@ -1,7 +1,7 @@
 interface ApiConfig {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
   headers?: Record<string, string>;
-  body?: any;
+  body?: unknown;
   timeout?: number;
 }
 
@@ -28,7 +28,6 @@ export class ApiError extends Error {
 
 import { host as _defaultHost } from "@/app/components/host";
 import { appUrl, documentLocale } from "@/app/i18n/paths";
-import { handleMockRequest } from "./mock-handlers";
 
 export class ApiClient {
   private baseUrl: string;
@@ -51,7 +50,7 @@ export class ApiClient {
     if (typeof window !== 'undefined') {
       try {
         this.authToken = localStorage.getItem('auth_token');
-      } catch (e) {
+      } catch {
         // localStorage might not be available in some environments
       }
     }
@@ -62,7 +61,7 @@ export class ApiClient {
     if (token && typeof window !== 'undefined') {
       try {
         localStorage.setItem('auth_token', token);
-      } catch (e) {
+      } catch {
         // localStorage might not be available
       }
     }
@@ -80,7 +79,7 @@ export class ApiClient {
         localStorage.removeItem('user_id');
         localStorage.removeItem('tenant_id');
         localStorage.removeItem('user_role');
-      } catch (e) {
+      } catch {
         // localStorage might not be available
       }
     }
@@ -93,16 +92,6 @@ export class ApiClient {
       body,
       timeout = this.defaultTimeout,
     } = config;
-
-    // ── MOCK INTERCEPT (only active when NEXT_PUBLIC_MOCK_MODE=true) ──────────
-    if (
-      process.env.NEXT_PUBLIC_MOCK_MODE === "true" &&
-      typeof window !== "undefined" &&
-      localStorage.getItem("mockMode") === "true"
-    ) {
-      return handleMockRequest(endpoint, method, body) as Promise<T>;
-    }
-    // ─────────────────────────────────────────────────────────────────────────
 
     const url = `${this.baseUrl}${endpoint}`;
     

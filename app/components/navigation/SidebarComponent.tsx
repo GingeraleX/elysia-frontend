@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   Loader2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 import HomeSubMenu from "@/app/components/navigation/HomeSubMenu";
 import DataSubMenu from "@/app/components/navigation/DataSubMenu";
@@ -128,6 +127,8 @@ const SidebarComponent: React.FC = () => {
       },
     ];
     setItems(_items);
+    // changePage/t/updateUnsavedChanges are stable; rebuild nav items only when collections or unsaved state change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collections, unsavedChanges]);
 
   const openNewTab = (url: string) => {
@@ -246,6 +247,8 @@ const SidebarComponent: React.FC = () => {
                     style={{ background: "var(--grad-enviria)" }}
                   />
                   <div className="absolute inset-[2px] rounded-[7px] bg-background_alt/90" />
+                  {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={wl.logoUrl || `${public_path}logo.svg`}
                     alt={resolveBrandName(wl)}
@@ -357,6 +360,8 @@ const SidebarComponent: React.FC = () => {
       <SidebarHeader>
         <div className={`flex items-center gap-2 w-full justify-between p-2`}>
           <div className="flex items-center gap-2">
+            {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={wl.logoUrl || `${public_path}logo.svg`}
               alt={resolveBrandName(wl)}
@@ -466,6 +471,8 @@ const SidebarComponent: React.FC = () => {
           {(wl.showPoweredBy ?? true) && (
             <SidebarMenuItem>
               <div className="flex h-8 w-full items-center gap-2 px-2 text-sm text-secondary">
+                {/* Tenant-supplied attribution logo (dynamic remote/data URL) — cannot use next/image */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={wl.poweredByLogoUrl || wl.logoUrl || `${public_path}logo.svg`}
                   alt=""
