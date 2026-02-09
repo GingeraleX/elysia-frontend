@@ -517,6 +517,7 @@
     "chat":  {
                  "reasoning":  "推論",
                  "reasoningShowAll":  "すべて表示",
+                 "reasoningModel":  "モデルの推論",
                  "reasoningEmpty":  "推論はここに表示されます…",
                  "selfHealingDetails":  "自己修復の詳細",
                  "title":  "チャット",

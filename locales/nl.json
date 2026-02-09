@@ -511,6 +511,7 @@
     "chat":  {
                  "reasoning":  "Redenering",
                  "reasoningShowAll":  "Alles tonen",
+                 "reasoningModel":  "Redenering van het model",
                  "reasoningEmpty":  "De redenering verschijnt hier…",
                  "selfHealingDetails":  "Details van zelfherstel",
                  "title":  "Chat",

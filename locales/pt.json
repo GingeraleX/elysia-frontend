@@ -572,6 +572,7 @@
     "chat":  {
                  "reasoning":  "Raciocínio",
                  "reasoningShowAll":  "Mostrar tudo",
+                 "reasoningModel":  "Raciocínio do modelo",
                  "reasoningEmpty":  "O raciocínio aparecerá aqui…",
                  "selfHealingDetails":  "Detalhes da autocorreção",
                  "title":  "Chat",

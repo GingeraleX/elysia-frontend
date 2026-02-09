@@ -511,6 +511,7 @@
     "chat":  {
                  "reasoning":  "推理",
                  "reasoningShowAll":  "显示全部",
+                 "reasoningModel":  "模型推理",
                  "reasoningEmpty":  "推理过程将显示在此处…",
                  "selfHealingDetails":  "自愈详情",
                  "title":  "对话",

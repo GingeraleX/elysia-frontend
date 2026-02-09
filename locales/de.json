@@ -589,6 +589,7 @@
     "chat":  {
                  "reasoning":  "Gedankengang",
                  "reasoningShowAll":  "Alle anzeigen",
+                 "reasoningModel":  "Modellüberlegung",
                  "reasoningEmpty":  "Der Gedankengang erscheint hier…",
                  "selfHealingDetails":  "Details zur Selbstheilung",
                  "title":  "Chat",

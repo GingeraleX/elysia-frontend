@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef, useContext } from "react";
 import { motion } from "framer-motion";
 
-import { Query, isReasoningEntry } from "@/app/types/chat";
+import { isReasoningEntry } from "@/app/types/chat";
 import { FlowTurn, buildFlowTurns } from "@/app/utils/flowGraph";
 import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 
@@ -51,13 +51,7 @@ export default function ChatPage() {
   const { fetchDebug } = useDebug(id || "");
   const { t, prefs } = useLocalization();
 
-  const [currentQuery, setCurrentQuery] = useState<{
-    [key: string]: Query;
-  }>({});
-  const [currentTitle, setCurrentTitle] = useState<string>("");
-  const [currentStatus, setCurrentStatus] = useState<string>("");
   const [mode, setMode] = useState<ChatViewMode>("chat");
-  const [flowTurns, setFlowTurns] = useState<FlowTurn[]>([]);
   // Ref for the scrollable chat container — used for jitter-free scroll-to-bottom
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -148,25 +142,33 @@ export default function ChatPage() {
     setMode("chat");
   };
 
-  useEffect(() => {
-    setCurrentQuery(
+  // The active conversation is the single source of truth. Query map, title,
+  // status and flow turns are derived from it below instead of being mirrored
+  // into four useState copies that an effect had to re-sync on every update.
+  const activeConversation = useMemo(
+    () =>
       currentConversation && conversations.length > 0
-        ? conversations.find((c) => c.id === currentConversation)?.queries || {}
-        : {}
-    );
-    setCurrentStatus(
-      currentConversation && conversations.length > 0
-        ? conversations.find((c) => c.id === currentConversation)?.current || ""
-        : ""
-    );
-    const _conv = conversations.find((c) => c.id === currentConversation);
-    setFlowTurns(buildFlowTurns(_conv?.queries ?? {}, _conv?.graph ?? null));
-    setCurrentTitle(
-      currentConversation && conversations.length > 0
-        ? conversations.find((c) => c.id === currentConversation)?.name || ""
-        : ""
-    );
-  }, [currentConversation, conversations]);
+        ? conversations.find((c) => c.id === currentConversation) ?? null
+        : null,
+    [currentConversation, conversations]
+  );
+  const currentQuery = useMemo(
+    () => activeConversation?.queries ?? {},
+    [activeConversation]
+  );
+  const currentTitle = useMemo(
+    () => activeConversation?.name ?? "",
+    [activeConversation]
+  );
+  const currentStatus = useMemo(
+    () => activeConversation?.current ?? "",
+    [activeConversation]
+  );
+  const flowTurns = useMemo<FlowTurn[]>(() =>
+    buildFlowTurns(
+      activeConversation?.queries ?? {},
+      activeConversation?.graph ?? null
+    ), [activeConversation]);
 
   /**
    * Keep the view pinned to the newest text, but never drag a reader who has
@@ -206,19 +208,44 @@ export default function ChatPage() {
   }, [currentConversation]);
 
   useEffect(() => {
+    // Switching conversations starts a fresh view; the reasoning and flow modes
+    // address one conversation, so carrying the mode across would show the new
+    // transcript behind an old panel.
     setMode("chat");
   }, [currentConversation]);
 
-  // The thinking panel is fed by the reasoning lines the backend streams during
-  // a turn; transcripts saved before it emitted them carry none. An empty box
-  // parked beside the answer would read as a broken column, so it is mounted
-  // only once this conversation actually has a trace to show.
-  const conversationHasReasoning = useMemo(() => {
-    const conv = conversations.find((c) => c.id === currentConversation);
-    return Object.values(conv?.queries ?? {}).some((query) =>
-      query.messages.some(isReasoningEntry)
-    );
-  }, [conversations, currentConversation]);
+  // The thinking view is fed by the reasoning lines the backend streams during
+  // a turn; transcripts saved before it emitted them carry none. A reasoning
+  // view with nothing to show would read as a broken page, so the mode stays
+  // unavailable until this conversation actually has a trace to explain.
+  const conversationHasReasoning = useMemo(
+    () =>
+      Object.values(activeConversation?.queries ?? {}).some((query) =>
+        query.messages.some(isReasoningEntry)
+      ),
+    [activeConversation]
+  );
+
+  // The trace keeps arriving while another view is on screen. Counting entries
+  // and remembering how many have been seen lets the bar flag new ones without
+  // a second panel covering the answer; opening the reasoning view marks them
+  // read, and switching conversation resets the count downwards.
+  const reasoningCount = useMemo(
+    () =>
+      Object.values(activeConversation?.queries ?? {}).reduce(
+        (total, query) => total + query.messages.filter(isReasoningEntry).length,
+        0
+      ),
+    [activeConversation]
+  );
+  const [seenReasoningCount, setSeenReasoningCount] = useState(0);
+  useEffect(() => {
+    if (mode === "reasoning" || reasoningCount < seenReasoningCount) {
+      setSeenReasoningCount(reasoningCount);
+    }
+  }, [mode, reasoningCount, seenReasoningCount]);
+  const hasNewReasoning =
+    mode !== "reasoning" && reasoningCount > seenReasoningCount;
 
   // Auto-selection is handled by ConversationContext's URL-sync effect.
   // Do NOT duplicate it here — it races with programmatic selectConversation().
@@ -308,14 +335,17 @@ export default function ChatPage() {
 
   return (
     <div className="relative flex flex-col w-full h-full items-center justify-start">
-      {/* Alt reveals the view switcher — chat / decision tree; chat config is
-          the gear beside them. On touch, where there is no Alt key, the same
-          bar is pulled down from the handle at the top of the page. */}
+      {/* Alt reveals the view switcher — chat / reasoning / decision tree;
+          chat config is the gear beside them. The pull handle at the top of the
+          page reaches the same bar on every viewport, so it no longer depends
+          on finding the Alt key. */}
       <ChatModeBar
         mode={mode}
         onSelectMode={setMode}
         title={currentTitle}
         treeAvailable={flowTurns.length > 0}
+        reasoningAvailable={conversationHasReasoning}
+        reasoningActivity={hasNewReasoning}
         conversationAvailable={currentConversation != null}
       />
       {loadingConversation && (
@@ -459,6 +489,15 @@ export default function ChatPage() {
             </div>
           )}
         </div>
+      ) : mode === "reasoning" ? (
+        // A first-class view rather than an overlay docked beside the answer:
+        // the same trace, reachable on a phone, where a second column has no
+        // room. ReasoningTab owns what it collects; this only frames it.
+        <div className="flex w-full flex-1 justify-center overflow-y-auto px-2 pt-5 pb-4">
+          <div className="w-full max-w-2xl">
+            <ReasoningTab variant="page" />
+          </div>
+        </div>
       ) : mode === "flow" ? (
         <ReactFlowProvider>
           <FlowDisplay turns={flowTurns} />
@@ -476,16 +515,6 @@ export default function ChatPage() {
           selectChat={selectChat}
         />
       ) : null}
-      {/* Thinking trace, docked beside the conversation on wide screens. It is a
-          second column, so it stays out of the way where there is no room for
-          one — and it only appears once there is a trace to explain. */}
-      {mode === "chat" && !loadingConversation && conversationHasReasoning && (
-        <div className="pointer-events-none absolute inset-y-0 right-2 z-20 hidden lg:block">
-          <div className="pointer-events-auto">
-            <ReasoningTab />
-          </div>
-        </div>
-      )}
       {showRateLimitDialog && <RateLimitDialog />}
     </div>
   );

@@ -511,6 +511,7 @@
     "chat":  {
                  "reasoning":  "Resonemang",
                  "reasoningShowAll":  "Visa alla",
+                 "reasoningModel":  "Modellens resonemang",
                  "reasoningEmpty":  "Resonemanget visas här…",
                  "selfHealingDetails":  "Detaljer om självläkning",
                  "title":  "Chatt",
