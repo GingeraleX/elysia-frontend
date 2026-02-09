@@ -102,6 +102,8 @@ export const CollectionProvider = ({
     console.log(`[CollectionContext] Fetching collections for: ${fetchKey}`);
     lastFetchedIdRef.current = fetchKey;
     fetchCollectionsInternal();
+    // fetchCollectionsInternal is stable; refetch only when the user/guest/flag changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isGuest, fetchCollectionFlag]);
 
   const fetchCollections = async () => {

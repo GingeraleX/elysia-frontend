@@ -1170,6 +1170,8 @@ function Mark({ logoUrl, brandName }: { logoUrl: string; brandName: string }) {
         style={{ background: "linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--highlight)) 100%)" }}
       />
       <div className="absolute inset-[2px] rounded-[10px] bg-background_alt/90 backdrop-blur-md" />
+      {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoUrl}
         alt={brandName}
@@ -1761,6 +1763,8 @@ function OracleChat({
             brand twice is worse than saying it once. */}
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/40 bg-background/40">
         <div className="flex min-w-0 items-center gap-2">
+          {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logoUrl}
             alt=""

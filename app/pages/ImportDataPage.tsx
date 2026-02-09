@@ -333,6 +333,8 @@ export default function ImportDataPage() {
     e.preventDefault();
     setIsDragging(false);
     addFiles(Array.from(e.dataTransfer.files));
+    // addFiles only calls stable setters; keep onDrop referentially stable for the drop zone
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function addFiles(incoming: File[]) {

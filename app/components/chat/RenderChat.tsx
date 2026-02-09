@@ -115,6 +115,8 @@ const RenderChat: React.FC<RenderChatProps> = ({
       console.log(messages);
     }
     buildRefMap(filtered_messages);
+    // buildRefMap is stable; recompute only when messages or the blob setters change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, addDisplacement, addDistortion]);
 
   const processedOutputItems = React.useMemo(() => {

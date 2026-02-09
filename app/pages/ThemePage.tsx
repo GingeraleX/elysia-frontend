@@ -429,6 +429,8 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
       if (typeof result === "string") set(field)(result);
     };
     reader.readAsDataURL(file);
+    // set is a stable white-label updater; re-create only when the current wl object changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wl]);
 
   return (
@@ -441,6 +443,8 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
           <SettingTitle title={tr("settings.theme.wl.logoUrl", "Logo")} description={tr("settings.theme.wl.logoUrlDesc", "Sidebar and login page logo")} />
           <div className="flex flex-1 items-center gap-3">
             {wl.logoUrl && (
+              // Tenant-uploaded logo preview (dynamic data URL) — cannot use next/image
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={wl.logoUrl} alt="Logo preview" className="h-8 w-auto max-w-[64px] object-contain rounded border border-foreground" />
             )}
             <input
@@ -470,6 +474,8 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
           <SettingTitle title={tr("settings.theme.wl.faviconUrl", "Favicon")} description={tr("settings.theme.wl.faviconUrlDesc", "Browser tab icon")} />
           <div className="flex flex-1 items-center gap-3">
             {wl.faviconUrl && (
+              // Tenant-uploaded favicon preview (dynamic data URL) — cannot use next/image
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={wl.faviconUrl} alt="Favicon preview" className="h-6 w-6 object-contain rounded border border-foreground" />
             )}
             <input
@@ -499,6 +505,8 @@ function WhiteLabelSection({ theme, updateSection }: SectionProps) {
           <SettingTitle title={tr("settings.theme.wl.poweredByLogoUrl", "Powered By Logo")} description={tr("settings.theme.wl.poweredByLogoUrlDesc", "Attribution mark in the sidebar footer (null = the tenant logo)")} />
           <div className="flex flex-1 items-center gap-3">
             {wl.poweredByLogoUrl && (
+              // Tenant-uploaded attribution logo preview (dynamic data URL) — cannot use next/image
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={wl.poweredByLogoUrl} alt="Powered by logo preview" className="h-6 w-6 object-contain rounded border border-foreground" />
             )}
             <input

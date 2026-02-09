@@ -244,6 +244,8 @@ function MobileHeader() {
 
       {/* Centre: logo + name */}
       <div className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
+        {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={wl.logoUrl || `${public_path}logo.svg`}
           alt={resolveBrandName(wl)}

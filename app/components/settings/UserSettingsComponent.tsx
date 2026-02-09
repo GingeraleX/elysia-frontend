@@ -90,6 +90,8 @@ export default function UserSettingsComponent({
               <div className="flex items-center gap-4">
                 {/* Avatar */}
                 <div className="relative">
+                  {/* User avatar or remote ui-avatars.com URL — not in next/image allowlist */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={
                       settings.avatar ||

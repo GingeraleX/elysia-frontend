@@ -222,7 +222,7 @@ export default function Globe({
   const nodesRef = useRef<THREE.Points>(null);
   const sphereWireframeRef = useRef<THREE.LineSegments>(null);
   const groupRef = useRef<THREE.Group>(null);
-  const { size, camera } = useThree();
+  const { size } = useThree();
 
   const { geometryData } = useMemo(() => {
     const networkData = generateNetworkTopology(nodeCount, radius);
@@ -265,7 +265,6 @@ export default function Globe({
     pixelSize,
     retroMode,
     size,
-    camera,
   ]);
 
   useFrame(({ clock }) => {

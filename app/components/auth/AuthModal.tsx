@@ -140,6 +140,8 @@ export function AuthModal() {
                   style={{ background: "var(--grad-enviria)" }}
                 />
                 <div className="absolute inset-[2px] rounded-[10px] bg-background_alt/90" />
+                {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={logoUrl}
                   alt={brandName}

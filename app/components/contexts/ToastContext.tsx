@@ -243,7 +243,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         });
       }, 0);
     },
-    [currentToasts, toast, t]
+    [currentToasts, toast, t, showErrorToast]
   );
 
   const updateProcessingSocket = (

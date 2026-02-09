@@ -220,6 +220,8 @@ const DataExplorer = () => {
         setSortOn(typeof sort_on_param === "string" ? sort_on_param : null);
       }
     }
+    // pageSize/setPage/setSortOn are stable setters; resync only on route/collection change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, searchParams, collections]);
 
   useEffect(() => {
@@ -231,6 +233,8 @@ const DataExplorer = () => {
         processGlobalVectorizer({ global: null } as unknown as Vectorizer, collectionMetadata, collection);
       }
     }
+    // processGlobalVectorizer is stable; recompute when the collection or its metadata changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collection, collectionMetadata]);
 
   useEffect(() => {
@@ -243,10 +247,14 @@ const DataExplorer = () => {
 
   useEffect(() => {
     loadCollectionData();
+    // loadCollectionData is stable; reload when the pagination/sort/collection inputs change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, pageSize, ascending, sortOn, collection, id]);
 
   useEffect(() => {
     loadCollectionMetadata();
+    // loadCollectionMetadata is stable; reload when the selected collection changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collection, id]);
 
   return (

@@ -388,6 +388,8 @@ export default function ModelsSection({
         setPlanLoading(false);
       }
     }, 300);
+    // t is a stable localization function; plan depends only on the model/ctx/gpu inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewTab, currentUserConfig?.settings, flashCtx, brainCtx, ocrCtx, gpuMemGb, stackMode]);
 
   // Trigger plan-stack on model/ctx/gpu changes

@@ -340,6 +340,8 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
       setNodes([]);
       setEdges([]);
     }
+    // createNodesEdges/setNodes/setEdges are stable; rebuild only when the tree data changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTrees]);
 
   // Store the ReactFlow instance

@@ -131,6 +131,8 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     setSocket(localSocket);
+    // Socket lifecycle is gated on the reconnect counter only; the handlers/readers are stable refs read at event time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reconnect]);
 
   const sendQuery = async (

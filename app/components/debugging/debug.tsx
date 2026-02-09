@@ -26,6 +26,8 @@ const DebugView: React.FC<DebugViewProps> = ({
 
   useEffect(() => {
     updateDebug(currentConversation);
+    // updateDebug is a stable local closure; refetch when the conversation or its messages change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentConversation, conversations]);
 
   if (!debug) return null;

@@ -264,6 +264,8 @@ export default function Home() {
 
   useEffect(() => {
     updateUnsavedChanges(changedConfig);
+    // updateUnsavedChanges is a stable context setter; propagate only when changedConfig flips
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [changedConfig]);
 
   return (
