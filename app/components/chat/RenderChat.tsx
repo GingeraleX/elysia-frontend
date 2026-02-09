@@ -14,6 +14,7 @@ import {
   SelfHealingErrorPayload,
   MergedSelfHealingErrorPayload,
   countResultObjects,
+  isReasoningEntry,
 } from "@/app/types/chat";
 
 import UserMessageDisplay from "./displays/SystemMessages/UserMessageDisplay";
@@ -96,13 +97,14 @@ const RenderChat: React.FC<RenderChatProps> = ({
       (message) =>
         message.type !== "training_update" &&
         message.type !== "user_prompt" &&
-        // The 0.3 flow-view messages and the thinking lines the backend emits
+        // The flow-view messages and the thinking lines the backend emits
         // alongside them belong to the reasoning panel and the graph, not to the
-        // transcript. Dropping them here keeps empty wrappers out of the thread.
+        // transcript. graph/edge are routed to per-query state and never reach
+        // here, but the guard stays so a stray packet cannot add an empty
+        // wrapper; reasoning entries are classified by the one shared predicate.
         message.type !== "graph" &&
         message.type !== "edge" &&
-        (message.payload as { metadata?: { reasoning?: boolean } })?.metadata
-          ?.reasoning !== true
+        !isReasoningEntry(message)
     );
   };
 

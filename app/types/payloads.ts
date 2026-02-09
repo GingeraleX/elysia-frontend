@@ -1,6 +1,6 @@
 import {
   Collection,
-  DecisionTreeNode,
+  GraphPayload,
   BackendConfig,
   FrontendConfig,
   MetadataCollection,
@@ -16,9 +16,12 @@ export type CollectionPayload = BasePayload & {
   collections: Collection[];
 };
 
-export type DecisionTreePayload = BasePayload & {
+export type GraphInitPayload = BasePayload & {
   conversation_id: string;
-  tree: DecisionTreeNode | null;
+  /** The canonical available graph for a fresh conversation, or null on error. */
+  graph: GraphPayload | null;
+  /** Which graph preset produced it (canonical until tenant presets land). */
+  preset_id?: string;
 };
 
 export type UserInitPayload = BasePayload & {

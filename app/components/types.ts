@@ -1,15 +1,7 @@
 import { DebugMessage } from "./debugging/types";
 import { CodePayload, Query } from "@/app/types/chat";
 import { v4 as uuidv4 } from "uuid";
-import { DecisionTreeNode } from "../types/objects";
-
-export type TreeUpdatePayload = {
-  node: string;
-  decision: string;
-  tree_index: number;
-  reasoning: string;
-  reset: boolean;
-};
+import { GraphPayload } from "../types/objects";
 
 export type FeedbackMetadata = {
   total_feedback: number;
@@ -90,9 +82,13 @@ export type Conversation = {
   enabled_collections: { [key: string]: boolean };
   id: string;
   name: string;
-  tree_updates: TreeUpdatePayload[];
-  tree: DecisionTreeNode[];
-  base_tree: DecisionTreeNode | null;
+  /**
+   * The canonical graph from /init/tree, shown by the flow view before the first
+   * turn routes. Each turn's own graph + traversal edges live on its Query, not
+   * here, so the nested base_tree/tree_update model is gone.
+   */
+  graph: GraphPayload | null;
+  preset_id: string;
   queries: { [key: string]: Query };
   current: string;
   timestamp: Date;
@@ -104,11 +100,10 @@ export const initialConversation: Conversation = {
   id: uuidv4(),
   name: "New Conversation",
   error: false,
-  tree_updates: [],
   timestamp: new Date(),
   enabled_collections: {},
-  tree: [],
-  base_tree: null,
+  graph: null,
+  preset_id: "canonical",
   current: "",
   queries: {},
   initialized: false,

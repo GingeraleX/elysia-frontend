@@ -19,14 +19,20 @@ import "@xyflow/react/dist/style.css";
 
 import DecisionNode from "./nodes/decision";
 import NodeDetailsSidebar, { NodeData } from "./NodeDetailsSidebar";
-import { DecisionTreeNode } from "@/app/types/objects";
-import { hasChosenBranch } from "@/app/utils/decisionTree";
+import {
+  FlowTurn,
+  answerLeafOf,
+  reasoningForNode,
+  traversedNodes,
+  rootNodeIdOf,
+} from "@/app/utils/flowGraph";
 
 interface FlowDisplayProps {
-  currentTrees: DecisionTreeNode[];
+  /** One entry per routed turn: the graph available then plus the hops taken. */
+  turns: FlowTurn[];
 }
 
-const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
+const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -61,17 +67,17 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
     [selectedNodeId]
   );
 
-  // Dagre graph setup for layout
-  const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-
   const nodeWidth = 300;
   const nodeHeight = 100;
 
+  // Dagre layout for one turn's graph. A fresh graph per call keeps turns from
+  // accumulating stale nodes in the shared layout instance.
   const getLayoutedElements = (
     nodes: Node[],
     edges: Edge[],
     direction = "TB"
   ) => {
+    const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
     const isHorizontal = direction === "LR";
     dagreGraph.setGraph({
       rankdir: direction,
@@ -107,144 +113,95 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
     return { nodes: newNodes, edges };
   };
 
-  // Find the leaf node that was chosen in a tree
-  const findChosenLeafNode = (
-    tree: DecisionTreeNode,
-    nodeMap: Map<string, string>
-  ): string | null => {
-    const traverse = (
-      node: DecisionTreeNode,
-      currentNodeId?: string
-    ): string | null => {
-      const nodeId = currentNodeId || nodeMap.get(node.id);
-      if (!nodeId) return null;
+  // Build the react-flow nodes + structural edges for one turn, highlighting the
+  // hops the traversal actually took. Node ids are namespaced by turn index so
+  // several turns can share the canvas without colliding.
+  const createNodesEdges = (turn: FlowTurn, index: number) => {
+    const flowNodes: Node[] = [];
+    const flowEdges: Edge[] = [];
+    const graph = turn.graph;
 
-      // If this node is chosen and has no options, it's a leaf
-      if (
-        node.choosen &&
-        (!node.options || Object.keys(node.options).length === 0)
-      ) {
-        return nodeId;
-      }
+    const rfId = (nodeId: string) => `${index}:${nodeId}`;
+    const traversed = traversedNodes(turn.edges);
+    const takenEdges = new Set(turn.edges.map((e) => `${e.from}->${e.to}`));
 
-      // If this node has options, check if any chosen child is a leaf
-      if (node.options && Object.keys(node.options).length > 0) {
-        for (const option of Object.keys(node.options)) {
-          const childNode = node.options[option];
-          if (childNode.choosen) {
-            const result = traverse(childNode);
-            if (result) return result;
-          }
-        }
-      }
-
-      return null;
-    };
-
-    return traverse(tree);
-  };
-
-  const createNodesEdges = (tree: DecisionTreeNode, index: number) => {
-    const nodes: Node[] = [];
-    const edges: Edge[] = [];
-    let idCounter = 0;
-    const getId = () => `node-${idCounter++}-${index}`;
-    const nodeMap = new Map<string, string>(); // Map original node id to react-flow node id
-
-    const traverse = (
-      node: DecisionTreeNode,
-      parentId: string | null = null
-    ) => {
-      const nodeId = getId();
-      nodeMap.set(node.id, nodeId);
-
-      // Create decision node
-      nodes.push({
-        id: nodeId,
+    // One node per graph node. A node is "chosen" when the traversal passed
+    // through it; its reasoning is the hop that entered it (edges carry the
+    // decision text, nodes never do).
+    for (const [nodeId, graphNode] of Object.entries(graph.nodes)) {
+      flowNodes.push({
+        id: rfId(nodeId),
         type: "decision",
         data: {
-          text: node.name,
-          description: node.description,
-          choosen: node.choosen,
-          instruction: node.instruction,
-          reasoning: node.reasoning,
-          originalId: node.id, // Store original ID for reference
+          text: graphNode.name,
+          description: graphNode.description ?? undefined,
+          instruction: graphNode.instruction ?? undefined,
+          choosen: traversed.has(nodeId),
+          reasoning: reasoningForNode(turn.edges, nodeId),
+          originalId: nodeId,
         },
         position: { x: 0, y: 0 },
       });
+    }
 
-      if (parentId) {
-        edges.push({
-          id: `edge-${parentId}-${nodeId}`,
-          source: parentId,
-          target: nodeId,
-          type: "smoothstep",
-          animated: node.choosen,
-          style: node.choosen
-            ? {
-                stroke: "hsl(var(--accent))",
-                strokeWidth: 3,
-                filter: "drop-shadow(0 0 6px hsl(var(--accent) / 0.6))",
-              }
-            : {
-                stroke: "hsl(var(--secondary) / 0.3)",
-                strokeWidth: 1,
-              },
-        });
-      }
+    // Structural edges from the graph; lit up when the traversal took that hop.
+    for (const [from, to] of graph.edges) {
+      const taken = takenEdges.has(`${from}->${to}`);
+      flowEdges.push({
+        id: `edge-${rfId(from)}-${rfId(to)}`,
+        source: rfId(from),
+        target: rfId(to),
+        type: "smoothstep",
+        animated: taken,
+        style: taken
+          ? {
+              stroke: "hsl(var(--accent))",
+              strokeWidth: 3,
+              filter: "drop-shadow(0 0 6px hsl(var(--accent) / 0.6))",
+            }
+          : {
+              stroke: "hsl(var(--secondary) / 0.3)",
+              strokeWidth: 1,
+            },
+      });
+    }
 
-      if (node.options && Object.keys(node.options).length > 0) {
-        Object.keys(node.options).forEach((option) => {
-          traverse(node.options[option], nodeId);
-        });
-      }
-    };
-
-    traverse(tree);
-
+    const leafId = answerLeafOf(turn.edges);
+    const rootId = rootNodeIdOf(graph);
     return {
-      ...getLayoutedElements(nodes, edges),
-      nodeMap,
-      leafNodeId: findChosenLeafNode(tree, nodeMap),
-      rootNodeId: nodes.length > 0 ? nodes[0].id : null,
+      ...getLayoutedElements(flowNodes, flowEdges),
+      leafNodeId: leafId ? rfId(leafId) : null,
+      rootNodeId: rootId ? rfId(rootId) : null,
     };
   };
 
   useEffect(() => {
-    if (currentTrees.length > 0) {
+    if (turns.length > 0) {
       let allNodes: Node[] = [];
       let allEdges: Edge[] = [];
 
-      // Store tree results to connect them
-      const treeResults: Array<{
+      // Store turn results to connect them vertically
+      const turnResults: Array<{
         nodes: Node[];
         edges: Edge[];
         leafNodeId: string | null;
         rootNodeId: string | null;
       }> = [];
 
-      // Render one tree per turn that actually ran.
-      //
-      // `trees[0]` is the untouched base tree and each turn appends a copy that
-      // the backend marks — so the previous "drop the last element" rule threw
-      // away the turn that had just finished and drew the unmarked placeholder
-      // instead. Turns that haven't run yet carry no chosen branch and are
-      // skipped; before the first answer the base tree is still shown so the
-      // canvas is not empty.
-      const chosenTrees = currentTrees.filter(hasChosenBranch);
-      (chosenTrees.length > 0 ? chosenTrees : currentTrees).forEach((tree, index) => {
-        const result = createNodesEdges(tree, index);
-        treeResults.push(result);
+      // Draw every routed turn; before the first answer `turns` is the single
+      // un-highlighted available graph, so the canvas is never empty.
+      turns.forEach((turn, index) => {
+        turnResults.push(createNodesEdges(turn, index));
       });
 
-      // Create a flowing, organic tree layout with branching structure
+      // Create a flowing, organic layout with branching structure
       const createFlowingLayout = () => {
         const centerX = 0;
         let currentY = 0;
         const branchSpacing = 800; // Horizontal spacing for tree branches
-        const verticalFlow = 400; // Vertical flow between trees
+        const verticalFlow = 400; // Vertical flow between turns
 
-        treeResults.forEach((result, index) => {
+        turnResults.forEach((result, index) => {
           // Create a flowing branch pattern - alternate sides and angles
           const isEvenTree = index % 2 === 0;
           const branchAngle = isEvenTree ? -0.3 : 0.3; // Slight angle for organic feel
@@ -276,19 +233,19 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
           allNodes = [...allNodes, ...offsetNodes];
           allEdges = [...allEdges, ...result.edges];
 
-          // Create enhanced inter-tree connections with organic curves
+          // Link one turn's answer to the next turn's root, so the conversation
+          // reads top-to-bottom as a chain of queries.
           if (
-            index < treeResults.length - 1 &&
+            index < turnResults.length - 1 &&
             result.leafNodeId &&
-            treeResults[index + 1].rootNodeId
+            turnResults[index + 1].rootNodeId
           ) {
-            const nextTreeRootId = treeResults[index + 1].rootNodeId;
+            const nextRootId = turnResults[index + 1].rootNodeId;
 
-            // Create flowing connection with enhanced styling
             allEdges.push({
               id: `inter-tree-edge-${index}-${index + 1}`,
               source: result.leafNodeId!,
-              target: nextTreeRootId!,
+              target: nextRootId!,
               type: "smoothstep",
               animated: true,
               style: {
@@ -318,14 +275,14 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
           }
 
           // Progressive vertical flow with increasing spacing for dramatic effect
-          const treeHeight =
+          const turnHeight =
             result.nodes.length > 0
               ? Math.max(...result.nodes.map((node) => node.position.y)) -
                 Math.min(...result.nodes.map((node) => node.position.y)) +
                 nodeHeight
               : nodeHeight;
 
-          currentY += treeHeight + verticalFlow + index * 50; // Exponential spacing
+          currentY += turnHeight + verticalFlow + index * 50; // Exponential spacing
         });
       };
 
@@ -340,9 +297,9 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
       setNodes([]);
       setEdges([]);
     }
-    // createNodesEdges/setNodes/setEdges are stable; rebuild only when the tree data changes
+    // createNodesEdges/setNodes/setEdges are stable; rebuild only when the turn data changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTrees]);
+  }, [turns]);
 
   // Store the ReactFlow instance
   const [reactFlowInstance, setReactFlowInstance] =
@@ -357,7 +314,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ currentTrees }) => {
           duration: 1500,
           minZoom: 0.1,
           maxZoom: 1,
-          padding: 0.2, // 20% padding around the tree
+          padding: 0.2, // 20% padding around the graph
         });
         fitViewCalledRef.current = true;
       }, 100);

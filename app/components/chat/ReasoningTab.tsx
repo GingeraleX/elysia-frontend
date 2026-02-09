@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { ConversationContext } from "../contexts/ConversationContext";
 import { Conversation } from "../types";
-import { Message, ReasoningTextPayload, SelfHealingErrorPayload } from "@/app/types/chat";
+import { Message, ReasoningTextPayload, SelfHealingErrorPayload, isReasoningEntry } from "@/app/types/chat";
 import ReasoningEntry from "./ReasoningEntry";
 import SelfHealingEntry from "./SelfHealingEntry";
 import { motion } from "framer-motion";
@@ -37,10 +37,7 @@ const ReasoningTab = () => {
     
     Object.entries(currentConversationObject?.queries || {}).forEach(([queryId, query]) => {
       Object.entries(query.messages).forEach(([messageId, message]) => {
-        if (
-          message?.type === "text" &&
-          (message.payload as ReasoningTextPayload)?.metadata?.reasoning === true
-        ) {
+        if (isReasoningEntry(message)) {
           entries.push({ queryId, messageId, message, entryType: "reasoning" });
         }
         if (message?.type === "self_healing_error") {

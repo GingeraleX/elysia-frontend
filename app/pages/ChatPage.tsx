@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef, useContext } from "react";
 import { motion } from "framer-motion";
 
-import { Query } from "@/app/types/chat";
-import { DecisionTreeNode } from "@/app/types/objects";
+import { Query, isReasoningEntry } from "@/app/types/chat";
+import { FlowTurn, buildFlowTurns } from "@/app/utils/flowGraph";
 import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 
 import QueryInput from "../components/chat/QueryInput";
@@ -39,8 +39,6 @@ export default function ChatPage() {
   const { sendQuery, socketOnline } = useContext(SocketContext);
   const { id, showRateLimitDialog } = useContext(SessionContext);
   const {
-    changeBaseToQuery,
-    addTreeToConversation,
     addQueryToConversation,
     currentConversation,
     conversations,
@@ -59,7 +57,7 @@ export default function ChatPage() {
   const [currentTitle, setCurrentTitle] = useState<string>("");
   const [currentStatus, setCurrentStatus] = useState<string>("");
   const [mode, setMode] = useState<ChatViewMode>("chat");
-  const [currentTrees, setCurrentTrees] = useState<DecisionTreeNode[]>([]);
+  const [flowTurns, setFlowTurns] = useState<FlowTurn[]>([]);
   // Ref for the scrollable chat container — used for jitter-free scroll-to-bottom
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -108,7 +106,9 @@ export default function ChatPage() {
       if (!id) return;
       const newConv = await addConversation(id);
       if (!newConv) return;
-      const treeIndex = newConv.tree?.length ?? 0;
+      // tree_index tags the turn for the flow-view edges; it is the number of
+      // queries already in the conversation.
+      const treeIndex = Object.keys(newConv.queries).length;
       const sent = await sendQuery(
         id,
         trimmedQuery,
@@ -119,19 +119,13 @@ export default function ChatPage() {
         treeIndex
       );
       if (sent) {
-        // Push the tree this turn will be drawn on, then name it — the order
-        // matters: changeBaseToQuery labels the last (new) copy, so naming
-        // first would rename the previous turn and leave this one generic.
-        addTreeToConversation(newConv.id);
-        changeBaseToQuery(newConv.id, trimmedQuery);
         addQueryToConversation(newConv.id, trimmedQuery, query_id);
       }
       return;
     } else {
-      // tree_index = current tree count before addTreeToConversation is called.
-      // After addTreeToConversation pushes a copy, it becomes c.tree[tree_index].
-      // Fixes GAP-9: backend was always sending tree_index: 0 for all queries.
-      const treeIndex = _conversation.tree?.length ?? 0;
+      // tree_index tags this turn for the flow-view edges — the number of
+      // queries already in the conversation (fixes the old always-0 bug).
+      const treeIndex = Object.keys(_conversation.queries).length;
       const sent = await sendQuery(
         id || "",
         trimmedQuery,
@@ -145,9 +139,6 @@ export default function ChatPage() {
       // Skipping these when sendQuery returns false prevents dangling ghost
       // queries from appearing in the chat with no response.
       if (sent) {
-        // Same order as above: append the turn's tree, then label it.
-        addTreeToConversation(_conversation.id);
-        changeBaseToQuery(_conversation.id, trimmedQuery);
         addQueryToConversation(_conversation.id, trimmedQuery, query_id);
       }
     }
@@ -168,11 +159,8 @@ export default function ChatPage() {
         ? conversations.find((c) => c.id === currentConversation)?.current || ""
         : ""
     );
-    setCurrentTrees(
-      currentConversation && conversations.length > 0
-        ? conversations.find((c) => c.id === currentConversation)?.tree || []
-        : []
-    );
+    const _conv = conversations.find((c) => c.id === currentConversation);
+    setFlowTurns(buildFlowTurns(_conv?.queries ?? {}, _conv?.graph ?? null));
     setCurrentTitle(
       currentConversation && conversations.length > 0
         ? conversations.find((c) => c.id === currentConversation)?.name || ""
@@ -228,12 +216,7 @@ export default function ChatPage() {
   const conversationHasReasoning = useMemo(() => {
     const conv = conversations.find((c) => c.id === currentConversation);
     return Object.values(conv?.queries ?? {}).some((query) =>
-      query.messages.some(
-        (message) =>
-          message?.type === "text" &&
-          (message.payload as { metadata?: { reasoning?: boolean } })?.metadata
-            ?.reasoning === true
-      )
+      query.messages.some(isReasoningEntry)
     );
   }, [conversations, currentConversation]);
 
@@ -332,7 +315,7 @@ export default function ChatPage() {
         mode={mode}
         onSelectMode={setMode}
         title={currentTitle}
-        treeAvailable={currentTrees.length > 0}
+        treeAvailable={flowTurns.length > 0}
         conversationAvailable={currentConversation != null}
       />
       {loadingConversation && (
@@ -478,7 +461,7 @@ export default function ChatPage() {
         </div>
       ) : mode === "flow" ? (
         <ReactFlowProvider>
-          <FlowDisplay currentTrees={currentTrees} />
+          <FlowDisplay turns={flowTurns} />
         </ReactFlowProvider>
       ) : mode === "debug" ? (
         <DebugView
