@@ -8,6 +8,7 @@ import {
 } from "@/app/types/chat";
 import ReasoningEntry from "./ReasoningEntry";
 import SelfHealingEntry from "./SelfHealingEntry";
+import RawAuditPanel from "./RawAuditPanel";
 import { motion } from "framer-motion";
 import { IoChevronBack } from "react-icons/io5";
 import { TbBrain } from "react-icons/tb";
@@ -97,6 +98,16 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
         isStreaming: streaming,
       };
     }, [conversation]);
+
+  // The raw audit is per turn. The reasoning view offers it for the newest
+  // turn, which is the one a reader is usually asking about; older turns age
+  // out of the server's buffer and answer with a localized "expired".
+  const latestQueryId = useMemo(() => {
+    const entries = Object.entries(conversation?.queries ?? {});
+    if (entries.length === 0) return "";
+    entries.sort((a, b) => a[1].index - b[1].index);
+    return entries[entries.length - 1][0];
+  }, [conversation]);
 
   // Auto-scroll to bottom when new entries appear
   useEffect(() => {
@@ -220,6 +231,9 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
           {showAllControl}
         </div>
         {body}
+        <div className="px-3 pb-3">
+          <RawAuditPanel queryId={latestQueryId} />
+        </div>
       </div>
     );
   }
