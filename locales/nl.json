@@ -511,6 +511,13 @@
     "chat":  {
                  "reasoning":  "Redenering",
                  "reasoningShowAll":  "Alles tonen",
+                 "reasoningModel":  "Redenering van het model",
+                 "rawAudit":  "Ruwe audit",
+                 "rawAuditLoading":  "Ruwe audit wordt geladen…",
+                 "rawAuditUnavailable":  "Ruwe audit is nu niet beschikbaar.",
+                 "rawAuditPrompt":  "Prompt naar het model",
+                 "rawAuditResponse":  "Ruwe reactie",
+                 "rawAuditExpires":  "verloopt over {seconds}s",
                  "reasoningEmpty":  "De redenering verschijnt hier…",
                  "selfHealingDetails":  "Details van zelfherstel",
                  "title":  "Chat",

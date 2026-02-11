@@ -572,6 +572,13 @@
     "chat":  {
                  "reasoning":  "Raisonnement",
                  "reasoningShowAll":  "Tout afficher",
+                 "reasoningModel":  "Raisonnement du modèle",
+                 "rawAudit":  "Audit brut",
+                 "rawAuditLoading":  "Chargement de l'audit brut…",
+                 "rawAuditUnavailable":  "L'audit brut est indisponible pour le moment.",
+                 "rawAuditPrompt":  "Prompt envoyé au modèle",
+                 "rawAuditResponse":  "Réponse brute",
+                 "rawAuditExpires":  "expire dans {seconds}s",
                  "reasoningEmpty":  "Le raisonnement apparaîtra ici…",
                  "selfHealingDetails":  "Détails de l'auto-réparation",
                  "title":  "Chat",

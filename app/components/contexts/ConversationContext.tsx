@@ -811,6 +811,12 @@ export const ConversationProvider = ({
                 ...c.queries[queryId],
                 finished: true,
                 query_end: new Date(),
+                // Finalize the stream: nothing inside a finished turn is still
+                // being written. Mapping over the whole list also clears a
+                // stale flag on messages adopted from a persisted transcript.
+                messages: c.queries[queryId].messages.map((m) =>
+                  m.streamed ? { ...m, streamed: false } : m
+                ),
               },
             },
           };
@@ -970,8 +976,15 @@ export const ConversationProvider = ({
       if (message.type === "rate_limit_error") {
         enableRateLimitDialog();
       }
+      // A streamed answer chunk is live while the turn is open. Everything else
+      // — result cards, errors, suggestions — is final the moment it arrives.
+      // `streamed` used to be declared on Message and never written, so the one
+      // reader of it (the reasoning pulse) could never fire.
+      const liveChunk =
+        message.type === "text" &&
+        (message.payload as { type?: string })?.type === "response";
       addMessageToConversation(
-        [message],
+        [liveChunk ? { ...message, streamed: true } : message],
         message.conversation_id,
         message.query_id
       );

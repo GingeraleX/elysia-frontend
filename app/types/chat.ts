@@ -197,6 +197,13 @@ export type ReasoningTextPayload = {
     reasoning?: boolean;
     tool_name?: string;
     title?: string | null;
+    /**
+     * Who wrote this entry. `system` is the backend's own localized trace text
+     * (the tool and routing phases); `model` is raw text produced by the model.
+     * Absent on entries persisted before the distinction existed — those were
+     * all system text, so the panel treats a missing value as `system`.
+     */
+    source?: "system" | "model";
   };
   objects: TextObject[];
 };

@@ -511,6 +511,13 @@
     "chat":  {
                  "reasoning":  "Resonemang",
                  "reasoningShowAll":  "Visa alla",
+                 "reasoningModel":  "Modellens resonemang",
+                 "rawAudit":  "Rårevision",
+                 "rawAuditLoading":  "Laddar rårevision…",
+                 "rawAuditUnavailable":  "Rårevision är inte tillgänglig just nu.",
+                 "rawAuditPrompt":  "Prompt skickad till modellen",
+                 "rawAuditResponse":  "Rått svar",
+                 "rawAuditExpires":  "upphör om {seconds}s",
                  "reasoningEmpty":  "Resonemanget visas här…",
                  "selfHealingDetails":  "Detaljer om självläkning",
                  "title":  "Chatt",

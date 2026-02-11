@@ -3,13 +3,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Bug, MessageSquare, Settings2, Waypoints, X } from "lucide-react";
-
+import { TbBrain } from "react-icons/tb";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 import { cn } from "@/lib/utils";
 
 /** Views the switcher can drive. Mirrors ChatPage's own mode union. */
-export type ChatViewMode = "chat" | "flow" | "debug" | "settings";
+export type ChatViewMode = "chat" | "reasoning" | "flow" | "debug" | "settings";
 
 interface ChatModeBarProps {
   mode: ChatViewMode;
@@ -18,6 +18,10 @@ interface ChatModeBarProps {
   title?: string;
   /** The tree view has nothing to draw before the first answer arrives. */
   treeAvailable: boolean;
+  /** The reasoning view is empty until the backend has streamed a trace. */
+  reasoningAvailable: boolean;
+  /** New trace entries arrived while another view is showing. */
+  reasoningActivity?: boolean;
   /** Chat config and debug both address a single conversation. */
   conversationAvailable: boolean;
 }
@@ -54,16 +58,21 @@ const BAR_HEIGHT = "3.5rem";
  *
  * Alt is a keyboard affordance, so on touch it has no counterpart. There the
  * bar is hidden by default and a pull handle rides on its lower edge: drag it
- * down and the bar docks, flick it up and the bar retracts. The handle moves
- * with the bar rather than sitting at a fixed spot, so the direction of the
- * gesture always matches the direction the bar travels — which is also why it is
- * a drag and not a tap-first control: nothing is revealed by accident.
+ * down and the bar docks, flick it up and the bar retracts. The same handle is
+ * now rendered on desktop too — it carries the identical drag, a plain click
+ * and the keyboard's own Enter/Space activation, so the bar no longer depends
+ * on the reader finding Alt first. The handle moves with the bar rather than
+ * sitting at a fixed spot, so the direction of the gesture always matches the
+ * direction the bar travels — which is also why it is a drag and not a
+ * tap-first control: nothing is revealed by accident.
  */
 const ChatModeBar: React.FC<ChatModeBarProps> = ({
   mode,
   onSelectMode,
   title,
   treeAvailable,
+  reasoningAvailable,
+  reasoningActivity = false,
   conversationAvailable,
 }) => {
   const { t } = useLocalization();
@@ -76,6 +85,19 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   // toggle the bar a second time and undo the gesture. Set on dragStart, cleared
   // on the next macrotask — after the click has already run.
   const draggedRef = useRef(false);
+  // Keyboard access to the bar: opening it from the handle puts focus on the
+  // first view so the segments are reachable without hunting, and closing it
+  // returns focus to the handle instead of dropping it on <body>.
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const firstSegmentRef = useRef<HTMLButtonElement>(null);
+  const openedByHandle = useRef(false);
+
+  useEffect(() => {
+    if (visible && openedByHandle.current) {
+      openedByHandle.current = false;
+      firstSegmentRef.current?.focus();
+    }
+  }, [visible]);
 
   useEffect(() => {
     // Nothing to bind on a phone: there is no Alt key, and the pull handle
@@ -100,12 +122,12 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isMobile]);
 
-  // The tree and debug views ship no chrome of their own, so the switcher is
-  // the only way out — it stays docked there. Chat and chat config retract it:
-  // on desktop Alt brings it back, on touch the pull handle does, and the config
-  // page has its own back row.
+  // The tree, reasoning and debug views ship no chrome of their own, so the
+  // switcher is the only way out — it stays docked there. Chat and chat config
+  // retract it: on desktop Alt brings it back, on touch the pull handle does,
+  // and the config page has its own back row.
   useEffect(() => {
-    setVisible(mode === "flow" || mode === "debug");
+    setVisible(mode === "flow" || mode === "debug" || mode === "reasoning");
   }, [mode]);
 
   // Conversations are created with this default name server-side, so it is
@@ -119,6 +141,12 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
       icon: MessageSquare,
       label: t("chat.title"),
       disabled: false,
+    },
+    {
+      id: "reasoning" as ChatViewMode,
+      icon: TbBrain,
+      label: t("chat.reasoning"),
+      disabled: !reasoningAvailable,
     },
     {
       id: "flow" as ChatViewMode,
@@ -147,6 +175,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
         {visible && (
           <motion.div
             key="chat-mode-bar"
+            id="chat-mode-bar"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: BAR_HEIGHT, opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -170,6 +199,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                     return (
                       <button
                         key={id}
+                        ref={id === views[0].id ? firstSegmentRef : undefined}
                         type="button"
                         onClick={() => onSelectMode(id)}
                         disabled={disabled}
@@ -187,6 +217,16 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
                         <span className="hidden whitespace-nowrap lg:inline">{label}</span>
+                        {/* The collapsed pill's dot, moved onto the segment: the
+                            trace keeps streaming while another view is on
+                            screen, and this is what says so without covering
+                            the conversation. */}
+                        {id === "reasoning" && reasoningActivity && (
+                          <span
+                            aria-hidden
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -232,7 +272,11 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                 {!isMobile && (
                   <button
                     type="button"
-                    onClick={() => setVisible(false)}
+                    onClick={() => {
+                      setVisible(false);
+                      // Return focus to the control that can reopen it.
+                      window.setTimeout(() => handleRef.current?.focus(), 0);
+                    }}
                     aria-label={t("general.close")}
                     title={t("general.close")}
                     className="rounded-md p-1 text-secondary/60 transition-colors hover:bg-background_alt/70 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
@@ -249,9 +293,13 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
       {/* Pull handle. It rides the bar's lower edge and is deliberately the
           narrow 64px pill rather than a full-width strip: the conversation
           scrolls vertically underneath, and anything wider would steal the
-          first fingers of every swipe. Hidden on chat config, where the page's
-          own back row is the way out. */}
-      {isMobile && mode !== "settings" && (
+          first fingers of every swipe. Rendered on every viewport now — on
+          touch it is the only way to the bar, on desktop it is the way that
+          does not require finding Alt. A plain click (or Enter/Space, which a
+          <button> handles natively) toggles it too, so the pointer gesture is
+          an accelerator rather than the only path. Hidden on chat config,
+          where the page's own back row is the way out. */}
+      {mode !== "settings" && (
         <div
           className="pointer-events-none absolute inset-x-0 flex justify-center transition-[top] ease-out"
           style={{
@@ -261,6 +309,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
         >
           <motion.button
             type="button"
+            ref={handleRef}
             drag="y"
             dragSnapToOrigin
             dragMomentum={false}
@@ -278,10 +327,15 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             }}
             onClick={() => {
               if (draggedRef.current) return;
-              setVisible((prev) => !prev);
+              // Flag only the opening transition: closing from here must not
+              // leave a pending "focus the first segment" for the next Alt press.
+              openedByHandle.current = !visible;
+              setVisible(!visible);
             }}
             aria-label={t("chat.switchView")}
             aria-expanded={visible}
+            aria-controls="chat-mode-bar"
+            title={t("chat.switchView")}
             whileTap={{ scale: 0.94 }}
             className="pointer-events-auto flex h-5 w-16 shrink-0 items-center justify-center rounded-b-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
           >
