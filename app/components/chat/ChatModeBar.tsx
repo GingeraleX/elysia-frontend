@@ -85,6 +85,19 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   // toggle the bar a second time and undo the gesture. Set on dragStart, cleared
   // on the next macrotask — after the click has already run.
   const draggedRef = useRef(false);
+  // Keyboard access to the bar: opening it from the handle puts focus on the
+  // first view so the segments are reachable without hunting, and closing it
+  // returns focus to the handle instead of dropping it on <body>.
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const firstSegmentRef = useRef<HTMLButtonElement>(null);
+  const openedByHandle = useRef(false);
+
+  useEffect(() => {
+    if (visible && openedByHandle.current) {
+      openedByHandle.current = false;
+      firstSegmentRef.current?.focus();
+    }
+  }, [visible]);
 
   useEffect(() => {
     // Nothing to bind on a phone: there is no Alt key, and the pull handle
@@ -186,6 +199,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                     return (
                       <button
                         key={id}
+                        ref={id === views[0].id ? firstSegmentRef : undefined}
                         type="button"
                         onClick={() => onSelectMode(id)}
                         disabled={disabled}
@@ -258,7 +272,11 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                 {!isMobile && (
                   <button
                     type="button"
-                    onClick={() => setVisible(false)}
+                    onClick={() => {
+                      setVisible(false);
+                      // Return focus to the control that can reopen it.
+                      window.setTimeout(() => handleRef.current?.focus(), 0);
+                    }}
                     aria-label={t("general.close")}
                     title={t("general.close")}
                     className="rounded-md p-1 text-secondary/60 transition-colors hover:bg-background_alt/70 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
@@ -291,6 +309,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
         >
           <motion.button
             type="button"
+            ref={handleRef}
             drag="y"
             dragSnapToOrigin
             dragMomentum={false}
@@ -308,7 +327,10 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             }}
             onClick={() => {
               if (draggedRef.current) return;
-              setVisible((prev) => !prev);
+              // Flag only the opening transition: closing from here must not
+              // leave a pending "focus the first segment" for the next Alt press.
+              openedByHandle.current = !visible;
+              setVisible(!visible);
             }}
             aria-label={t("chat.switchView")}
             aria-expanded={visible}
