@@ -515,6 +515,10 @@
                    "failedToFetchConversations":  "会話の読み込みに失敗しました"
                },
     "chat":  {
+                 "presetPicker":  "プリセット",
+                 "presetDefault":  "デフォルト",
+                 "presetNodes":  "{count} ノード",
+                 "presetUnavailable":  "プリセットは利用できません — デフォルトを使用します。",
                  "reasoning":  "推論",
                  "reasoningShowAll":  "すべて表示",
                  "reasoningModel":  "モデルの推論",

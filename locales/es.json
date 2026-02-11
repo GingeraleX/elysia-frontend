@@ -587,6 +587,10 @@
                    "failedToFetchConversations":  "Error al cargar las conversaciones"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "predeterminado",
+                 "presetNodes":  "{count} nodos",
+                 "presetUnavailable":  "Preset no disponible: se usa el predeterminado.",
                  "reasoning":  "Razonamiento",
                  "reasoningShowAll":  "Mostrar todo",
                  "reasoningModel":  "Razonamiento del modelo",

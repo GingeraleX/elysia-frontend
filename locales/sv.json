@@ -509,6 +509,10 @@
                    "failedToFetchConversations":  "Det gick inte att läsa in konversationer"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "standard",
+                 "presetNodes":  "{count} noder",
+                 "presetUnavailable":  "Preseten är inte tillgänglig — standard används.",
                  "reasoning":  "Resonemang",
                  "reasoningShowAll":  "Visa alla",
                  "reasoningModel":  "Modellens resonemang",

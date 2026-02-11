@@ -509,6 +509,10 @@
                    "failedToFetchConversations":  "Conversaties laden mislukt"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "standaard",
+                 "presetNodes":  "{count} nodes",
+                 "presetUnavailable":  "Preset niet beschikbaar — standaard wordt gebruikt.",
                  "reasoning":  "Redenering",
                  "reasoningShowAll":  "Alles tonen",
                  "reasoningModel":  "Redenering van het model",

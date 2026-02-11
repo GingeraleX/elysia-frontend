@@ -791,6 +791,10 @@
                    "failedToFetchConversations":  "Failed to load conversations"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "default",
+                 "presetNodes":  "{count} nodes",
+                 "presetUnavailable":  "Preset unavailable — using the default.",
                  "reasoning":  "Reasoning",
                  "reasoningShowAll":  "Show all",
                  "reasoningModel":  "Model reasoning",

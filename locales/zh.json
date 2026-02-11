@@ -509,6 +509,10 @@
                    "failedToFetchConversations":  "加载对话失败"
                },
     "chat":  {
+                 "presetPicker":  "预设",
+                 "presetDefault":  "默认",
+                 "presetNodes":  "{count} 个节点",
+                 "presetUnavailable":  "预设不可用 — 使用默认预设。",
                  "reasoning":  "推理",
                  "reasoningShowAll":  "显示全部",
                  "reasoningModel":  "模型推理",

@@ -587,6 +587,10 @@
                    "failedToFetchConversations":  "Konversationen konnten nicht geladen werden"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "Standard",
+                 "presetNodes":  "{count} Knoten",
+                 "presetUnavailable":  "Preset nicht verfügbar — Standard wird verwendet.",
                  "reasoning":  "Gedankengang",
                  "reasoningShowAll":  "Alle anzeigen",
                  "reasoningModel":  "Modellüberlegung",

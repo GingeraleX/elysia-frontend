@@ -570,6 +570,10 @@
                    "failedToFetchConversations":  "Impossible de charger les conversations"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "par défaut",
+                 "presetNodes":  "{count} nœuds",
+                 "presetUnavailable":  "Preset indisponible — celui par défaut est utilisé.",
                  "reasoning":  "Raisonnement",
                  "reasoningShowAll":  "Tout afficher",
                  "reasoningModel":  "Raisonnement du modèle",

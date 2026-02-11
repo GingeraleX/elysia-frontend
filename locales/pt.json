@@ -570,6 +570,10 @@
                    "failedToFetchConversations":  "Falha ao carregar as conversas"
                },
     "chat":  {
+                 "presetPicker":  "Preset",
+                 "presetDefault":  "padrão",
+                 "presetNodes":  "{count} nós",
+                 "presetUnavailable":  "Preset indisponível — a usar o padrão.",
                  "reasoning":  "Raciocínio",
                  "reasoningShowAll":  "Mostrar tudo",
                  "reasoningModel":  "Raciocínio do modelo",
