@@ -104,6 +104,9 @@ const RenderChat: React.FC<RenderChatProps> = ({
         // wrapper; reasoning entries are classified by the one shared predicate.
         message.type !== "graph" &&
         message.type !== "edge" &&
+        // The environment preview is reasoning evidence: it is rendered by the
+        // reasoning panel, and the transcript has no card for it.
+        message.type !== "view_environment" &&
         !isReasoningEntry(message)
     );
   };

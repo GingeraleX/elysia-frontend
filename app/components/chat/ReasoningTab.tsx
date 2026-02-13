@@ -4,10 +4,13 @@ import {
   Message,
   ReasoningTextPayload,
   SelfHealingErrorPayload,
+  ViewEnvironmentPayload,
   isReasoningEntry,
+  isViewEnvironmentEntry,
 } from "@/app/types/chat";
 import ReasoningEntry from "./ReasoningEntry";
 import SelfHealingEntry from "./SelfHealingEntry";
+import ViewEnvironmentEntry from "./ViewEnvironmentEntry";
 import RawAuditPanel from "./RawAuditPanel";
 import { motion } from "framer-motion";
 import { IoChevronBack } from "react-icons/io5";
@@ -43,7 +46,7 @@ type EntryType = {
   queryId: string;
   messageId: string;
   message: Message;
-  entryType: "reasoning" | "self_healing";
+  entryType: "reasoning" | "self_healing" | "view_environment";
 };
 
 const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
@@ -87,6 +90,17 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
           if (message?.type === "self_healing_error") {
             entries.push({ queryId, messageId, message, entryType: "self_healing" });
             hasErrors = true;
+          }
+          // The environment preview is evidence, not prose: it belongs next to
+          // the reasoning that refers to it, in the order the backend sent it —
+          // the emission precedes the answer it explains.
+          if (isViewEnvironmentEntry(message)) {
+            entries.push({
+              queryId,
+              messageId,
+              message,
+              entryType: "view_environment",
+            });
           }
         });
       });
@@ -179,6 +193,12 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
               {entryType === "self_healing" && (
                 <SelfHealingEntry
                   payload={message.payload as SelfHealingErrorPayload}
+                  isLast={isLast}
+                />
+              )}
+              {entryType === "view_environment" && (
+                <ViewEnvironmentEntry
+                  payload={message.payload as ViewEnvironmentPayload}
                   isLast={isLast}
                 />
               )}
