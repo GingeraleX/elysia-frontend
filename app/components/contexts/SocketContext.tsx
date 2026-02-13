@@ -9,6 +9,7 @@ import { ToastContext } from "./ToastContext";
 import { useAuth } from "./AuthContext";
 import { useLocalization } from "./LocalizationContext";
 import { getModeStatus } from "@/app/api/modeToggle";
+import { getSelectedPreset } from "@/app/lib/presetSelection";
 
 export const SocketContext = createContext<{
   socketOnline: boolean;
@@ -174,6 +175,10 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     try {
+      // The preset is the conversation's remembered choice. The backend only
+      // treats it as a request — it re-authorizes it against this caller and
+      // falls back to the canonical graph with a trace line if it is gone.
+      const presetId = getSelectedPreset(conversation_id);
       socket.send(
         JSON.stringify({
           user_id,
@@ -185,6 +190,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
           mimick,
           tree_index,
           processing_mode,
+          ...(presetId ? { preset_id: presetId } : {}),
           // Backend /ws/query resolves its statuses/errors from this
           locale: prefs.language,
         })

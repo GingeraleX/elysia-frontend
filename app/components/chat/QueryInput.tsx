@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useLocalization } from "@/app/components/contexts/LocalizationContext";
 import { getBrandName } from "@/app/config/brand";
+import PresetPicker from "./PresetPicker";
 
 interface QueryInputProps {
   handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
@@ -19,6 +20,8 @@ interface QueryInputProps {
   currentStatus: string;
   addDisplacement: (value: number) => void;
   addDistortion: (value: number) => void;
+  /** Which conversation the preset choice belongs to (null for a new chat). */
+  conversationId?: string | null;
 }
 
 const QueryInput: React.FC<QueryInputProps> = ({
@@ -27,6 +30,7 @@ const QueryInput: React.FC<QueryInputProps> = ({
   currentStatus,
   addDisplacement,
   addDistortion,
+  conversationId,
 }) => {
   const [query, setQuery] = useState("");
   const [route, setRoute] = useState<string>("");
@@ -162,6 +166,9 @@ const QueryInput: React.FC<QueryInputProps> = ({
             the view bar, so what is left is the dev route override and Send. */}
         <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
           <div className="flex items-center gap-1">
+            {/* Which tree this conversation asks through. Renders nothing when
+                the tenant has only the canonical preset. */}
+            <PresetPicker conversationId={conversationId} />
             {process.env.NODE_ENV === "development" && (
               <Button
                 variant="ghost"

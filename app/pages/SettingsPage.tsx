@@ -26,6 +26,7 @@ import StorageSection from "../components/configuration/sections/StorageSection"
 import AgentSection from "../components/configuration/sections/AgentSection";
 import ModelsSection from "../components/configuration/sections/ModelsSection";
 import ApiKeysSection from "../components/configuration/sections/ApiKeysSection";
+import PresetsSection from "../components/configuration/sections/PresetsSection";
 import EnvImportModal from "../components/configuration/EnvImportModal";
 
 // Utilities
@@ -455,6 +456,10 @@ export default function Home() {
                     onRemoveAPIKey={removeAPIKey}
                     onOpenEnvModal={() => setIsEnvModalOpen(true)}
                   />
+
+                  {/* Decision graph presets — authoring for OWNER/ADMIN; the
+                      backend enforces the same rule on every write. */}
+                  <PresetsSection />
                 </div>
               </div>
             ) : (

@@ -399,6 +399,7 @@ export default function ChatPage() {
               handleSendQuery={handleSendQuery}
               addDisplacement={addDisplacement}
               addDistortion={addDistortion}
+              conversationId={currentConversation}
             />
           </div>
           {Object.keys(currentQuery).length === 0 && (

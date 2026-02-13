@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "next lint --max-warnings=0",
     "lint:fix": "next lint --fix",
-    "test": "bun run lint"
+    "test": "bun test tests && bun run lint"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^4.6.2",
