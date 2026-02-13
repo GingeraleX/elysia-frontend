@@ -1,21 +1,25 @@
 "use client";
 
 /**
- * usePresetDraft — an editable graph with bounded, command-based history.
+ * usePresetDraft — the editor's editable graph, backed by the pure history
+ * reducer in `lib/presetHistory`.
  *
- * Every mutation goes through `commit`, which snapshots the previous state onto
- * the undo stack and drops the redo branch. The cap is 20 steps: deep enough to
- * recover from a mistaken restructure, small enough that a long editing session
- * cannot grow without bound.
- *
- * `dirty` compares against the last saved snapshot rather than tracking a flag,
- * so undoing back to the saved state correctly reports "no unsaved changes".
+ * The hook owns only React state; every rule about steps, the cap and dirtiness
+ * lives in the reducer, where it is unit-tested without a DOM.
  */
 
 import { useCallback, useMemo, useState } from "react";
 import type { PresetNode } from "@/app/api/presets";
+import {
+  commit as commitHistory,
+  initialHistory,
+  isDirty,
+  redo as redoHistory,
+  undo as undoHistory,
+  type History,
+} from "@/app/lib/presetHistory";
 
-export const MAX_HISTORY = 20;
+export { MAX_HISTORY } from "@/app/lib/presetHistory";
 
 export interface PresetDraftState {
   name: string;
@@ -36,75 +40,49 @@ export interface PresetDraft {
   reset: () => void;
 }
 
-const serialise = (state: PresetDraftState | null): string =>
-  state ? JSON.stringify(state) : "";
-
 export function usePresetDraft(): PresetDraft {
-  const [present, setPresent] = useState<PresetDraftState | null>(null);
-  const [past, setPast] = useState<PresetDraftState[]>([]);
-  const [future, setFuture] = useState<PresetDraftState[]>([]);
-  const [baseline, setBaseline] = useState("");
+  const [history, setHistory] = useState<History<PresetDraftState> | null>(null);
+  const [baseline, setBaseline] = useState<PresetDraftState | null>(null);
 
   const load = useCallback((draft: PresetDraftState) => {
-    setPresent(draft);
-    setPast([]);
-    setFuture([]);
-    setBaseline(serialise(draft));
+    setHistory(initialHistory(draft));
+    setBaseline(draft);
   }, []);
 
-  const commit = useCallback(
-    (update: (current: PresetDraftState) => PresetDraftState) => {
-      if (!present) return;
-      const next = update(present);
-      if (serialise(next) === serialise(present)) return;
-      setPast([...past, present].slice(-MAX_HISTORY));
-      setFuture([]);
-      setPresent(next);
-    },
-    [present, past]
-  );
+  const commit = useCallback((update: (current: PresetDraftState) => PresetDraftState) => {
+    setHistory((current) => (current ? commitHistory(current, update(current.present)) : current));
+  }, []);
 
-  // Each step moves one snapshot across the three lists in a single pass: the
-  // updater form nested setState calls inside setState callbacks, which React
-  // may invoke twice in development and which would then record phantom steps.
   const undo = useCallback(() => {
-    if (past.length === 0 || !present) return;
-    const previous = past[past.length - 1];
-    setPast(past.slice(0, -1));
-    setFuture([present, ...future].slice(0, MAX_HISTORY));
-    setPresent(previous);
-  }, [past, present, future]);
+    setHistory((current) => (current ? undoHistory(current) : current));
+  }, []);
 
   const redo = useCallback(() => {
-    if (future.length === 0 || !present) return;
-    const next = future[0];
-    setPast([...past, present].slice(-MAX_HISTORY));
-    setFuture(future.slice(1));
-    setPresent(next);
-  }, [past, present, future]);
-
-  const dirty = useMemo(
-    () => serialise(present) !== baseline && present !== null,
-    [present, baseline]
-  );
-
-  const markSaved = useCallback(() => setBaseline(serialise(present)), [present]);
-
-  const reset = useCallback(() => {
-    setPresent(null);
-    setPast([]);
-    setFuture([]);
-    setBaseline("");
+    setHistory((current) => (current ? redoHistory(current) : current));
   }, []);
 
+  const markSaved = useCallback(() => {
+    setBaseline(history?.present ?? null);
+  }, [history]);
+
+  const reset = useCallback(() => {
+    setHistory(null);
+    setBaseline(null);
+  }, []);
+
+  const dirty = useMemo(
+    () => (history ? isDirty(history, baseline) : false),
+    [history, baseline]
+  );
+
   return {
-    present,
+    present: history?.present ?? null,
     load,
     commit,
     undo,
     redo,
-    canUndo: past.length > 0,
-    canRedo: future.length > 0,
+    canUndo: (history?.past.length ?? 0) > 0,
+    canRedo: (history?.future.length ?? 0) > 0,
     dirty,
     markSaved,
     reset,
