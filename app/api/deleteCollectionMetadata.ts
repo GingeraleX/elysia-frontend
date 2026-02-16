@@ -1,5 +1,6 @@
 import { BasePayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function deleteCollectionMetadata(
   user_id: string,
@@ -11,7 +12,7 @@ export async function deleteCollectionMetadata(
       `${host}/collections/${user_id}/metadata/${collection_name}`,
       {
         method: "DELETE",
-      },
+        headers: authHeaders(),      },
     );
     if (!response.ok) {
       console.error(

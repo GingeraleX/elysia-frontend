@@ -1,5 +1,6 @@
 import { host } from "@/app/components/host";
 import { FeedbackMetadata } from "@/app/components/types";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function getFeedback(
   user_id: string | null | undefined
@@ -20,7 +21,7 @@ export async function getFeedback(
 
     const response = await fetch(`${host}/feedback/metadata/${user_id}`, {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(),
     });
 
     if (!response.ok) {

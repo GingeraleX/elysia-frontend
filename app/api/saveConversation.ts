@@ -1,5 +1,6 @@
 import { BasePayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function saveConversation(
   user_id: string,
@@ -13,7 +14,7 @@ export async function saveConversation(
       `${host}/db/${user_id}/save_tree/${conversation_id}`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify({ title, rebuild }),
       },
     );

@@ -1,5 +1,6 @@
 import { BasePayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function deleteConversation(
   user_id: string,
@@ -12,7 +13,7 @@ export async function deleteConversation(
       `${host}/db/${user_id}/delete_tree/${conversation_id}`,
       {
         method: "DELETE",
-        body: JSON.stringify({}),
+        headers: authHeaders(),        body: JSON.stringify({}),
       },
     );
 

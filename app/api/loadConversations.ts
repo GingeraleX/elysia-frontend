@@ -1,12 +1,13 @@
 import { SavedConversationPayload } from "@/app/types/payloads";
 import { apiClient } from "@/lib/api-client";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function loadConversations(user_id: string) {
   const startTime = performance.now();
   try {
     const data = await apiClient.request<SavedConversationPayload>(
       `/db/${user_id}/saved_trees`,
-      { method: "GET" },
+      { method: "GET", headers: authHeaders() },
     );
     return data;
   } catch (error) {

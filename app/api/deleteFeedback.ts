@@ -1,5 +1,6 @@
 import { host } from "@/app/components/host";
 import { BasePayload } from "@/app/types/payloads";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function deleteFeedback(
   user_id: string | null | undefined,
@@ -16,7 +17,7 @@ export async function deleteFeedback(
 
     const response = await fetch(`${host}/feedback/remove`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(),
       body: JSON.stringify({
         user_id,
         conversation_id,
