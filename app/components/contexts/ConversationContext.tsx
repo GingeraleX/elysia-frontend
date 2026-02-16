@@ -826,6 +826,39 @@ export const ConversationProvider = ({
     );
   };
 
+  /**
+   * Close the answer stream early, on the backend's `stream_end` marker.
+   *
+   * The answer text is complete at that point even though the turn is not:
+   * title generation, the audit and persistence all still run, and the turn's
+   * own `completed` message arrives later. Waiting for it kept the streaming
+   * affordance alive over an answer that had already stopped growing — so the
+   * marker clears `streamed` here and `finishQuery` stays as the safety net for
+   * a turn that dies before it can send one.
+   */
+  const endAnswerStream = (conversationId: string, queryId: string) => {
+    setConversations((prevConversations) =>
+      prevConversations.map((c) => {
+        if (c.id === conversationId && c.queries[queryId]) {
+          return {
+            ...c,
+            queries: {
+              ...c.queries,
+              [queryId]: {
+                ...c.queries[queryId],
+                query_end: new Date(),
+                messages: c.queries[queryId].messages.map((m) =>
+                  m.streamed ? { ...m, streamed: false } : m
+                ),
+              },
+            },
+          };
+        }
+        return c;
+      })
+    );
+  };
+
   const updateNERForQuery = (
     conversationId: string,
     queryId: string,
@@ -959,6 +992,10 @@ export const ConversationProvider = ({
         message.query_id,
         message.payload as EdgePayload
       );
+    } else if (message.stream_end) {
+      // End-of-stream marker: it carries no text, so it must not become a
+      // transcript entry — it only closes the stream it terminates.
+      endAnswerStream(message.conversation_id, message.query_id);
     } else {
       if (
         [
