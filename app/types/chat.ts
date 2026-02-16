@@ -35,6 +35,9 @@ export type Message = {
     // graph/edge state and never into the transcript, so the renderer ignores them.
     | "graph"
     | "edge"
+    // The reasoning view's evidence of what the tool returned. Like graph/edge
+    // it is routed to the reasoning panel and never into the transcript.
+    | "view_environment"
     | "suggestion";
   conversation_id: string;
   id: string;
@@ -42,6 +45,21 @@ export type Message = {
   query_id: string;
   /** True while the backend is still appending to this message. */
   streamed?: boolean;
+  /**
+   * Stream identity, adopted from upstream's streamed-chunk protocol.
+   *
+   * `stream_id` is the turn's query id, so a chunk can be attributed to the
+   * stream it belongs to even if two turns interleave; `stream_index` is a
+   * monotonic counter over the turn's answer chunks, so a gap is detectable.
+   */
+  stream_id?: string;
+  stream_index?: number;
+  /**
+   * End-of-stream marker: the answer text is complete even though the turn is
+   * not (title, audit and persistence still run). It carries no text and is
+   * never rendered; ConversationContext uses it to finalize the stream.
+   */
+  stream_end?: boolean;
   payload:
     | ResultPayload
     | TextPayload
@@ -50,6 +68,7 @@ export type Message = {
     | ResponsePayload
     | GraphPayload
     | EdgePayload
+    | ViewEnvironmentPayload
     | SuggestionPayload
     | UserPromptPayload
     | SelfHealingErrorPayload
@@ -59,6 +78,22 @@ export type Message = {
 export type SelfHealingErrorPayload = {
   error_message: string;
   feedback: string;
+};
+
+/**
+ * A preview of the records a tool actually returned, as upstream's
+ * `ViewEnvironment` update carries it.
+ *
+ * The array shape is the one the backend sends (`tool_names`, `metadata_keys`,
+ * `metadata_values`); upstream's own frontend type declares singular
+ * `tool_name`/`metadata_key` fields the Python object never emits, so it is
+ * deliberately not copied here.
+ */
+export type ViewEnvironmentPayload = {
+  tool_names: string[];
+  metadata_keys: string[];
+  metadata_values: unknown[];
+  environment_preview: Record<string, unknown>[];
 };
 
 export type MergedSelfHealingErrorPayload = {
@@ -99,7 +134,11 @@ export type ResponsePayload = {
     | "summary"
     | "code"
     | "text_with_citations"
-    | "text_with_title";
+    | "text_with_title"
+    // End of the answer stream (upstream's `end` chunk). It carries no text and
+    // is never rendered: ConversationContext sees `stream_end` and closes the
+    // stream before the payload is ever classified.
+    | "end";
   /* eslint-disable @typescript-eslint/no-explicit-any */
   metadata: any;
   objects:
@@ -221,6 +260,11 @@ export const isReasoningEntry = (
 ): boolean =>
   message?.type === "text" &&
   (message.payload as ReasoningTextPayload)?.metadata?.reasoning === true;
+
+/** The reasoning view's environment preview: not a transcript entry. */
+export const isViewEnvironmentEntry = (
+  message: Message | null | undefined
+): boolean => message?.type === "view_environment";
 
 export type Query = {
   id: string;
