@@ -1,5 +1,6 @@
 import { MetadataPayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function getCollectionMetadata(
   user_id: string,
@@ -11,7 +12,7 @@ export async function getCollectionMetadata(
       `${host}/collections/${user_id}/metadata/${collection_name}`,
       {
         method: "GET",
-      }
+        headers: authHeaders(),      }
     );
     if (!response.ok) {
       console.error(

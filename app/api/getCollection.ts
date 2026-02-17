@@ -1,6 +1,7 @@
 import { CollectionDataPayload } from "@/app/types/payloads";
 import { Filter } from "@/app/types/objects";
 import { apiClient } from "@/lib/api-client";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function getCollectionData(
   user_id: string,
@@ -21,7 +22,7 @@ export async function getCollectionData(
       `/collections/${user_id}/view/${collection_name}`,
       {
         method: "POST",
-        body: { page_number, page_size, sort_on, ascending, filter_config, query },
+        headers: authHeaders(),        body: { page_number, page_size, sort_on, ascending, filter_config, query },
       }
     );
     return data;

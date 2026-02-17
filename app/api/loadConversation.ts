@@ -1,5 +1,6 @@
 import { ConversationPayload } from "@/app/types/payloads";
 import { apiClient } from "@/lib/api-client";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function loadConversation(
   user_id: string,
@@ -9,7 +10,7 @@ export async function loadConversation(
   try {
     const data = await apiClient.request<ConversationPayload>(
       `/db/${user_id}/load_tree/${conversation_id}`,
-      { method: "GET" },
+      { method: "GET", headers: authHeaders() },
     );
     return data;
   } catch (error) {

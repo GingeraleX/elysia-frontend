@@ -1,5 +1,6 @@
 import { host } from "@/app/components/host";
 import { PatchCollectionMetadataPayload } from "@/app/types/objects";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function patchCollectionMetadata(
   userId: string,
@@ -12,7 +13,7 @@ export async function patchCollectionMetadata(
       `${host}/collections/${userId}/metadata/${collectionName}`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
         body: JSON.stringify(payload),
       },
     );

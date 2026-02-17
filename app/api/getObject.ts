@@ -1,5 +1,6 @@
 import { CollectionDataPayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 export async function getObject(
   user_id: string,
@@ -12,9 +13,7 @@ export async function getObject(
       `${host}/collections/${user_id}/get_object/${collection_name}/${uuid}`,
       {
         method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: authHeaders(),
       }
     );
 

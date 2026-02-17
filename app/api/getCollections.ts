@@ -1,6 +1,7 @@
 import { CollectionPayload } from "@/app/types/payloads";
 import { host } from "@/app/components/host";
 import { Collection } from "../types/objects";
+import { authHeaders } from "@/app/lib/authHeaders";
 
 /** Raw collection shape returned by the backend list endpoints — richer than the
  *  frontend `Collection`, which `mapCollections` normalises into. */
@@ -68,7 +69,7 @@ export async function getCollections(
     console.log(`[getCollections] Fetching collections for user_id: ${user_id}`);
     const response = await fetch(`${host}/collections/${user_id}/list`, {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(),
     });
 
     if (!response.ok) {
@@ -106,7 +107,7 @@ export async function getGuestCollections(): Promise<Collection[]> {
     console.log(`[getCollections] Fetching guest showcase collections`);
     const response = await fetch(`${host}/guest/collections`, {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(),
     });
 
     if (!response.ok) {
