@@ -1,4 +1,4 @@
-import { ToasterToast } from "@/hooks/useToast";
+import { ToasterToast } from "@/hooks/use-toast";
 
 export type VectorizerField = {
   named_vector: string;
