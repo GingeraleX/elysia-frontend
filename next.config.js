@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // TypeScript sources of the shared contract package are compiled by Next.
+  transpilePackages: ["@enviria/contracts"],
   // ESLint and TypeScript errors must not block the Docker image build.
   // Linting runs in CI (bun run lint / tsc --noEmit) — not here.
   eslint:     { ignoreDuringBuilds: true },

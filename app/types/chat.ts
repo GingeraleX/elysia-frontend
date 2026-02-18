@@ -89,12 +89,11 @@ export type SelfHealingErrorPayload = {
  * `tool_name`/`metadata_key` fields the Python object never emits, so it is
  * deliberately not copied here.
  */
-export type ViewEnvironmentPayload = {
-  tool_names: string[];
-  metadata_keys: string[];
-  metadata_values: unknown[];
-  environment_preview: Record<string, unknown>[];
-};
+// The payload shape lives in the shared contract package, which the backend
+// validates against, so the two sides cannot drift. Re-exported here because
+// this module is where the frontend imports its chat types from.
+import type { ViewEnvironmentPayload } from "@enviria/contracts";
+export type { ViewEnvironmentPayload };
 
 export type MergedSelfHealingErrorPayload = {
   type: "merged_self_healing_errors";
