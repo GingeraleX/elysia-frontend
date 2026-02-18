@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LandingScreen } from "@/app/components/LandingScreen";
+import { LandingScreen } from "@/app/components/landing-screen";
 import { pageMetadata } from "@/app/config/site";
 import { localeFromParam, readParams } from "@/app/i18n/server";
 
