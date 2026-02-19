@@ -10,6 +10,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { ModeProvider } from "./components/contexts/mode-context";
 import { StackModeProvider } from "./components/contexts/stack-mode-context";
 import { LocalizationProvider } from "./components/contexts/localization-context";
+import { QueryProvider } from "./components/providers/query-provider";
 import { JsonLd } from "./components/json-ld";
 import { coreMetadata, jsonLdGraph } from "./config/site";
 import { DEFAULT_LOCALE, normalizeLocaleTag } from "./i18n/locales";
@@ -97,6 +98,7 @@ export default async function RootLayout({
         {/* Minimal providers - only auth needed for login screen */}
         {/* LocalizationProvider wraps ToastProvider so toast strings inside
             ToastProvider itself (e.g. analysis connection-lost) can use t() */}
+        <QueryProvider>
         <AuthProvider>
           <LocalizationProvider initialLocale={locale}>
             <ToastProvider>
@@ -112,6 +114,7 @@ export default async function RootLayout({
             </ToastProvider>
           </LocalizationProvider>
         </AuthProvider>
+        </QueryProvider>
         <JsonLd data={jsonLdGraph(locale)} />
       </body>
     </html>
