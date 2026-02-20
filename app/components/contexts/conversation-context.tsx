@@ -28,14 +28,13 @@ import { SessionContext } from "./session-context";
 
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  conversationKeys,
   conversationQuery,
+  initializeGraphQuery,
   savedConversationsQuery,
+  useDeleteConversation,
+  useSaveConversation,
 } from "@/lib/queries/conversations";
-import { initializeGraph } from "@/app/api/initialize-graph";
 import { getSuggestions } from "@/app/api/get-suggestions";
-import { deleteConversation } from "@/app/api/delete-conversation";
-import { saveConversation } from "@/app/api/save-conversation";
 import { addFeedback } from "@/app/api/add-feedback";
 import { deleteFeedback } from "@/app/api/delete-feedback";
 import { RouterContext } from "./router-context";
@@ -159,6 +158,8 @@ export const ConversationProvider = ({
   // Conversation data goes through the shared query cache, so deleting or
   // renaming a conversation invalidates the same key a reader would prefetch.
   const queryClient = useQueryClient();
+  const saveConversation = useSaveConversation();
+  const deleteConversation = useDeleteConversation();
   const { id, enableRateLimitDialog, initialized, fetchConversationFlag } =
     useContext(SessionContext);
 
@@ -193,11 +194,8 @@ export const ConversationProvider = ({
     if (user_id === "") return null;
     // Send the UI language so the graph's node names localize like the socket
     // statuses do; the backend falls back to the browser default.
-    const data: GraphInitPayload = await initializeGraph(
-      user_id,
-      conversation_id,
-      false,
-      prefs.language
+    const data: GraphInitPayload = await queryClient.fetchQuery(
+      initializeGraphQuery(user_id, conversation_id, prefs.language)
     );
     return data;
   };
@@ -238,7 +236,7 @@ export const ConversationProvider = ({
       const toDelete = newConvEntries.slice(1);
       for (const [key] of toDelete) {
         delete trees[key];
-        deleteConversation(id || "", key); // fire-and-forget
+        deleteConversation.mutate({ userId: id || "", conversationId: key }); // fire-and-forget
       }
     }
 
@@ -485,14 +483,7 @@ export const ConversationProvider = ({
     }
     setConversations([]);
     setConversationPreviews({});
-    deleteConversation(id || "", conversation_id)
-      .catch(() => undefined)
-      .finally(() => {
-        queryClient.invalidateQueries({ queryKey: conversationKeys.list(id || "") });
-        queryClient.removeQueries({
-          queryKey: conversationKeys.detail(id || "", conversation_id),
-        });
-      });
+    deleteConversation.mutate({ userId: id || "", conversationId: conversation_id });
     loadConversationsFromDB();
   };
 
@@ -1074,7 +1065,12 @@ export const ConversationProvider = ({
       },
     }));
     // Persist to backend — pass empty rebuild array (title-only update)
-    await saveConversation(id, conversationId, trimmed, []);
+    await saveConversation.mutateAsync({
+      userId: id || "",
+      conversationId,
+      title: trimmed,
+      rebuild: [],
+    });
   };
 
   useEffect(() => {
