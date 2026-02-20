@@ -26,8 +26,12 @@ import { CollectionContext } from "./collection-context";
 
 import { SessionContext } from "./session-context";
 
-import { loadConversations } from "@/app/api/load-conversations";
-import { loadConversation } from "@/app/api/load-conversation";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  conversationKeys,
+  conversationQuery,
+  savedConversationsQuery,
+} from "@/lib/queries/conversations";
 import { initializeGraph } from "@/app/api/initialize-graph";
 import { getSuggestions } from "@/app/api/get-suggestions";
 import { deleteConversation } from "@/app/api/delete-conversation";
@@ -152,6 +156,9 @@ export const ConversationProvider = ({
   children: React.ReactNode;
 }) => {
   const { collections } = useContext(CollectionContext);
+  // Conversation data goes through the shared query cache, so deleting or
+  // renaming a conversation invalidates the same key a reader would prefetch.
+  const queryClient = useQueryClient();
   const { id, enableRateLimitDialog, initialized, fetchConversationFlag } =
     useContext(SessionContext);
 
@@ -202,7 +209,9 @@ export const ConversationProvider = ({
     loadingConvLockRef.current = true;
 
     setLoadingConversations(true);
-    const data: SavedConversationPayload = await loadConversations(id || "");
+    const data: SavedConversationPayload = await queryClient.fetchQuery(
+      savedConversationsQuery(id || "")
+    );
 
     let hasConversations = false;
     const trees: Record<string, { title: string; last_update_time: string }> = {};
@@ -259,9 +268,8 @@ export const ConversationProvider = ({
       if (conversation) {
         setCurrentConversation(conversationId);
       } else {
-        const data: ConversationPayload = await loadConversation(
-          id || "",
-          conversationId
+        const data: ConversationPayload = await queryClient.fetchQuery(
+          conversationQuery(id || "", conversationId)
         );
         setCreatingNewConversation(true);
         try {
@@ -477,7 +485,14 @@ export const ConversationProvider = ({
     }
     setConversations([]);
     setConversationPreviews({});
-    deleteConversation(id || "", conversation_id);
+    deleteConversation(id || "", conversation_id)
+      .catch(() => undefined)
+      .finally(() => {
+        queryClient.invalidateQueries({ queryKey: conversationKeys.list(id || "") });
+        queryClient.removeQueries({
+          queryKey: conversationKeys.detail(id || "", conversation_id),
+        });
+      });
     loadConversationsFromDB();
   };
 

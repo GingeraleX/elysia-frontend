@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { getCollectionData } from "@/app/api/get-collection";
+import { useQueryClient } from "@tanstack/react-query";
+import { collectionDataQuery } from "@/lib/queries/collections";
 import { Collection } from "@/app/types/objects";
 import { CollectionDataPayload } from "@/app/types/payloads";
 
@@ -18,15 +19,11 @@ export function useCollectionData({ collection, id }: UseCollectionDataProps) {
   const [query, setQuery] = useState("");
   const [usingQuery, setUsingQuery] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
+  const queryClient = useQueryClient();
 
   const loadCollectionData = async () => {
     if (!collection || !id) return;
     setLoadingData(true);
-    const filter_config = {
-      type: "and",
-      filters: [],
-    };
-
     if (query.length > 0) {
       if (!usingQuery) {
         setPage(1);
@@ -36,15 +33,16 @@ export function useCollectionData({ collection, id }: UseCollectionDataProps) {
       setUsingQuery(false);
     }
 
-    const data = await getCollectionData(
-      id,
-      collection.name,
-      page,
-      pageSize,
-      sortOn,
-      ascending,
-      filter_config,
-      query
+    const data = await queryClient.fetchQuery(
+      collectionDataQuery({
+        userId: id,
+        collectionName: collection.name,
+        page,
+        pageSize,
+        sortOn,
+        ascending,
+        query,
+      })
     );
     setCollectionData(data);
     setLoadingData(false);
