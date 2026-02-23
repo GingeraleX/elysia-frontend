@@ -47,7 +47,7 @@ import {
 import { SlOptions } from "react-icons/sl";
 
 import React, { useContext } from "react";
-import { deleteFeedback } from "@/app/api/delete-feedback";
+import { useRemoveFeedback } from "@/lib/queries/feedback";
 import { RouterContext } from "../components/contexts/router-context";
 import { useAuth } from "../components/contexts/auth-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";
@@ -168,14 +168,16 @@ export default function Home() {
     setFeedbackPage((page) => Math.min(lastPage, page + 1));
   };
 
+  const removeFeedbackMutation = useRemoveFeedback();
+
   const removeFeedback = async (index: number) => {
     const feedback = feedbackData?.items[index];
     if (feedback) {
-      const res = await deleteFeedback(
-        feedback.user_id,
-        feedback.conversation_id,
-        feedback.query_id
-      );
+      const res = await removeFeedbackMutation.mutateAsync({
+        userId: feedback.user_id,
+        conversationId: feedback.conversation_id,
+        queryId: feedback.query_id,
+      });
       if (res.error) {
         throw new Error(res.error);
       }

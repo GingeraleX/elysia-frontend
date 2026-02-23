@@ -18,7 +18,6 @@ import {
   SavedConversationPayload,
   ConversationPayload,
   SavedTreeData,
-  BasePayload,
 } from "@/app/types/payloads";
 import { GraphPayload, EdgePayload } from "@/app/types/objects";
 import { v4 as uuidv4 } from "uuid";
@@ -27,6 +26,7 @@ import { CollectionContext } from "./collection-context";
 import { SessionContext } from "./session-context";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { useAddFeedback, useRemoveFeedback } from "@/lib/queries/feedback";
 import {
   conversationQuery,
   initializeGraphQuery,
@@ -35,8 +35,6 @@ import {
   useSaveConversation,
 } from "@/lib/queries/conversations";
 import { getSuggestions } from "@/app/api/get-suggestions";
-import { addFeedback } from "@/app/api/add-feedback";
-import { deleteFeedback } from "@/app/api/delete-feedback";
 import { RouterContext } from "./router-context";
 import { useLocalization } from "./localization-context";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -160,6 +158,8 @@ export const ConversationProvider = ({
   const queryClient = useQueryClient();
   const saveConversation = useSaveConversation();
   const deleteConversation = useDeleteConversation();
+  const addFeedback = useAddFeedback();
+  const removeFeedback = useRemoveFeedback();
   const { id, enableRateLimitDialog, initialized, fetchConversationFlag } =
     useContext(SessionContext);
 
@@ -895,7 +895,11 @@ export const ConversationProvider = ({
     if (!conversation || conversation.error) return;
 
     if (conversation.queries[queryId].feedback === feedback) {
-      await deleteFeedback(id || "", conversationId, queryId);
+      await removeFeedback.mutateAsync({
+        userId: id || "",
+        conversationId,
+        queryId,
+      });
       setConversations((prevConversations) => {
         const newConversations = prevConversations.map((c) => {
           if (c.id === conversationId && c.queries[queryId]) {
@@ -937,13 +941,12 @@ export const ConversationProvider = ({
     query_id: string,
     feedback: number
   ) => {
-    const data: BasePayload = await addFeedback(
-      user_id,
-      conversation_id,
-      query_id,
-      feedback
-    );
-    return data;
+    return addFeedback.mutateAsync({
+      userId: user_id,
+      conversationId: conversation_id,
+      queryId: query_id,
+      feedback,
+    });
   };
 
   const handleAllConversationsError = () => {
