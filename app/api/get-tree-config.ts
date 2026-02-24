@@ -1,53 +1,24 @@
 import { TreeConfigPayload } from "@/app/types/payloads";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
+/**
+ * The agent configuration a conversation overrides.
+ *
+ * Read through Eden so a renamed route is a compile error; the payload is still
+ * narrowed once here because the handler returns a bare Response.
+ */
 export async function getTreeConfig(
   user_id: string | null | undefined,
   conversation_id: string | null | undefined
 ): Promise<TreeConfigPayload> {
-  const startTime = performance.now();
-  try {
-    if (!user_id || !conversation_id) {
-      return {
-        error: "No user id or conversation id",
-        config: null,
-      };
-    }
-    const response = await fetch(
-      `${host}/tree/config/${user_id}/${conversation_id}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        `Get Tree Config error! status: ${response.status} ${response.statusText}`
-      );
-      return {
-        error: `Get Tree Config error! status: ${response.status} ${response.statusText}`,
-        config: null,
-      };
-    }
-
-    const data: TreeConfigPayload = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Get Tree Config error:", error);
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      config: null,
-    };
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `get tree config took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
-    }
+  if (!user_id || !conversation_id) {
+    return { error: "No user id or conversation id", config: null };
   }
+  const { data, error } = await api
+    .tree.config({ user_id })({ conversation_id })
+    .get({ headers: { "Cache-Control": "no-cache, no-store, must-revalidate" } });
+  if (error) return { error: asApiError(error).message, config: null };
+  if (!isRecord(data)) return { error: "Malformed tree config", config: null };
+  return data as unknown as TreeConfigPayload;
 }

@@ -1,5 +1,6 @@
 import { TreeConfigPayload } from "@/app/types/payloads";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 /**
  * The agent configuration a conversation can override. Models, API keys and
@@ -17,47 +18,13 @@ export async function saveTreeConfig(
   conversation_id: string | null | undefined,
   agent_config: TreeAgentConfig
 ): Promise<TreeConfigPayload> {
-  const startTime = performance.now();
-  try {
-    if (!user_id || !conversation_id || !agent_config) {
-      return {
-        error: "No user id or agent config",
-        config: null,
-      };
-    }
-
-    const response = await fetch(
-      `${host}/tree/config/${user_id}/${conversation_id}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(agent_config),
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        `Saving Tree Config error! status: ${response.status} ${response.statusText}`
-      );
-      return {
-        error: `Saving Tree Config error! status: ${response.status} ${response.statusText}`,
-        config: null,
-      };
-    }
-    const data: TreeConfigPayload = await response.json();
-
-    return data;
-  } catch (error) {
-    console.error("Saving Tree Config error:", error);
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      config: null,
-    };
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `Saving Tree Config took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
-    }
+  if (!user_id || !conversation_id || !agent_config) {
+    return { error: "No user id or agent config", config: null };
   }
+  const { data, error } = await api
+    .tree.config({ user_id })({ conversation_id })
+    .post(agent_config);
+  if (error) return { error: asApiError(error).message, config: null };
+  if (!isRecord(data)) return { error: "Malformed tree config", config: null };
+  return data as unknown as TreeConfigPayload;
 }

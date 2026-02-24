@@ -1,51 +1,18 @@
 import { TreeConfigPayload } from "@/app/types/payloads";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 export async function newTreeConfig(
   user_id: string | null | undefined,
   conversation_id: string | null | undefined
 ): Promise<TreeConfigPayload> {
-  const startTime = performance.now();
-  try {
-    if (!user_id || !conversation_id) {
-      return {
-        error: "No user id or conversation id",
-        config: null,
-      };
-    }
-    const response = await fetch(
-      `${host}/tree/config/${user_id}/${conversation_id}/new`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        `New Tree Config error! status: ${response.status} ${response.statusText}`
-      );
-      return {
-        error: `New Tree Config error! status: ${response.status} ${response.statusText}`,
-        config: null,
-      };
-    }
-
-    const data: TreeConfigPayload = await response.json();
-    return data;
-  } catch (error) {
-    console.error("New Tree Config error:", error);
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      config: null,
-    };
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `New Tree Config took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
-    }
+  if (!user_id || !conversation_id) {
+    return { error: "No user id or conversation id", config: null };
   }
+  const { data, error } = await api
+    .tree.config({ user_id })({ conversation_id })
+    .new.post({});
+  if (error) return { error: asApiError(error).message, config: null };
+  if (!isRecord(data)) return { error: "Malformed tree config", config: null };
+  return data as unknown as TreeConfigPayload;
 }
