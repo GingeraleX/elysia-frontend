@@ -16,7 +16,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronUp, Workflow, AlertTriangle } from "lucide-react";
-import { CANONICAL_PRESET_ID, listPresets, type PresetSummary } from "@/app/api/presets";
+import { CANONICAL_PRESET_ID, type PresetSummary } from "@/app/api/presets";
+import { usePresets } from "@/lib/queries/presets";
 import { getSelectedPreset, setSelectedPreset } from "@/app/lib/preset-selection";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
@@ -35,19 +36,10 @@ const PresetPicker: React.FC<PresetPickerProps> = ({ conversationId }) => {
     setSelected(getSelectedPreset(conversationId));
   }, [conversationId]);
 
+  const { data: presetList } = usePresets();
   useEffect(() => {
-    let alive = true;
-    listPresets()
-      .then((result) => {
-        if (alive) setPresets(result.presets);
-      })
-      .catch(() => {
-        /* the picker simply stays hidden */
-      });
-    return () => {
-      alive = false;
-    };
-  }, [conversationId]);
+    if (presetList) setPresets(presetList.presets);
+  }, [presetList]);
 
   // Outside click / Escape close the popover, so it never traps the composer.
   useEffect(() => {

@@ -10,7 +10,8 @@
  * something to pick.
  */
 
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 export interface PresetNode {
   id: string;
@@ -129,140 +130,82 @@ export interface PresetDraft {
   edges: [string, string][];
 }
 
-async function readJson<T>(response: Response): Promise<T | null> {
-  try {
-    return (await response.json()) as T;
-  } catch {
-    return null;
-  }
-}
-
 export async function listPresets(tenantId?: string): Promise<PresetListResult> {
-  try {
-    const query = tenantId ? `?tenant_id=${encodeURIComponent(tenantId)}` : "";
-    const response = await fetch(`${host}/presets${query}`, {
-      method: "GET",
-      headers: { ...authHeaders(), ...localeHeaders(), Pragma: "no-cache" },
-    });
-    const body = await readJson<PresetListResult>(response);
-    if (!response.ok || !body) {
-      return { ...EMPTY_LIST, error: `Preset list error ${response.status}` };
-    }
-    return body;
-  } catch (error) {
-    console.error("List presets error:", error);
-    return { ...EMPTY_LIST, error: "Preset list failed" };
+  const { data, error } = await api.presets.get({
+    headers: { ...authHeaders(), ...localeHeaders() },
+    ...(tenantId ? { query: { tenant_id: tenantId } } : {}),
+  });
+  if (error) return { ...EMPTY_LIST, error: asApiError(error).message };
+  if (!isRecord(data) || !Array.isArray(data.presets)) {
+    return { ...EMPTY_LIST, error: "Malformed preset list" };
   }
+  return data as unknown as PresetListResult;
 }
 
 export async function getPreset(
   presetId: string,
   tenantId?: string
 ): Promise<{ preset: PresetDetail | null; error: string; message: string }> {
-  try {
-    const query = tenantId ? `?tenant_id=${encodeURIComponent(tenantId)}` : "";
-    const response = await fetch(`${host}/presets/${encodeURIComponent(presetId)}${query}`, {
-      method: "GET",
-      headers: { ...authHeaders(), ...localeHeaders(), Pragma: "no-cache" },
-    });
-    const body = await readJson<{ preset?: PresetDetail; error?: string; message?: string }>(
-      response
-    );
-    if (!response.ok || !body?.preset) {
-      return { preset: null, error: body?.error ?? `Preset error ${response.status}`, message: body?.message ?? "" };
-    }
-    return { preset: body.preset, error: "", message: "" };
-  } catch (error) {
-    console.error("Get preset error:", error);
-    return { preset: null, error: "Preset fetch failed", message: "" };
+  const { data, error } = await api.presets({ id: presetId }).get({
+    headers: { ...authHeaders(), ...localeHeaders() },
+    ...(tenantId ? { query: { tenant_id: tenantId } } : {}),
+  });
+  if (error) {
+    return { preset: null, error: asApiError(error).message, message: "" };
   }
+  const body: Record<string, unknown> = isRecord(data)
+    ? (data as Record<string, unknown>)
+    : {};
+  if (!isRecord(body.preset)) {
+    return {
+      preset: null,
+      error: typeof body.error === "string" ? body.error : "Preset fetch failed",
+      message: typeof body.message === "string" ? body.message : "",
+    };
+  }
+  return {
+    preset: body.preset as unknown as PresetDetail,
+    error: "",
+    message: "",
+  };
 }
 
 export async function createPreset(
   draft: PresetDraft & { is_default?: boolean }
 ): Promise<PresetMutationResult> {
-  try {
-    const response = await fetch(`${host}/presets`, {
-      method: "POST",
-      headers: { ...authHeaders(), ...localeHeaders() },
-      body: JSON.stringify(draft),
-    });
-    const body = await readJson<PresetMutationResult>(response);
-    if (!response.ok || !body) {
-      return {
-        ...EMPTY_MUTATION,
-        error: body?.error ?? `Create preset error ${response.status}`,
-        issues: body?.issues ?? [],
-        message: body?.message ?? "",
-      };
-    }
-    return body;
-  } catch (error) {
-    console.error("Create preset error:", error);
-    return { ...EMPTY_MUTATION, error: "Create preset failed" };
-  }
+  const { data, error } = await api.presets.post(draft, {
+    headers: { ...authHeaders(), ...localeHeaders() },
+  });
+  return mutationResult(data, error, "Create preset failed");
 }
 
 export async function updatePreset(
   presetId: string,
   patch: Partial<PresetDraft> & { is_default?: boolean; tenant_id?: string }
 ): Promise<PresetMutationResult> {
-  try {
-    const response = await fetch(`${host}/presets/${encodeURIComponent(presetId)}`, {
-      method: "PUT",
-      headers: { ...authHeaders(), ...localeHeaders() },
-      body: JSON.stringify(patch),
-    });
-    const body = await readJson<PresetMutationResult>(response);
-    if (!response.ok || !body) {
-      return {
-        ...EMPTY_MUTATION,
-        error: body?.error ?? `Update preset error ${response.status}`,
-        issues: body?.issues ?? [],
-        message: body?.message ?? "",
-      };
-    }
-    return body;
-  } catch (error) {
-    console.error("Update preset error:", error);
-    return { ...EMPTY_MUTATION, error: "Update preset failed" };
-  }
+  const { data, error } = await api.presets({ id: presetId }).put(patch, {
+    headers: { ...authHeaders(), ...localeHeaders() },
+  });
+  return mutationResult(data, error, "Update preset failed");
 }
 
 export async function deletePreset(presetId: string): Promise<{ error: string; message: string }> {
-  try {
-    const response = await fetch(`${host}/presets/${encodeURIComponent(presetId)}`, {
-      method: "DELETE",
-      headers: { ...authHeaders(), ...localeHeaders() },
-    });
-    if (!response.ok) {
-      const body = await readJson<{ error?: string; message?: string }>(response);
-      return { error: body?.error ?? `Delete preset error ${response.status}`, message: body?.message ?? "" };
-    }
-    return { error: "", message: "" };
-  } catch (error) {
-    console.error("Delete preset error:", error);
-    return { error: "Delete preset failed", message: "" };
-  }
+  const { error } = await api.presets({ id: presetId }).delete({
+    headers: { ...authHeaders(), ...localeHeaders() },
+  });
+  if (error) return { error: asApiError(error).message, message: "" };
+  return { error: "", message: "" };
 }
 
 export async function setDefaultPreset(
   presetId: string
 ): Promise<{ error: string; message: string }> {
-  try {
-    const response = await fetch(
-      `${host}/presets/${encodeURIComponent(presetId)}/default`,
-      { method: "POST", headers: { ...authHeaders(), ...localeHeaders() } }
-    );
-    if (!response.ok) {
-      const body = await readJson<{ error?: string; message?: string }>(response);
-      return { error: body?.error ?? `Set default error ${response.status}`, message: body?.message ?? "" };
-    }
-    return { error: "", message: "" };
-  } catch (error) {
-    console.error("Set default preset error:", error);
-    return { error: "Set default failed", message: "" };
-  }
+  const { error } = await api.presets({ id: presetId }).default.post(
+    {},
+    { headers: { ...authHeaders(), ...localeHeaders() } }
+  );
+  if (error) return { error: asApiError(error).message, message: "" };
+  return { error: "", message: "" };
 }
 
 /**
@@ -270,18 +213,33 @@ export async function setDefaultPreset(
  * a guest is served the default graph and never needs the catalogue.
  */
 export async function listPresetTools(): Promise<{ tools: PresetTool[]; error: string }> {
-  try {
-    const response = await fetch(`${host}/presets/tools`, {
-      method: "GET",
-      headers: { ...authHeaders(), ...localeHeaders(), Pragma: "no-cache" },
-    });
-    const body = await readJson<{ tools?: PresetTool[]; error?: string }>(response);
-    if (!response.ok || !body?.tools) {
-      return { tools: [], error: body?.error ?? `Tool metadata error ${response.status}` };
-    }
-    return { tools: body.tools, error: "" };
-  } catch (error) {
-    console.error("List preset tools error:", error);
-    return { tools: [], error: "Tool metadata failed" };
+  const { data, error } = await api.presets.tools.get({
+    headers: { ...authHeaders(), ...localeHeaders() },
+  });
+  if (error) return { tools: [], error: asApiError(error).message };
+  if (!isRecord(data) || !Array.isArray(data.tools)) {
+    return { tools: [], error: "Malformed tool metadata" };
   }
+  return { tools: data.tools as unknown as PresetTool[], error: "" };
+}
+
+/** Shared shape for the two writes: a refusal keeps its machine code. */
+function mutationResult(
+  data: unknown,
+  error: unknown,
+  fallback: string
+): PresetMutationResult {
+  if (error) {
+    const body = isRecord((error as { value?: unknown }).value)
+      ? ((error as { value?: unknown }).value as Record<string, unknown>)
+      : {};
+    return {
+      ...EMPTY_MUTATION,
+      error: typeof body.error === "string" ? body.error : asApiError(error).message,
+      issues: Array.isArray(body.issues) ? (body.issues as PresetIssue[]) : [],
+      message: typeof body.message === "string" ? body.message : "",
+    };
+  }
+  if (!isRecord(data)) return { ...EMPTY_MUTATION, error: fallback };
+  return data as unknown as PresetMutationResult;
 }
