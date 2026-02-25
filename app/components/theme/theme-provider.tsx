@@ -5,6 +5,8 @@ import { ThemeContextProvider } from "./theme-context";
 import type { TenantTheme, WhiteLabelConfig } from "@/app/types/theme";
 import { DEFAULT_THEME } from "./utils/theme-defaults";
 import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 import { getAuthToken } from "@/lib/auth";
 
 interface ThemeProviderProps {
@@ -42,16 +44,13 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
        which is why the saved theme never came back. */
     async function fetchActiveTheme(token: string) {
       try {
-        const res = await fetch(`${host}/settings/theme/active`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          signal: controller.signal,
+        const { data } = await api.settings.theme.active.get({
+          headers: { Authorization: `Bearer ${token}` },
+          fetch: { signal: controller.signal },
         });
-        if (!res.ok) return;
-        const data = await res.json() as { theme?: TenantTheme };
-        if (data.theme) {
-          setTenantDefault(data.theme);
+        const active = isRecord(data) && isRecord(data.theme) ? data.theme : null;
+        if (active) {
+          setTenantDefault(active as unknown as TenantTheme);
         }
       } catch {
         // Network error — fall back to DEFAULT_THEME silently

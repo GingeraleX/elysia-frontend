@@ -4,7 +4,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { TenantTheme } from "@/app/types/theme";
 import { DEFAULT_THEME, readUserColorMode, writeUserColorMode, USER_COLOR_MODE_KEY } from "./utils/theme-defaults";
 import { writeToCssVars } from "./utils/css-var-injector";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 import { getAuthToken } from "@/lib/auth";
 import { resolveBrandName, setBrandName } from "@/app/config/brand";
 
@@ -198,23 +199,19 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
       const token = getAuthToken();
       const hasRealUuid = tenantTheme.uuid && tenantTheme.uuid !== "default";
 
+      const payload = {
+        name: theme.name || "My Theme",
+        is_default: hasRealUuid ? (theme.is_default ?? true) : true,
+        theme,
+      };
+      const auth = { Authorization: `Bearer ${token}` };
       if (hasRealUuid) {
-        await fetch(`${host}/settings/theme/${tenantTheme.uuid}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ name: theme.name || "My Theme", is_default: theme.is_default ?? true, theme }),
-        });
+        await api.settings.theme({ id: tenantTheme.uuid }).put(payload, { headers: auth });
       } else {
-        const res = await fetch(`${host}/settings/theme`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ name: theme.name || "My Theme", is_default: true, theme }),
-        });
-        if (res.ok) {
-          const data = await res.json() as { theme?: { uuid?: string } };
-          if (data.theme?.uuid) {
-            setTenantTheme((prev) => ({ ...prev, uuid: data.theme!.uuid! }));
-          }
+        const { data, error } = await api.settings.theme.post(payload, { headers: auth });
+        const created = isRecord(data) && isRecord(data.theme) ? data.theme : null;
+        if (!error && typeof created?.uuid === "string") {
+          setTenantTheme((prev) => ({ ...prev, uuid: created.uuid as string }));
         }
       }
     } catch {

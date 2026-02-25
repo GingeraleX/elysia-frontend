@@ -11,9 +11,14 @@ import {
   SettingsState 
 } from "@/app/types/settings";
 
-import { host } from "@/app/components/host";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || host;
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  adminSettingsQuery,
+  useUpdateAdminSettings,
+  useUpdateOwnerSettings,
+  useUpdateUserSettings,
+  userSettingsQuery,
+} from "@/lib/queries/settings";
 
 export const useSettings = (userId: string | null, tenantId: string | null) => {
   const [state, setState] = useState<SettingsState>({
@@ -24,32 +29,24 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
     saving: false,
     error: null,
   });
+  const queryClient = useQueryClient();
+  // The writes are mutations; their caches are updated on success, so a
+  // settings screen that re-reads gets the value it just saved.
+  const updateUser = useUpdateUserSettings(userId ?? "");
+  const updateAdmin = useUpdateAdminSettings(tenantId ?? "");
+  const updateOwner = useUpdateOwnerSettings();
 
-  // Load settings
   const loadSettings = useCallback(async () => {
     if (!userId || !tenantId) return;
 
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      const [userRes, adminRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/settings/user/${userId}`),
-        fetch(`${API_BASE_URL}/settings/admin/${tenantId}`),
+      const [userSettings, adminSettings] = await Promise.all([
+        queryClient.fetchQuery(userSettingsQuery(userId)),
+        queryClient.fetchQuery(adminSettingsQuery(tenantId)),
       ]);
-
-      if (!userRes.ok || !adminRes.ok) {
-        throw new Error("Failed to load settings");
-      }
-
-      const userSettings = await userRes.json();
-      const adminSettings = await adminRes.json();
-
-      setState((prev) => ({
-        ...prev,
-        userSettings,
-        adminSettings,
-        loading: false,
-      }));
+      setState((prev) => ({ ...prev, userSettings, adminSettings, loading: false }));
     } catch (error) {
       setState((prev) => ({
         ...prev,
@@ -57,27 +54,14 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
         loading: false,
       }));
     }
-  }, [userId, tenantId]);
+  }, [userId, tenantId, queryClient]);
 
-  // Update user settings
   const updateUserSettings = useCallback(
     async (updates: Partial<UserSettings>) => {
       if (!userId) return false;
-
       setState((prev) => ({ ...prev, saving: true, error: null }));
-
       try {
-        const response = await fetch(`${API_BASE_URL}/settings/user/${userId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updates),
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to update user settings");
-        }
-
-        const updated = await response.json();
+        const updated = await updateUser.mutateAsync(updates);
         setState((prev) => ({
           ...prev,
           userSettings: { ...prev.userSettings, ...updated },
@@ -93,31 +77,15 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
         return false;
       }
     },
-    [userId]
+    [userId, updateUser],
   );
 
-  // Update admin settings (admin only)
   const updateAdminSettings = useCallback(
     async (updates: Partial<AdminSettings>) => {
       if (!tenantId) return false;
-
       setState((prev) => ({ ...prev, saving: true, error: null }));
-
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/settings/admin/${tenantId}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updates),
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to update admin settings");
-        }
-
-        const updated = await response.json();
+        const updated = await updateAdmin.mutateAsync(updates);
         setState((prev) => ({
           ...prev,
           adminSettings: { ...prev.adminSettings, ...updated },
@@ -133,26 +101,14 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
         return false;
       }
     },
-    [tenantId]
+    [tenantId, updateAdmin],
   );
 
-  // Update owner settings (owner only)
   const updateOwnerSettings = useCallback(
     async (updates: Partial<OwnerSettings>) => {
       setState((prev) => ({ ...prev, saving: true, error: null }));
-
       try {
-        const response = await fetch(`${API_BASE_URL}/settings/owner`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updates),
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to update owner settings");
-        }
-
-        const updated = await response.json();
+        const updated = await updateOwner.mutateAsync(updates);
         setState((prev) => ({
           ...prev,
           ownerSettings: { ...prev.ownerSettings, ...updated },
@@ -168,7 +124,7 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
         return false;
       }
     },
-    []
+    [updateOwner],
   );
 
   // Load settings on mount
@@ -184,4 +140,3 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
     updateOwnerSettings,
   };
 };
-
