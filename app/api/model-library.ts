@@ -10,7 +10,9 @@
  * The path is deliberately NOT /api/custom/model-catalog: that one already
  * serves the static swap catalog (aliases, ctx sizes, VRAM) and is unauthenticated.
  */
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
+import { authHeaders } from "@/app/lib/auth-headers";
 
 export interface LibraryModel {
   key: string;
@@ -52,32 +54,30 @@ export interface LibraryActionResult {
 
 // The proxy verifies the Bearer JWT against the fresh DB row — the login token
 // is the only credential it accepts.
-function authHeaders(): HeadersInit {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
-
 export async function getModelLibrary(
   all: boolean = false
 ): Promise<LibraryPayload> {
   try {
-    const response = await fetch(
-      `${host}/api/custom/model-library${all ? "?all=1" : ""}`,
-      { headers: authHeaders() }
-    );
-    const data = await response.json();
-    if (!response.ok || !data.success) {
+    const { data, error } = await api.api.custom["model-library"].get({
+      headers: authHeaders(),
+      ...(all ? { query: { all: "1" } } : {}),
+    });
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
+    if (error || body.success !== true) {
       return {
         success: false,
         models: [],
-        error: data.error ?? `HTTP ${response.status}`,
+        error:
+          typeof body.error === "string"
+            ? body.error
+            : error
+              ? `HTTP ${(error as { status?: number }).status ?? "network"}`
+              : "Library unavailable",
       };
     }
-    return data;
+    return body as unknown as LibraryPayload;
   } catch (error) {
     return {
       success: false,
@@ -91,15 +91,17 @@ export async function startModelDownload(
   key: string
 ): Promise<LibraryActionResult> {
   try {
-    const response = await fetch(
-      `${host}/api/custom/model-library/${encodeURIComponent(key)}/download`,
-      { method: "POST", headers: authHeaders() }
+    const { data } = await api.api.custom["model-library"]({ key }).download.post(
+      {},
+      { headers: authHeaders() },
     );
-    const data = await response.json();
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
     return {
-      success: !!data.success,
-      message: data.message,
-      error: data.error,
+      success: body.success === true,
+      message: typeof body.message === "string" ? body.message : undefined,
+      error: typeof body.error === "string" ? body.error : undefined,
     };
   } catch (error) {
     return {
@@ -111,15 +113,16 @@ export async function startModelDownload(
 
 export async function evictModel(key: string): Promise<LibraryActionResult> {
   try {
-    const response = await fetch(
-      `${host}/api/custom/model-library/${encodeURIComponent(key)}`,
-      { method: "DELETE", headers: authHeaders() }
-    );
-    const data = await response.json();
+    const { data } = await api.api.custom["model-library"]({ key }).delete({
+      headers: authHeaders(),
+    });
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
     return {
-      success: !!data.success,
-      message: data.message,
-      error: data.error,
+      success: body.success === true,
+      message: typeof body.message === "string" ? body.message : undefined,
+      error: typeof body.error === "string" ? body.error : undefined,
     };
   } catch (error) {
     return {
