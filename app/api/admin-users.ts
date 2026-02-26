@@ -1,4 +1,6 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
+import { authHeaders } from "@/app/lib/auth-headers";
 
 export interface AdminUser {
   id: string;
@@ -18,16 +20,10 @@ export interface AdminUser {
 export type AdminRole = "USER" | "ADMIN" | "OWNER";
 export type AdminStatus = "PENDING" | "APPROVED" | "REJECTED";
 
-// The /admin/users* endpoints are OWNER-only and verify the Bearer JWT
-// against the fresh DB row, so we always send the login token.
-function authHeaders(): HeadersInit {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
+// The /admin/users* endpoints are OWNER-only and verify the Bearer JWT against
+// the fresh DB row, so every call sends the shared auth headers. The local copy
+// this file used to carry returned HeadersInit, which Eden's `headers` option
+// does not accept.
 
 export async function getAdminUsers(): Promise<{
   success: boolean;
@@ -35,18 +31,23 @@ export async function getAdminUsers(): Promise<{
   message?: string;
 }> {
   try {
-    const response = await fetch(`${host}/admin/users`, {
-      headers: authHeaders(),
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) {
+    const { data, error } = await api.admin.users.get({ headers: authHeaders() });
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
+    if (error || body.success !== true) {
       return {
         success: false,
         users: [],
-        message: data.message ?? `Failed to load users (${response.status})`,
+        message:
+          typeof body.message === "string"
+            ? body.message
+            : error
+              ? `Failed to load users (${(error as { status?: number }).status ?? "network"})`
+              : "Failed to load users",
       };
     }
-    return data;
+    return body as unknown as { success: boolean; users: AdminUser[]; message?: string };
   } catch (error) {
     return {
       success: false,
@@ -61,16 +62,16 @@ export async function updateUserRole(
   role: AdminRole,
 ): Promise<{ success: boolean; message?: string; user?: AdminUser }> {
   try {
-    const response = await fetch(`${host}/admin/users/${user_id}/role`, {
-      method: "PATCH",
-      headers: authHeaders(),
-      body: JSON.stringify({ role }),
-    });
-    const data = await response.json();
+    const { data } = await api.admin
+      .users({ user_id })
+      .role.patch({ role }, { headers: authHeaders() });
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
     return {
-      success: !!data.success,
-      message: data.message,
-      user: data.user,
+      success: body.success === true,
+      message: typeof body.message === "string" ? body.message : undefined,
+      user: isRecord(body.user) ? (body.user as unknown as AdminUser) : undefined,
     };
   } catch (error) {
     return {
@@ -87,16 +88,16 @@ export async function updateUserStatus(
   status: AdminStatus,
 ): Promise<{ success: boolean; message?: string; user?: AdminUser }> {
   try {
-    const response = await fetch(`${host}/admin/users/${user_id}/status`, {
-      method: "PATCH",
-      headers: authHeaders(),
-      body: JSON.stringify({ status }),
-    });
-    const data = await response.json();
+    const { data } = await api.admin
+      .users({ user_id })
+      .status.patch({ status }, { headers: authHeaders() });
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
     return {
-      success: !!data.success,
-      message: data.message,
-      user: data.user,
+      success: body.success === true,
+      message: typeof body.message === "string" ? body.message : undefined,
+      user: isRecord(body.user) ? (body.user as unknown as AdminUser) : undefined,
     };
   } catch (error) {
     return {
