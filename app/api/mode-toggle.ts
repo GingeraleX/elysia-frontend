@@ -1,4 +1,5 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 
 // The backend accepts "cloud" | "local". We expose the same internally.
 export type SystemMode = "cloud" | "local";
@@ -29,18 +30,15 @@ function normaliseMode(raw: string): SystemMode {
  */
 export async function getModeStatus(): Promise<ModeStatusResponse> {
   try {
-    const response = await fetch(`${host}/api/custom/mode-status`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (!response.ok) {
-      console.error(`[getModeStatus] Error: ${response.status}`);
-      return { mode: "cloud" };
-    }
-
-    const data = await response.json();
-    return { ...data, mode: normaliseMode(data.mode ?? "cloud") };
+    const { data, error } = await api.api.custom["mode-status"].get();
+    if (error) return { mode: "cloud" };
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
+    return {
+      ...body,
+      mode: normaliseMode(typeof body.mode === "string" ? body.mode : "cloud"),
+    } as ModeStatusResponse;
   } catch (error) {
     console.error("[getModeStatus] Error:", error);
     return { mode: "cloud" };
@@ -54,19 +52,15 @@ export async function toggleMode(
   mode: SystemMode
 ): Promise<ModeToggleResponse> {
   try {
-    const response = await fetch(`${host}/api/custom/toggle-mode`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode }),
-    });
-
-    if (!response.ok) {
-      console.error(`[toggleMode] Error: ${response.status}`);
-      return { success: false, mode: "cloud" };
-    }
-
-    const data = await response.json();
-    return { ...data, mode: normaliseMode(data.mode ?? "cloud") };
+    const { data, error } = await api.api.custom["toggle-mode"].post({ mode });
+    if (error) return { success: false, mode: "cloud" };
+    const body: Record<string, unknown> = isRecord(data)
+      ? (data as Record<string, unknown>)
+      : {};
+    return {
+      ...body,
+      mode: normaliseMode(typeof body.mode === "string" ? body.mode : "cloud"),
+    } as ModeToggleResponse;
   } catch (error) {
     console.error("[toggleMode] Error:", error);
     return { success: false, mode: "cloud" };
@@ -131,9 +125,17 @@ export interface StackModeSetResponse {
 /** Get the current GPU stack mode. */
 export async function getStackMode(): Promise<StackModeResponse> {
   try {
-    const res = await fetch(`${host}/api/custom/stack-mode`);
-    if (!res.ok) return { stack_mode: "conversation", label: "", big_brain_active: false };
-    const data = await res.json();
+    const { data: raw, error } = await api.api.custom["stack-mode"].get();
+    if (error) return { stack_mode: "conversation", label: "", big_brain_active: false };
+    const data = (isRecord(raw) ? raw : {}) as Record<string, unknown> & {
+      stack_mode?: StackMode;
+      label?: string;
+      big_brain_active?: boolean;
+      scripts_configured?: boolean;
+      ssh_mode?: boolean;
+      swap_configured?: boolean;
+      router_control_configured?: boolean;
+    };
     return {
       stack_mode:                data.stack_mode ?? "conversation",
       label:                     data.label ?? "",
@@ -152,13 +154,13 @@ export async function getStackMode(): Promise<StackModeResponse> {
 export async function setStackMode(mode: StackMode, overrides?: ModelOverrides): Promise<StackModeSetResponse> {
   try {
     const { force, ...modelFields } = overrides ?? {};
-    const res = await fetch(`${host}/api/custom/stack-mode`, {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ mode, ...modelFields, force }),
-    });
-    if (!res.ok) return { success: false, stack_mode: "conversation" };
-    return await res.json();
+    const { data, error } = await api.api.custom["stack-mode"].post({
+      mode,
+      ...modelFields,
+      force,
+    } as { mode: StackMode });
+    if (error) return { success: false, stack_mode: "conversation" };
+    return data as unknown as StackModeSetResponse;
   } catch {
     return { success: false, stack_mode: "conversation" };
   }
@@ -189,10 +191,7 @@ export interface ApplyModelConfigResponse {
  */
 export async function applyModelConfig(overrides: ModelOverrides): Promise<ApplyModelConfigResponse> {
   try {
-    const res = await fetch(`${host}/api/custom/apply-model-config`, {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({
+    const { data, error } = await api.api.custom["apply-model-config"].post({
         flash: overrides.base_model,
         brain: overrides.complex_model,
         ocr:   overrides.ocr_model,
@@ -202,10 +201,9 @@ export async function applyModelConfig(overrides: ModelOverrides): Promise<Apply
         flash_ctx:         overrides.flash_ctx,
         brain_ctx:         overrides.brain_ctx,
         ocr_ctx:           overrides.ocr_ctx,
-      }),
     });
-    if (!res.ok) return { success: false, spawned: false, swaps: [] };
-    return await res.json();
+    if (error) return { success: false, spawned: false, swaps: [] };
+    return data as unknown as ApplyModelConfigResponse;
   } catch {
     return { success: false, spawned: false, swaps: [] };
   }
