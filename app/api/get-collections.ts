@@ -1,5 +1,6 @@
 import { CollectionPayload } from "@/app/types/payloads";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 import { Collection } from "../types/objects";
 import { authHeaders } from "@/app/lib/auth-headers";
 
@@ -59,69 +60,25 @@ function mapCollections(data: CollectionPayload): Collection[] {
 export async function getCollections(
   user_id: string | null | undefined,
 ): Promise<Collection[]> {
-  const startTime = performance.now();
-  try {
-    if (!user_id) {
-      console.warn(`[getCollections] No user_id provided, returning empty array`);
-      return [];
-    }
-
-    console.log(`[getCollections] Fetching collections for user_id: ${user_id}`);
-    const response = await fetch(`${host}/collections/${user_id}/list`, {
-      method: "GET",
-      headers: authHeaders(),
-    });
-
-    if (!response.ok) {
-      console.error(
-        `[getCollections] Error! status: ${response.status} ${response.statusText}`,
-      );
-      return [];
-    }
-
-    const data: CollectionPayload = await response.json();
-    console.log(`[getCollections] Response received:`, data);
-
-    return mapCollections(data);
-  } catch (error) {
-    console.error("Get Collections error:", error);
-    return [];
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `collections/list took ${(performance.now() - startTime).toFixed(2)}ms`,
-      );
-    }
-  }
+  if (!user_id) return [];
+  const { data, error } = await api
+    .collections({ user_id })
+    .list.get({ headers: authHeaders() });
+  if (error || !isRecord(data)) return [];
+  return mapCollections(data as unknown as CollectionPayload);
 }
 
 /**
  * Collections for guest mode.
  *
- * A guest has no tenant of its own — the device fingerprint it passes as a
- * user id is not in UserTenantRole — so the tenant-scoped list is always empty.
- * This endpoint returns the showcase tenant's collections instead.
+ * A guest has no tenant of its own — the device fingerprint it passes as a user
+ * id is not in UserTenantRole — so the tenant-scoped list is always empty. The
+ * showcase tenant's collections come from this endpoint instead.
  */
 export async function getGuestCollections(): Promise<Collection[]> {
-  try {
-    console.log(`[getCollections] Fetching guest showcase collections`);
-    const response = await fetch(`${host}/guest/collections`, {
-      method: "GET",
-      headers: authHeaders(),
-    });
-
-    if (!response.ok) {
-      console.error(
-        `[getCollections] Guest list error! status: ${response.status} ${response.statusText}`,
-      );
-      return [];
-    }
-
-    const data: CollectionPayload = await response.json();
-    console.log(`[getCollections] Guest response received:`, data);
-    return mapCollections(data);
-  } catch (error) {
-    console.error("Get guest collections error:", error);
-    return [];
-  }
+  const { data, error } = await api.guest.collections.get({
+    headers: authHeaders(),
+  });
+  if (error || !isRecord(data)) return [];
+  return mapCollections(data as unknown as CollectionPayload);
 }
