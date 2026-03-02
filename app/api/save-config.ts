@@ -1,65 +1,30 @@
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/app/types/payloads";
-import { host } from "@/app/components/host";
-import { BackendConfig, FrontendConfig } from "../types/objects";
+import type { BackendConfig } from "@/app/types/objects";
 
 export async function saveConfig(
   user_id: string | null | undefined,
   backend_config: BackendConfig | null,
-  frontend_config: FrontendConfig | null,
-  default_config: boolean = true
+  frontend_config: unknown,
+  default_config: boolean
 ): Promise<ConfigPayload> {
-  const startTime = performance.now();
-  try {
-    if (!user_id || !backend_config) {
-      return {
-        error: "No user id or backend config",
-        config: null,
-        frontend_config: null,
-        warnings: [],
-      };
-    }
-
-    const response = await fetch(
-      `${host}/user/config/${user_id}/${backend_config.id}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: backend_config.name,
-          config: backend_config,
-          frontend_config: frontend_config,
-          default: default_config,
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        `Saving Config error! status: ${response.status} ${response.statusText}`
-      );
-      return {
-        error: `Saving Config error! status: ${response.status} ${response.statusText}`,
-        config: null,
-        frontend_config: null,
-        warnings: [],
-      };
-    }
-    const data: ConfigPayload = await response.json();
-
-    return data;
-  } catch (error) {
-    console.error("Saving Config error:", error);
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      config: null,
-      frontend_config: null,
-      warnings: [],
-    };
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `Saving Config took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
-    }
+  if (!user_id || !backend_config?.id) {
+    return { error: "No user id or config id", config: null, frontend_config: null, warnings: [] };
   }
+  const { data, error } = await api
+    .user.config({ user_id })({ config_id: backend_config.id })
+    .post({
+      name: backend_config.name,
+      config: backend_config,
+      frontend_config,
+      default: default_config,
+    });
+  if (error) {
+    return { error: asApiError(error).message, config: null, frontend_config: null, warnings: [] };
+  }
+  if (!isRecord(data)) {
+    return { error: "Malformed config", config: null, frontend_config: null, warnings: [] };
+  }
+  return data as unknown as ConfigPayload;
 }

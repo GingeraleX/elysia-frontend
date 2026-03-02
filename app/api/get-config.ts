@@ -1,52 +1,20 @@
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/app/types/payloads";
-import { host } from "@/app/components/host";
 
+/** The caller's active configuration; kept non-throwing for the settings form. */
 export async function getConfig(
   user_id: string | null | undefined
 ): Promise<ConfigPayload> {
-  const startTime = performance.now();
-  try {
-    if (!user_id) {
-      return {
-        error: "No user id",
-        config: null,
-        frontend_config: null,
-        warnings: [],
-      };
-    }
-
-    const response = await fetch(`${host}/user/config/${user_id}`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (!response.ok) {
-      console.error(
-        `Get Config error! status: ${response.status} ${response.statusText}`
-      );
-      return {
-        error: `Get Config error! status: ${response.status} ${response.statusText}`,
-        config: null,
-        frontend_config: null,
-        warnings: [],
-      };
-    }
-
-    const data: ConfigPayload = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Get Config error:", error);
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      config: null,
-      frontend_config: null,
-      warnings: [],
-    };
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `get config took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
-    }
+  if (!user_id) {
+    return { error: "No user id", config: null, frontend_config: null, warnings: [] };
   }
+  const { data, error } = await api.user.config({ user_id }).get();
+  if (error) {
+    return { error: asApiError(error).message, config: null, frontend_config: null, warnings: [] };
+  }
+  if (!isRecord(data)) {
+    return { error: "Malformed config", config: null, frontend_config: null, warnings: [] };
+  }
+  return data as unknown as ConfigPayload;
 }
