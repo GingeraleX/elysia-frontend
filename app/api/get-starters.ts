@@ -1,4 +1,5 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 /**
  * Starter questions for an empty chat.
@@ -17,26 +18,20 @@ export async function getStarters(
   locale?: string,
   refresh: boolean = false,
 ): Promise<{ starters: string[]; error: string }> {
-  try {
-    const response = await fetch(`${host}/util/starters`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id, collection_names, locale: locale ?? "", refresh }),
-    });
-
-    if (!response.ok) {
-      return { starters: [], error: `starters ${response.status}` };
-    }
-
-    const data = (await response.json()) as { starters?: string[]; error?: string };
-    const starters = Array.isArray(data.starters)
-      ? data.starters.filter((s) => typeof s === "string" && s.trim().length > 0)
-      : [];
-    return { starters, error: data.error ?? "" };
-  } catch (error) {
-    return {
-      starters: [],
-      error: error instanceof Error ? error.message : String(error),
-    };
-  }
+  const { data, error } = await api.util.starters.post({
+    user_id,
+    collection_names,
+    locale: locale ?? "",
+    refresh,
+  });
+  if (error) return { starters: [], error: asApiError(error).message };
+  const body: Record<string, unknown> = isRecord(data)
+    ? (data as Record<string, unknown>)
+    : {};
+  const starters = Array.isArray(body.starters)
+    ? (body.starters as unknown[]).filter(
+        (s): s is string => typeof s === "string" && s.trim().length > 0,
+      )
+    : [];
+  return { starters, error: typeof body.error === "string" ? body.error : "" };
 }
