@@ -1,4 +1,5 @@
-import { apiClient } from "@/lib/api-client";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 import type { FeedbackItem } from "@/app/components/types";
 
 export type FeedbackFilterValue =
@@ -66,19 +67,20 @@ export async function getFeedbackList(
 ): Promise<FeedbackListPayload> {
   const startTime = performance.now();
   try {
-    const params = new URLSearchParams({
-      page: String(Math.max(page_number, 1)),
-      page_size: String(page_size),
-      sort_on,
-      ascending: String(ascending),
-      filter,
+    const { data: payload, error } = await api.feedback.list.get({
+      query: {
+        page: String(Math.max(page_number, 1)),
+        page_size: String(page_size),
+        sort_on,
+        ascending: String(ascending),
+        filter,
+        ...(scope === "all" ? { scope: "all" } : {}),
+      },
     });
-    if (scope === "all") params.set("scope", "all");
-
-    const data = await apiClient.request<FeedbackListPayload>(
-      `/feedback/list?${params.toString()}`,
-      { method: "GET" }
-    );
+    if (error) return emptyPayload(asApiError(error).message);
+    const data: FeedbackListPayload = isRecord(payload)
+      ? (payload as unknown as FeedbackListPayload)
+      : emptyPayload("Malformed feedback list");
 
     const rawItems = (data?.items ?? []) as unknown as RawFeedbackItem[];
 
