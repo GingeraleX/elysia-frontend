@@ -1,4 +1,5 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 
 /**
  * Raw-turn audit for one query.
@@ -38,35 +39,32 @@ export async function getRawAudit(queryId: string): Promise<RawAuditState> {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
 
-  try {
-    const response = await fetch(
-      `${host}/audit/raw/${encodeURIComponent(queryId)}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        // The server sends `no-store`; this keeps an aggressive client cache
-        // from doing the same thing locally.
-        cache: "no-store",
-      }
-    );
+  const { data, error } = await api.audit.raw({ query_id: queryId }).get({
+    headers: {
+      Accept: "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    // The server sends `no-store`; this keeps an aggressive client cache from
+    // doing the same thing locally.
+    fetch: { cache: "no-store" },
+  });
 
-    const data = (await response.json().catch(() => null)) as
-      | { success?: boolean; audit?: RawAudit; error?: string; message?: string }
-      | null;
+  const body: Record<string, unknown> = isRecord(data)
+    ? (data as Record<string, unknown>)
+    : {};
 
-    if (response.ok && data?.success && data.audit) {
-      return { status: "ok", audit: data.audit };
-    }
-
-    return {
-      status: "unavailable",
-      reason: data?.error || `http_${response.status}`,
-      message: data?.message || "",
-    };
-  } catch {
-    return { status: "unavailable", reason: "network", message: "" };
+  if (!error && body.success === true && isRecord(body.audit)) {
+    return { status: "ok", audit: body.audit as unknown as RawAudit };
   }
+
+  return {
+    status: "unavailable",
+    reason:
+      typeof body.error === "string"
+        ? body.error
+        : error
+          ? `http_${(error as { status?: number }).status ?? "network"}`
+          : "network",
+    message: typeof body.message === "string" ? body.message : "",
+  };
 }
