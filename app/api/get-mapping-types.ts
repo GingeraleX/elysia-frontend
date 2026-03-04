@@ -1,35 +1,14 @@
-import { host } from "@/app/components/host";
 import { MappingTypesPayload } from "../types/payloads";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 export async function getMappingTypes(): Promise<MappingTypesPayload> {
-  const startTime = performance.now();
-  try {
-    const res = await fetch(`${host}/collections/mapping_types`, {
-      method: "GET",
-    });
-    if (!res.ok) {
-      console.error(
-        `Retrieving mapping types error! status: ${res.status} ${res.statusText}`
-      );
-      return {
-        error: res.statusText,
-        mapping_types: [],
-      };
-    }
-    const data: MappingTypesPayload = await res.json();
-
-    return data;
-  } catch (err) {
-    console.error(err instanceof Error ? err.message : String(err));
-    return {
-      error: "Error retrieving mapping types",
-      mapping_types: [],
-    };
-  } finally {
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `collections/mapping_types took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
-    }
+  const { data, error } = await api.collections.mapping_types.get();
+  if (error) {
+    return { error: asApiError(error).message, mapping_types: [] };
   }
+  if (!isRecord(data)) {
+    return { error: "Malformed mapping types", mapping_types: [] };
+  }
+  return data as unknown as MappingTypesPayload;
 }
