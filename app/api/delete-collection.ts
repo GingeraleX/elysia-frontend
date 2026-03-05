@@ -1,4 +1,5 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 export interface DeleteCollectionResult {
   status: string;
@@ -13,28 +14,28 @@ export async function deleteCollection(
 ): Promise<DeleteCollectionResult> {
   const startTime = performance.now();
   try {
-    const response = await fetch(
-      `${host}/api/custom/delete/${encodeURIComponent(collectionName)}`,
-      {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const { data: payload, error } = await api.api.custom
+      .delete({ collection_name: collectionName })
+      .delete();
+    const data: Record<string, unknown> = isRecord(payload)
+      ? (payload as Record<string, unknown>)
+      : {};
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error(
-        `[deleteCollection] Error! status: ${response.status}`,
-        data
-      );
+    if (error) {
+      console.error(`[deleteCollection] Error: ${asApiError(error).message}`, data);
       return {
         status: "error",
-        message: data.message || response.statusText,
+        message:
+          typeof data.message === "string"
+            ? data.message
+            : asApiError(error).message,
       };
     }
 
-    return data;
+    return {
+      status: typeof data.status === "string" ? data.status : "success",
+      message: typeof data.message === "string" ? data.message : "",
+    };
   } catch (error) {
     console.error("[deleteCollection] Error:", error);
     return {

@@ -1,4 +1,5 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 export interface DeleteFileRecordsResult {
   success: boolean;
@@ -14,18 +15,22 @@ export async function deleteFileRecords(
   collectionName: string,
   sourceFilename: string,
 ): Promise<DeleteFileRecordsResult> {
-  const params = new URLSearchParams({
-    collection_name: collectionName,
-    source_filename: sourceFilename,
+  const { data, error } = await api.api.files.records.delete({
+    query: { collection_name: collectionName, source_filename: sourceFilename },
   });
-
-  const response = await fetch(`${host}/api/files/records?${params}`, {
-    method: "DELETE",
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    return { success: false, deleted_count: 0, error: data.error ?? "Unknown error" };
+  const body: Record<string, unknown> = isRecord(data)
+    ? (data as Record<string, unknown>)
+    : {};
+  if (error) {
+    return {
+      success: false,
+      deleted_count: 0,
+      error: typeof body.error === "string" ? body.error : asApiError(error).message,
+    };
   }
-  return { success: true, deleted_count: data.deleted_count ?? 0 };
+  return {
+    success: true,
+    deleted_count: typeof body.deleted_count === "number" ? body.deleted_count : 0,
+  };
 }
 

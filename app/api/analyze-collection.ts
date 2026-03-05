@@ -1,4 +1,5 @@
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { asApiError, isRecord } from "@/lib/queries/eden";
 
 /** Shape returned by the LLM-powered /api/import/analyze in collections.ts */
 export interface AnalyzeCollectionResult {
@@ -44,25 +45,17 @@ export async function analyzeCollection(
   const startTime = performance.now();
 
   try {
-    console.log(`[analyzeCollection] Starting analysis for: ${collection_name}`);
-
-    const response = await fetch(`${host}/api/import/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tenant_id, collection_name }),
+    const { data, error } = await api.api.import.analyze.post({
+      tenant_id,
+      collection_name,
     });
-
-    if (!response.ok) {
-      console.error(
-        `[analyzeCollection] Error! status: ${response.status} ${response.statusText}`
-      );
-      const errorText = await response.text();
-      return { success: false, error: errorText || `HTTP ${response.status}` };
+    if (error) {
+      return { success: false, error: asApiError(error).message };
     }
-
-    const data: AnalyzeCollectionResult = await response.json();
-    console.log(`[analyzeCollection] Analysis successful`, data);
-    return data;
+    if (!isRecord(data)) {
+      return { success: false, error: "Malformed analysis response" };
+    }
+    return data as unknown as AnalyzeCollectionResult;
   } catch (error) {
     console.error("[analyzeCollection] Error:", error);
     return {
