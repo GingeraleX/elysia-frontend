@@ -1,24 +1,26 @@
 import { describe, it, expect } from "bun:test";
-import { writeToCssVars, themeToCssVarMap } from "./css-var-injector";
+import { writeToCssVars, themeToCssVarMap, hexToHsl } from "./css-var-injector";
 import { DEFAULT_THEME } from "./theme-defaults";
 
 describe("cssVarInjector", () => {
   describe("themeToCssVarMap", () => {
-    it("should write all expected CSS variables for a valid theme", () => {
+    // The map emits the shadcn-style variable names as HSL triples; the earlier
+    // `--color-*`/`--font-*` names this file asserted no longer exist in the
+    // implementation, so the assertions follow the contract the app actually uses.
+    it("derives the accent and ring variables from the brand colour", () => {
       const vars = themeToCssVarMap(DEFAULT_THEME);
-      expect(vars["--color-brand"]).toBe(DEFAULT_THEME.colors.brand);
-      expect(vars["--color-accent"]).toBe(DEFAULT_THEME.colors.accent);
-      expect(vars["--font-base-size"]).toBe(`${DEFAULT_THEME.typography.baseFontSizePx}px`);
-      expect(vars["--radius-base"]).toBe(`${DEFAULT_THEME.layout.borderRadiusBase}px`);
-      expect(vars["--spacing-density"]).toBe(DEFAULT_THEME.layout.spacingDensity);
+      expect(vars["--accent"]).toBe(hexToHsl(DEFAULT_THEME.colors.brand));
+      expect(vars["--ring"]).toBe(hexToHsl(DEFAULT_THEME.colors.brand));
+      expect(vars["--highlight"]).toBe(hexToHsl(DEFAULT_THEME.colors.accent));
+      expect(vars["--radius"]).toBe(`${DEFAULT_THEME.layout.borderRadiusBase}px`);
     });
 
-    it("should include all 12 expected CSS variable keys", () => {
+    it("emits every core variable the theme layer consumes", () => {
       const vars = themeToCssVarMap(DEFAULT_THEME);
       const expected = [
-        "--color-brand", "--color-brand-fg", "--color-surface", "--color-surface-muted",
-        "--color-accent", "--color-accent-fg", "--color-destructive", "--color-border",
-        "--font-base-size", "--font-scale", "--radius-base", "--spacing-density",
+        "--accent", "--background", "--foreground", "--border", "--primary",
+        "--secondary", "--muted", "--destructive", "--ring", "--card",
+        "--popover", "--radius",
       ];
       for (const key of expected) {
         expect(key in vars).toBe(true);

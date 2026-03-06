@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "next lint --max-warnings=0",
     "lint:fix": "next lint --fix",
-    "test": "bun test tests && bun run lint"
+    "test": "bun test tests && bun run lint",
+    "test:e2e": "bun test tests/e2e"
   },
   "dependencies": {
     "@elysiajs/eden": "1.4.9",
