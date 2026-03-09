@@ -154,10 +154,20 @@ export async function ensureBackend(): Promise<Fixture> {
 
   const missing = await missingInfrastructure();
   if (missing.length > 0) {
+    const detail = `infrastructure unreachable (${missing.join(", ")})`;
+    // On a developer machine without Docker, skipping is the honest outcome and
+    // the reason is printed. On CI it is not: the job provisions both services,
+    // so "unreachable" means the provisioning broke, and skipping would turn a
+    // broken pipeline into a green one.
+    if (process.env.CI === "true") {
+      throw new Error(
+        `${detail} with CI=true — the quality job provisions Postgres and Weaviate, so this is a broken pipeline, not a missing machine`,
+      );
+    }
     return {
       status: "skipped",
       baseUrl: "",
-      reason: `infrastructure unreachable (${missing.join(", ")}) — start Docker, or set E2E_BACKEND_URL to an existing backend`,
+      reason: `${detail} — start Docker, or set E2E_BACKEND_URL to an existing backend`,
       stop: noop,
     };
   }
