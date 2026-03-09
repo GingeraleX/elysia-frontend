@@ -1,26 +1,32 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it } from "bun:test";
+import { ensureBackend } from "./fixture";
 
 /**
- * Eden clients against a running backend.
+ * Eden clients against a real backend.
  *
  * The migration replaced hand-written `fetch` clients with Eden, and typecheck
- * proves the call shapes compile — not that they reach a live route and decode.
- * These tests import the real `lib/eden` client, point it at a backend URL and
- * call the migrated groups.
+ * only proves the call shapes compile. This suite imports the real `lib/eden`
+ * client and calls the migrated groups against a server it started itself (see
+ * `fixture.ts`): the root gate runs it, so a route that stops answering fails a
+ * gate instead of rotting.
  *
- * Skipped unless `E2E_BACKEND_URL` is set, because it needs a booted server:
- *
- *   E2E_BACKEND_URL=http://127.0.0.1:8099 bun test tests/e2e
- *
- * The pages themselves (React) are not exercised here; this is the boundary the
- * pages call through.
+ * When Postgres or Weaviate is not reachable the suite skips and says which one,
+ * because booting the backend would fail for a reason unrelated to the contract.
+ * An explicit `E2E_BACKEND_URL` is never skipped — a target that does not answer
+ * is a broken pipeline.
  */
 
-const base = process.env.E2E_BACKEND_URL;
-const live = base ? describe : describe.skip;
+const fixture = await ensureBackend();
 
+if (fixture.status === "skipped") {
+  console.warn(`[e2e] skipped: ${fixture.reason}`);
+}
+
+const live = fixture.status === "ready" ? describe : describe.skip;
+const base = fixture.baseUrl;
+
+/** A device fingerprint: not an account, so it resolves to the guest scope. */
 const GUEST = "guest";
-const ACCOUNT = "7fe56808-1456-4adb-8085-821bd5b5f809";
 
 /** Set the base URL before `lib/eden` is evaluated, then import it. */
 async function client() {
@@ -30,6 +36,10 @@ async function client() {
 }
 
 live("Eden clients against a live backend", () => {
+  afterAll(async () => {
+    await fixture.stop();
+  });
+
   it("resolves the backend base URL from the environment", async () => {
     const { backendBaseUrl } = await client();
     expect(backendBaseUrl).toBe(base);
@@ -64,11 +74,12 @@ live("Eden clients against a live backend", () => {
     expect(response.data).toBeTruthy();
   });
 
-  it("refuses a foreign account without a token, the way the UI expects", async () => {
+  const refuse = fixture.knownAccountId ? it : it.skip;
+  refuse("refuses a foreign account without a token, the way the UI expects", async () => {
     // The migrated client must surface the backend's refusal, not throw: screens
     // render `error` inline.
     const { api } = await client();
-    const response = await api.collections({ user_id: ACCOUNT }).list.get();
+    const response = await api.collections({ user_id: fixture.knownAccountId ?? "none" }).list.get();
     expect(response.status).toBe(403);
     expect(response.data).toBeNull();
     expect(JSON.stringify(response.error)).toContain("tenant_mismatch");

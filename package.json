@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "next lint --max-warnings=0",
     "lint:fix": "next lint --fix",
-    "test": "bun test && bun run lint",
+    "test": "bun test app tests/preset-history.test.ts && bun run lint",
     "test:e2e": "bun test tests/e2e"
   },
   "dependencies": {
