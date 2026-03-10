@@ -96,7 +96,7 @@ export function useConfigState(
   }, [currentUserConfig?.name, configIDs, currentUserConfig?.id]);
 
   // Update functions for different config sections
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const updateFields = (key: string, value: any) => {
     if (currentUserConfig) {
       setCurrentUserConfig({
@@ -108,9 +108,9 @@ export function useConfigState(
   };
 
   const updateFrontendFields = (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     keyOrUpdates: string | Record<string, any>,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     value?: any
   ) => {
     if (currentFrontendConfig) {
@@ -132,9 +132,9 @@ export function useConfigState(
   };
 
   const updateSettingsFields = (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     keyOrUpdates: string | Record<string, any>,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     value?: any
   ) => {
     if (currentUserConfig) {

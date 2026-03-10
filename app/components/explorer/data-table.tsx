@@ -11,10 +11,10 @@ import DataCell from "./components/data-cell";
 import { FaBoxArchive } from "react-icons/fa6";
 
 interface DataTableProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   data: { [key: string]: any }[] | null;
   header: { [key: string]: string };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   setSortOn?: (sort_on: string) => void;
   ascending?: boolean;
   sortOn?: string;

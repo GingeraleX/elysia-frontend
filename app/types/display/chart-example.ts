@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 export const chartResponse: any = {
   id: "12345",
   query: "Create a cool chart",

@@ -4,9 +4,9 @@ import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
 
 interface DecisionNodeProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   data: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   onNodeClick?: (nodeData: any) => void;
   selected?: boolean;
 }

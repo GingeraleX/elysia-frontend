@@ -1,7 +1,7 @@
 // Sphere made of spheres - Step by step implementation
 
 import React, { useRef, useMemo } from "react";
-import { Canvas, useFrame, type MeshProps, type InstancedMeshProps } from "@react-three/fiber";
+import { Canvas, useFrame, type ThreeElements } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -10,7 +10,7 @@ import instanceFragment from "./instanceFragment.glsl";
 import coreVertex from "./coreVertex.glsl";
 import coreFragment from "./coreFragment.glsl";
 
-function CoreSphere({ debug, ...props }: { debug?: boolean } & MeshProps) {
+function CoreSphere({ debug, ...props }: { debug?: boolean } & Omit<ThreeElements["mesh"], "args">) {
   const coreRef = useRef<THREE.Mesh>(null);
   const coreMaterialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -50,7 +50,7 @@ function CoreSphere({ debug, ...props }: { debug?: boolean } & MeshProps) {
   );
 }
 
-function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & InstancedMeshProps) {
+function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & Omit<ThreeElements["instancedMesh"], "args">) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -84,7 +84,7 @@ function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & InstancedMes
       positionsArray[i * 3 + 1] = pos.y;
       positionsArray[i * 3 + 2] = pos.z;
     });
-    return new THREE.InstancedBufferAttribute(positionsArray, 3);
+    return positionsArray;
   }, [spherePositions]);
 
   const instanceIndices = useMemo(() => {
@@ -92,7 +92,7 @@ function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & InstancedMes
     spherePositions.forEach((_, i) => {
       indicesArray[i] = i;
     });
-    return new THREE.InstancedBufferAttribute(indicesArray, 1);
+    return indicesArray;
   }, [spherePositions]);
 
   // Generate random sizes for each sphere (subtle variation)
@@ -102,7 +102,7 @@ function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & InstancedMes
       // Random size between 0.8 and 1.0 (current size is max)
       sizesArray[i] = 0.8 + Math.random() * 0.3;
     });
-    return new THREE.InstancedBufferAttribute(sizesArray, 1);
+    return sizesArray;
   }, [spherePositions]);
 
   // Set up the instance matrix properly
@@ -131,22 +131,24 @@ function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & InstancedMes
 
   return (
     <instancedMesh
+      {...props}
       ref={meshRef}
       args={[undefined, undefined, spherePositions.length]}
-      {...props}
     >
       <sphereGeometry args={[0.02, 8, 8]}>
+        {/* react-three-fiber 9 requires constructor `args` for buffer
+            attributes instead of spreading a pre-built attribute instance. */}
         <instancedBufferAttribute
           attach="attributes-instancePosition"
-          {...instancePositions}
+          args={[instancePositions, 3]}
         />
         <instancedBufferAttribute
           attach="attributes-instanceIndex"
-          {...instanceIndices}
+          args={[instanceIndices, 1]}
         />
         <instancedBufferAttribute
           attach="attributes-instanceSize"
-          {...instanceSizes}
+          args={[instanceSizes, 1]}
         />
       </sphereGeometry>
       <shaderMaterial

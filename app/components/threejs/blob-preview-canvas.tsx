@@ -25,7 +25,7 @@ function BackgroundSync({ bg }: { bg: string }) {
 // ─── Same BasicSphere as AbstractSphere (correct uniforms + geometry) ─────────
 function BasicSphere({ settings }: { settings: GlobeSettings }) {
   const meshRef = useRef<THREE.Mesh>(null!);
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
   const materialRef = useRef<any>(null!);
   const s = settings ?? DEFAULT_GLOBE_SETTINGS;
 

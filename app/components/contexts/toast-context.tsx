@@ -93,7 +93,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const { t } = useLocalization();
 
   const [currentToasts, setCurrentToasts] = useState<Toast[]>([]);
-  const timerIntervalRef = useRef<NodeJS.Timeout>();
+  const timerIntervalRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   // Confirmation Modal State
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);

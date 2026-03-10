@@ -24,10 +24,10 @@ import { ChatContext } from "../contexts/chat-context";
 import { ToastContext } from "../contexts/toast-context";
 
 interface RenderDisplayViewProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   payload: any;
   type: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   handleViewChange: (view: "chat" | "code" | "result", payload: any) => void;
 }
 

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 export const histogramResponse: any = {
   id: "12345",
   query: "Show me a histogram of wind speeds",

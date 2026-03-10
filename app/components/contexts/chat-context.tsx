@@ -9,7 +9,7 @@ export const ChatContext = createContext<{
   buildRefMap: (messages: Message[]) => void;
   currentView: "chat" | "code" | "result";
   currentPayload: ResultPayload[] | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   currentResultPayload: any | null;
   currentResultType: string;
   handleViewChange: (
@@ -18,7 +18,7 @@ export const ChatContext = createContext<{
   ) => void;
   handleResultPayloadChange: (
     type: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     payload: any,
     collection_name: string
   ) => void;
@@ -74,7 +74,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     null
   );
   const [currentResultPayload, setCurrentResultPayload] = useState<
-    /* eslint-disable @typescript-eslint/no-explicit-any */
+     
     any | null
   >(null);
   const [currentResultType, setCurrentResultType] = useState<string>("");
@@ -90,7 +90,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
 
   const handleResultPayloadChange = (
     type: string,
-    payload: /* eslint-disable @typescript-eslint/no-explicit-any */ any,
+    payload:   any,
     collection_name: string
   ) => {
     setCurrentResultType(type);

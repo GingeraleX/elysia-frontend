@@ -10,7 +10,7 @@ interface AggregationDisplayProps {
 
 interface TableData {
   header: { [key: string]: string };
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
   data: { [key: string]: any }[];
 }
 
@@ -28,7 +28,7 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
   const [collectionData, setCollectionData] = useState<CollectionData>({});
 
   const isColumnEmpty = (
-    /* eslint-disable @typescript-eslint/no-explicit-any */
+     
     data: { [key: string]: any }[],
     columnKey: string
   ): boolean => {
@@ -42,7 +42,7 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
 
   const reorderColumnsWithZerosLast = (
     header: { [key: string]: string },
-    /* eslint-disable @typescript-eslint/no-explicit-any */
+     
     data: { [key: string]: any }[]
   ): { [key: string]: string } => {
     const nonZeroColumns: { [key: string]: string } = {};

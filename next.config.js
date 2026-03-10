@@ -1,11 +1,23 @@
 /** @type {import('next').NextConfig} */
+// next.config.js is loaded as CommonJS by Next, so `require` is the only import
+// form available here — the ESM-friendly alternative is renaming the file.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const path = require("path");
+
 const nextConfig = {
   // TypeScript sources of the shared contract package are compiled by Next.
   transpilePackages: ["@enviria/contracts"],
-  // ESLint and TypeScript errors must not block the Docker image build.
-  // Linting runs in CI (bun run lint / tsc --noEmit) — not here.
-  eslint:     { ignoreDuringBuilds: true },
-  typescript: { ignoreBuildErrors:  true },
+
+  // Dependencies are hoisted to the workspace root, so the standalone output
+  // has to trace from there; without this Next warns that it found files
+  // outside the app directory and may leave them out of the image.
+  outputFileTracingRoot: path.join(__dirname, ".."),
+
+  // Next 16 runs Turbopack by default and rejects a `webpack` config there.
+  // The GLSL pipeline below needs the webpack loader chain (raw-loader +
+  // glslify-loader; the shaders use #pragma includes), so the scripts pass
+  // --webpack explicitly. Moving to Turbopack needs its `rules` equivalent and
+  // a visual check of every shader surface — tracked as a follow-up.
 
   // Force cache bust — bump this string on significant UI changes
   generateBuildId: async () => "build-2026-03-08-elysia-native-ui",
@@ -63,8 +75,6 @@ const nextConfig = {
     maxInactiveAge: 60 * 1000,  // ← Increased from 25s
     pagesBufferLength: 5,
   },
-  // Improve compilation performance
-  swcMinify: true,
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },

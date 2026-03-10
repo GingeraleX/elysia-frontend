@@ -42,7 +42,7 @@ function shouldSkip(pathname: string): boolean {
   );
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const url = request.nextUrl;
   const pathname = url.pathname;
 

@@ -20,7 +20,7 @@ interface ApiKeysSectionProps {
   apiKeysIssues: string[];
   onAddAPIKey: () => void;
   onAddAllMissingAPIKeys: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   onUpdateAPIKeys: (key: string, newKey: string, value: any) => void;
   onRemoveAPIKey: (key: string) => void;
   onOpenEnvModal: () => void;

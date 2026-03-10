@@ -110,7 +110,7 @@ export function useModelCatalog(enabled: boolean): {
 
     return () => { cancelled = true; };
   // Only re-fetch when enabled transitions false → true (e.g. switching to local tab)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [enabled]);
 
   // Reset fetch guard when switching away so next local-tab visit refreshes

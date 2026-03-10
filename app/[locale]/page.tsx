@@ -16,7 +16,9 @@ import { localeFromParam, readParams } from "@/app/i18n/server";
  * this route has one job and can render it unconditionally.
  */
 
-type Params = { locale: string } | Promise<{ locale: string }>;
+// Next 16 always hands route params to a page as a Promise; `readParams` still
+// accepts a plain object so tests can call it without one.
+type Params = Promise<{ locale: string }>;
 
 export async function generateMetadata({
   params,

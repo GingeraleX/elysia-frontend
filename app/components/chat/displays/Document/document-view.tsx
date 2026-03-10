@@ -41,8 +41,8 @@ const DocumentView: React.FC<DocumentViewProps> = ({
       return { doc: <MarkdownFormat text={docPayload.content} />, chunks: [] };
     }
 
-    const doc: JSX.Element[] = [];
-    const chunks: JSX.Element[] = [];
+    const doc: React.JSX.Element[] = [];
+    const chunks: React.JSX.Element[] = [];
     let lastIndex = 0;
 
     docPayload.chunk_spans.forEach(({ start, end }, index) => {

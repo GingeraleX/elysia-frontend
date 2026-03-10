@@ -145,7 +145,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
 
   // Custom component renderer for citation spans
   const components = {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
 
     span: ({ node, ...props }: any) => {
       if (props["data-citation"] === "true") {
@@ -170,7 +170,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
     // has not arrived yet and the rows render as one long line. Scrolling the
     // table inside its own box and letting cells wrap keeps the conversation
     // width stable no matter what the model emits.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     table: ({ node, ...props }: any) => (
       <div className="my-3 w-full max-w-full overflow-x-auto rounded-md border border-foreground/10">
         <table
@@ -179,14 +179,14 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
         />
       </div>
     ),
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     th: ({ node, ...props }: any) => (
       <th
         className="whitespace-normal break-words px-3 py-2 align-top font-semibold"
         {...props}
       />
     ),
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     td: ({ node, ...props }: any) => (
       <td
         className="whitespace-normal break-words px-3 py-2 align-top"

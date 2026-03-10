@@ -16,7 +16,7 @@ export function useCollectionMetadata({
     useState<MetadataPayload | null>(null);
   const [metadataRows, setMetadataRows] = useState<{
     properties: { [key: string]: string };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     items: { [key: string]: any }[];
   }>({ properties: {}, items: [] });
 

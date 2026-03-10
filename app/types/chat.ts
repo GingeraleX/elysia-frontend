@@ -138,7 +138,7 @@ export type ResponsePayload = {
     // is never rendered: ConversationContext sees `stream_end` and closes the
     // stream before the payload is ever classified.
     | "end";
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
   metadata: any;
   objects:
     | TextPayload[]
@@ -165,7 +165,7 @@ export type ResultPayload = {
     | "scatter_or_line_chart"
     | "chart";
 
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
   metadata: any;
   code: CodePayload | null;
   objects:

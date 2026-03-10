@@ -25,9 +25,9 @@ interface ProcessingModeSectionProps {
   modelsData: { [key: string]: ModelProvider } | null;
   loadingModels: boolean;
   onUpdateSettings: (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     keyOrUpdates: string | Record<string, any>,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     value?: any
   ) => void;
   onUpdateConfig: (config: BackendConfig) => void;

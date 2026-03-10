@@ -27,7 +27,7 @@ interface RenderDisplayProps {
   messageId: string;
   handleResultPayloadChange: (
     type: string,
-    payload: /* eslint-disable @typescript-eslint/no-explicit-any */ any,
+    payload:   any,
     collection_name: string
   ) => void;
 }
@@ -43,7 +43,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
 
   const handleResultPayloadChangeWithCollectionName = (
     type: string,
-    payload: /* eslint-disable @typescript-eslint/no-explicit-any */ any
+    payload:   any
   ) => {
     handleResultPayloadChange(type, payload, currentCollectionName);
   };
@@ -115,7 +115,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
     case "chart": {
       // Legacy "chart" format: objects[].type, objects[].values.x/y
       // Transform to ScatterOrLinePayload format expected by ScatterOrLineDisplay
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const legacyObjects = payload.objects as any[];
       const transformedPayload = {
         ...payload,

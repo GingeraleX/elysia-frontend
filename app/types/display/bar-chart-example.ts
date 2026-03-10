@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 export const BarChartResponse: any = {
   id: "12345",
   query: "What is Elysia?",

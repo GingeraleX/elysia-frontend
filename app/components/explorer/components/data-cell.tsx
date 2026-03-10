@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface DataCellProps {
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
   selectedCell: { [key: string]: any } | null;
   onClose?: () => void;
 }

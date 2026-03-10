@@ -25,9 +25,9 @@ interface StorageSectionProps {
   customStorageHttpHostValid: boolean;
   customStorageGrpcHostValid: boolean;
   onUpdateFrontend: (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     keyOrUpdates: string | Record<string, any>,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     value?: any
   ) => void;
   onCopyWeaviateValues: () => void;
@@ -94,7 +94,7 @@ export default function StorageSection({
           <SettingToggle
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
             onChange={(value) => {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+               
               const updates: Record<string, any> = {
                 save_location_weaviate_is_local: value === "Local",
                 save_location_weaviate_is_custom: value === "Custom",

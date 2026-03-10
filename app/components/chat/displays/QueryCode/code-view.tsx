@@ -12,7 +12,7 @@ import { RouterContext } from "@/app/components/contexts/router-context";
 import { FaCode } from "react-icons/fa6";
 
 interface CodeDisplayProps {
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
   payload: ResultPayload[];
   handleViewChange: (
     view: "chat" | "code" | "result",

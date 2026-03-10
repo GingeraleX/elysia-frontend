@@ -178,6 +178,10 @@ export default function AdminDashboard() {
         >
           <h2 className="text-xl font-bold text-primary mb-4">📚 Documentation & Resources</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* These targets are documentation pages that do not exist in the
+                app yet — a plain anchor is correct here, because `Link` would
+                prefetch a 404. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/docs/configuration"
               className="p-4 border border-border rounded-lg hover:bg-foreground/20 hover:border-accent/30 transition-colors"
@@ -185,6 +189,7 @@ export default function AdminDashboard() {
               <p className="font-medium text-primary">Configuration Guide</p>
               <p className="text-sm text-secondary mt-1">Learn how to configure each section</p>
             </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/docs/api-reference"
               className="p-4 border border-border rounded-lg hover:bg-foreground/20 hover:border-accent/30 transition-colors"
@@ -192,6 +197,7 @@ export default function AdminDashboard() {
               <p className="font-medium text-primary">API Reference</p>
               <p className="text-sm text-secondary mt-1">Complete API endpoint documentation</p>
             </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/docs/troubleshooting"
               className="p-4 border border-border rounded-lg hover:bg-foreground/20 hover:border-accent/30 transition-colors"

@@ -15,7 +15,7 @@ interface MergeDisplaysProps {
   ) => void;
   handleResultPayloadChange: (
     type: string,
-    payload: /* eslint-disable @typescript-eslint/no-explicit-any */ any,
+    payload:   any,
     collection_name: string
   ) => void;
 }

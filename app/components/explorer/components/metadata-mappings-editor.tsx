@@ -30,7 +30,7 @@ interface MetadataMappingsEditorProps {
   onMappingChange: (group: string, subkey: string, value: string) => void;
   saving: boolean;
   hasChanges: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   currentMappings: Record<string, any>;
 }
 
@@ -174,7 +174,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
             const mappings = currentMappings[key] || {};
             const totalMappings = Object.keys(mappings).length;
             const matchingMappings = Object.values(mappings).filter(
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+               
               (value: any) => value && value.length > 0
             ).length;
             const displayLabel = key;

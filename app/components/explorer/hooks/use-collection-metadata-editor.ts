@@ -9,7 +9,7 @@ export interface UseCollectionMetadataEditorProps {
   collectionMetadata: MetadataPayload | null;
   metadataRows: {
     properties: { [key: string]: string };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     items: { [key: string]: any }[];
   };
   collectionDataProperties: { [key: string]: string };

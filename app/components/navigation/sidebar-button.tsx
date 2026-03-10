@@ -2,7 +2,7 @@ import React from "react";
 import { FaMinusCircle } from "react-icons/fa";
 
 interface SidebarButtonProps {
-  icon?: React.ReactNode;
+  icon?: React.ReactElement<{ size?: number | string }>;
   label: string;
   isActive?: boolean;
   isCollapsed: boolean;
@@ -25,7 +25,7 @@ const SidebarButton: React.FC<SidebarButtonProps> = ({
     onClick={onClick}
   >
     {icon &&
-      React.cloneElement(icon as React.ReactElement, {
+      React.cloneElement(icon, {
         size: isCollapsed ? 20 : 14,
       })}
     {!isCollapsed && (

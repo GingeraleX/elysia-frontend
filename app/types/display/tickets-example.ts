@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 export const ticketResponse: any = {
   id: "12345",
   query: "list all issues related to pdf",

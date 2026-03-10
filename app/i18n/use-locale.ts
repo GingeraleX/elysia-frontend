@@ -65,6 +65,10 @@ export function useLocale(): {
       // new locale has to be swapped into. The query rides along so switching
       // language never kicks you out of the view you were on.
       const base = switchLocalePathname(window.location.pathname, next);
+      // Deliberate full navigation: the locale is read by server components,
+      // so the document must be re-fetched for the new prefix — a client-side
+      // push would keep the tree rendered under the previous locale.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`${base}${window.location.search}`);
     },
     [remember]

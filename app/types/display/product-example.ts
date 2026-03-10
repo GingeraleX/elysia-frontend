@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 export const productResponse: any = {
   id: "12345",
   query: "I'm looking for a white dress",

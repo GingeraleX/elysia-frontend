@@ -45,7 +45,7 @@ interface RenderChatProps {
   conversationID: string;
   queryID: string;
   /** @deprecated Scroll anchor is now in ChatPage. This prop is ignored. */
-  messagesEndRef?: React.RefObject<HTMLDivElement>;
+  messagesEndRef?: React.RefObject<HTMLDivElement | null>;
   finished: boolean;
   query_start: Date;
   query_end: Date | null;

@@ -23,11 +23,11 @@ function BasicSphere({
   displacementStrength: React.MutableRefObject<number> | null;
   distortionStrength: React.MutableRefObject<number> | null;
   settings: GlobeSettings;
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+   
 } & any) {
-  const meshRef = useRef<THREE.Mesh>();
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const materialRef = useRef<any>();
+  const meshRef = useRef<THREE.Mesh>(null);
+   
+  const materialRef = useRef<any>(null);
 
   const current = settings || DEFAULT_GLOBE_SETTINGS;
 

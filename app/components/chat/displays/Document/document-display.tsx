@@ -9,13 +9,13 @@ interface DocumentDisplayProps {
   payload: DocumentPayload[];
   handleResultPayloadChange: (
     type: string,
-    payload: /* eslint-disable @typescript-eslint/no-explicit-any */ any
+    payload:   any
   ) => void;
 }
 
 // Safely extract a display title from a DocumentPayload even when fields
 // are missing (raw Weaviate records may use doc_title, name, content, etc.)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 function resolveTitle(document: any): string {
   return (
     document.title ||

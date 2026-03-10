@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 export const threadResponse: any = {
   id: "12345",
   query: "Are there any conversations about Python packages?",

@@ -259,7 +259,7 @@ const DataConfig: React.FC<DataConfigProps> = ({
                             className="w-full border rounded p-2 bg-background text-sm"
                             rows={3}
                             value={
-                              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                               
                               (metadataEditor.namedVectorsDraft as any)[
                                 namedVector.name
                               ]?.description || ""
