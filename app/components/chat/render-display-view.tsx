@@ -9,10 +9,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { IoClose } from "react-icons/io5";
 import { ProductPayload } from "@/app/types/displays";
-import ProductView from "./displays/Product/product-view";
-import ThreadView from "./displays/MessageThread/thread-view";
-import DocumentView from "./displays/Document/document-view";
-import TicketView from "./displays/Ticket/ticket-view";
+import ProductView from "./displays/product/product-view";
+import ThreadView from "./displays/message-thread/thread-view";
+import DocumentView from "./displays/document/document-view";
+import TicketView from "./displays/ticket/ticket-view";
 
 import { MdOutlineDataArray } from "react-icons/md";
 import { motion, AnimatePresence } from "framer-motion";

@@ -1915,7 +1915,7 @@ function EvalChip({
 /* ────────────────────────────────────────────────────────────
    CHART CARD — the chrome the product itself renders in chat.
    Anatomy lifted straight off BarDisplay / HistogramDisplay /
-   AggregationDisplay (see app/components/chat/displays/ChartTable):
+   AggregationDisplay (see app/components/chat/displays/chart-table):
    title, description, a dot-prefixed chip per aggregate, a
    separator, the plot, then the axis note. Every case uses it, so
    twelve different visualisations read as one system.

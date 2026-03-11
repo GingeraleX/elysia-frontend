@@ -3,10 +3,10 @@
 import { TextPayload, ResultPayload } from "@/app/types/chat";
 import MarkdownFormat from "../../components/markdown-format";
 import BoringGenericDisplay from "./boring-generic";
-import AggregationDisplay from "../ChartTable/aggregation-display";
-import BarDisplay from "../ChartTable/bar-display";
-import ScatterOrLineDisplay from "../ChartTable/scatter-or-line-display";
-import HistogramDisplay from "../ChartTable/histogram-display";
+import AggregationDisplay from "../chart-table/aggregation-display";
+import BarDisplay from "../chart-table/bar-display";
+import ScatterOrLineDisplay from "../chart-table/scatter-or-line-display";
+import HistogramDisplay from "../chart-table/histogram-display";
 import {
   AggregationPayload,
   BarPayload,

@@ -9,16 +9,16 @@ import {
   TicketPayload,
 } from "@/app/types/displays";
 
-import TicketsDisplay from "./displays/Ticket/ticket-display";
-import ProductDisplay from "./displays/Product/product-display";
-import ThreadDisplay from "./displays/MessageThread/thread-display";
-import SingleMessageDisplay from "./displays/MessageThread/single-message-display";
-import BoringGenericDisplay from "./displays/Generic/boring-generic";
-import AggregationDisplay from "./displays/ChartTable/aggregation-display";
-import DocumentDisplay from "./displays/Document/document-display";
-import BarDisplay from "./displays/ChartTable/bar-display";
-import ScatterOrLineDisplay from "./displays/ChartTable/scatter-or-line-display";
-import HistogramDisplay from "./displays/ChartTable/histogram-display";
+import TicketsDisplay from "./displays/ticket/ticket-display";
+import ProductDisplay from "./displays/product/product-display";
+import ThreadDisplay from "./displays/message-thread/thread-display";
+import SingleMessageDisplay from "./displays/message-thread/single-message-display";
+import BoringGenericDisplay from "./displays/generic/boring-generic";
+import AggregationDisplay from "./displays/chart-table/aggregation-display";
+import DocumentDisplay from "./displays/document/document-display";
+import BarDisplay from "./displays/chart-table/bar-display";
+import ScatterOrLineDisplay from "./displays/chart-table/scatter-or-line-display";
+import HistogramDisplay from "./displays/chart-table/histogram-display";
 import { DisplayContext } from "../contexts/display-context";
 
 interface RenderDisplayProps {

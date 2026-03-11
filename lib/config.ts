@@ -20,7 +20,7 @@ export const FEATURE_FLAGS = {
   ENABLE_THREEJS: false,
   
   // 🎨 SHADERS - GLSL shader compilation
-  // Disables: vertex.glsl, fragment.glsl, globeVertex.glsl, globeFragment.glsl
+  // Disables: vertex.glsl, fragment.glsl, globe-vertex.glsl, globe-fragment.glsl
   // Impact: HIGH - saves ~30% compile time
   // Note: THREEJS must be false for this to matter
   ENABLE_SHADERS: false,

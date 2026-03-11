@@ -3,8 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 // Import the new shader files
-import globeVertexShader from "./globeVertex.glsl";
-import globeFragmentShader from "./globeFragment.glsl";
+import globeVertexShader from "./globe-vertex.glsl";
+import globeFragmentShader from "./globe-fragment.glsl";
 
 interface NetworkNode {
   id: number;

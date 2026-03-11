@@ -5,10 +5,10 @@ import { Canvas, useFrame, type ThreeElements } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
-import instanceVertex from "./instanceVertex.glsl";
-import instanceFragment from "./instanceFragment.glsl";
-import coreVertex from "./coreVertex.glsl";
-import coreFragment from "./coreFragment.glsl";
+import instanceVertex from "./instance-vertex.glsl";
+import instanceFragment from "./instance-fragment.glsl";
+import coreVertex from "./core-vertex.glsl";
+import coreFragment from "./core-fragment.glsl";
 
 function CoreSphere({ debug, ...props }: { debug?: boolean } & Omit<ThreeElements["mesh"], "args">) {
   const coreRef = useRef<THREE.Mesh>(null);

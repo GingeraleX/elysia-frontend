@@ -17,26 +17,26 @@ import {
   isReasoningEntry,
 } from "@/app/types/chat";
 
-import UserMessageDisplay from "./displays/SystemMessages/user-message-display";
-import ErrorMessageDisplay from "./displays/SystemMessages/error-message-display";
-import TextDisplay from "./displays/Generic/text-display";
-import WarningDisplay from "./displays/SystemMessages/warning-display";
-import SummaryDisplay from "./displays/Summary/summary-display";
+import UserMessageDisplay from "./displays/system-messages/user-message-display";
+import ErrorMessageDisplay from "./displays/system-messages/error-message-display";
+import TextDisplay from "./displays/generic/text-display";
+import WarningDisplay from "./displays/system-messages/warning-display";
+import SummaryDisplay from "./displays/summary/summary-display";
 import CodeDisplay from "./components/view-code-button";
 import SourceDataSection from "./components/source-data-section";
 import FeedbackButtons from "./components/feedback-buttons";
-import InfoMessageDisplay from "./displays/SystemMessages/info-message-display";
+import InfoMessageDisplay from "./displays/system-messages/info-message-display";
 import { SocketContext } from "../contexts/socket-context";
-import RateLimitMessageDisplay from "./displays/SystemMessages/rate-limit-message-display";
-import SuggestionDisplay from "./displays/SystemMessages/suggestion-display";
+import RateLimitMessageDisplay from "./displays/system-messages/rate-limit-message-display";
+import SuggestionDisplay from "./displays/system-messages/suggestion-display";
 import RenderDisplay from "./render-display";
 import MergeDisplays from "./merge-displays";
 import RenderDisplayView from "./render-display-view";
-import CitationDisplay from "./displays/Summary/citation-display";
+import CitationDisplay from "./displays/summary/citation-display";
 import { ChatContext } from "../contexts/chat-context";
-import CodeView from "./displays/QueryCode/code-view";
+import CodeView from "./displays/query-code/code-view";
 import { DisplayProvider } from "../contexts/display-context";
-import SelfHealingErrorDisplay from "./displays/SystemMessages/self-healing-error-display";
+import SelfHealingErrorDisplay from "./displays/system-messages/self-healing-error-display";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 interface RenderChatProps {
