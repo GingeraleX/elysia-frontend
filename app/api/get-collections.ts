@@ -1,6 +1,6 @@
 import { CollectionPayload } from "@/app/types/payloads";
 import { api } from "@/lib/eden";
-import { isRecord } from "@/lib/queries/eden";
+import { edenMessage, isRecord } from "@/lib/queries/eden";
 import { Collection } from "../types/objects";
 import { authHeaders } from "@/app/lib/auth-headers";
 
@@ -67,15 +67,15 @@ export interface CollectionsResult {
 /**
  * The refusal code inside an Eden error body.
  *
- * Eden hands back whatever the route returned, so the shape is read rather than
- * assumed — a network failure and a refusal must not look alike to the caller.
+ * Eden hands back `{ status, value }` and puts the parsed body in `value` — it is
+ * *not* the returned value itself, and `error.message` is the stringified body
+ * rather than the server's text. Reading it directly is how the workspace ended
+ * up rendering `Collections are unavailable: [object Object]`. `edenMessage`
+ * already encodes that shape (body's `error`/`message`/`detail`, then `HTTP
+ * <status>`), so the reason the UI shows is the one the backend named.
  */
 function refusalOf(error: unknown): string {
-  if (isRecord(error)) {
-    const code = error.error ?? error.message;
-    if (typeof code === "string" && code.length > 0) return code;
-  }
-  return "request_failed";
+  return edenMessage(error) || "request_failed";
 }
 
 export async function getCollectionsResult(

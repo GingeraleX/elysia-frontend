@@ -5,15 +5,28 @@ import { describe, it, expect, beforeEach, mock } from "bun:test";
  *
  * The page used to render a refusal as an empty collection list, so "you may not
  * read this tenant" and "this tenant has nothing" looked identical to the user.
- * Eden hands back the route's own body, so the code has to be read out of an
- * `unknown` — these cases pin which string ends up in `CollectionsResult.error`
- * and prove the transport is not called when there is no id to call it with.
+ *
+ * The error envelope matters as much as the code: Eden returns `{ status, value }`
+ * and keeps the parsed body in `value`, so a test that hands `{ error: ... }`
+ * straight to the reader passes while the browser shows `[object Object]` — which
+ * is precisely what happened the first time.
  */
 
 interface EdenReply {
   data: unknown;
   error: unknown;
 }
+
+/**
+ * A refusal as Eden delivers it: an `Error` whose message is the *stringified*
+ * body, carrying the status and the parsed body in `value`.
+ *
+ * Reproducing that detail is the point — a plain `{ error: ... }` object is not
+ * what arrives at runtime, and tests built on it stayed green while the screen
+ * showed `[object Object]`.
+ */
+const edenRefusal = (body: Record<string, unknown>, status = 403) =>
+  Object.assign(new Error(String(body)), { status, value: body });
 
 let listReply: EdenReply = { data: null, error: null };
 let guestReply: EdenReply = { data: null, error: null };
@@ -63,7 +76,7 @@ describe("getCollectionsResult", () => {
   });
 
   it("surfaces the backend's refusal code instead of an empty list", async () => {
-    listReply = { data: null, error: { error: "tenant_mismatch", message: "Not allowed" } };
+    listReply = { data: null, error: edenRefusal({ error: "tenant_mismatch", message: "Not allowed" }) };
 
     const result = await getCollectionsResult("user-a");
 
@@ -72,12 +85,31 @@ describe("getCollectionsResult", () => {
     expect(result.collections).toEqual([]);
   });
 
-  it("falls back to `request_failed` when the failure carries no code", async () => {
+  it("never shows the stringified body Eden puts on the error", async () => {
+    listReply = { data: null, error: edenRefusal({ error: "tenant_mismatch" }) };
+
+    const result = await getCollectionsResult("user-a");
+
+    // `EdenFetchError.message` is `String(value)`, so reading it renders
+    // "[object Object]" in the UI instead of the refusal.
+    expect(result.error).not.toBe("[object Object]");
+    expect(result.error).toBe("tenant_mismatch");
+  });
+
+  it("names the status when the refusal carries no code", async () => {
+    listReply = { data: null, error: { status: 503 } };
+
+    const result = await getCollectionsResult("user-a");
+
+    expect(result.error).toBe("HTTP 503");
+  });
+
+  it("falls back to `request_failed` when there is no Eden error shape at all", async () => {
     listReply = { data: null, error: "network down" };
 
     const result = await getCollectionsResult("user-a");
 
-    expect(result.error).toBe("request_failed");
+    expect(result.error).toBe("Request failed");
   });
 
   it("does not call the API without an id, and is not an error", async () => {
@@ -107,7 +139,7 @@ describe("getGuestCollectionsResult", () => {
   });
 
   it("surfaces a guest refusal too", async () => {
-    guestReply = { data: null, error: { message: "forbidden" } };
+    guestReply = { data: null, error: edenRefusal({ message: "forbidden" }) };
 
     const result = await getGuestCollectionsResult();
 
