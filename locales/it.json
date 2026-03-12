@@ -868,6 +868,7 @@
     "viewEnvironmentTitle": "Anteprima ambiente",
     "viewEnvironmentTool": "Strumento",
     "viewEnvironmentEmpty": "Nessun dato disponibile nell'ambiente",
+    "collectionsRefused": "Le collezioni non sono disponibili",
     "viewEnvironmentItems": "{count} record",
     "viewEnvironmentColumns": "{count} colonne",
     "selfHealingDetails": "Dettagli dell'auto-riparazione",

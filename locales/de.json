@@ -629,6 +629,7 @@
                  "viewEnvironmentTitle": "Umgebungsvorschau",
                  "viewEnvironmentTool": "Werkzeug",
                  "viewEnvironmentEmpty": "Keine Umgebungsdaten verfügbar",
+                 "collectionsRefused": "Sammlungen sind nicht verfügbar",
                  "viewEnvironmentItems": "{count} Datensätze",
                  "viewEnvironmentColumns": "{count} Spalten",
                  "selfHealingDetails":  "Details zur Selbstheilung",

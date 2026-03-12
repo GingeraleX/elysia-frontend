@@ -551,6 +551,7 @@
                  "viewEnvironmentTitle": "Omgevingsvoorbeeld",
                  "viewEnvironmentTool": "Gereedschap",
                  "viewEnvironmentEmpty": "Geen omgevingsgegevens beschikbaar",
+                 "collectionsRefused": "Collecties zijn niet beschikbaar",
                  "viewEnvironmentItems": "{count} records",
                  "viewEnvironmentColumns": "{count} kolommen",
                  "selfHealingDetails":  "Details van zelfherstel",

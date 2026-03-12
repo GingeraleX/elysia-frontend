@@ -557,6 +557,7 @@
                  "viewEnvironmentTitle": "環境プレビュー",
                  "viewEnvironmentTool": "ツール",
                  "viewEnvironmentEmpty": "環境データがありません",
+                 "collectionsRefused": "コレクションを利用できません",
                  "viewEnvironmentItems": "{count} 件のレコード",
                  "viewEnvironmentColumns": "{count} 列",
                  "selfHealingDetails":  "自己修復の詳細",

@@ -551,6 +551,7 @@
                  "viewEnvironmentTitle": "Miljöförhandsgranskning",
                  "viewEnvironmentTool": "Verktyg",
                  "viewEnvironmentEmpty": "Inga miljödata tillgängliga",
+                 "collectionsRefused": "Samlingarna är inte tillgängliga",
                  "viewEnvironmentItems": "{count} poster",
                  "viewEnvironmentColumns": "{count} kolumner",
                  "selfHealingDetails":  "Detaljer om självläkning",

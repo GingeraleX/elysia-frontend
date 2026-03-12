@@ -612,6 +612,7 @@
                  "viewEnvironmentTitle": "Aperçu de l'environnement",
                  "viewEnvironmentTool": "Outil",
                  "viewEnvironmentEmpty": "Aucune donnée d'environnement disponible",
+                 "collectionsRefused": "Les collections ne sont pas disponibles",
                  "viewEnvironmentItems": "{count} enregistrements",
                  "viewEnvironmentColumns": "{count} colonnes",
                  "selfHealingDetails":  "Détails de l'auto-réparation",

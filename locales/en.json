@@ -833,6 +833,7 @@
                  "viewEnvironmentTitle": "Environment preview",
                  "viewEnvironmentTool": "Tool",
                  "viewEnvironmentEmpty": "No environment data available",
+                 "collectionsRefused": "Collections are unavailable",
                  "viewEnvironmentItems": "{count} records",
                  "viewEnvironmentColumns": "{count} columns",
                  "selfHealingDetails":  "Self-healing details",

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Collection } from "@/app/types/objects";
-import { getCollections, getGuestCollections } from "@/app/api/get-collections";
+import { getCollectionsResult, getGuestCollectionsResult } from "@/app/api/get-collections";
 import { SessionContext } from "./session-context";
 import { AuthContext } from "./auth-context";
 import { deleteCollectionMetadata } from "@/app/api/delete-collection-metadata";
@@ -12,12 +12,15 @@ import { useLocalization } from "./localization-context";
 
 export const CollectionContext = createContext<{
   collections: Collection[];
+  /** Set when the list call was refused, so the UI can say why it is empty. */
+  collectionsError: string | null;
   fetchCollections: () => void;
   loadingCollections: boolean;
   deleteCollection: (collection_name: string) => void;
   getRandomPrompts: (amount: number) => string[];
 }>({
   collections: [],
+  collectionsError: null,
   fetchCollections: () => {},
   loadingCollections: false,
   deleteCollection: () => {},
@@ -36,6 +39,7 @@ export const CollectionProvider = ({
   // automatically by t() from the locale templates.
   const { t } = useLocalization();
   const [collections, setCollections] = useState<Collection[]>([]);
+  const [collectionsError, setCollectionsError] = useState<string | null>(null);
   const [loadingCollections, setLoadingCollections] = useState(false);
   const toastRef = useRef({ showErrorToast, showSuccessToast });
   const lastFetchedIdRef = useRef<string | null>(null);
@@ -62,16 +66,25 @@ export const CollectionProvider = ({
           ? `[CollectionContext] Calling guest showcase collections API`
           : `[CollectionContext] Calling getCollections API for id: ${id}`
       );
-      const result = isGuest ? await getGuestCollections() : await getCollections(id);
-      console.log(`[CollectionContext] Received ${result.length} collections`);
-      setCollections(result);
-      if (result.length > 0) {
-        toastRef.current.showSuccessToast(`${result.length} Collections Loaded`);
+      const result = isGuest
+        ? await getGuestCollectionsResult()
+        : await getCollectionsResult(id);
+      console.log(`[CollectionContext] Received ${result.collections.length} collections`);
+      setCollections(result.collections);
+      setCollectionsError(result.error);
+      if (result.error) {
+        // Nothing to show and a reason to show it: the workspace renders the
+        // refusal instead of pretending the tenant has no data.
+        console.warn(`[CollectionContext] collections refused: ${result.error}`);
+      }
+      if (result.collections.length > 0) {
+        toastRef.current.showSuccessToast(`${result.collections.length} Collections Loaded`);
       } else {
         console.log(`[CollectionContext] No collections found for user`);
       }
     } catch (error) {
       console.error(`[CollectionContext] Error fetching collections:`, error);
+      setCollectionsError("request_failed");
       toastRef.current.showErrorToast("Failed to load collections", String(error));
     } finally {
       setLoadingCollections(false);
@@ -212,6 +225,7 @@ export const CollectionProvider = ({
     <CollectionContext.Provider
       value={{
         collections,
+        collectionsError,
         fetchCollections,
         loadingCollections,
         deleteCollection,

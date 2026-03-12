@@ -47,7 +47,8 @@ export default function ChatPage() {
     addConversation,
   } = useContext(ConversationContext);
 
-  const { getRandomPrompts, collections, loadingCollections } = useContext(CollectionContext);
+  const { getRandomPrompts, collections, collectionsError, loadingCollections } =
+    useContext(CollectionContext);
   const { fetchDebug } = useDebug(id || "");
   const { t, prefs } = useLocalization();
 
@@ -422,6 +423,17 @@ export default function ChatPage() {
                 <p className="mt-1 text-[12.5px] text-secondary/80 max-w-sm">
                   {t("chat.askElysiaSubtitle") || "Domanda in linguaggio naturale sui tuoi dati."}
                 </p>
+
+                {collectionsError && (
+                  <p
+                    role="alert"
+                    data-testid="collections-error"
+                    className="mt-4 max-w-sm rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-[12px] text-destructive"
+                  >
+                    {t("chat.collectionsRefused") || "Le collezioni non sono disponibili"}:{" "}
+                    {collectionsError}
+                  </p>
+                )}
 
                 {(randomPrompts.length > 0 || startersLoading) && (
                   <div className="mt-7 w-full">

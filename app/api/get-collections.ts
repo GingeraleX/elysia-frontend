@@ -57,15 +57,46 @@ function mapCollections(data: CollectionPayload): Collection[] {
   });
 }
 
-export async function getCollections(
+/** What a list call produced: the rows, and why there are none when it failed. */
+export interface CollectionsResult {
+  collections: Collection[];
+  /** Backend refusal, as the API named it (`tenant_mismatch`, `forbidden`, …). */
+  error: string | null;
+}
+
+/**
+ * The refusal code inside an Eden error body.
+ *
+ * Eden hands back whatever the route returned, so the shape is read rather than
+ * assumed — a network failure and a refusal must not look alike to the caller.
+ */
+function refusalOf(error: unknown): string {
+  if (isRecord(error)) {
+    const code = error.error ?? error.message;
+    if (typeof code === "string" && code.length > 0) return code;
+  }
+  return "request_failed";
+}
+
+export async function getCollectionsResult(
   user_id: string | null | undefined,
-): Promise<Collection[]> {
-  if (!user_id) return [];
+): Promise<CollectionsResult> {
+  if (!user_id) return { collections: [], error: null };
   const { data, error } = await api
     .collections({ user_id })
     .list.get({ headers: authHeaders() });
-  if (error || !isRecord(data)) return [];
-  return mapCollections(data as unknown as CollectionPayload);
+  if (error) return { collections: [], error: refusalOf(error) };
+  if (!isRecord(data)) return { collections: [], error: null };
+  return {
+    collections: mapCollections(data as unknown as CollectionPayload),
+    error: null,
+  };
+}
+
+export async function getCollections(
+  user_id: string | null | undefined,
+): Promise<Collection[]> {
+  return (await getCollectionsResult(user_id)).collections;
 }
 
 /**
@@ -75,10 +106,18 @@ export async function getCollections(
  * id is not in UserTenantRole — so the tenant-scoped list is always empty. The
  * showcase tenant's collections come from this endpoint instead.
  */
-export async function getGuestCollections(): Promise<Collection[]> {
+export async function getGuestCollectionsResult(): Promise<CollectionsResult> {
   const { data, error } = await api.guest.collections.get({
     headers: authHeaders(),
   });
-  if (error || !isRecord(data)) return [];
-  return mapCollections(data as unknown as CollectionPayload);
+  if (error) return { collections: [], error: refusalOf(error) };
+  if (!isRecord(data)) return { collections: [], error: null };
+  return {
+    collections: mapCollections(data as unknown as CollectionPayload),
+    error: null,
+  };
+}
+
+export async function getGuestCollections(): Promise<Collection[]> {
+  return (await getGuestCollectionsResult()).collections;
 }

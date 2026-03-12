@@ -551,6 +551,7 @@
                  "viewEnvironmentTitle": "环境预览",
                  "viewEnvironmentTool": "工具",
                  "viewEnvironmentEmpty": "没有可用的环境数据",
+                 "collectionsRefused": "集合不可用",
                  "viewEnvironmentItems": "{count} 条记录",
                  "viewEnvironmentColumns": "{count} 列",
                  "selfHealingDetails":  "自愈详情",

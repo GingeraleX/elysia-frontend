@@ -612,6 +612,7 @@
                  "viewEnvironmentTitle": "Pré-visualização do ambiente",
                  "viewEnvironmentTool": "Ferramenta",
                  "viewEnvironmentEmpty": "Não existem dados de ambiente disponíveis",
+                 "collectionsRefused": "As coleções não estão disponíveis",
                  "viewEnvironmentItems": "{count} registos",
                  "viewEnvironmentColumns": "{count} colunas",
                  "selfHealingDetails":  "Detalhes da autocorreção",
