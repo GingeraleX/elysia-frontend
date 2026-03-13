@@ -16,7 +16,8 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "test": "bun test app tests/preset-history.test.ts && bun run lint",
-    "test:e2e": "bun test tests/e2e"
+    "test:e2e": "bun test tests/e2e",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@elysiajs/eden": "1.4.9",
