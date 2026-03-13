@@ -1,6 +1,6 @@
+import type { GraphPayload } from "@enviria/contracts";
 import {
   Collection,
-  GraphPayload,
   BackendConfig,
   FrontendConfig,
   MetadataCollection,

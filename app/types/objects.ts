@@ -23,41 +23,14 @@ export type Collection = {
 };
 
 /**
- * One node of the flow-view graph. Mirrors `GraphNode` in the backend's
- * `services/turnGraph.ts`. `description` carries the authored tool docstring;
- * decision reasoning is never stored here — it rides on the traversal edges.
+ * The flow-view wire types are not declared in the frontend.
+ *
+ * `GraphNode`, `GraphPayload` and `EdgePayload` describe what the backend emits
+ * on the query socket, so they live in `@enviria/contracts` beside the TypeBox
+ * schemas — import them from there. This file used to carry a second copy, and
+ * it had drifted from the schema: it treated the optional `edge` fields as
+ * required, which meant a frame the contract called valid was a type error here.
  */
-export type GraphNode = {
-  id: string;
-  name: string;
-  description: string | null;
-  instruction: string | null;
-  is_branch: boolean;
-  is_root: boolean;
-};
-
-/**
- * The complete available graph for a turn: every node the agent could reach
- * plus the structural edges between them. Emitted once per turn (`graph`) and
- * persisted with it, so a reloaded conversation lays out the same picture.
- */
-export type GraphPayload = {
-  nodes: { [key: string]: GraphNode };
-  edges: [string, string][];
-};
-
-/**
- * One traversal hop (`edge`). The reasoning for the decision rides here, never
- * on a node. `reset_tree` is true only on the first edge of a turn; `tree_index`
- * tags the turn the hop belongs to.
- */
-export type EdgePayload = {
-  from: string;
-  to: string;
-  reasoning: string;
-  tree_index: number;
-  reset_tree: boolean;
-};
 
 export type ModelProvider = {
   [key: string]: Model;

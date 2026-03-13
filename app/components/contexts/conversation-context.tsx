@@ -19,7 +19,7 @@ import {
   ConversationPayload,
   SavedTreeData,
 } from "@/app/types/payloads";
-import { GraphPayload, EdgePayload } from "@/app/types/objects";
+import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
 import { CollectionContext } from "./collection-context";
 

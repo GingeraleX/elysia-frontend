@@ -1,7 +1,7 @@
 import { DebugMessage } from "./debugging/types";
 import { CodePayload, Query } from "@/app/types/chat";
 import { v4 as uuidv4 } from "uuid";
-import { GraphPayload } from "../types/objects";
+import type { GraphPayload } from "@enviria/contracts";
 
 export type FeedbackMetadata = {
   total_feedback: number;

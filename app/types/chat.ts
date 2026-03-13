@@ -1,4 +1,4 @@
-import { GraphPayload, EdgePayload } from "@/app/types/objects";
+import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import {
   TicketPayload,
   SingleMessagePayload,
