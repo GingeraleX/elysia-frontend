@@ -26,6 +26,7 @@ import type {
   EmbedderConfigPayload,
 } from "./types";
 import { host } from "@/app/components/host";
+import { authHeaders } from "@/app/lib/auth-headers";
 import { useContext } from "react";
 import { ProcessingContext } from "@/app/components/contexts/processing-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";
@@ -194,7 +195,9 @@ export default function DataImportHub({
     try {
       const response = await fetch(`${host}/api/import/start`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // The backend resolves the tenant from this token and refuses a body
+        // `tenant_id` that disagrees with it, so the import has to carry it.
+        headers: authHeaders(),
         body: JSON.stringify({
           tenant_id: tenantId,
           collection_name: importState.collectionName,
