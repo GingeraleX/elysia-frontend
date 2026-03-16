@@ -25,8 +25,9 @@ import type {
   VectorizerSelection,
   EmbedderConfigPayload,
 } from "./types";
-import { host } from "@/app/components/host";
 import { authHeaders } from "@/app/lib/auth-headers";
+import { api } from "@/lib/eden";
+import { edenMessage, isRecord } from "@/lib/queries/eden";
 import { useContext } from "react";
 import { ProcessingContext } from "@/app/components/contexts/processing-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";
@@ -193,12 +194,12 @@ export default function DataImportHub({
     });
 
     try {
-      const response = await fetch(`${host}/api/import/start`, {
-        method: "POST",
-        // The backend resolves the tenant from this token and refuses a body
-        // `tenant_id` that disagrees with it, so the import has to carry it.
-        headers: authHeaders(),
-        body: JSON.stringify({
+      // Eden, not a hand-built URL: the route's shape is the App type, so a renamed
+      // field is a compile error. The bearer token still has to be passed
+      // explicitly — the backend resolves the tenant from it and refuses a body
+      // `tenant_id` that disagrees.
+      const { data, error } = await api.api.import.start.post(
+        {
           tenant_id: tenantId,
           collection_name: importState.collectionName,
           embedder_config: {
@@ -208,12 +209,17 @@ export default function DataImportHub({
           },
           data_records: importState.filePreviewData,
           field_display_types: importState.fieldDisplayTypes,
-        }),
-      });
+        },
+        { headers: authHeaders() }
+      );
 
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        const msg = data.error || "Failed to start import";
+      // The route answers either JSON or a raw Response, so narrow before reading.
+      const body: Record<string, unknown> = isRecord(data) ? data : {};
+      if (error || body.success !== true) {
+        const msg =
+          edenMessage(error) ||
+          (typeof body.error === "string" ? body.error : "") ||
+          "Failed to start import";
         setImportProgress((prev) => ({ ...prev, status: "error", errorMessage: msg, current: "Import failed" }));
         showErrorToast("Import failed", msg);
         return;

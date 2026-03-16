@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { ThemeContextProvider } from "./theme-context";
 import type { TenantTheme, WhiteLabelConfig } from "@/app/types/theme";
 import { DEFAULT_THEME } from "./utils/theme-defaults";
-import { host } from "@/app/components/host";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 import { getAuthToken } from "@/lib/auth";
@@ -86,12 +85,19 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
       }));
     }
 
-    async function fetchBranding(url: string): Promise<PublicBranding | null> {
+    async function fetchBranding(query: {
+      domain?: string;
+      guest?: string;
+    }): Promise<PublicBranding | null> {
       try {
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) return null;
-        const data = (await res.json()) as PublicBranding;
-        return data?.found ? data : null;
+        const { data, error } = await api.public.branding.get({
+          query,
+          fetch: { signal: controller.signal },
+        });
+        if (error || !isRecord(data)) return null;
+        // `found: false` is an answer, not a failure: an unrecognised domain keeps
+        // the packaged theme.
+        return data.found === true ? (data as PublicBranding) : null;
       } catch {
         // Network error or abort — the caller decides whether to fall back
         return null;
@@ -110,9 +116,7 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
        right answer for an unrecognised domain. */
     async function fetchPublicBranding() {
       const domain = typeof window === "undefined" ? "" : window.location.host;
-      const data = await fetchBranding(
-        `${host}/public/branding?domain=${encodeURIComponent(domain)}`
-      );
+      const data = await fetchBranding({ domain });
       if (data) mergeBranding(data);
     }
 
@@ -125,7 +129,7 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
        one /guest/collections reads) and answers with its white label. With no
        saved theme yet, the domain lookup still runs. */
     async function fetchGuestBranding() {
-      const data = await fetchBranding(`${host}/public/branding?guest=1`);
+      const data = await fetchBranding({ guest: "1" });
       if (data) return mergeBranding(data);
       if (controller.signal.aborted) return;
       await fetchPublicBranding();

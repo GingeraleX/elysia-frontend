@@ -17,7 +17,8 @@ import {
   StackMode,
   ModelOverrides,
 } from "@/app/api/mode-toggle";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 
 // Re-export for consumers that import from here
 export type { ModelOverrides };
@@ -127,10 +128,10 @@ export function StackModeProvider({ children }: { children: React.ReactNode }) {
 
     const poll = async () => {
       try {
-        const r = await fetch(`${host}/api/custom/model-status`);
-        if (!r.ok) return;
-        const data = await r.json();
-        if (checkSlotsReady(bootModeRef.current, data.slots ?? {})) {
+        const { data, error } = await api.api.custom["model-status"].get();
+        if (error || !isRecord(data)) return;
+        const slots = isRecord(data.slots) ? data.slots : {};
+        if (checkSlotsReady(bootModeRef.current, slots as Record<string, { ready: boolean } | undefined>)) {
           setStackBooting(false);
           stopBootPoll();
         }

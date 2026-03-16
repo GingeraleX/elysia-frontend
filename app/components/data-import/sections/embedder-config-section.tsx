@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import { UserConfig } from "@/app/types/objects";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 import type { EmbedderConfigPayload, ImportRecord } from "../types";
 import {
   Select,
@@ -53,13 +54,12 @@ export default function EmbedderConfigSection({
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`${host}/user/config/models`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.embed_models) {
-            setLocalEmbedModels(data.embed_models.local ?? []);
-            setCloudEmbedModels(data.embed_models.cloud ?? []);
-          }
+        const { data, error } = await api.user.config.models.get();
+        if (error || !isRecord(data)) return;
+        if (isRecord(data.embed_models)) {
+          const models = data.embed_models;
+          setLocalEmbedModels(Array.isArray(models.local) ? (models.local as EmbedModelEntry[]) : []);
+          setCloudEmbedModels(Array.isArray(models.cloud) ? (models.cloud as EmbedModelEntry[]) : []);
         }
       } catch (err) {
         console.warn("[EmbedderConfigSection] Failed to fetch embed models:", err);

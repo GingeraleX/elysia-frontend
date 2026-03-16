@@ -8,7 +8,8 @@
  *   const { status, fetching } = useModelStatus(isLocal, 5000);
  */
 import { useEffect, useState, useRef, useCallback } from "react";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 
 export interface ModelSlot {
   ready: boolean;
@@ -53,8 +54,9 @@ export function useModelStatus(enabled: boolean, pollMs = 5000) {
 
   const refresh = useCallback(async () => {
     try {
-      const r = await fetch(`${host}/api/custom/model-status`);
-      if (r.ok) setStatus(await r.json() as ModelStatusData);
+      const { data, error } = await api.api.custom["model-status"].get();
+      // Unreachable backend: keep the last known state rather than blanking the panel.
+      if (!error && isRecord(data)) setStatus(data as ModelStatusData);
     } catch { /* backend unreachable — keep last known state */ }
   }, []);
 

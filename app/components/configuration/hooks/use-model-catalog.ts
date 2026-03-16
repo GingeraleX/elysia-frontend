@@ -9,7 +9,8 @@
  * Only fetches in local mode — cloud mode doesn't use these sliders.
  */
 import { useEffect, useState, useRef } from "react";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { edenMessage, isRecord } from "@/lib/queries/eden";
 
 /** Shape of one entry from GET /api/custom/model-catalog */
 interface CatalogEntry {
@@ -70,15 +71,17 @@ export function useModelCatalog(enabled: boolean): {
 
     (async () => {
       try {
-        const res = await fetch(`${host}/api/custom/model-catalog`, {
-          signal: AbortSignal.timeout(4000),
+        // 4 s ceiling: the catalog is a local service, and a hung read must not
+        // leave the sliders blank forever.
+        const { data, error } = await api.api.custom["model-catalog"].get({
+          fetch: { signal: AbortSignal.timeout(4000) },
         });
-        if (!res.ok) {
-          setError(`Catalog API returned ${res.status}`);
+        if (error) {
+          setError(edenMessage(error));
           return;
         }
-        const data = await res.json() as { models?: CatalogEntry[] };
-        const entries: CatalogEntry[] = data.models ?? [];
+        const payload: Record<string, unknown> = isRecord(data) ? data : {};
+        const entries = Array.isArray(payload.models) ? (payload.models as CatalogEntry[]) : [];
 
         const maxCtx: Record<string, number> = {};
         const defaultCtx: Record<string, number> = {};

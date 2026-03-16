@@ -30,7 +30,8 @@ import ModelMemoryBar, {
   type PlanResult,
   type Remediation,
 } from "../model-memory-bar";
-import { host } from "@/app/components/host";
+import { api } from "@/lib/eden";
+import { isRecord } from "@/lib/queries/eden";
 import SlotStatusRow from "../slot-status-row";
 
 // ── Default temp/ctx tables — previously from ModelMemoryBar, now local ──────
@@ -361,26 +362,21 @@ export default function ModelsSection({
       setPlanError(null);
       try {
         const ns = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
-        const res = await fetch(`${host}/api/custom/plan-stack`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            flash: (ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash",
-            brain: (ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro",
-            ocr: (ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision",
-            flash_ctx: flashCtx,
-            brain_ctx: brainCtx,
-            ocr_ctx: ocrCtx,
-            gpu_gb: gpuMemGb,
-            safety_pct: 15,
-            stack_mode: stackMode,
-          }),
+        const { data, error } = await api.api.custom["plan-stack"].post({
+          flash: (ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash",
+          brain: (ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro",
+          ocr: (ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision",
+          flash_ctx: flashCtx,
+          brain_ctx: brainCtx,
+          ocr_ctx: ocrCtx,
+          gpu_gb: gpuMemGb,
+          safety_pct: 15,
+          stack_mode: stackMode,
         });
-        if (res.ok) {
-          const data = await res.json();
+        if (!error && isRecord(data)) {
           setPlanResult(data as PlanResult);
         } else {
-          setPlanError(`Plan API returned ${res.status}`);
+          setPlanError(t("settings.models.planApiUnreachable"));
         }
       } catch {
         setPlanError(t("settings.models.planApiUnreachable"));
