@@ -56,7 +56,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
   const nodeTypes = useMemo(
     () => ({
        
-      decision: (props: any) => (
+      decision: (props: { data: NodeData; selected?: boolean }) => (
         <DecisionNode
           {...props}
           onNodeClick={handleNodeClick}

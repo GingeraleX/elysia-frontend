@@ -9,15 +9,25 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { FaDatabase } from "react-icons/fa";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import { useSystemConfig } from "@/hooks/use-system-config";
+import {
+  configText,
+  sectionOf,
+  useSystemConfig,
+} from "@/hooks/use-system-config";
+
+/** The three cluster types the UI offers; anything else reads as "cloud". */
+function clusterTypeOf(section: Record<string, unknown>): "cloud" | "local" | "custom" {
+  const value = configText(section, "type");
+  return value === "local" || value === "custom" ? value : "cloud";
+}
 
 export default function WeaviateConfigPage() {
   const { sections, updateSection, validate, saving, error, loading } = useSystemConfig();
   const [clusterType, setClusterType] = useState<"cloud" | "local" | "custom">(
-    sections.weaviate?.type || "cloud"
+    clusterTypeOf(sectionOf(sections, "weaviate"))
   );
 
-  const weaviateConfig = sections.weaviate || {};
+  const weaviateConfig = sectionOf(sections, "weaviate");
 
   const getFields = (): ConfigField[] => {
     const baseFields: ConfigField[] = [
@@ -232,9 +242,9 @@ export default function WeaviateConfigPage() {
         >
           <h4 className="font-semibold text-highlight mb-3">📋 Current Configuration</h4>
           <div className="text-sm text-secondary space-y-2">
-            <p>Type: <span className="font-mono text-primary">{weaviateConfig.type || "cloud"}</span></p>
-            {weaviateConfig.url && <p>URL: <span className="font-mono text-primary">{weaviateConfig.url}</span></p>}
-            <p>gRPC Port: <span className="font-mono text-primary">{weaviateConfig.grpcPort || "50051"}</span></p>
+            <p>Type: <span className="font-mono text-primary">{configText(weaviateConfig, "type") || "cloud"}</span></p>
+            {configText(weaviateConfig, "url") && (<p>URL: <span className="font-mono text-primary">{configText(weaviateConfig, "url")}</span></p>)}
+            <p>gRPC Port: <span className="font-mono text-primary">{configText(weaviateConfig, "grpcPort") || "50051"}</span></p>
           </div>
         </motion.div>
       </div>

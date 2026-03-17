@@ -215,8 +215,7 @@ export default function Globe({
   branchColor?: string;
   retroMode?: boolean;
   pixelSize?: number;
-   
-} & any) {
+} & Record<string, unknown>) {
   const meshRef = useRef<THREE.Mesh>(null);
   const edgesRef = useRef<THREE.LineSegments>(null);
   const nodesRef = useRef<THREE.Points>(null);

@@ -11,6 +11,22 @@ import {
   HistogramPayload,
 } from "@/app/types/displays";
 
+/** Fields carried alongside a result payload. Loose by design: the displays read
+ *  a handful of well-known keys (title, collection_name, code) and raw Weaviate
+ *  records add their own. */
+/** The single payload a display hands to the result view. Displays pass their own
+ *  shape; the view reads the Weaviate object id and nothing else. */
+export interface ResultViewPayload {
+  uuid?: string;
+}
+
+export interface ChatPayloadMetadata {
+  title?: string;
+  collection_name?: string;
+  code?: { text?: string; language?: string };
+  [key: string]: unknown;
+}
+
 export type Message = {
   type:
     | "result"
@@ -139,7 +155,7 @@ export type ResponsePayload = {
     // stream before the payload is ever classified.
     | "end";
    
-  metadata: any;
+  metadata: ChatPayloadMetadata | null;
   objects:
     | TextPayload[]
     | SummaryPayload[]
@@ -166,7 +182,7 @@ export type ResultPayload = {
     | "chart";
 
    
-  metadata: any;
+  metadata: ChatPayloadMetadata | null;
   code: CodePayload | null;
   objects:
     | string[]
@@ -192,7 +208,7 @@ export type TextWithCitationsPayload = {
 };
 
 export type CodeMetadata = {
-  metadata: any;
+  metadata: ChatPayloadMetadata | null;
   code: CodePayload;
 };
 

@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 interface DataCellProps {
    
-  selectedCell: { [key: string]: any } | null;
+  selectedCell: Record<string, unknown> | null;
   onClose?: () => void;
 }
 
@@ -39,7 +39,7 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
 
   if (!selectedCell) return null;
 
-  const detectDataType = (value: any): DataType => {
+  const detectDataType = (value: unknown): DataType => {
     if (value === null) return "null";
     if (value === undefined) return "undefined";
     if (typeof value === "boolean") return "boolean";
@@ -85,7 +85,7 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
     }
   };
 
-  const formatValue = (value: any, type: DataType): string => {
+  const formatValue = (value: unknown, type: DataType): string => {
     if (value === null) return "null";
     if (value === undefined) return "undefined";
     if (type === "json" || type === "array") {
@@ -124,7 +124,7 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
     }
   };
 
-  const renderContent = (value: any, type: DataType, key: string) => {
+  const renderContent = (value: unknown, type: DataType, key: string) => {
     const formattedValue = formatValue(value, type);
     const isLongContent = formattedValue.length > 200;
     const isExpanded = expandedFields.has(key);

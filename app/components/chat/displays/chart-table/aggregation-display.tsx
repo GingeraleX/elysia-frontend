@@ -11,7 +11,7 @@ interface AggregationDisplayProps {
 interface TableData {
   header: { [key: string]: string };
    
-  data: { [key: string]: any }[];
+  data: Record<string, unknown>[];
 }
 
 interface TableDataPerField {
@@ -29,7 +29,7 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
 
   const isColumnEmpty = (
      
-    data: { [key: string]: any }[],
+    data: Record<string, unknown>[],
     columnKey: string
   ): boolean => {
     return data.every((row) => {
@@ -41,9 +41,9 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
   };
 
   const reorderColumnsWithZerosLast = (
-    header: { [key: string]: string },
+    header: Record<string, string>,
      
-    data: { [key: string]: any }[]
+    data: Record<string, unknown>[]
   ): { [key: string]: string } => {
     const nonZeroColumns: { [key: string]: string } = {};
     const zeroColumns: { [key: string]: string } = {};

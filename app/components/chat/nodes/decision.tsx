@@ -2,12 +2,13 @@ import { Handle, Position } from "@xyflow/react";
 import { useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
+import type { NodeData } from "../node-details-sidebar";
 
 interface DecisionNodeProps {
    
-  data: any;
+  data: NodeData;
    
-  onNodeClick?: (nodeData: any) => void;
+  onNodeClick?: (nodeData: NodeData) => void;
   selected?: boolean;
 }
 

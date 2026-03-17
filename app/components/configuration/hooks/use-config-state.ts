@@ -97,7 +97,7 @@ export function useConfigState(
 
   // Update functions for different config sections
    
-  const updateFields = (key: string, value: any) => {
+  const updateFields = (key: string, value: unknown) => {
     if (currentUserConfig) {
       setCurrentUserConfig({
         ...currentUserConfig,
@@ -109,9 +109,9 @@ export function useConfigState(
 
   const updateFrontendFields = (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => {
     if (currentFrontendConfig) {
       if (typeof keyOrUpdates === "string") {
@@ -133,9 +133,9 @@ export function useConfigState(
 
   const updateSettingsFields = (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => {
     if (currentUserConfig) {
       const settings = currentUserConfig.settings || {};

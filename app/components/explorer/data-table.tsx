@@ -12,7 +12,7 @@ import { FaBoxArchive } from "react-icons/fa6";
 
 interface DataTableProps {
    
-  data: { [key: string]: any }[] | null;
+  data: Record<string, unknown>[] | null;
   header: { [key: string]: string };
    
   setSortOn?: (sort_on: string) => void;
@@ -157,7 +157,7 @@ const DataTable: React.FC<DataTableProps> = ({
                               {String(value)}
                             </span>
                           ) : (
-                            <span className="text-primary">{value}</span>
+                            <span className="text-primary">{String(value)}</span>
                           )
                         ) : value === null ? (
                           <span className="text-secondary italic">null</span>

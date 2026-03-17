@@ -27,15 +27,15 @@ interface WeaviateSectionProps {
   customWeaviateGrpcHostValid: boolean;
   onUpdateSettings: (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => void;
   onUpdateFrontend: (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => void;
 }
 
@@ -89,7 +89,7 @@ export default function WeaviateSection({
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
             onChange={(value) => {
                
-              const updates: Record<string, any> = {
+              const updates: Record<string, unknown> = {
                 WEAVIATE_IS_LOCAL: value === "Local",
                 WEAVIATE_IS_CUSTOM: value === "Custom",
               };

@@ -10,7 +10,7 @@ export interface UseCollectionMetadataEditorProps {
   metadataRows: {
     properties: { [key: string]: string };
      
-    items: { [key: string]: any }[];
+    items: Record<string, unknown>[];
   };
   collectionDataProperties: { [key: string]: string };
   reloadMetadata: () => Promise<void>;

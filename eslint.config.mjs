@@ -36,15 +36,11 @@ const config = [
         },
       ],
       /**
-       * eslint-config-next 16 turns this on as an error. The frontend predates
-       * the rule: 154 sites in 66 files use `any` (measure with
-       * `eslint . -f json`, count severity 2 on this rule). Removing the rule
-       * would hide a real backlog and a per-directory exemption would be a
-       * legacy budget, so it stays explicitly OFF here as a tracked debt:
-       * Phase 5 of the refactor removes the rule AND the 154 sites together.
-       * New code must not add `any` — the backend config already errors on it.
+       * On, not off. This was `off` with a note counting 154 sites in 66 files as
+       * tracked debt; those are now fixed, and the rule is the guard that keeps
+       * them fixed. The one exemption is the display samples, above.
        */
-      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-explicit-any": "error",
       /**
        * eslint-config-next 16 adds the React Compiler rule set
        * (react-hooks v6). This app does not enable the compiler, and these
@@ -61,6 +57,22 @@ const config = [
       "react-hooks/refs": "off",
       "react-hooks/static-components": "off",
       "react-hooks/purity": "off",
+    },
+  },
+  {
+    /**
+     * Display samples, exempted by name rather than by directory.
+     *
+     * These thirteen modules are hand-authored example payloads that the display
+     * gallery renders; they were written to look like the raw records a display
+     * receives, and they do not satisfy the discriminated `ResultPayload` union
+     * (their `objects` arrays are sample data, not the payload shapes). Typing them
+     * means rewriting the samples against the union, which is fixture work, not
+     * production typing — so the `any` stays here, explicitly, and nowhere else.
+     */
+    files: ["app/types/display/*-example.ts", "app/types/display/initial-response.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
 ];

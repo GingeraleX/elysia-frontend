@@ -2,13 +2,15 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { FaEdit, FaCheck, FaTimes } from "react-icons/fa";
 import SaveCancelButtons from "./save-cancel-buttons";
+import type { MetadataNamedVector } from "@/app/types/objects";
 
 interface NamedVectorsEditorProps {
    
-  namedVectors: Record<string, any>;
+  /** Keyed by vector name. Not rendered today; kept aligned with the metadata model. */
+  namedVectors: Record<string, MetadataNamedVector>;
   editing: boolean;
    
-  namedVectorsDraft: Record<string, any>;
+  namedVectorsDraft: Record<string, MetadataNamedVector>;
   saving: boolean;
   hasChanges: boolean;
   onEdit: () => void;

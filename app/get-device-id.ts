@@ -21,7 +21,7 @@ export function useDeviceId() {
     // Load FingerprintJS lazily (~15 kB gzipped)
     FingerprintJS.load().then((agent: Agent) =>
        
-      agent.get().then((result: any) => {
+      agent.get().then((result: { visitorId: string }) => {
         localStorage.setItem(STORAGE_KEY, result.visitorId);
         setId(result.visitorId);
       })

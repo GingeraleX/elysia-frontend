@@ -9,7 +9,7 @@ interface ThreadDisplayProps {
   payload: ThreadPayload[];
   handleResultPayloadChange: (
     type: string,
-    payload:   any,
+    payload: unknown,
   ) => void;
 }
 

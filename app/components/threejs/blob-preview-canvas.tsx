@@ -26,7 +26,7 @@ function BackgroundSync({ bg }: { bg: string }) {
 function BasicSphere({ settings }: { settings: GlobeSettings }) {
   const meshRef = useRef<THREE.Mesh>(null!);
    
-  const materialRef = useRef<any>(null!);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
   const s = settings ?? DEFAULT_GLOBE_SETTINGS;
 
   /* Quality switches — same contract as AbstractSphere: a define change only

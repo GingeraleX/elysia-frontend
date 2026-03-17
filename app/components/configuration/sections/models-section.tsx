@@ -227,9 +227,9 @@ interface ModelsSectionProps {
   complexModelValid?: boolean;
   onUpdateSettings: (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => void;
   onUpdateConfig: (config: BackendConfig) => void;
   setChangedConfig: (changed: boolean) => void;

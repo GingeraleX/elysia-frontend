@@ -9,14 +9,19 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { IoKeyOutline, IoAdd, IoClose } from "react-icons/io5";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import { useSystemConfig } from "@/hooks/use-system-config";
+import {
+  configRecord,
+  sectionOf,
+  useSystemConfig,
+} from "@/hooks/use-system-config";
 
 export default function ApiKeysConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
   const [newKey, setNewKey] = useState({ name: "", value: "" });
   const [showAddForm, setShowAddForm] = useState(false);
 
-  const apiKeysConfig = sections.apiKeys || {};
+  const apiKeysConfig = sectionOf(sections, "apiKeys");
+  const customKeys = configRecord(apiKeysConfig, "customKeys");
 
   const standardFields: ConfigField[] = [
     {
@@ -61,7 +66,7 @@ export default function ApiKeysConfigPage() {
 
     const updated = await updateSection("apiKeys", {
       customKeys: {
-        ...apiKeysConfig.customKeys,
+        ...customKeys,
         [newKey.name]: newKey.value,
       },
     });
@@ -73,11 +78,11 @@ export default function ApiKeysConfigPage() {
   };
 
   const handleRemoveCustomKey = async (keyName: string) => {
-    const customKeys = { ...apiKeysConfig.customKeys };
-    delete customKeys[keyName];
+    const nextKeys = { ...customKeys };
+    delete nextKeys[keyName];
 
     await updateSection("apiKeys", {
-      customKeys,
+      customKeys: nextKeys,
     });
   };
 
@@ -180,9 +185,9 @@ export default function ApiKeysConfigPage() {
             )}
 
             {/* Custom Keys List */}
-            {Object.keys(apiKeysConfig.customKeys || {}).length > 0 ? (
+            {Object.keys(customKeys).length > 0 ? (
               <div className="space-y-2">
-                {Object.entries(apiKeysConfig.customKeys || {}).map(([keyName, _]) => (
+                {Object.entries(customKeys).map(([keyName, _]) => (
                   <motion.div
                     key={keyName}
                     initial={{ opacity: 0, x: -10 }}

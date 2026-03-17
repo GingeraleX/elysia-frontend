@@ -19,16 +19,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import { getObject } from "@/app/api/get-object";
 import { SessionContext } from "../contexts/session-context";
 import { CollectionDataPayload } from "@/app/types/payloads";
+import type { ResultPayload, ResultViewPayload } from "@/app/types/chat";
 import DataCell from "@/app/components/explorer/components/data-cell";
 import { ChatContext } from "../contexts/chat-context";
 import { ToastContext } from "../contexts/toast-context";
 
 interface RenderDisplayViewProps {
    
-  payload: any;
+  payload: ResultViewPayload | null;
   type: string;
    
-  handleViewChange: (view: "chat" | "code" | "result", payload: any) => void;
+  handleViewChange: (
+    view: "chat" | "code" | "result",
+    payload: ResultPayload[] | ResultViewPayload | null
+  ) => void;
 }
 
 const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
@@ -78,10 +82,11 @@ const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const payloadId = payload?.uuid;
   const fetchData = async () => {
     setLoading(true);
-    if (!id || !payload.uuid || !currentCollectionName) return;
-    const data = await getObject(id, currentCollectionName, payload.uuid);
+    if (!id || !payloadId || !currentCollectionName) return;
+    const data = await getObject(id, currentCollectionName, payloadId);
     if (data.error) {
       showErrorToast("Error fetching data", data.error);
     } else {
@@ -117,7 +122,7 @@ const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
           delay: 0.1,
         }}
       >
-        {currentCollectionName && payload.uuid && (
+        {currentCollectionName && payloadId && (
           <motion.div
             onHoverStart={() => setIsRawButtonHovered(true)}
             onHoverEnd={() => setIsRawButtonHovered(false)}

@@ -126,7 +126,7 @@ export function useTreeConfigState(
 
   // Update general config fields
    
-  const updateFields = (key: string, value: any) => {
+  const updateFields = (key: string, value: unknown) => {
     if (currentConfig) {
       setCurrentConfig({
         ...currentConfig,

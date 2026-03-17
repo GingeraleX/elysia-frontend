@@ -260,9 +260,9 @@ const DataConfig: React.FC<DataConfigProps> = ({
                             rows={3}
                             value={
                                
-                              (metadataEditor.namedVectorsDraft as any)[
-                                namedVector.name
-                              ]?.description || ""
+                              metadataEditor.namedVectorsDraft.find(
+                                (draft) => draft.name === namedVector.name
+                              )?.description || ""
                             }
                             onChange={(e) =>
                               metadataEditor.handleNamedVectorDescriptionChange(

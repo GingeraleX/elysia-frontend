@@ -27,9 +27,25 @@ interface RenderDisplayProps {
   messageId: string;
   handleResultPayloadChange: (
     type: string,
-    payload:   any,
+    payload: unknown,
     collection_name: string
   ) => void;
+}
+
+/** The pre-discriminated "chart" payload: one entry per series. Kept because old
+ *  conversations still carry it. */
+interface LegacyChartObject {
+  _REF_ID?: string;
+  type?: string;
+  description?: string;
+  values?: {
+    x?: { label?: string; data?: Array<string | number> };
+    y?: { label?: string; data?: number[] };
+  };
+}
+
+function isLegacyChartObject(value: unknown): value is LegacyChartObject {
+  return value !== null && typeof value === "object";
 }
 
 const RenderDisplay: React.FC<RenderDisplayProps> = ({
@@ -43,7 +59,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
 
   const handleResultPayloadChangeWithCollectionName = (
     type: string,
-    payload:   any
+    payload: unknown
   ) => {
     handleResultPayloadChange(type, payload, currentCollectionName);
   };
@@ -116,7 +132,9 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
       // Legacy "chart" format: objects[].type, objects[].values.x/y
       // Transform to ScatterOrLinePayload format expected by ScatterOrLineDisplay
        
-      const legacyObjects = payload.objects as any[];
+      const legacyObjects = Array.isArray(payload.objects)
+        ? payload.objects.filter(isLegacyChartObject)
+        : [];
       const transformedPayload = {
         ...payload,
         type: "scatter_or_line_chart",

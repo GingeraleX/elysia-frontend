@@ -69,7 +69,7 @@ export function useApiKeyManagement(
 
   // Update an API key (both key name and value)
    
-  const updateAPIKeys = (key: string, newKey: string, value: any) => {
+  const updateAPIKeys = (key: string, newKey: string, value: string) => {
     if (currentUserConfig) {
       const updatedAPIKeys = { ...currentUserConfig.settings.API_KEYS };
       delete updatedAPIKeys[key];

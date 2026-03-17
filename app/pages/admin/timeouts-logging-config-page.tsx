@@ -9,13 +9,18 @@ import React from "react";
 import { motion } from "framer-motion";
 import { MdTimer, MdTextsms } from "react-icons/md";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import { useSystemConfig } from "@/hooks/use-system-config";
+import {
+  configBool,
+  configText,
+  sectionOf,
+  useSystemConfig,
+} from "@/hooks/use-system-config";
 
 export default function TimeoutsLoggingConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
 
-  const timeoutsConfig = sections.timeouts || {};
-  const loggingConfig = sections.logging || {};
+  const timeoutsConfig = sectionOf(sections, "timeouts");
+  const loggingConfig = sectionOf(sections, "logging");
 
   const timeoutFields: ConfigField[] = [
     {
@@ -123,7 +128,7 @@ export default function TimeoutsLoggingConfigPage() {
             >
               <p className="text-sm font-medium text-highlight">Tree Operations</p>
               <p className="text-2xl font-bold text-primary mt-2">
-                {timeoutsConfig.treeTimeout || "30000"}
+                {configText(timeoutsConfig, "treeTimeout") || "30000"}
               </p>
               <p className="text-xs text-secondary mt-1">ms</p>
             </motion.div>
@@ -134,7 +139,7 @@ export default function TimeoutsLoggingConfigPage() {
             >
               <p className="text-sm font-medium text-accent">Client Requests</p>
               <p className="text-2xl font-bold text-primary mt-2">
-                {timeoutsConfig.clientTimeout || "30000"}
+                {configText(timeoutsConfig, "clientTimeout") || "30000"}
               </p>
               <p className="text-xs text-secondary mt-1">ms</p>
             </motion.div>
@@ -145,7 +150,7 @@ export default function TimeoutsLoggingConfigPage() {
             >
               <p className="text-sm font-medium text-alt_color_a">API Calls</p>
               <p className="text-2xl font-bold text-primary mt-2">
-                {timeoutsConfig.apiTimeout || "30000"}
+                {configText(timeoutsConfig, "apiTimeout") || "30000"}
               </p>
               <p className="text-xs text-secondary mt-1">ms</p>
             </motion.div>
@@ -163,12 +168,12 @@ export default function TimeoutsLoggingConfigPage() {
               <p className="text-sm font-medium text-warning mb-2">Level</p>
               <div className="flex items-center gap-2">
                 <span className={`px-3 py-1 rounded text-sm font-medium ${
-                  loggingConfig.level === "debug" ? "bg-alt_color_a/20 text-alt_color_a" :
-                  loggingConfig.level === "info" ? "bg-highlight/20 text-highlight" :
-                  loggingConfig.level === "warn" ? "bg-warning/20 text-warning" :
+                  configText(loggingConfig, "level") === "debug" ? "bg-alt_color_a/20 text-alt_color_a" :
+                  configText(loggingConfig, "level") === "info" ? "bg-highlight/20 text-highlight" :
+                  configText(loggingConfig, "level") === "warn" ? "bg-warning/20 text-warning" :
                   "bg-error/20 text-error"
                 }`}>
-                  {(loggingConfig.level || "info").toUpperCase()}
+                  {(configText(loggingConfig, "level") || "info").toUpperCase()}
                 </span>
               </div>
             </motion.div>
@@ -180,9 +185,9 @@ export default function TimeoutsLoggingConfigPage() {
               <p className="text-sm font-medium text-highlight mb-2">Detailed Logging</p>
               <div className="flex items-center gap-2">
                 <span className={`px-3 py-1 rounded text-sm font-medium ${
-                  loggingConfig.enableDetailedLogging ? "bg-accent/20 text-accent" : "bg-foreground/30 text-secondary"
+                  configBool(loggingConfig, "enableDetailedLogging") ? "bg-accent/20 text-accent" : "bg-foreground/30 text-secondary"
                 }`}>
-                  {loggingConfig.enableDetailedLogging ? "Enabled" : "Disabled"}
+                  {configBool(loggingConfig, "enableDetailedLogging") ? "Enabled" : "Disabled"}
                 </span>
               </div>
             </motion.div>

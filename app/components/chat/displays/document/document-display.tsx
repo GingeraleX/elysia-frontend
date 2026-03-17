@@ -9,24 +9,26 @@ interface DocumentDisplayProps {
   payload: DocumentPayload[];
   handleResultPayloadChange: (
     type: string,
-    payload:   any
+    payload: unknown
   ) => void;
 }
 
 // Safely extract a display title from a DocumentPayload even when fields
 // are missing (raw Weaviate records may use doc_title, name, content, etc.)
  
-function resolveTitle(document: any): string {
-  return (
-    document.title ||
-    document.doc_title ||
-    document.name ||
-    document.subject ||
-    document.service ||
-    document.service_name ||
-    (typeof document.content === "string" ? document.content.slice(0, 80) : "") ||
-    "Document"
-  );
+function fieldOf(source: unknown, key: string): string {
+  if (source === null || typeof source !== "object") return "";
+  const value = Reflect.get(source, key);
+  return typeof value === "string" ? value : "";
+}
+
+function resolveTitle(document: unknown): string {
+  for (const key of ["title", "doc_title", "name", "subject", "service", "service_name"]) {
+    const title = fieldOf(document, key);
+    if (title) return title;
+  }
+  const content = fieldOf(document, "content");
+  return content ? content.slice(0, 80) : "Document";
 }
 
 const DocumentDisplay: React.FC<DocumentDisplayProps> = ({

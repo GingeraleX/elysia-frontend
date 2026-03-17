@@ -1,6 +1,6 @@
 "use client";
 
-import { Message, ResultPayload } from "@/app/types/chat";
+import { Message, ResultPayload, ResultViewPayload } from "@/app/types/chat";
 import { createContext, useState } from "react";
 import { CitationPreview } from "@/app/types/displays";
 
@@ -8,18 +8,23 @@ export const ChatContext = createContext<{
   getCitationPreview: (id: string) => CitationPreview | null;
   buildRefMap: (messages: Message[]) => void;
   currentView: "chat" | "code" | "result";
-  currentPayload: ResultPayload[] | null;
+  currentPayload: ResultPayload[] | ResultViewPayload | null;
    
-  currentResultPayload: any | null;
+  currentResultPayload: ResultViewPayload | null;
   currentResultType: string;
   handleViewChange: (
     view: "chat" | "code" | "result",
-    payload: ResultPayload[] | null
+    payload: ResultPayload[] | ResultViewPayload | null
   ) => void;
+  /**
+   * Displays hand their own payload shape to the result view. The parameter is
+   * `unknown` on purpose: the view reads only the object id, so the boundary
+   * narrows once (see `asResultViewPayload`) instead of every display having to
+   * declare a shared type it does not own.
+   */
   handleResultPayloadChange: (
     type: string,
-     
-    payload: any,
+    payload: unknown,
     collection_name: string
   ) => void;
   currentCollectionName: string;
@@ -34,6 +39,13 @@ export const ChatContext = createContext<{
   handleResultPayloadChange: () => {},
   currentCollectionName: "",
 });
+
+/** Narrow a display payload to the one field the result view reads. */
+function asResultViewPayload(payload: unknown): ResultViewPayload | null {
+  if (!payload || typeof payload !== "object") return null;
+  const uuid = Reflect.get(payload, "uuid");
+  return { ...payload, uuid: typeof uuid === "string" ? uuid : undefined };
+}
 
 export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
   const [ref_map, setRefMap] = useState<{ [key: string]: CitationPreview }>({});
@@ -70,19 +82,17 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
   const [currentView, setCurrentView] = useState<"chat" | "code" | "result">(
     "chat"
   );
-  const [currentPayload, setCurrentPayload] = useState<ResultPayload[] | null>(
-    null
-  );
-  const [currentResultPayload, setCurrentResultPayload] = useState<
-     
-    any | null
+  const [currentPayload, setCurrentPayload] = useState<
+    ResultPayload[] | ResultViewPayload | null
   >(null);
+  const [currentResultPayload, setCurrentResultPayload] =
+    useState<ResultViewPayload | null>(null);
   const [currentResultType, setCurrentResultType] = useState<string>("");
   const [currentCollectionName, setCurrentCollectionName] =
     useState<string>("");
   const handleViewChange = (
     view: "chat" | "code" | "result",
-    payload: ResultPayload[] | null
+    payload: ResultPayload[] | ResultViewPayload | null
   ) => {
     setCurrentView(view);
     setCurrentPayload(payload);
@@ -90,58 +100,65 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
 
   const handleResultPayloadChange = (
     type: string,
-    payload:   any,
+    payload: unknown,
     collection_name: string
   ) => {
     setCurrentResultType(type);
-    setCurrentResultPayload(payload);
+    setCurrentResultPayload(asResultViewPayload(payload));
     setCurrentView("result");
     setCurrentCollectionName(collection_name);
   };
 
+/** Citation fields are rendered as text, so coerce the display payload's unknowns. */
+function asText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  return "";
+}
+
   const _createCitationPreview = (
     type: string,
-    object: any,
+    object: Record<string, unknown>,
     index: number
   ): CitationPreview | null => {
     switch (type) {
       case "ticket":
         return {
           type: "ticket" as const,
-          title: object.title,
-          text: object.content,
+          title: asText(object.title),
+          text: asText(object.content),
           index,
           object,
         };
       case "document":
         return {
           type: "document" as const,
-          title: object.title,
-          text: object.content,
+          title: asText(object.title),
+          text: asText(object.content),
           index,
           object,
         };
       case "message":
         return {
           type: "message" as const,
-          title: object.author,
-          text: object.content,
+          title: asText(object.author),
+          text: asText(object.content),
           index,
           object,
         };
       case "conversation":
         return {
           type: "conversation" as const,
-          title: object.conversation_id,
-          text: "Thread with " + object.messages.length + " messages",
+          title: asText(object.conversation_id),
+          text: `Thread with ${Array.isArray(object.messages) ? object.messages.length : 0} messages`,
           index,
           object,
         };
       case "ecommerce":
         return {
           type: "ecommerce" as const,
-          title: object.name,
-          text: object.description,
+          title: asText(object.name),
+          text: asText(object.description),
           index,
           object,
         };

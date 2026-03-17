@@ -1,42 +1,106 @@
 /**
  * useSystemConfig Hook - Load and manage system configuration
- * Loads from backend /system/config/* endpoints
+ *
+ * Loads from the backend's /system/config/* routes through the Eden client, so a
+ * renamed route or a changed payload is a compile error rather than a silent 404.
+ *
+ * Sections are records of unknown values on purpose. The admin pages drive them
+ * through `ConfigSection` + a `fields` list, which indexes by field name; only a
+ * handful of read sites need a concrete value, and they use the accessors below
+ * rather than casting. Typing all seventeen payloads individually would be a
+ * bigger promise than the route currently keeps.
  */
 
 import { useState, useCallback, useEffect } from "react";
+import { api } from "@/lib/eden";
+import { edenMessage, isRecord } from "@/lib/queries/eden";
+
+export type ConfigSection = Record<string, unknown>;
 
 export interface SystemConfigSection {
-  agent?: any;
-  models?: any;
-  weaviate?: any;
-  storage?: any;
-  timeouts?: any;
-  logging?: any;
-  apiKeys?: any;
-  backend?: any;
-  database?: any;
-  auth?: any;
-  embeddings?: any;
-  agents?: any;
-  vectorStore?: any;
-  cache?: any;
-  monitoring?: any;
-  uploads?: any;
-  features?: any;
+  agent?: ConfigSection;
+  models?: ConfigSection;
+  weaviate?: ConfigSection;
+  storage?: ConfigSection;
+  timeouts?: ConfigSection;
+  logging?: ConfigSection;
+  apiKeys?: ConfigSection;
+  backend?: ConfigSection;
+  database?: ConfigSection;
+  auth?: ConfigSection;
+  embeddings?: ConfigSection;
+  agents?: ConfigSection;
+  vectorStore?: ConfigSection;
+  cache?: ConfigSection;
+  monitoring?: ConfigSection;
+  uploads?: ConfigSection;
+  features?: ConfigSection;
 }
 
 interface UseSystemConfigState {
-  config: SystemConfigSection | null;
-  sections: Record<string, any>;
+  config: ConfigSection | null;
+  sections: ConfigSection;
   loading: boolean;
   saving: boolean;
   error: string | null;
-  validationResults: Record<string, any> | null;
+  validationResults: ConfigSection | null;
 }
 
-import { host } from "@/app/components/host";
+/** A section field as text. Missing and falsy values read as "". */
+export function configText(section: ConfigSection | undefined, key: string): string {
+  const value = section?.[key];
+  return value === undefined || value === null || value === false || value === 0 ? "" : String(value);
+}
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || host;
+/** A section field as a boolean flag. */
+export function configBool(section: ConfigSection | undefined, key: string): boolean {
+  return section?.[key] === true || section?.[key] === "true";
+}
+
+/** A section field as a number, or the fallback when it is not one. */
+export function configNumber(
+  section: ConfigSection | undefined,
+  key: string,
+  fallback: number
+): number {
+  const value = section?.[key];
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+    return Number(value);
+  }
+  return fallback;
+}
+
+/** One named section, or an empty record when the backend has not sent it. */
+export function sectionOf(sections: ConfigSection, name: string): ConfigSection {
+  const value = sections[name];
+  return isRecord(value) ? value : {};
+}
+
+/** A section field holding a string map (API keys, custom settings). */
+export function configRecord(
+  section: ConfigSection | undefined,
+  key: string
+): Record<string, string> {
+  const value = section?.[key];
+  const out: Record<string, string> = {};
+  if (!isRecord(value)) return out;
+  for (const [k, v] of Object.entries(value)) {
+    if (typeof v === "string") out[k] = v;
+  }
+  return out;
+}
+
+/** `data.config` when the route answered with the documented shape. */
+function configOf(data: unknown): ConfigSection | null {
+  if (!isRecord(data)) return null;
+  return isRecord(data.config) ? data.config : null;
+}
+
+function errorOf(data: unknown): string {
+  if (!isRecord(data)) return "";
+  return typeof data.error === "string" ? data.error : "";
+}
 
 export const useSystemConfig = () => {
   const [state, setState] = useState<UseSystemConfigState>({
@@ -53,24 +117,17 @@ export const useSystemConfig = () => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      const response = await fetch(`${API_BASE_URL}/system/config`);
-
-      if (!response.ok) {
-        throw new Error("Failed to load system configuration");
+      const { data, error } = await api.system.config.get();
+      if (error) {
+        throw new Error(edenMessage(error) || "Failed to load system configuration");
       }
 
-      const data = await response.json();
-
-      if (data.success) {
-        setState((prev) => ({
-          ...prev,
-          config: data.config,
-          sections: data.config,
-          loading: false,
-        }));
-      } else {
-        throw new Error(data.error || "Failed to load configuration");
+      const config = configOf(data);
+      if (!config) {
+        throw new Error(errorOf(data) || "Failed to load configuration");
       }
+
+      setState((prev) => ({ ...prev, config, sections: config, loading: false }));
     } catch (error) {
       setState((prev) => ({
         ...prev,
@@ -85,26 +142,21 @@ export const useSystemConfig = () => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      const response = await fetch(`${API_BASE_URL}/system/config/${section}`);
-
-      if (!response.ok) {
-        throw new Error(`Failed to load ${section} configuration`);
+      const { data, error } = await api.system.config({ section }).get();
+      if (error) {
+        throw new Error(edenMessage(error) || `Failed to load ${section} configuration`);
       }
 
-      const data = await response.json();
-
-      if (data.success) {
-        setState((prev) => ({
-          ...prev,
-          sections: {
-            ...prev.sections,
-            [section]: data.config,
-          },
-          loading: false,
-        }));
-      } else {
-        throw new Error(data.error || "Failed to load section");
+      const config = configOf(data);
+      if (!config) {
+        throw new Error(errorOf(data) || "Failed to load section");
       }
+
+      setState((prev) => ({
+        ...prev,
+        sections: { ...prev.sections, [section]: config },
+        loading: false,
+      }));
     } catch (error) {
       setState((prev) => ({
         ...prev,
@@ -116,35 +168,26 @@ export const useSystemConfig = () => {
 
   // Update section
   const updateSection = useCallback(
-    async (section: string, updates: Record<string, any>) => {
+    async (section: string, updates: Record<string, unknown>) => {
       setState((prev) => ({ ...prev, saving: true, error: null }));
 
       try {
-        const response = await fetch(`${API_BASE_URL}/system/config/${section}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updates),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to update ${section}`);
+        const { data, error } = await api.system.config({ section }).patch(updates);
+        if (error) {
+          throw new Error(edenMessage(error) || `Failed to update ${section}`);
         }
 
-        const data = await response.json();
-
-        if (data.success) {
-          setState((prev) => ({
-            ...prev,
-            sections: {
-              ...prev.sections,
-              [section]: data.config,
-            },
-            saving: false,
-          }));
-          return true;
-        } else {
-          throw new Error(data.error || "Failed to update section");
+        const config = configOf(data);
+        if (!config) {
+          throw new Error(errorOf(data) || "Failed to update section");
         }
+
+        setState((prev) => ({
+          ...prev,
+          sections: { ...prev.sections, [section]: config },
+          saving: false,
+        }));
+        return true;
       } catch (error) {
         setState((prev) => ({
           ...prev,
@@ -162,23 +205,20 @@ export const useSystemConfig = () => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      const response = await fetch(`${API_BASE_URL}/system/config/validate`, {
-        method: "POST",
-      });
-
-      if (!response.ok) {
+      const { data, error } = await api.system.config.validate.post();
+      if (error) {
+        throw new Error(edenMessage(error) || "Failed to validate configuration");
+      }
+      if (!isRecord(data)) {
         throw new Error("Failed to validate configuration");
       }
 
-      const data = await response.json();
-
       setState((prev) => ({
         ...prev,
-        validationResults: data.results,
+        validationResults: isRecord(data.results) ? data.results : null,
         loading: false,
       }));
-
-      return data.success;
+      return data.success === true;
     } catch (error) {
       setState((prev) => ({
         ...prev,
@@ -192,14 +232,12 @@ export const useSystemConfig = () => {
   // Get schema
   const getSchema = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/system/config/schema`);
-
-      if (!response.ok) {
-        throw new Error("Failed to load schema");
+      const { data, error } = await api.system.config.schema.get();
+      if (error) {
+        throw new Error(edenMessage(error) || "Failed to load schema");
       }
-
-      const data = await response.json();
-      return data.sections;
+      if (!isRecord(data)) return null;
+      return Array.isArray(data.sections) ? data.sections : null;
     } catch (error) {
       console.error("Failed to get schema:", error);
       return null;
@@ -220,4 +258,3 @@ export const useSystemConfig = () => {
     getSchema,
   };
 };
-

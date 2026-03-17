@@ -15,7 +15,7 @@ interface MergeDisplaysProps {
   ) => void;
   handleResultPayloadChange: (
     type: string,
-    payload:   any,
+    payload: unknown,
     collection_name: string
   ) => void;
 }

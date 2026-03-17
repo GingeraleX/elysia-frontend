@@ -15,29 +15,12 @@ import { ResultPayload } from "@/app/types/chat";
 import { HistogramPayload } from "@/app/types/displays";
 import { Separator } from "@/components/ui/separator";
 import { getColor } from "./util";
+import { ChartTooltip } from "./chart-tooltip";
 
 interface HistogramDisplayProps {
   result: ResultPayload;
 }
 
-// Custom tooltip component for better styling
- 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-background_alt border  border-foreground_alt rounded-lg  p-3">
-        <p className="text-sm text-primary">{`${label}`}</p>
-        { }
-        {payload.map((entry: any, index: number) => (
-          <p key={index} className="text-sm" style={{ color: entry.color }}>
-            {`${entry.dataKey}: ${typeof entry.value === "number" ? Number(entry.value.toFixed(2)) : entry.value}`}
-          </p>
-        ))}
-      </div>
-    );
-  }
-  return null;
-};
 
 const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
   // Transform the chart data for Recharts
@@ -93,7 +76,7 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
     // Count values in each bin for each series
     const transformedData = bins.map((bin) => {
        
-      const dataPoint: any = {
+      const dataPoint: Record<string, string | number | null> = {
         category: bin.label,
       };
 
@@ -178,7 +161,7 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
                     tick={{ fill: "#6B7280" }}
                     axisLine={{ stroke: "#D1D5DB" }}
                   />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip content={<ChartTooltip roundValues />} />
                   <Legend
                     wrapperStyle={{
                       paddingTop: "10px",

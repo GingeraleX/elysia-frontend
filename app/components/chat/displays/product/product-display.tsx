@@ -10,7 +10,7 @@ interface ProductDisplayProps {
   products: ProductPayload[];
   handleResultPayloadChange: (
     type: string,
-    payload:   any
+    payload: unknown
   ) => void;
 }
 

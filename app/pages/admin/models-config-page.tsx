@@ -9,12 +9,16 @@ import React from "react";
 import { motion } from "framer-motion";
 import { TbManualGearboxFilled } from "react-icons/tb";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import { useSystemConfig } from "@/hooks/use-system-config";
+import {
+  configText,
+  sectionOf,
+  useSystemConfig,
+} from "@/hooks/use-system-config";
 
 export default function ModelsConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
 
-  const modelsConfig = sections.models || {};
+  const modelsConfig = sectionOf(sections, "models");
 
   const fields: ConfigField[] = [
     {
@@ -113,8 +117,8 @@ export default function ModelsConfigPage() {
               Used for faster, simpler tasks that don&apos;t require high accuracy
             </p>
             <div className="text-xs font-mono text-secondary space-y-1">
-              <p>Provider: {modelsConfig.baseProvider}</p>
-              <p>Model: {modelsConfig.baseModel}</p>
+              <p>Provider: {configText(modelsConfig, "baseProvider")}</p>
+              <p>Model: {configText(modelsConfig, "baseModel")}</p>
             </div>
           </motion.div>
 
@@ -127,8 +131,8 @@ export default function ModelsConfigPage() {
               Used for complex tasks requiring high accuracy and reasoning
             </p>
             <div className="text-xs font-mono text-secondary space-y-1">
-              <p>Provider: {modelsConfig.complexProvider}</p>
-              <p>Model: {modelsConfig.complexModel}</p>
+              <p>Provider: {configText(modelsConfig, "complexProvider")}</p>
+              <p>Model: {configText(modelsConfig, "complexModel")}</p>
             </div>
           </motion.div>
         </div>

@@ -47,7 +47,7 @@ export type MetadataPayload = BasePayload & {
 export type CollectionDataPayload = BasePayload & {
   properties: { [key: string]: string };
    
-  items: { [key: string]: any }[];
+  items: Record<string, unknown>[];
 };
 
 export type ModelsPayload = BasePayload & {

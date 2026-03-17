@@ -21,7 +21,7 @@ interface ApiKeysSectionProps {
   onAddAPIKey: () => void;
   onAddAllMissingAPIKeys: () => void;
    
-  onUpdateAPIKeys: (key: string, newKey: string, value: any) => void;
+  onUpdateAPIKeys: (key: string, newKey: string, value: string) => void;
   onRemoveAPIKey: (key: string) => void;
   onOpenEnvModal: () => void;
 }

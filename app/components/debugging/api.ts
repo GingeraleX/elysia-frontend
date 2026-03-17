@@ -29,7 +29,7 @@ export async function getDebug(user_id: string, conversation_id: string) {
     throw new Error(`Debug API unavailable (HTTP ${res.status}) — /api/get_debug is not registered`);
   }
   const data: DebugResponse = await res.json();
-  if (data.error) {
+  if (typeof data.error === "string" && data.error) {
     throw new Error(data.error);
   }
   return data;

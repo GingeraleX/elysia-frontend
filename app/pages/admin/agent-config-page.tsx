@@ -9,14 +9,19 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FaRobot } from "react-icons/fa";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import { useSystemConfig } from "@/hooks/use-system-config";
+import {
+  configBool,
+  configText,
+  sectionOf,
+  useSystemConfig,
+} from "@/hooks/use-system-config";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 export default function AgentConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
   const { t } = useLocalization();
 
-  const agentConfig = sections.agent || {};
+  const agentConfig = sectionOf(sections, "agent");
 
   const fields: ConfigField[] = [
     {
@@ -118,8 +123,8 @@ export default function AgentConfigPage() {
           >
             <h4 className="font-semibold text-alt_color_a mb-2">🎯 Current Settings</h4>
             <div className="text-sm text-secondary space-y-1">
-              <p>{t("admin.currentSettingsStyle")} <span className="font-mono text-primary">{agentConfig.style || t("admin.notSet")}</span></p>
-              <p>{t("admin.currentSettingsLearning")} <span className="font-mono text-primary">{agentConfig.improveOverTime ? t("admin.enabled") : t("admin.disabled")}</span></p>
+              <p>{t("admin.currentSettingsStyle")} <span className="font-mono text-primary">{configText(agentConfig, "style") || t("admin.notSet")}</span></p>
+              <p>{t("admin.currentSettingsLearning")} <span className="font-mono text-primary">{configBool(agentConfig, "improveOverTime") ? t("admin.enabled") : t("admin.disabled")}</span></p>
             </div>
           </motion.div>
         </div>

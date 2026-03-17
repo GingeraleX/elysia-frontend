@@ -19,12 +19,12 @@ import { useTheme } from "@/app/components/theme/theme-context";
 interface AgentSectionProps {
   currentUserConfig: BackendConfig | null;
    
-  onUpdateFields: (key: string, value: any) => void;
+  onUpdateFields: (key: string, value: unknown) => void;
   onUpdateSettings?: (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => void;
   title?: string; // Optional title override
   showDocumentation?: boolean; // Option to hide documentation button

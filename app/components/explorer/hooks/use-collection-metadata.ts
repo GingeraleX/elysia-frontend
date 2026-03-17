@@ -17,7 +17,7 @@ export function useCollectionMetadata({
   const [metadataRows, setMetadataRows] = useState<{
     properties: { [key: string]: string };
      
-    items: { [key: string]: any }[];
+    items: Record<string, unknown>[];
   }>({ properties: {}, items: [] });
 
   const metadataToRows = (metadata: MetadataPayload) => {

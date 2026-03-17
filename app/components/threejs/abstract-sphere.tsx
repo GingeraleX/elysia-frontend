@@ -23,11 +23,10 @@ function BasicSphere({
   displacementStrength: React.MutableRefObject<number> | null;
   distortionStrength: React.MutableRefObject<number> | null;
   settings: GlobeSettings;
-   
-} & any) {
+} & Record<string, unknown>) {
   const meshRef = useRef<THREE.Mesh>(null);
    
-  const materialRef = useRef<any>(null);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
 
   const current = settings || DEFAULT_GLOBE_SETTINGS;
 

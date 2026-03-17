@@ -31,7 +31,8 @@ interface MetadataMappingsEditorProps {
   saving: boolean;
   hasChanges: boolean;
    
-  currentMappings: Record<string, any>;
+  /** collection field -> { source field -> display type } */
+  currentMappings: Record<string, Record<string, string>>;
 }
 
 const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
@@ -175,7 +176,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
             const totalMappings = Object.keys(mappings).length;
             const matchingMappings = Object.values(mappings).filter(
                
-              (value: any) => value && value.length > 0
+              (value: string) => value.length > 0
             ).length;
             const displayLabel = key;
             return (

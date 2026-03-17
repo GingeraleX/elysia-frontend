@@ -26,9 +26,9 @@ interface StorageSectionProps {
   customStorageGrpcHostValid: boolean;
   onUpdateFrontend: (
      
-    keyOrUpdates: string | Record<string, any>,
+    keyOrUpdates: string | Record<string, unknown>,
      
-    value?: any
+    value?: unknown
   ) => void;
   onCopyWeaviateValues: () => void;
 }
@@ -95,7 +95,7 @@ export default function StorageSection({
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
             onChange={(value) => {
                
-              const updates: Record<string, any> = {
+              const updates: Record<string, unknown> = {
                 save_location_weaviate_is_local: value === "Local",
                 save_location_weaviate_is_custom: value === "Custom",
               };

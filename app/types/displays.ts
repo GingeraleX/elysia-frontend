@@ -161,5 +161,5 @@ export type CitationPreview = {
   text: string;
   index: number;
    
-  object: any | null;
+  object: Record<string, unknown> | null;
 };

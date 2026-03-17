@@ -10,7 +10,7 @@ export const RouterContext = createContext<{
   currentPage: string;
   changePage: (
     page: string,
-    params?: Record<string, any>,
+    params?: Record<string, unknown>,
     replace?: boolean,
     guarded?: boolean,
     onConfirm?: () => void
@@ -29,7 +29,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
 
   const changePage = (
     page: string,
-    params: Record<string, any> = {},
+    params: Record<string, unknown> = {},
     replace: boolean = false,
     guarded: boolean = false,
     onConfirm?: () => void
@@ -51,15 +51,15 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
 
   const changePageFunction = (
     page: string,
-    params: Record<string, any> = {},
+    params: Record<string, unknown> = {},
     replace: boolean = false
   ) => {
-    let finalParams: Record<string, any>;
+    let finalParams: Record<string, unknown>;
 
     if (replace) {
       finalParams = { page, ...params };
     } else {
-      const currentParams: Record<string, any> = {};
+      const currentParams: Record<string, unknown> = {};
       searchParams.forEach((value, key) => {
         currentParams[key] = value;
       });
@@ -70,7 +70,9 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
        which was the app's address when one route served everything; the
        workspace now lives at "/app" (or "/it/app"), and writing "/" here would
        put ?page=settings onto the marketing page's URL. */
-    const url = `${window.location.pathname}?${new URLSearchParams(finalParams).toString()}`;
+    const url = `${window.location.pathname}?${new URLSearchParams(
+      Object.fromEntries(Object.entries(finalParams).map(([k, v]) => [k, String(v)]))
+    ).toString()}`;
 
     if (replace) {
       window.history.replaceState(null, "", url);
@@ -112,7 +114,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
 
     // If invalid page, redirect to chat
     if (pageParam !== validatedPage) {
-      const currentParams: Record<string, any> = {};
+      const currentParams: Record<string, unknown> = {};
       searchParams.forEach((value, key) => {
         if (key !== "page") {
           currentParams[key] = value;

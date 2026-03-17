@@ -47,19 +47,21 @@ const CodeView: React.FC<CodeDisplayProps> = ({
         </Button>
       </div>
       {payload.map((item, index) => {
-        const code = item?.metadata?.code;
-        if (!code?.text) return null;
+        const metadata = item?.metadata;
+        const code = metadata?.code;
+        if (!metadata || !code?.text) return null;
+        const collectionName = metadata.collection_name ?? "";
         return (
         <div key={index} className="w-full">
           <div className="flex justify-start items-center w-full">
             <div className="flex gap-2 items-center w-full">
-              {payload[0].metadata.collection_name && (
+              {collectionName && (
                 <div className="flex flex-row justify-between items-center w-full">
                   <div className="flex gap-2 justify-start items-center">
                     <div className="text-highlight bg-highlight/10 h-9 w-9 rounded-md flex items-center justify-center">
                       <FaCode size={14} className="text-highlight" />
                     </div>
-                    {item.metadata.collection_name}
+                    {collectionName}
                   </div>
                 </div>
               )}
@@ -71,7 +73,7 @@ const CodeView: React.FC<CodeDisplayProps> = ({
                 <Button
                   className="bg-accent/10 hover:bg-accent/20 h-9 w-9"
                   onClick={() =>
-                    routerChangeCollection(item.metadata.collection_name)
+                    routerChangeCollection(collectionName)
                   }
                 >
                   <FaTable size={14} className="text-accent" />

@@ -17,6 +17,22 @@ interface DataMetadataProps {
   collectionDataProperties: { [key: string]: string };
 }
 
+/** The stored mappings are declared as a nested index type by the API types; read
+ *  them as string pairs, which is what the editor renders. */
+function mappingTableOf(value: unknown): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  if (!value || typeof value !== "object") return out;
+  for (const [group, fields] of Object.entries(value)) {
+    if (!fields || typeof fields !== "object") continue;
+    const row: Record<string, string> = {};
+    for (const [field, display] of Object.entries(fields)) {
+      if (typeof display === "string") row[field] = display;
+    }
+    out[group] = row;
+  }
+  return out;
+}
+
 const DataMetadata: React.FC<DataMetadataProps> = ({
   collectionMetadata,
   metadataEditor,
@@ -136,7 +152,7 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
           onMappingChange={metadataEditor.handleMappingChange}
           saving={metadataEditor.savingMappings}
           hasChanges={metadataEditor.hasMappingsChanges}
-          currentMappings={collectionMetadata?.metadata?.mappings || {}}
+          currentMappings={mappingTableOf(collectionMetadata?.metadata?.mappings)}
         />
       </motion.div>
 
