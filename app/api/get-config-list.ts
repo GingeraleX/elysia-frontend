@@ -1,6 +1,7 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigListPayload } from "@/app/types/payloads";
+import { list, rec, str, strArray } from "@/lib/queries/narrow";
 
 export async function getConfigList(
   user_id: string | null | undefined
@@ -11,5 +12,18 @@ export async function getConfigList(
   });
   if (error) return { error: asApiError(error).message, configs: [], warnings: [] };
   if (!isRecord(data)) return { error: "Malformed config list", configs: [], warnings: [] };
-  return data as unknown as ConfigListPayload;
+  const body = rec(data);
+  return {
+    configs: list(body.configs, (entry) => {
+      if (!isRecord(entry)) return null;
+      return {
+        config_id: str(entry.config_id),
+        name: str(entry.name),
+        last_update_time: str(entry.last_update_time),
+        default: entry.default === true,
+      };
+    }),
+    warnings: strArray(body.warnings),
+    ...(typeof body.error === "string" ? { error: body.error } : {}),
+  };
 }

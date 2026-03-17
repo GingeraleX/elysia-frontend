@@ -29,9 +29,6 @@ import type { ViewEnvironmentPayload } from "@/app/types/chat";
  *   rather than as empty cells.
  */
 
-/** What `DataTable` accepts. Reused instead of widening the component's prop. */
-type TableData = React.ComponentProps<typeof DataTable>["data"];
-
 /**
  * Column types for the table header, inferred from the first non-null value.
  *
@@ -181,7 +178,7 @@ const ViewEnvironmentEntry = ({
             ) : (
               <div className="overflow-hidden rounded-lg border border-foreground/10">
                 <DataTable
-                  data={rows as unknown as TableData}
+                  data={rows} 
                   header={header}
                   stickyHeaders={false}
                   wrapCells

@@ -1,6 +1,8 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/app/types/payloads";
+import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
+import { rec, strArray } from "@/lib/queries/narrow";
 
 /** The caller's active configuration; kept non-throwing for the settings form. */
 export async function getConfig(
@@ -16,5 +18,11 @@ export async function getConfig(
   if (!isRecord(data)) {
     return { error: "Malformed config", config: null, frontend_config: null, warnings: [] };
   }
-  return data as unknown as ConfigPayload;
+  const body = rec(data);
+  return {
+    config: asBackendConfig(body.config),
+    frontend_config: asFrontendConfig(body.frontend_config),
+    warnings: strArray(body.warnings),
+    ...(typeof body.error === "string" ? { error: body.error } : {}),
+  };
 }

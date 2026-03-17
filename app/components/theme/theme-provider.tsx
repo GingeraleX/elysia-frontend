@@ -6,6 +6,7 @@ import type { TenantTheme, WhiteLabelConfig } from "@/app/types/theme";
 import { DEFAULT_THEME } from "./utils/theme-defaults";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
+import { asTenantTheme } from "@/lib/queries/theme";
 import { getAuthToken } from "@/lib/auth";
 
 interface ThemeProviderProps {
@@ -48,9 +49,8 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
           fetch: { signal: controller.signal },
         });
         const active = isRecord(data) && isRecord(data.theme) ? data.theme : null;
-        if (active) {
-          setTenantDefault(active as unknown as TenantTheme);
-        }
+        const theme = active ? asTenantTheme(active) : null;
+        if (theme) setTenantDefault(theme);
       } catch {
         // Network error — fall back to DEFAULT_THEME silently
       }

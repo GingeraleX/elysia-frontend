@@ -1,6 +1,6 @@
-import { CollectionPayload } from "@/app/types/payloads";
 import { api } from "@/lib/eden";
 import { edenMessage, isRecord } from "@/lib/queries/eden";
+import { list, str } from "@/lib/queries/narrow";
 import { Collection } from "../types/objects";
 import { authHeaders } from "@/app/lib/auth-headers";
 
@@ -20,19 +20,30 @@ type RawCollection = {
   metadata_json?: string | Record<string, unknown> | null;
 };
 
-/** Shared payload → Collection mapper, used by both the tenant and guest lists. */
-function mapCollections(data: CollectionPayload): Collection[] {
-  return (data.collections || []).map((col: RawCollection) => {
+/**
+ * Shared payload → Collection mapper, used by both the tenant and guest lists.
+ *
+ * Takes the raw value and reads each row defensively: the two endpoints are
+ * different routes with different return types, and the row used to be asserted
+ * with `data as unknown as CollectionPayload` before being mapped anyway.
+ */
+function mapCollections(value: unknown): Collection[] {
+  return list(isRecord(value) ? value.collections : undefined, asRawCollection).map((col) => {
     // Resolve embedding model: direct field → metadata_json fallback → "not recorded"
-    let embedModel: string = col.embedder_model || "";
-    const embedProvider: string = col.embedder_provider || "";
+    let embedModel = col.embedder_model;
+    const embedProvider = col.embedder_provider;
     if (!embedModel && col.metadata_json) {
       try {
-        const meta = typeof col.metadata_json === "string"
-          ? JSON.parse(col.metadata_json)
-          : col.metadata_json;
-        if (meta?.embedder_model) embedModel = meta.embedder_model;
-      } catch { /* ignore parse errors */ }
+        const meta =
+          typeof col.metadata_json === "string"
+            ? (JSON.parse(col.metadata_json) as unknown)
+            : col.metadata_json;
+        if (isRecord(meta) && typeof meta.embedder_model === "string") {
+          embedModel = meta.embedder_model;
+        }
+      } catch {
+        /* metadata is advisory: a broken blob must not hide the collection */
+      }
     }
     return {
       name: col.display_name || col.name || col.weaviate_collection_name || "Unknown Collection",
@@ -45,8 +56,8 @@ function mapCollections(data: CollectionPayload): Collection[] {
           model: embedModel || "not recorded",
         },
       },
-      processed: col.processed || col.status === "analyzed" || false,
-      prompts: [],
+      processed: col.processed || col.status === "analyzed",
+      prompts: [] as string[],
       metadata_json:
         typeof col.metadata_json === "string"
           ? col.metadata_json
@@ -55,6 +66,27 @@ function mapCollections(data: CollectionPayload): Collection[] {
             : null,
     };
   });
+}
+
+/** One row, with the types the mapper relies on. */
+function asRawCollection(value: unknown): RawCollection | null {
+  if (!isRecord(value)) return null;
+  return {
+    name: str(value.name),
+    display_name: str(value.display_name),
+    weaviate_collection_name: str(value.weaviate_collection_name),
+    total: typeof value.total === "number" ? value.total : undefined,
+    record_count: typeof value.record_count === "number" ? value.record_count : undefined,
+    embedder_model: str(value.embedder_model),
+    embedder_provider: str(value.embedder_provider),
+    vector_field: str(value.vector_field),
+    processed: value.processed === true,
+    status: str(value.status),
+    metadata_json:
+      typeof value.metadata_json === "string" || isRecord(value.metadata_json)
+        ? value.metadata_json
+        : null,
+  };
 }
 
 /** What a list call produced: the rows, and why there are none when it failed. */
@@ -88,7 +120,7 @@ export async function getCollectionsResult(
   if (error) return { collections: [], error: refusalOf(error) };
   if (!isRecord(data)) return { collections: [], error: null };
   return {
-    collections: mapCollections(data as unknown as CollectionPayload),
+    collections: mapCollections(data),
     error: null,
   };
 }
@@ -113,7 +145,7 @@ export async function getGuestCollectionsResult(): Promise<CollectionsResult> {
   if (error) return { collections: [], error: refusalOf(error) };
   if (!isRecord(data)) return { collections: [], error: null };
   return {
-    collections: mapCollections(data as unknown as CollectionPayload),
+    collections: mapCollections(data),
     error: null,
   };
 }

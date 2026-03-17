@@ -1,5 +1,6 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
+import { list, mapOf, rec, str } from "@/lib/queries/narrow";
 
 /** Shape returned by the LLM-powered /api/import/analyze in collections.ts */
 export interface AnalyzeCollectionResult {
@@ -38,6 +39,29 @@ export interface AnalyzeCollectionResult {
   };
 }
 
+/** One analysed field, as the review table renders it. */
+type FieldMetadata = NonNullable<AnalyzeCollectionResult["field_metadata"]>[number];
+
+function asFieldMetadata(value: unknown): FieldMetadata | null {
+  if (!isRecord(value)) return null;
+  return {
+    name: str(value.name),
+    ...(typeof value.inferred_type === "string" ? { inferred_type: value.inferred_type } : {}),
+    ...(typeof value.unique_count === "number" ? { unique_count: value.unique_count } : {}),
+    ...(typeof value.null_count === "number" ? { null_count: value.null_count } : {}),
+    ...(Array.isArray(value.top_values)
+      ? {
+          top_values: list(value.top_values, (entry) =>
+            isRecord(entry) && typeof entry.value === "string" && typeof entry.count === "number"
+              ? { value: entry.value, count: entry.count }
+              : null
+          ),
+        }
+      : {}),
+    ...(typeof value.description === "string" ? { description: value.description } : {}),
+  };
+}
+
 export async function analyzeCollection(
   tenant_id: string,
   collection_name: string
@@ -55,7 +79,31 @@ export async function analyzeCollection(
     if (!isRecord(data)) {
       return { success: false, error: "Malformed analysis response" };
     }
-    return data as unknown as AnalyzeCollectionResult;
+    const body = rec(data);
+    const uploadId = typeof body.upload_id === "string" ? body.upload_id : null;
+    return {
+      success: body.success === true,
+      error: typeof body.error === "string" ? body.error : "",
+      ...(uploadId !== null ? { upload_id: uploadId } : {}),
+      ...(typeof body.collection_name === "string" ? { collection_name: body.collection_name } : {}),
+      ...(typeof body.record_count === "number" ? { record_count: body.record_count } : {}),
+      ...(typeof body.field_count === "number" ? { field_count: body.field_count } : {}),
+      ...(Array.isArray(body.fields)
+        ? { fields: body.fields.filter((field): field is string => typeof field === "string") }
+        : {}),
+      ...(isRecord(body.field_display_types)
+        ? {
+            field_display_types: mapOf(body.field_display_types, (type) =>
+              typeof type === "string" ? type : null
+            ),
+          }
+        : {}),
+      ...(typeof body.summary === "string" ? { summary: body.summary } : {}),
+      ...(Array.isArray(body.field_metadata)
+        ? { field_metadata: list(body.field_metadata, asFieldMetadata) }
+        : {}),
+      ...(Array.isArray(body.sample_records) ? { sample_records: body.sample_records } : {}),
+    };
   } catch (error) {
     console.error("[analyzeCollection] Error:", error);
     return {

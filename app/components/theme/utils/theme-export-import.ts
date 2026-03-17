@@ -1,4 +1,5 @@
 import type { TenantTheme, TenantThemePayload } from "@/app/types/theme";
+import { asTenantThemePayload } from "@/lib/queries/theme";
 
 /**
  * Exports a theme as a portable JSON string (strips tenant-specific IDs).
@@ -32,7 +33,9 @@ export function importThemeJson(json: string): TenantThemePayload {
     }
   }
 
-  return obj as unknown as TenantThemePayload;
+  const payload = asTenantThemePayload(obj);
+  if (!payload) throw new Error("Invalid theme: not an object.");
+  return payload;
 }
 
 /**

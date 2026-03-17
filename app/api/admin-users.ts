@@ -25,6 +25,38 @@ export type AdminStatus = "PENDING" | "APPROVED" | "REJECTED";
 // this file used to carry returned HeadersInit, which Eden's `headers` option
 // does not accept.
 
+/**
+ * One account row, decoded from the JSON the route sends.
+ *
+ * `body as unknown as AdminUser` asserted the row's shape at three call sites; a
+ * renamed column then rendered an empty cell instead of failing. `id` and `email`
+ * are the only fields the table cannot do without, so a row missing either is
+ * dropped rather than shown blank.
+ */
+function asAdminUser(value: unknown): AdminUser | null {
+  if (!isRecord(value)) return null;
+  const id = typeof value.id === "string" ? value.id : "";
+  const email = typeof value.email === "string" ? value.email : "";
+  if (!id || !email) return null;
+  return {
+    id,
+    email,
+    name: typeof value.name === "string" ? value.name : null,
+    tenantId: typeof value.tenantId === "string" ? value.tenantId : null,
+    role: typeof value.role === "string" ? value.role : "",
+    createdAt: typeof value.createdAt === "string" ? value.createdAt : "",
+    status: typeof value.status === "string" ? value.status : undefined,
+    approvedAt: typeof value.approvedAt === "string" ? value.approvedAt : null,
+    approvedBy: typeof value.approvedBy === "string" ? value.approvedBy : null,
+    locked: typeof value.locked === "boolean" ? value.locked : undefined,
+  };
+}
+
+function asAdminUsers(value: unknown): AdminUser[] {
+  if (!Array.isArray(value)) return [];
+  return value.map(asAdminUser).filter((user): user is AdminUser => user !== null);
+}
+
 export async function getAdminUsers(): Promise<{
   success: boolean;
   users: AdminUser[];
@@ -47,7 +79,11 @@ export async function getAdminUsers(): Promise<{
               : "Failed to load users",
       };
     }
-    return body as unknown as { success: boolean; users: AdminUser[]; message?: string };
+    return {
+      success: true,
+      users: asAdminUsers(body.users),
+      message: typeof body.message === "string" ? body.message : undefined,
+    };
   } catch (error) {
     return {
       success: false,
@@ -71,7 +107,7 @@ export async function updateUserRole(
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,
-      user: isRecord(body.user) ? (body.user as unknown as AdminUser) : undefined,
+      user: asAdminUser(body.user) ?? undefined,
     };
   } catch (error) {
     return {
@@ -97,7 +133,7 @@ export async function updateUserStatus(
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,
-      user: isRecord(body.user) ? (body.user as unknown as AdminUser) : undefined,
+      user: asAdminUser(body.user) ?? undefined,
     };
   } catch (error) {
     return {

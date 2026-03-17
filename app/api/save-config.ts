@@ -2,6 +2,8 @@ import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/app/types/payloads";
 import type { BackendConfig } from "@/app/types/objects";
+import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
+import { rec, strArray } from "@/lib/queries/narrow";
 
 export async function saveConfig(
   user_id: string | null | undefined,
@@ -26,5 +28,11 @@ export async function saveConfig(
   if (!isRecord(data)) {
     return { error: "Malformed config", config: null, frontend_config: null, warnings: [] };
   }
-  return data as unknown as ConfigPayload;
+  const body = rec(data);
+  return {
+    config: asBackendConfig(body.config),
+    frontend_config: asFrontendConfig(body.frontend_config),
+    warnings: strArray(body.warnings),
+    ...(typeof body.error === "string" ? { error: body.error } : {}),
+  };
 }

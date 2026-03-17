@@ -44,7 +44,8 @@ export type Model = {
 };
 
 export type MetadataCollection = {
-  mappings: { [key: string]: { [key: string]: [key: string] } };
+  /** collection field -> { source field -> display type } */
+  mappings: Record<string, Record<string, string>>;
   field_display_types: Record<string, string>;
   fields: { [key: string]: MetadataField };
   length: number;

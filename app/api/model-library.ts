@@ -13,6 +13,7 @@
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 import { authHeaders } from "@/app/lib/auth-headers";
+import { list, num, str, strArray } from "@/lib/queries/narrow";
 
 export interface LibraryModel {
   key: string;
@@ -33,6 +34,34 @@ export interface LibraryModel {
   started?: number | null;
   finished?: number | null;
   error?: string;
+}
+
+/** One library row, decoded so a renamed field cannot blank the model list. */
+function asLibraryModel(value: unknown): LibraryModel | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const key = str(row.key);
+  if (!key) return null;
+  const state = row.state;
+  return {
+    key,
+    kind: str(row.kind),
+    label: str(row.label),
+    alias: str(row.alias),
+    repo: str(row.repo),
+    files: strArray(row.files),
+    vram: str(row.vram),
+    runtime: str(row.runtime),
+    solo: typeof row.solo === "boolean" ? row.solo : undefined,
+    present: row.present === true,
+    bytes_present: num(row.bytes_present),
+    bytes_expected: num(row.bytes_expected),
+    state: state === "running" || state === "done" || state === "failed" ? state : "idle",
+    pct: num(row.pct),
+    started: typeof row.started === "number" ? row.started : null,
+    finished: typeof row.finished === "number" ? row.finished : null,
+    ...(typeof row.error === "string" ? { error: row.error } : {}),
+  };
 }
 
 export interface LibraryPayload {
@@ -77,7 +106,15 @@ export async function getModelLibrary(
               : "Library unavailable",
       };
     }
-    return body as unknown as LibraryPayload;
+    return {
+      success: true,
+      scope: body.scope === "all" ? "all" : body.scope === "downloaded" ? "downloaded" : undefined,
+      model_dir: typeof body.model_dir === "string" ? body.model_dir : undefined,
+      downloading: typeof body.downloading === "string" ? body.downloading : undefined,
+      count: typeof body.count === "number" ? body.count : undefined,
+      models: list(body.models, asLibraryModel),
+      ...(typeof body.error === "string" ? { error: body.error } : {}),
+    };
   } catch (error) {
     return {
       success: false,

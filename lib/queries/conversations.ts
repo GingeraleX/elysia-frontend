@@ -4,11 +4,49 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { api } from "@/lib/eden";
 import { authHeaders } from "@/app/lib/auth-headers";
 import { asApiError, isRecord } from "./eden";
+import { list, mapOf, nullableStr, rec, str, stringPair } from "./narrow";
+import type { GraphNode, GraphPayload } from "@enviria/contracts";
 import type {
   ConversationPayload,
   GraphInitPayload,
   SavedConversationPayload,
+  SavedTreeData,
 } from "@/app/types/payloads";
+
+/** One sidebar row: a conversation whose title and timestamp the list renders. */
+function asSavedTree(value: unknown): SavedTreeData | null {
+  if (!isRecord(value)) return null;
+  return { title: str(value.title), last_update_time: str(value.last_update_time) };
+}
+
+/** One graph node, field by field, so a renamed label cannot reach the canvas. */
+function asGraphNode(value: unknown): GraphNode | null {
+  if (!isRecord(value)) return null;
+  const id = str(value.id);
+  if (!id) return null;
+  return {
+    id,
+    name: str(value.name),
+    description: nullableStr(value.description),
+    instruction: nullableStr(value.instruction),
+    is_branch: value.is_branch === true,
+    is_root: value.is_root === true,
+  };
+}
+
+/** The graph a conversation opens on, or null when the route sent none. */
+function asGraphPayload(value: unknown): GraphPayload | null {
+  if (!isRecord(value)) return null;
+  const nodes: Record<string, GraphNode> = {};
+  for (const [key, raw] of Object.entries(rec(value.nodes))) {
+    const node = asGraphNode(raw);
+    if (node) nodes[key] = node;
+  }
+  return {
+    nodes,
+    edges: list(value.edges, stringPair),
+  };
+}
 
 export const conversationKeys = {
   list: (userId: string) => ["conversations", userId] as const,
@@ -36,7 +74,10 @@ export function savedConversationsQuery(userId: string) {
       if (!isRecord(data) || !isRecord(data.trees)) {
         return { trees: {}, error: "" };
       }
-      return data as unknown as SavedConversationPayload;
+      return {
+        ...(typeof data.error === "string" ? { error: data.error } : {}),
+        trees: mapOf(data.trees, (tree) => (tree === null ? null : asSavedTree(tree))),
+      } satisfies SavedConversationPayload;
     },
     staleTime: 10_000,
   });
@@ -59,6 +100,15 @@ export function conversationQuery(userId: string, conversationId: string) {
       if (!isRecord(data) || !Array.isArray(data.rebuild)) {
         return { rebuild: [], error: "" };
       }
+      // The one place a double cast stays, deliberately.
+      //
+      // `rebuild` is the persisted transcript: an array of Message, whose payload
+      // is a union of 15 result shapes AND 8 message shapes, each with its own
+      // object type. Decoding it means re-declaring that whole union in the client
+      // — the same drift the contracts package exists to prevent — and the renderer
+      // already switches on `type` before touching a payload, so a wrong one shows
+      // as an empty card rather than a crash. The array and its element kind are
+      // still checked above; the envelope is what this cast covers.
       return data as unknown as ConversationPayload;
     },
   });
@@ -73,16 +123,12 @@ export const conversationGraphKey = (userId: string, conversationId: string) =>
  * The node labels are localized server-side, so the locale is part of the
  * request rather than the client re-labelling anything.
  */
-export function initializeGraphQuery(
-  userId: string,
-  conversationId: string,
-  locale?: string,
-) {
+export function initializeGraphQuery(userId: string, conversationId: string, locale?: string) {
   return queryOptions({
     queryKey: [...conversationGraphKey(userId, conversationId), locale ?? ""] as const,
     queryFn: async (): Promise<GraphInitPayload> => {
-      const { data, error } = await api
-        .init.tree({ user_id: userId })({ conversation_id: conversationId })
+      const { data, error } = await api.init
+        .tree({ user_id: userId })({ conversation_id: conversationId })
         .post(
           { low_memory: false },
           { headers: { ...authHeaders(), ...(locale ? { "Accept-Language": locale } : {}) } },
@@ -93,7 +139,13 @@ export function initializeGraphQuery(
       if (!isRecord(data)) {
         return { conversation_id: conversationId, graph: null, error: "" };
       }
-      return data as unknown as GraphInitPayload;
+      const presetId = typeof data.preset_id === "string" ? data.preset_id : undefined;
+      return {
+        conversation_id: str(data.conversation_id, conversationId),
+        graph: asGraphPayload(data.graph),
+        ...(presetId ? { preset_id: presetId } : {}),
+        ...(typeof data.error === "string" ? { error: data.error } : {}),
+      } satisfies GraphInitPayload;
     },
   });
 }

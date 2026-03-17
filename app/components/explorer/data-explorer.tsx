@@ -147,7 +147,9 @@ const DataExplorer = () => {
   };
 
   const processGlobalVectorizer = (
-    vectorizer: Vectorizer,
+    // Null means "this collection has no schema vectorizer": the metadata and the
+    // fallback chain still decide what to show.
+    vectorizer: Vectorizer | null,
     metadata: MetadataPayload | null,
     col?: typeof collection
   ) => {
@@ -173,11 +175,7 @@ const DataExplorer = () => {
 
     // Priority 2: Weaviate schema vectorizer (set at class-creation time).
     // Only used when metadata_json has no embedder_model (older collections).
-    if (
-      vectorizer.global &&
-      vectorizer.global.model &&
-      vectorizer.global.vectorizer
-    ) {
+    if (vectorizer?.global?.model && vectorizer.global.vectorizer) {
       setGlobalVectorizer({
         vectorizer: vectorizer.global.vectorizer,
         model: vectorizer.global.model,
@@ -230,7 +228,7 @@ const DataExplorer = () => {
         processGlobalVectorizer(collection.vectorizer, collectionMetadata, collection);
       } else {
         // No schema vectorizer but might still have metadata_json embedder_model
-        processGlobalVectorizer({ global: null } as unknown as Vectorizer, collectionMetadata, collection);
+        processGlobalVectorizer(null, collectionMetadata, collection);
       }
     }
     // processGlobalVectorizer is stable; recompute when the collection or its metadata changes

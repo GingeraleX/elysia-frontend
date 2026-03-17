@@ -6,6 +6,7 @@ import { authHeaders } from "@/app/lib/auth-headers";
 import { asApiError, isRecord } from "./eden";
 import type { CollectionDataPayload } from "@/app/types/payloads";
 import type { Filter } from "@/app/types/objects";
+import { list, mapOf, rec } from "./narrow";
 
 export interface CollectionDataRequest {
   userId: string;
@@ -57,7 +58,12 @@ export function collectionDataQuery(request: CollectionDataRequest) {
       if (!isRecord(data)) {
         return { properties: {}, items: [], error: "Malformed collection response" };
       }
-      return data as unknown as CollectionDataPayload;
+      const body = rec(data);
+      return {
+        properties: mapOf(body.properties, (value) => (typeof value === "string" ? value : null)),
+        items: list(body.items, (item) => (isRecord(item) ? item : null)),
+        ...(typeof body.error === "string" ? { error: body.error } : {}),
+      };
     },
     staleTime: 15_000,
   });

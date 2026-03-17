@@ -1,5 +1,6 @@
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
+import { num, rec, str } from "@/lib/queries/narrow";
 
 /**
  * Raw-turn audit for one query.
@@ -54,7 +55,23 @@ export async function getRawAudit(queryId: string): Promise<RawAuditState> {
     : {};
 
   if (!error && body.success === true && isRecord(body.audit)) {
-    return { status: "ok", audit: body.audit as unknown as RawAudit };
+    const audit = rec(body.audit);
+    return {
+      status: "ok",
+      audit: {
+        query_id: str(audit.query_id),
+        conversation_id: str(audit.conversation_id),
+        tool: str(audit.tool),
+        provider: str(audit.provider),
+        model: str(audit.model),
+        prompt: str(audit.prompt),
+        response: str(audit.response),
+        context_records: num(audit.context_records),
+        context_chars: num(audit.context_chars),
+        created_at: str(audit.created_at),
+        expires_in_seconds: num(audit.expires_in_seconds),
+      },
+    };
   }
 
   return {

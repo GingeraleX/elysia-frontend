@@ -1,6 +1,8 @@
 import { UserInitPayload } from "@/app/types/payloads";
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
+import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
+import { rec } from "@/lib/queries/narrow";
 
 export async function initializeUser(
   user_id: string
@@ -25,5 +27,20 @@ export async function initializeUser(
     return failed;
   }
   if (!isRecord(data)) return failed;
-  return data as unknown as UserInitPayload;
+  const body = rec(data);
+  const correct = rec(body.correct_settings);
+  return {
+    user_exists: body.user_exists === true,
+    config: asBackendConfig(body.config),
+    frontend_config: asFrontendConfig(body.frontend_config),
+    correct_settings: {
+      base_model: correct.base_model === true,
+      base_provider: correct.base_provider === true,
+      complex_model: correct.complex_model === true,
+      complex_provider: correct.complex_provider === true,
+      wcd_url: correct.wcd_url === true,
+      wcd_api_key: correct.wcd_api_key === true,
+    },
+    ...(typeof body.error === "string" ? { error: body.error } : {}),
+  };
 }

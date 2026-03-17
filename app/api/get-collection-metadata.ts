@@ -1,6 +1,8 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { MetadataPayload } from "@/app/types/payloads";
+import { asMetadataCollection } from "@/lib/queries/config";
+import { rec } from "@/lib/queries/narrow";
 
 export async function getCollectionMetadata(
   user_id: string,
@@ -25,5 +27,9 @@ export async function getCollectionMetadata(
   };
   if (error) return { ...empty, error: asApiError(error).message };
   if (!isRecord(data)) return { ...empty, error: "Malformed metadata" };
-  return data as unknown as MetadataPayload;
+  const body = rec(data);
+  return {
+    metadata: asMetadataCollection(body.metadata) ?? empty.metadata,
+    ...(typeof body.error === "string" ? { error: body.error } : {}),
+  };
 }

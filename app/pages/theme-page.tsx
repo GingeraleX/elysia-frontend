@@ -587,7 +587,8 @@ function ColorPickerRow({
   description: string;
   value: string;
   autoValue?: string;
-  onChange: (v: string) => void;
+  /** `null` clears the override and returns the token to automatic derivation. */
+  onChange: (v: string | null) => void;
   inputWidth?: string;
 }) {
   const isAuto = autoValue !== undefined;
@@ -609,14 +610,14 @@ function ColorPickerRow({
         </div>
         <input
           value={value}
-          onChange={(e) => onChange(e.target.value || (isAuto ? null as unknown as string : e.target.value))}
+          onChange={(e) => onChange(e.target.value || (isAuto ? null : e.target.value))}
           placeholder={isAuto ? `auto (${autoValue})` : undefined}
           className={`${inputWidth ?? "w-28"} border-2 border-foreground rounded-md px-2 py-1.5 text-sm font-mono bg-background text-primary placeholder:text-secondary/60 focus:border-highlight focus:outline-none transition-colors`}
         />
         {isAuto && value && (
           <button
             type="button"
-            onClick={() => onChange(null as unknown as string)}
+            onClick={() => onChange(null)}
             className="text-xs text-secondary hover:text-primary transition-colors"
             title="Reset to auto"
           >auto</button>
@@ -641,7 +642,7 @@ function AdvancedOverridesSection({
   const [open, setOpen] = useState(false);
 
   const get = (k: keyof PaletteAdvancedOverrides): string => overrides?.[k] ?? "";
-  const set = (k: keyof PaletteAdvancedOverrides) => (v: string) => {
+  const set = (k: keyof PaletteAdvancedOverrides) => (v: string | null) => {
     const base: PaletteAdvancedOverrides = overrides ?? {
       foreground: null, foregroundAlt: null, backgroundAccent: null, backgroundError: null,
     };
@@ -716,11 +717,11 @@ function ColorsSection({ theme, updateSection }: SectionProps) {
   const tr = useTr();
   const [modeTab, setModeTab] = useState<"dark" | "light">("dark");
 
-  const set = (k: keyof typeof colors) => (v: string | boolean) =>
+  const set = (k: keyof typeof colors) => (v: string | boolean | null) =>
     updateSection("colors", { ...colors, [k]: v });
 
   // Editing a light-palette override
-  const setLight = (k: keyof PaletteTokens) => (v: string) => {
+  const setLight = (k: keyof PaletteTokens) => (v: string | null) => {
     const base: PaletteTokens = colors.lightPalette ?? {
       brand: colors.brand, brandForeground: colors.brandForeground,
       surface: colors.surface, surfaceMuted: colors.surfaceMuted,

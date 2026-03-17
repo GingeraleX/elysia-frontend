@@ -92,6 +92,122 @@ export interface PresetTool {
   outcomes: string[];
 }
 
+
+/* ── Decoders ────────────────────────────────────────────────────────────────
+ * The routes answer JSON, so every field below is read defensively. These replace
+ * `data as unknown as Preset…`, which asserted the shape and then let a renamed
+ * field surface as `undefined` in the picker.
+ */
+
+function str(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function nullableStr(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function num(value: unknown, fallback = 0): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function bool(value: unknown, fallback = false): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+function asNode(value: unknown): PresetNode | null {
+  if (!isRecord(value)) return null;
+  const id = str(value.id);
+  if (!id) return null;
+  return {
+    id,
+    name: str(value.name),
+    description: nullableStr(value.description),
+    instruction: nullableStr(value.instruction),
+    is_branch: bool(value.is_branch),
+    is_root: bool(value.is_root),
+  };
+}
+
+/** An edge is a two-string tuple or it is not an edge. */
+function asEdge(value: unknown): [string, string] | null {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [from, to] = value;
+  return typeof from === "string" && typeof to === "string" ? [from, to] : null;
+}
+
+function asGraph(value: unknown): PresetGraph {
+  const nodes: Record<string, PresetNode> = {};
+  if (isRecord(value) && isRecord(value.nodes)) {
+    for (const [key, raw] of Object.entries(value.nodes)) {
+      const node = asNode(raw);
+      if (node) nodes[key] = node;
+    }
+  }
+  const edges = isRecord(value) && Array.isArray(value.edges)
+    ? value.edges.map(asEdge).filter((edge): edge is [string, string] => edge !== null)
+    : [];
+  return { nodes, edges };
+}
+
+export function asPresetSummary(value: unknown): PresetSummary {
+  const record = isRecord(value) ? value : {};
+  return {
+    id: str(record.id),
+    name: str(record.name),
+    is_default: bool(record.is_default),
+    schema_version: num(record.schema_version),
+    author_id: str(record.author_id),
+    created_at: str(record.created_at),
+    updated_at: str(record.updated_at),
+    node_count: num(record.node_count),
+    edge_count: num(record.edge_count),
+    editable: bool(record.editable),
+  };
+}
+
+export function asPresetDetail(value: unknown): PresetDetail {
+  const record = isRecord(value) ? value : {};
+  const summary = asPresetSummary(record);
+  const { node_count: _nodeCount, edge_count: _edgeCount, ...rest } = summary;
+  return { ...rest, graph: asGraph(record.graph) };
+}
+
+export function asPresetTool(value: unknown): PresetTool {
+  const record = isRecord(value) ? value : {};
+  return {
+    id: str(record.id),
+    name: str(record.name),
+    category: str(record.category),
+    description: str(record.description),
+    status: str(record.status),
+    end: bool(record.end),
+    requires_collections: bool(record.requires_collections),
+    requires_web_search: bool(record.requires_web_search),
+    available: bool(record.available),
+    outcomes: Array.isArray(record.outcomes)
+      ? record.outcomes.filter((item): item is string => typeof item === "string")
+      : [],
+  };
+}
+
+const ISSUE_CODES: readonly PresetIssueCode[] = [
+  "empty", "too_large", "invalid_node", "invalid_edge", "root_count", "unknown_endpoint",
+  "incoming_to_root", "duplicate_edge", "multiple_parents", "cycle", "unreachable",
+  "branch_structure",
+];
+
+function asIssues(value: unknown): PresetIssue[] {
+  if (!Array.isArray(value)) return [];
+  const issues: PresetIssue[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const code = ISSUE_CODES.find((candidate) => candidate === item.code);
+    if (code) issues.push({ code, detail: str(item.detail) });
+  }
+  return issues;
+}
+
 export const CANONICAL_PRESET_ID = "canonical";
 
 function authHeaders(): HeadersInit {
@@ -139,7 +255,13 @@ export async function listPresets(tenantId?: string): Promise<PresetListResult> 
   if (!isRecord(data) || !Array.isArray(data.presets)) {
     return { ...EMPTY_LIST, error: "Malformed preset list" };
   }
-  return data as unknown as PresetListResult;
+  return {
+    presets: data.presets.map(asPresetSummary),
+    default_preset_id: typeof data.default_preset_id === "string" ? data.default_preset_id : CANONICAL_PRESET_ID,
+    scope: data.scope === "full" ? "full" : "default-only",
+    tenant_id: typeof data.tenant_id === "string" ? data.tenant_id : "",
+    error: "",
+  };
 }
 
 export async function getPreset(
@@ -164,7 +286,7 @@ export async function getPreset(
     };
   }
   return {
-    preset: body.preset as unknown as PresetDetail,
+    preset: asPresetDetail(body.preset),
     error: "",
     message: "",
   };
@@ -220,7 +342,7 @@ export async function listPresetTools(): Promise<{ tools: PresetTool[]; error: s
   if (!isRecord(data) || !Array.isArray(data.tools)) {
     return { tools: [], error: "Malformed tool metadata" };
   }
-  return { tools: data.tools as unknown as PresetTool[], error: "" };
+  return { tools: data.tools.map(asPresetTool), error: "" };
 }
 
 /** Shared shape for the two writes: a refusal keeps its machine code. */
@@ -241,5 +363,12 @@ function mutationResult(
     };
   }
   if (!isRecord(data)) return { ...EMPTY_MUTATION, error: fallback };
-  return data as unknown as PresetMutationResult;
+  return {
+    preset: isRecord(data.preset)
+      ? ("graph" in data.preset ? asPresetDetail(data.preset) : asPresetSummary(data.preset))
+      : null,
+    error: "",
+    issues: asIssues(data.issues),
+    message: typeof data.message === "string" ? data.message : "",
+  };
 }

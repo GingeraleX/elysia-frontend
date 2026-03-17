@@ -1,6 +1,8 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
-import type { FeedbackItem } from "@/app/components/types";
+import type { Action, FeedbackItem, TaskCompleted } from "@/app/components/types";
+import type { DebugMessage } from "@/app/components/debugging/types";
+import { list, mapOf } from "@/lib/queries/narrow";
 
 export type FeedbackFilterValue =
   | "all"
@@ -22,29 +24,44 @@ const emptyPayload = (error: string): FeedbackListPayload => ({
   error,
 });
 
-/** Shape the backend may send before defaults are applied. */
-type RawFeedbackItem = Partial<FeedbackItem> & { [key: string]: unknown };
+/** Shape the backend may send before defaults are applied: a plain record. */
+type RawFeedbackItem = Record<string, unknown>;
+
+const textOf = (value: unknown, fallback = ""): string =>
+  typeof value === "string" ? value : typeof value === "number" ? String(value) : fallback;
+
+const numberOf = (value: unknown): number =>
+  typeof value === "number" && Number.isFinite(value) ? value : Number(value) || 0;
+
+const arrayOf = <T>(value: unknown, check: (item: unknown) => item is T): T[] =>
+  Array.isArray(value) ? value.filter(check) : [];
+
+const isMessage = (value: unknown): value is DebugMessage =>
+  isRecord(value) && typeof value.role === "string" && typeof value.content === "string";
+
+const isTask = (value: unknown): value is TaskCompleted => isRecord(value);
+const isAction = (value: unknown): value is Action => isRecord(value);
 
 /**
  * Fill in the fields a vote can legitimately lack — a vote whose conversation
  * transcript is gone has no prompt, timeline or model names to show.
  */
 const normalizeItem = (item: RawFeedbackItem): FeedbackItem => ({
-  query_id: item.query_id ?? "",
-  conversation_id: item.conversation_id ?? "",
-  user_id: item.user_id ?? "",
-  feedback: Number(item.feedback ?? 0),
-  feedback_date: item.feedback_date ?? "",
-  user_prompt: item.user_prompt ?? "",
-  time_taken_seconds: Number(item.time_taken_seconds ?? 0),
-  base_lm_used: item.base_lm_used ?? "—",
-  complex_lm_used: item.complex_lm_used ?? "—",
-  conversation_history: item.conversation_history ?? [],
-  action_information: item.action_information ?? [],
-  route: item.route ?? [],
-  tasks_completed: item.tasks_completed ?? [],
-  current_message: item.current_message ?? "",
-  initialisation: item.initialisation ?? "",
+  query_id: textOf(item.query_id),
+  conversation_id: textOf(item.conversation_id),
+  user_id: textOf(item.user_id),
+  feedback: numberOf(item.feedback),
+  feedback_date: textOf(item.feedback_date),
+  user_prompt: textOf(item.user_prompt),
+  time_taken_seconds: numberOf(item.time_taken_seconds),
+  base_lm_used: textOf(item.base_lm_used, "—"),
+  complex_lm_used: textOf(item.complex_lm_used, "—"),
+  conversation_history: arrayOf(item.conversation_history, isMessage),
+  action_information: arrayOf(item.action_information, isAction),
+  route: arrayOf(item.route, (entry): entry is string => typeof entry === "string"),
+  tasks_completed: arrayOf(item.tasks_completed, isTask),
+  current_message: textOf(item.current_message),
+  initialisation: textOf(item.initialisation),
 });
 
 /**
@@ -78,17 +95,15 @@ export async function getFeedbackList(
       },
     });
     if (error) return emptyPayload(asApiError(error).message);
-    const data: FeedbackListPayload = isRecord(payload)
-      ? (payload as unknown as FeedbackListPayload)
-      : emptyPayload("Malformed feedback list");
-
-    const rawItems = (data?.items ?? []) as unknown as RawFeedbackItem[];
+    if (!isRecord(payload)) return emptyPayload("Malformed feedback list");
 
     return {
-      properties: data?.properties ?? {},
-      items: rawItems.map(normalizeItem),
-      total_feedback: data?.total_feedback ?? 0,
-      error: data?.error ?? "",
+      properties: mapOf(payload.properties, (value) =>
+        typeof value === "string" ? value : null
+      ),
+      items: list(payload.items, (item) => (isRecord(item) ? normalizeItem(item) : null)),
+      total_feedback: typeof payload.total_feedback === "number" ? payload.total_feedback : 0,
+      error: typeof payload.error === "string" ? payload.error : "",
     };
   } catch (error) {
     console.error(

@@ -151,6 +151,51 @@ export async function getStackMode(): Promise<StackModeResponse> {
 }
 
 /** Switch the GPU stack mode. Returns immediately — restart takes 30–90 s. */
+/** Decode the stack-mode switch response; the mode falls back to what was asked. */
+function asStackModeSetResponse(value: unknown, requested: StackMode): StackModeSetResponse {
+  if (!value || typeof value !== "object") return { success: false, stack_mode: requested };
+  const row = value as Record<string, unknown>;
+  const mode = row.stack_mode;
+  return {
+    success: row.success === true,
+    stack_mode:
+      mode === "conversation" || mode === "ingestion" || mode === "ingestion-full" ||
+      mode === "ocr-solo" || mode === "big_brain" || mode === "flash"
+        ? mode
+        : requested,
+    spawned: typeof row.spawned === "boolean" ? row.spawned : undefined,
+    scripts_configured:
+      typeof row.scripts_configured === "boolean" ? row.scripts_configured : undefined,
+    message: typeof row.message === "string" ? row.message : undefined,
+    spawn_error: typeof row.spawn_error === "string" ? row.spawn_error : undefined,
+    model_warnings: Array.isArray(row.model_warnings)
+      ? row.model_warnings.filter((item): item is string => typeof item === "string")
+      : undefined,
+  };
+}
+
+/** Decode the apply-model-config response: which slots actually restarted. */
+function asApplyModelConfigResponse(value: unknown): ApplyModelConfigResponse {
+  if (!value || typeof value !== "object") return { success: false, spawned: false, swaps: [] };
+  const row = value as Record<string, unknown>;
+  const swaps = Array.isArray(row.swaps)
+    ? row.swaps.flatMap((entry): SlotSwapResult[] => {
+        if (!entry || typeof entry !== "object") return [];
+        const swap = entry as Record<string, unknown>;
+        const slot = swap.slot;
+        if (slot !== "flash" && slot !== "brain" && slot !== "ocr") return [];
+        return [
+          {
+            slot,
+            spawned: swap.spawned === true,
+            message: typeof swap.message === "string" ? swap.message : "",
+          },
+        ];
+      })
+    : [];
+  return { success: row.success === true, spawned: row.spawned === true, swaps };
+}
+
 export async function setStackMode(mode: StackMode, overrides?: ModelOverrides): Promise<StackModeSetResponse> {
   try {
     const { force, ...modelFields } = overrides ?? {};
@@ -160,7 +205,7 @@ export async function setStackMode(mode: StackMode, overrides?: ModelOverrides):
       force,
     } as { mode: StackMode });
     if (error) return { success: false, stack_mode: "conversation" };
-    return data as unknown as StackModeSetResponse;
+    return asStackModeSetResponse(data, mode);
   } catch {
     return { success: false, stack_mode: "conversation" };
   }
@@ -203,7 +248,7 @@ export async function applyModelConfig(overrides: ModelOverrides): Promise<Apply
         ocr_ctx:           overrides.ocr_ctx,
     });
     if (error) return { success: false, spawned: false, swaps: [] };
-    return data as unknown as ApplyModelConfigResponse;
+    return asApplyModelConfigResponse(data);
   } catch {
     return { success: false, spawned: false, swaps: [] };
   }

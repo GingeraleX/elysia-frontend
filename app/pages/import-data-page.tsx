@@ -401,7 +401,7 @@ export default function ImportDataPage() {
         mode,
         collection_name: collectionName,
         files: filePayloads.map(f => `${f.filename} (${f.mime_type})`),
-      } as unknown as Record<string, unknown>);
+      });
       ws.send(JSON.stringify({
         type: "start",
         mode,
@@ -477,7 +477,7 @@ export default function ImportDataPage() {
     };
 
     ws.onerror = () => {
-      logPipelineEvent({ type: "ws_error", message: "WebSocket connection failed — is the backend running?" } as unknown as Record<string, unknown>);
+      logPipelineEvent({ type: "ws_error", message: "WebSocket connection failed — is the backend running?" });
       setError(t("data.ingest.wsError"));
       setVisionActive(null);
       setRunning(false);
