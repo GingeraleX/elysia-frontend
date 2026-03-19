@@ -12,6 +12,25 @@ import type {
   SavedConversationPayload,
   SavedTreeData,
 } from "@/app/types/payloads";
+import { isMessageType, type Message } from "@/app/types/chat";
+
+/**
+ * One persisted transcript entry, or nothing.
+ *
+ * The backend wrote these rows from the same `Message` shape this module
+ * imports, so what a reader can check is the discriminator: a `type` outside
+ * {@link MESSAGE_TYPES} is something no renderer branch claims, and passing it
+ * through as a `Message` (which is what `data as unknown as ConversationPayload`
+ * did) handed the transcript elements that could only fail later.
+ *
+ * The `payload` union behind that discriminator stays unchecked on purpose: it
+ * is twelve response shapes, and re-declaring them here is the drift the
+ * contracts package exists to prevent. The renderer switches on the same `type`
+ * before reading a payload, so a mismatch renders an empty card.
+ */
+function isStoredMessage(value: unknown): value is Message {
+  return isRecord(value) && isMessageType(value.type);
+}
 
 /** One sidebar row: a conversation whose title and timestamp the list renders. */
 function asSavedTree(value: unknown): SavedTreeData | null {
@@ -100,16 +119,13 @@ export function conversationQuery(userId: string, conversationId: string) {
       if (!isRecord(data) || !Array.isArray(data.rebuild)) {
         return { rebuild: [], error: "" };
       }
-      // The one place a double cast stays, deliberately.
-      //
-      // `rebuild` is the persisted transcript: an array of Message, whose payload
-      // is a union of 15 result shapes AND 8 message shapes, each with its own
-      // object type. Decoding it means re-declaring that whole union in the client
-      // — the same drift the contracts package exists to prevent — and the renderer
-      // already switches on `type` before touching a payload, so a wrong one shows
-      // as an empty card rather than a crash. The array and its element kind are
-      // still checked above; the envelope is what this cast covers.
-      return data as unknown as ConversationPayload;
+      // Elements that are not messages are dropped rather than asserted: a
+      // persisted row that lost its `type` cannot be rendered anyway, and a
+      // dropped entry is a missing card, not a broken transcript.
+      return {
+        rebuild: data.rebuild.filter(isStoredMessage),
+        ...(typeof data.error === "string" ? { error: data.error } : {}),
+      };
     },
   });
 }

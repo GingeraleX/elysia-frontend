@@ -27,34 +27,54 @@ export interface ChatPayloadMetadata {
   [key: string]: unknown;
 }
 
+/**
+ * Every `type` a message carries, in one place.
+ *
+ * This is a tuple rather than an inline union so the validator at the persisted
+ * transcript boundary can read it: `isMessageType` narrows an unknown `type`
+ * against exactly this set, which makes the list the single source and the
+ * `MessageType` union a derivation of it. A type added here reaches both.
+ */
+export const MESSAGE_TYPES = [
+  "result",
+  "self_healing_error",
+  "ner",
+  "title",
+  "user_prompt",
+  "error",
+  "tree_timeout_error",
+  "user_timeout_error",
+  "rate_limit_error",
+  "authentication_error",
+  "text",
+  "User",
+  "decision",
+  "status",
+  "completed",
+  "warning",
+  "training_update",
+  // Flow-view protocol: the backend emits the available `graph` once per turn
+  // and one `edge` per hop. ConversationContext routes both to the query's
+  // graph/edge state and never into the transcript, so the renderer ignores them.
+  "graph",
+  "edge",
+  // The reasoning view's evidence of what the tool returned. Like graph/edge
+  // it is routed to the reasoning panel and never into the transcript.
+  "view_environment",
+  "suggestion",
+] as const;
+
+export type MessageType = (typeof MESSAGE_TYPES)[number];
+
+const MESSAGE_TYPE_SET: ReadonlySet<string> = new Set<string>(MESSAGE_TYPES);
+
+/** True when `value` is one of the types the renderer knows how to dispatch. */
+export function isMessageType(value: unknown): value is MessageType {
+  return typeof value === "string" && MESSAGE_TYPE_SET.has(value);
+}
+
 export type Message = {
-  type:
-    | "result"
-    | "self_healing_error"
-    | "ner"
-    | "title"
-    | "user_prompt"
-    | "error"
-    | "tree_timeout_error"
-    | "user_timeout_error"
-    | "rate_limit_error"
-    | "authentication_error"
-    | "text"
-    | "User"
-    | "decision"
-    | "status"
-    | "completed"
-    | "warning"
-    | "training_update"
-    // Flow-view protocol: the backend emits the available `graph` once per turn
-    // and one `edge` per hop. ConversationContext routes both to the query's
-    // graph/edge state and never into the transcript, so the renderer ignores them.
-    | "graph"
-    | "edge"
-    // The reasoning view's evidence of what the tool returned. Like graph/edge
-    // it is routed to the reasoning panel and never into the transcript.
-    | "view_environment"
-    | "suggestion";
+  type: MessageType;
   conversation_id: string;
   id: string;
   user_id: string;
