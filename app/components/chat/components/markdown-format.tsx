@@ -1,11 +1,10 @@
-/* eslint-disable */
-
 "use client";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { useContext } from "react";
+import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { ChatContext } from "../../contexts/chat-context";
 import CitationBubble from "./citation-bubble";
 import { visit } from "unist-util-visit";
@@ -144,13 +143,27 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   };
 
   // Custom component renderer for citation spans
-  const components = {
-     
+  //
+  // `react-markdown` hands each override its hast `node` plus the element's
+  // attributes. The props are typed per element instead of `any`: the unused
+  // `node` becomes `_node` (the lint rule's escape), and the citation markers
+  // are read off `data-*`, which the DOM attribute types do not list.
+  type MarkdownElementProps<K extends ElementType> = ComponentPropsWithoutRef<K> & {
+    node?: unknown;
+  };
+  type CitationSpanProps = MarkdownElementProps<"span"> & {
+    "data-citation"?: string;
+    "data-ref-id"?: string;
+  };
+  type TableCellProps = MarkdownElementProps<"td">;
 
-    span: ({ node, ...props }: any) => {
+  const components = {
+    span: ({ node: _node, ...props }: CitationSpanProps) => {
       if (props["data-citation"] === "true") {
         const refId = props["data-ref-id"];
-        const citationPreview = getCitationPreview(refId);
+        // A citation marker without an id has nothing to preview; the previous
+        // `any` props let this reach `getCitationPreview` as `undefined`.
+        const citationPreview = refId ? getCitationPreview(refId) : null;
 
         if (!citationPreview) {
           // Safety fallback: shouldn't happen since we pre-filter citations
@@ -170,8 +183,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
     // has not arrived yet and the rows render as one long line. Scrolling the
     // table inside its own box and letting cells wrap keeps the conversation
     // width stable no matter what the model emits.
-     
-    table: ({ node, ...props }: any) => (
+    table: ({ node: _node, ...props }: MarkdownElementProps<"table">) => (
       <div className="my-3 w-full max-w-full overflow-x-auto rounded-md border border-foreground/10">
         <table
           className="w-full table-auto border-collapse text-left text-sm"
@@ -179,15 +191,15 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
         />
       </div>
     ),
-     
-    th: ({ node, ...props }: any) => (
+
+    th: ({ node: _node, ...props }: TableCellProps) => (
       <th
         className="whitespace-normal break-words px-3 py-2 align-top font-semibold"
         {...props}
       />
     ),
-     
-    td: ({ node, ...props }: any) => (
+
+    td: ({ node: _node, ...props }: TableCellProps) => (
       <td
         className="whitespace-normal break-words px-3 py-2 align-top"
         {...props}
