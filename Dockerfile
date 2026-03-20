@@ -25,7 +25,7 @@
 # =============================================================================
 
 # ── Stage 1: Build ────────────────────────────────────────────────────────────
-FROM oven/bun:1 AS builder
+FROM oven/bun:1.4.4 AS builder
 WORKDIR /app
 
 # Proxy mode: frontend uses same-origin paths — no backend URL baked in.
