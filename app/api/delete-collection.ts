@@ -9,9 +9,7 @@ export interface DeleteCollectionResult {
 /**
  * Delete a Weaviate collection by name via the custom backend endpoint.
  */
-export async function deleteCollection(
-  collectionName: string
-): Promise<DeleteCollectionResult> {
+export async function deleteCollection(collectionName: string): Promise<DeleteCollectionResult> {
   const startTime = performance.now();
   try {
     const { data: payload, error } = await api.api.custom
@@ -25,10 +23,7 @@ export async function deleteCollection(
       console.error(`[deleteCollection] Error: ${asApiError(error).message}`, data);
       return {
         status: "error",
-        message:
-          typeof data.message === "string"
-            ? data.message
-            : asApiError(error).message,
+        message: typeof data.message === "string" ? data.message : asApiError(error).message,
       };
     }
 
@@ -44,10 +39,7 @@ export async function deleteCollection(
     };
   } finally {
     if (process.env.NODE_ENV === "development") {
-      console.log(
-        `deleteCollection took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
+      console.log(`deleteCollection took ${(performance.now() - startTime).toFixed(2)}ms`);
     }
   }
 }
-

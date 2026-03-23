@@ -1,22 +1,13 @@
 import React from "react";
 import { BsDatabase } from "react-icons/bs";
-import {
-  FaHashtag,
-  FaFont,
-  FaCalendarAlt,
-  FaCheck,
-  FaDatabase,
-  FaList,
-} from "react-icons/fa";
+import { FaHashtag, FaFont, FaCalendarAlt, FaCheck, FaDatabase, FaList } from "react-icons/fa";
 import { MetadataField, GroupMetadataField } from "@/app/types/objects";
 
 interface MetadataFieldsDisplayProps {
   fields: { [key: string]: MetadataField };
 }
 
-const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
-  fields,
-}) => {
+const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({ fields }) => {
   const formatNumber = (num: number): string => {
     if (num === 0) return "0";
     if (Math.abs(num) >= 1000000) {
@@ -87,10 +78,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6">
         {Object.entries(fields).map(([fieldKey, field]) => {
-          const groupEntries = Object.entries(field.groups || {}) as [
-            string,
-            GroupMetadataField,
-          ][];
+          const groupEntries = Object.entries(field.groups || {}) as [string, GroupMetadataField][];
           return (
             <div
               key={fieldKey}
@@ -102,9 +90,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                   <div
                     className={`p-2 rounded-md ${getFieldTypeColor(field.type).split(" ").slice(1).join(" ")}`}
                   >
-                    <div
-                      className={getFieldTypeColor(field.type).split(" ")[0]}
-                    >
+                    <div className={getFieldTypeColor(field.type).split(" ")[0]}>
                       {getFieldTypeIcon(field.type)}
                     </div>
                   </div>
@@ -142,18 +128,13 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                 {field.type === "number" && (
                   <>
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
-                      <span className="text-secondary text-xs sm:text-sm">
-                        Range:
-                      </span>
+                      <span className="text-secondary text-xs sm:text-sm">Range:</span>
                       <span className="font-medium text-sm text-primary">
-                        {formatNumber(field.range[0])} -{" "}
-                        {formatNumber(field.range[1])}
+                        {formatNumber(field.range[0])} - {formatNumber(field.range[1])}
                       </span>
                     </div>
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
-                      <span className="text-secondary text-xs sm:text-sm">
-                        Mean:
-                      </span>
+                      <span className="text-secondary text-xs sm:text-sm">Mean:</span>
                       <span className="font-medium text-sm text-primary">
                         {formatNumber(field.mean)}
                       </span>
@@ -161,37 +142,28 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                   </>
                 )}
 
-                {(field.type === "date" || field.type === "datetime") &&
-                  field.date_range && (
-                    <>
-                      <div className="flex justify-between items-center">
-                        <span className="text-secondary text-xs sm:text-sm">
-                          Date Range:
-                        </span>
+                {(field.type === "date" || field.type === "datetime") && field.date_range && (
+                  <>
+                    <div className="flex justify-between items-center">
+                      <span className="text-secondary text-xs sm:text-sm">Date Range:</span>
+                    </div>
+                    <div className="text-xs bg-background text-primary rounded p-2">
+                      <div>From: {field.date_range[0] || "N/A"}</div>
+                      <div>To: {field.date_range[1] || "N/A"}</div>
+                    </div>
+                    {field.date_mean && (
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
+                        <span className="text-secondary text-xs sm:text-sm">Mean Date:</span>
+                        <span className="font-medium text-xs text-primary">{field.date_mean}</span>
                       </div>
-                      <div className="text-xs bg-background text-primary rounded p-2">
-                        <div>From: {field.date_range[0] || "N/A"}</div>
-                        <div>To: {field.date_range[1] || "N/A"}</div>
-                      </div>
-                      {field.date_mean && (
-                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
-                          <span className="text-secondary text-xs sm:text-sm">
-                            Mean Date:
-                          </span>
-                          <span className="font-medium text-xs text-primary">
-                            {field.date_mean}
-                          </span>
-                        </div>
-                      )}
-                    </>
-                  )}
+                    )}
+                  </>
+                )}
 
                 {groupEntries.length > 0 && (
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
-                      <span className="text-secondary text-xs sm:text-sm">
-                        Unique Values:
-                      </span>
+                      <span className="text-secondary text-xs sm:text-sm">Unique Values:</span>
                       <span className="font-medium text-sm text-primary">
                         {field.unique_count ?? groupEntries.length}
                       </span>
@@ -207,9 +179,7 @@ const MetadataFieldsDisplay: React.FC<MetadataFieldsDisplayProps> = ({
                             {group.value.length > 10
                               ? `${group.value.slice(0, 10)}...`
                               : group.value}
-                            <span className="ml-1 text-secondary">
-                              ({group.count})
-                            </span>
+                            <span className="ml-1 text-secondary">({group.count})</span>
                           </span>
                         ))}
                         {groupEntries.length > 8 && (

@@ -174,13 +174,9 @@ export type ResponsePayload = {
     // is never rendered: ConversationContext sees `stream_end` and closes the
     // stream before the payload is ever classified.
     | "end";
-   
+
   metadata: ChatPayloadMetadata | null;
-  objects:
-    | TextPayload[]
-    | SummaryPayload[]
-    | CodePayload[]
-    | TextWithCitationsPayload[];
+  objects: TextPayload[] | SummaryPayload[] | CodePayload[] | TextWithCitationsPayload[];
 };
 
 export type ResultPayload = {
@@ -201,7 +197,6 @@ export type ResultPayload = {
     | "scatter_or_line_chart"
     | "chart";
 
-   
   metadata: ChatPayloadMetadata | null;
   code: CodePayload | null;
   objects:
@@ -290,16 +285,13 @@ export type ReasoningTextPayload = {
  * excludes exactly these; both used to inline the same check and could drift,
  * so this is the one place that decides.
  */
-export const isReasoningEntry = (
-  message: Message | null | undefined
-): boolean =>
+export const isReasoningEntry = (message: Message | null | undefined): boolean =>
   message?.type === "text" &&
   (message.payload as ReasoningTextPayload)?.metadata?.reasoning === true;
 
 /** The reasoning view's environment preview: not a transcript entry. */
-export const isViewEnvironmentEntry = (
-  message: Message | null | undefined
-): boolean => message?.type === "view_environment";
+export const isViewEnvironmentEntry = (message: Message | null | undefined): boolean =>
+  message?.type === "view_environment";
 
 export type Query = {
   id: string;

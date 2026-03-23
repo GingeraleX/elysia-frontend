@@ -29,40 +29,40 @@ import { resolveBrandName } from "@/app/config/brand";
 // Saves 80%+ on initial bundle size!
 // Shows CompactLoader during page transitions
 const ChatPage = nextDynamic(() => import("@/app/pages/chat-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const DataPage = nextDynamic(() => import("@/app/pages/data-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const CollectionPage = nextDynamic(() => import("@/app/pages/collection-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const ImportDataPage = nextDynamic(() => import("@/app/pages/import-data-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const SettingsPage = nextDynamic(() => import("@/app/pages/settings-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const EvalPage = nextDynamic(() => import("@/app/pages/eval-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const FeedbackPage = nextDynamic(() => import("@/app/pages/feedback-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const ElysiaPage = nextDynamic(() => import("@/app/pages/elysia-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const ThemePage = nextDynamic(() => import("@/app/pages/theme-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const DisplayPage = nextDynamic(() => import("@/app/pages/display-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const LoginPage = nextDynamic(() => import("@/app/pages/login-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 const FilesPage = nextDynamic(() => import("@/app/pages/files-page"), {
-  loading: () => <PageLoader />
+  loading: () => <PageLoader />,
 });
 
 /**
@@ -185,11 +185,7 @@ function DesktopAccountEntry() {
  * longer correct now that the workspace is not at the root.
  */
 function setCurrentLocation() {
-  window.history.replaceState(
-    null,
-    "",
-    `${window.location.pathname}?page=chat`
-  );
+  window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
 }
 
 /**
@@ -206,9 +202,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
             <ProcessingProvider>
               <ThemeProvider userId={user?.id}>
                 <ThemedSidebarProvider>
-                  <RouterProvider>
-                    {children}
-                  </RouterProvider>
+                  <RouterProvider>{children}</RouterProvider>
                 </ThemedSidebarProvider>
               </ThemeProvider>
             </ProcessingProvider>

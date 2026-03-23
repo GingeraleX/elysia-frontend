@@ -25,10 +25,9 @@ interface StorageSectionProps {
   customStorageHttpHostValid: boolean;
   customStorageGrpcHostValid: boolean;
   onUpdateFrontend: (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => void;
   onCopyWeaviateValues: () => void;
 }
@@ -79,10 +78,7 @@ export default function StorageSection({
 
       {/* Warning Card for Storage Issues */}
       {storageIssues.length > 0 && (
-        <WarningCard
-          title={t("settings.storage.configRequired")}
-          issues={storageIssues}
-        />
+        <WarningCard title={t("settings.storage.configRequired")} issues={storageIssues} />
       )}
 
       <SettingGroup>
@@ -94,7 +90,6 @@ export default function StorageSection({
           <SettingToggle
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
             onChange={(value) => {
-               
               const updates: Record<string, unknown> = {
                 save_location_weaviate_is_local: value === "Local",
                 save_location_weaviate_is_custom: value === "Custom",
@@ -110,7 +105,11 @@ export default function StorageSection({
               }
               onUpdateFrontend(updates);
             }}
-            labels={[t("settings.storage.cloud"), t("settings.storage.local"), t("settings.storage.custom")]}
+            labels={[
+              t("settings.storage.cloud"),
+              t("settings.storage.local"),
+              t("settings.storage.custom"),
+            ]}
             icons={[
               <FaCloud key="cloud" />,
               <FaServer key="server" />,
@@ -150,9 +149,7 @@ export default function StorageSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentFrontendConfig?.save_location_custom_http_host || ""
-                }
+                value={currentFrontendConfig?.save_location_custom_http_host || ""}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_custom_http_host", value);
                 }}
@@ -166,9 +163,7 @@ export default function StorageSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentFrontendConfig?.save_location_custom_http_port || 80
-                }
+                value={currentFrontendConfig?.save_location_custom_http_port || 80}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_custom_http_port", value);
                 }}
@@ -180,10 +175,7 @@ export default function StorageSection({
                 description={t("settings.storage.httpSecureDesc")}
               />
               <SettingCheckbox
-                value={
-                  currentFrontendConfig?.save_location_custom_http_secure ||
-                  false
-                }
+                value={currentFrontendConfig?.save_location_custom_http_secure || false}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_custom_http_secure", value);
                 }}
@@ -196,9 +188,7 @@ export default function StorageSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentFrontendConfig?.save_location_custom_grpc_host || ""
-                }
+                value={currentFrontendConfig?.save_location_custom_grpc_host || ""}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_custom_grpc_host", value);
                 }}
@@ -212,9 +202,7 @@ export default function StorageSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentFrontendConfig?.save_location_custom_grpc_port || 50051
-                }
+                value={currentFrontendConfig?.save_location_custom_grpc_port || 50051}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_custom_grpc_port", value);
                 }}
@@ -226,10 +214,7 @@ export default function StorageSection({
                 description={t("settings.storage.grpcSecureDesc")}
               />
               <SettingCheckbox
-                value={
-                  currentFrontendConfig?.save_location_custom_grpc_secure ||
-                  false
-                }
+                value={currentFrontendConfig?.save_location_custom_grpc_secure || false}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_custom_grpc_secure", value);
                 }}
@@ -247,10 +232,7 @@ export default function StorageSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentFrontendConfig?.save_location_local_weaviate_grpc_port ||
-                  50051
-                }
+                value={currentFrontendConfig?.save_location_local_weaviate_grpc_port || 50051}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_local_weaviate_grpc_port", value);
                 }}
@@ -263,9 +245,7 @@ export default function StorageSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentFrontendConfig?.save_location_local_weaviate_port || 0
-                }
+                value={currentFrontendConfig?.save_location_local_weaviate_port || 0}
                 onChange={(value) => {
                   onUpdateFrontend("save_location_local_weaviate_port", value);
                 }}
@@ -278,9 +258,7 @@ export default function StorageSection({
           <SettingTitle
             title={t("settings.storage.apiKey")}
             description={
-              isLocal
-                ? t("settings.storage.apiKeyDescLocal")
-                : t("settings.storage.apiKeyDesc")
+              isLocal ? t("settings.storage.apiKeyDescLocal") : t("settings.storage.apiKeyDesc")
             }
           />
           <SettingInput

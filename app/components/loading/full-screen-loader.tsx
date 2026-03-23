@@ -15,7 +15,7 @@ export function FullScreenLoader() {
       <div className="flex flex-col items-center gap-4">
         {/* Simple spinner ring */}
         <div className="h-12 w-12 rounded-full border-3 border-border border-t-accent border-r-accent animate-spin" />
-        
+
         {/* Loading text with shine effect */}
         <p className="text-primary font-medium shine">{t("general.loading")}</p>
       </div>
@@ -29,7 +29,7 @@ export function FullScreenLoader() {
  */
 export function CompactLoader({
   message,
-  size = "medium"
+  size = "medium",
 }: {
   message?: string;
   size?: "small" | "medium" | "large";
@@ -44,11 +44,10 @@ export function CompactLoader({
 
   return (
     <div className="flex flex-col items-center justify-center gap-3">
-      <div className={`${sizeClasses[size]} rounded-full border-3 border-border border-t-accent border-r-accent animate-spin`} />
-      {displayMessage && (
-        <p className="text-secondary text-sm shine">{displayMessage}</p>
-      )}
+      <div
+        className={`${sizeClasses[size]} rounded-full border-3 border-border border-t-accent border-r-accent animate-spin`}
+      />
+      {displayMessage && <p className="text-secondary text-sm shine">{displayMessage}</p>}
     </div>
   );
 }
-

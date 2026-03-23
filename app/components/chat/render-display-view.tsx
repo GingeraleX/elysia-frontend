@@ -1,11 +1,7 @@
 "use client";
 
 import React, { useContext, useEffect, useState } from "react";
-import {
-  DocumentPayload,
-  ThreadPayload,
-  TicketPayload,
-} from "@/app/types/displays";
+import { DocumentPayload, ThreadPayload, TicketPayload } from "@/app/types/displays";
 import { Button } from "@/components/ui/button";
 import { IoClose } from "react-icons/io5";
 import { ProductPayload } from "@/app/types/displays";
@@ -25,13 +21,12 @@ import { ChatContext } from "../contexts/chat-context";
 import { ToastContext } from "../contexts/toast-context";
 
 interface RenderDisplayViewProps {
-   
   payload: ResultViewPayload | null;
   type: string;
-   
+
   handleViewChange: (
     view: "chat" | "code" | "result",
-    payload: ResultPayload[] | ResultViewPayload | null
+    payload: ResultPayload[] | ResultViewPayload | null,
   ) => void;
 }
 

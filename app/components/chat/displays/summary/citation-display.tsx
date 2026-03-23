@@ -15,9 +15,7 @@ const CitationDisplay: React.FC<CitationDisplayProps> = ({ payload }) => {
       <div className="flex flex-col w-full justify-start items-start">
         <div className="flex items-center gap-2 w-full">
           <FaCircle scale={0.2} className="text-lg pulsing_color" />
-          <p className="text-primary text-lg font-bold">
-            {payload.metadata?.title}
-          </p>
+          <p className="text-primary text-lg font-bold">{payload.metadata?.title}</p>
         </div>
       </div>
 
@@ -26,15 +24,9 @@ const CitationDisplay: React.FC<CitationDisplayProps> = ({ payload }) => {
       {payload.objects.map((text, idx) => {
         const textObj = text as TextWithCitationsPayload;
         return (
-          <div
-            key={idx}
-            className="text-sm text-white flex flex-col gap-1 w-full"
-          >
+          <div key={idx} className="text-sm text-white flex flex-col gap-1 w-full">
             <div className="flex-1">
-              <MarkdownFormat
-                text={text.text}
-                ref_ids={textObj.ref_ids || []}
-              />
+              <MarkdownFormat text={text.text} ref_ids={textObj.ref_ids || []} />
             </div>
           </div>
         );

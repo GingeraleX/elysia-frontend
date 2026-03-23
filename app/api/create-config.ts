@@ -2,9 +2,7 @@ import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/app/types/payloads";
 
-export async function createConfig(
-  user_id: string | null | undefined
-): Promise<ConfigPayload> {
+export async function createConfig(user_id: string | null | undefined): Promise<ConfigPayload> {
   if (!user_id) {
     return { error: "No user id", config: null, frontend_config: null, warnings: [] };
   }

@@ -16,10 +16,10 @@ import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/use-globe-s
 import { public_path } from "@/app/components/host";
 import { resolveBrandName } from "@/app/config/brand";
 
-const BlobPreviewCanvas = dynamic(
-  () => import("@/app/components/threejs/blob-preview-canvas"),
-  { ssr: false, loading: () => null }
-);
+const BlobPreviewCanvas = dynamic(() => import("@/app/components/threejs/blob-preview-canvas"), {
+  ssr: false,
+  loading: () => null,
+});
 
 /**
  * Unified Auth Modal
@@ -70,12 +70,12 @@ export function AuthModal() {
       // it/en only, so a French or German session would read English here.
       if ((err as { status?: number })?.status === 403) {
         const code = String(
-          (err as { data?: { status?: string } })?.data?.status ?? ""
+          (err as { data?: { status?: string } })?.data?.status ?? "",
         ).toUpperCase();
         const rejected = code === "REJECTED";
         showErrorToast(
           t(rejected ? "auth.accountRejectedTitle" : "auth.accountInactiveTitle"),
-          t(rejected ? "auth.accountRejectedBody" : "auth.pendingApprovalBody")
+          t(rejected ? "auth.accountRejectedBody" : "auth.pendingApprovalBody"),
         );
         return;
       }
@@ -95,7 +95,7 @@ export function AuthModal() {
       const result = await register(
         registerData.email,
         registerData.password,
-        registerData.companyName
+        registerData.companyName,
       );
       // Clear form on successful registration
       setRegisterData({ email: "", password: "", confirmPassword: "", companyName: "" });
@@ -142,11 +142,7 @@ export function AuthModal() {
                 <div className="absolute inset-[2px] rounded-[10px] bg-background_alt/90" />
                 {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={logoUrl}
-                  alt={brandName}
-                  className="relative h-5 w-5 object-contain"
-                />
+                <img src={logoUrl} alt={brandName} className="relative h-5 w-5 object-contain" />
               </div>
             </div>
             <CardTitle className="text-2xl font-bold text-primary">{brandName}</CardTitle>
@@ -171,9 +167,7 @@ export function AuthModal() {
                   <p className="text-sm font-semibold text-primary">
                     {t("auth.pendingApprovalHeading")}
                   </p>
-                  <p className="text-sm text-secondary">
-                    {t("auth.pendingApprovalBody")}
-                  </p>
+                  <p className="text-sm text-secondary">{t("auth.pendingApprovalBody")}</p>
                   <p className="text-xs text-secondary opacity-75 break-all">
                     {pendingNotice.email}
                   </p>
@@ -192,98 +186,190 @@ export function AuthModal() {
               </div>
             ) : (
               <>
-            {/* Tab Selector */}
-            <div className="grid grid-cols-2 gap-1 bg-background_alt rounded-lg p-1 border border-border">
-              <motion.button
-                onClick={() => setActiveTab("login")}
-                className={`py-2 px-4 rounded-md font-medium transition-colors ${activeTab === "login" ? "text-primary bg-accent/20" : "text-secondary hover:text-primary"}`}
-                whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} layout
-              >
-                {t("auth.signIn")}
-              </motion.button>
-              <motion.button
-                onClick={() => setActiveTab("register")}
-                className={`py-2 px-4 rounded-md font-medium transition-colors ${activeTab === "register" ? "text-primary bg-accent/20" : "text-secondary hover:text-primary"}`}
-                whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} layout
-              >
-                {t("auth.signUp")}
-              </motion.button>
-            </div>
+                {/* Tab Selector */}
+                <div className="grid grid-cols-2 gap-1 bg-background_alt rounded-lg p-1 border border-border">
+                  <motion.button
+                    onClick={() => setActiveTab("login")}
+                    className={`py-2 px-4 rounded-md font-medium transition-colors ${activeTab === "login" ? "text-primary bg-accent/20" : "text-secondary hover:text-primary"}`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    layout
+                  >
+                    {t("auth.signIn")}
+                  </motion.button>
+                  <motion.button
+                    onClick={() => setActiveTab("register")}
+                    className={`py-2 px-4 rounded-md font-medium transition-colors ${activeTab === "register" ? "text-primary bg-accent/20" : "text-secondary hover:text-primary"}`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    layout
+                  >
+                    {t("auth.signUp")}
+                  </motion.button>
+                </div>
 
-            <AnimatePresence mode="wait">
-              {activeTab === "login" ? (
-                <motion.form key="login" onSubmit={handleLogin}
-                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.3 }} className="space-y-4"
+                <AnimatePresence mode="wait">
+                  {activeTab === "login" ? (
+                    <motion.form
+                      key="login"
+                      onSubmit={handleLogin}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                      transition={{ duration: 0.3 }}
+                      className="space-y-4"
+                    >
+                      <div className="space-y-2">
+                        <Label htmlFor="login-email" className="text-primary">
+                          {t("auth.email")}
+                        </Label>
+                        <Input
+                          id="login-email"
+                          type="email"
+                          placeholder={t("auth.emailPlaceholder")}
+                          value={loginData.email}
+                          onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                          disabled={isLoading}
+                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="login-password" className="text-primary">
+                          {t("auth.password")}
+                        </Label>
+                        <Input
+                          id="login-password"
+                          type="password"
+                          placeholder="••••••••"
+                          value={loginData.password}
+                          onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                          disabled={isLoading}
+                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                          required
+                        />
+                      </div>
+                      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button
+                          type="submit"
+                          disabled={isLoading}
+                          className="w-full bg-accent hover:bg-highlight text-background mt-6"
+                        >
+                          {isLoading ? t("auth.signingIn") : t("auth.signIn")}
+                        </Button>
+                      </motion.div>
+                    </motion.form>
+                  ) : (
+                    <motion.form
+                      key="register"
+                      onSubmit={handleRegister}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.3 }}
+                      className="space-y-4"
+                    >
+                      <div className="space-y-2">
+                        <Label htmlFor="register-email" className="text-primary">
+                          {t("auth.email")}
+                        </Label>
+                        <Input
+                          id="register-email"
+                          type="email"
+                          placeholder={t("auth.emailPlaceholder")}
+                          value={registerData.email}
+                          onChange={(e) =>
+                            setRegisterData({ ...registerData, email: e.target.value })
+                          }
+                          disabled={isLoading}
+                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="company" className="text-primary">
+                          {t("auth.companyName")}
+                        </Label>
+                        <Input
+                          id="company"
+                          type="text"
+                          placeholder={t("auth.companyPlaceholder")}
+                          value={registerData.companyName}
+                          onChange={(e) =>
+                            setRegisterData({ ...registerData, companyName: e.target.value })
+                          }
+                          disabled={isLoading}
+                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="register-password" className="text-primary">
+                          {t("auth.password")}
+                        </Label>
+                        <Input
+                          id="register-password"
+                          type="password"
+                          placeholder="••••••••"
+                          value={registerData.password}
+                          onChange={(e) =>
+                            setRegisterData({ ...registerData, password: e.target.value })
+                          }
+                          disabled={isLoading}
+                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="confirm-password" className="text-primary">
+                          {t("auth.confirmPassword")}
+                        </Label>
+                        <Input
+                          id="confirm-password"
+                          type="password"
+                          placeholder="••••••••"
+                          value={registerData.confirmPassword}
+                          onChange={(e) =>
+                            setRegisterData({ ...registerData, confirmPassword: e.target.value })
+                          }
+                          disabled={isLoading}
+                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                          required
+                        />
+                      </div>
+                      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button
+                          type="submit"
+                          disabled={isLoading}
+                          className="w-full bg-accent hover:bg-highlight text-background mt-6"
+                        >
+                          {isLoading ? t("auth.creatingAccount") : t("auth.createAccount")}
+                        </Button>
+                      </motion.div>
+                    </motion.form>
+                  )}
+                </AnimatePresence>
+
+                {/* Guest */}
+                <motion.div
+                  className="mt-6 pt-6 border-t border-border"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.2 }}
                 >
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-primary">{t("auth.email")}</Label>
-                    <Input id="login-email" type="email" placeholder={t("auth.emailPlaceholder")}
-                      value={loginData.email} onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                      disabled={isLoading} className="bg-background_alt border-border text-primary placeholder:text-secondary" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-primary">{t("auth.password")}</Label>
-                    <Input id="login-password" type="password" placeholder="••••••••"
-                      value={loginData.password} onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                      disabled={isLoading} className="bg-background_alt border-border text-primary placeholder:text-secondary" required />
-                  </div>
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button type="submit" disabled={isLoading} className="w-full bg-accent hover:bg-highlight text-background mt-6">
-                      {isLoading ? t("auth.signingIn") : t("auth.signIn")}
+                    <Button
+                      variant="ghost"
+                      onClick={() => continueAsGuest()}
+                      disabled={isLoading}
+                      className="w-full text-secondary hover:text-primary hover:bg-foreground_alt"
+                    >
+                      {t("auth.continueAsGuest")}
                     </Button>
                   </motion.div>
-                </motion.form>
-              ) : (
-                <motion.form key="register" onSubmit={handleRegister}
-                  initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }} className="space-y-4"
-                >
-                  <div className="space-y-2">
-                    <Label htmlFor="register-email" className="text-primary">{t("auth.email")}</Label>
-                    <Input id="register-email" type="email" placeholder={t("auth.emailPlaceholder")}
-                      value={registerData.email} onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                      disabled={isLoading} className="bg-background_alt border-border text-primary placeholder:text-secondary" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="company" className="text-primary">{t("auth.companyName")}</Label>
-                    <Input id="company" type="text" placeholder={t("auth.companyPlaceholder")}
-                      value={registerData.companyName} onChange={(e) => setRegisterData({ ...registerData, companyName: e.target.value })}
-                      disabled={isLoading} className="bg-background_alt border-border text-primary placeholder:text-secondary" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-password" className="text-primary">{t("auth.password")}</Label>
-                    <Input id="register-password" type="password" placeholder="••••••••"
-                      value={registerData.password} onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                      disabled={isLoading} className="bg-background_alt border-border text-primary placeholder:text-secondary" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-password" className="text-primary">{t("auth.confirmPassword")}</Label>
-                    <Input id="confirm-password" type="password" placeholder="••••••••"
-                      value={registerData.confirmPassword} onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
-                      disabled={isLoading} className="bg-background_alt border-border text-primary placeholder:text-secondary" required />
-                  </div>
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button type="submit" disabled={isLoading} className="w-full bg-accent hover:bg-highlight text-background mt-6">
-                      {isLoading ? t("auth.creatingAccount") : t("auth.createAccount")}
-                    </Button>
-                  </motion.div>
-                </motion.form>
-              )}
-            </AnimatePresence>
-
-            {/* Guest */}
-            <motion.div className="mt-6 pt-6 border-t border-border" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button variant="ghost" onClick={() => continueAsGuest()} disabled={isLoading}
-                  className="w-full text-secondary hover:text-primary hover:bg-foreground_alt">
-                  {t("auth.continueAsGuest")}
-                </Button>
-              </motion.div>
-              <p className="text-xs text-secondary text-center mt-3 opacity-75">
-                {t("auth.guestLimitedFeatures")}
-              </p>
-            </motion.div>
+                  <p className="text-xs text-secondary text-center mt-3 opacity-75">
+                    {t("auth.guestLimitedFeatures")}
+                  </p>
+                </motion.div>
               </>
             )}
           </CardContent>
@@ -292,4 +378,3 @@ export function AuthModal() {
     </div>
   );
 }
-

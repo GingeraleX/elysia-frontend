@@ -22,11 +22,7 @@ interface NodeDetailsSidebarProps {
   onClose: () => void;
 }
 
-const NodeDetailsSidebar: React.FC<NodeDetailsSidebarProps> = ({
-  isOpen,
-  nodeData,
-  onClose,
-}) => {
+const NodeDetailsSidebar: React.FC<NodeDetailsSidebarProps> = ({ isOpen, nodeData, onClose }) => {
   const { t } = useLocalization();
   return (
     <AnimatePresence>
@@ -56,9 +52,7 @@ const NodeDetailsSidebar: React.FC<NodeDetailsSidebarProps> = ({
                 <div className="bg-accent/10 text-accent border border-accent/20 p-2 rounded-md w-9 h-9 flex items-center justify-center">
                   <FaShareNodes size={16} />
                 </div>
-                <h3 className="text-primary truncate font-bold">
-                  {nodeData.text}
-                </h3>
+                <h3 className="text-primary truncate font-bold">{nodeData.text}</h3>
               </div>
 
               {nodeData.choosen && (
@@ -118,9 +112,7 @@ const NodeDetailsSidebar: React.FC<NodeDetailsSidebarProps> = ({
                     Metadata
                   </h4>
                   <div className="p-4 bg-secondary/5 border border-secondary/20 rounded-lg">
-                    <p className="text-primary text-xs font-mono">
-                      ID: {nodeData.originalId}
-                    </p>
+                    <p className="text-primary text-xs font-mono">ID: {nodeData.originalId}</p>
                   </div>
                 </div>
               )}

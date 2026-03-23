@@ -9,11 +9,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { TbManualGearboxFilled } from "react-icons/tb";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import {
-  configText,
-  sectionOf,
-  useSystemConfig,
-} from "@/hooks/use-system-config";
+import { configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 export default function ModelsConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
@@ -90,9 +86,7 @@ export default function ModelsConfigPage() {
             <TbManualGearboxFilled className="text-alt_color_a" />
             Model Configuration
           </h1>
-          <p className="text-secondary mt-2">
-            Select AI models for different types of tasks
-          </p>
+          <p className="text-secondary mt-2">Select AI models for different types of tasks</p>
         </div>
 
         <ConfigSection
@@ -166,4 +160,3 @@ export default function ModelsConfigPage() {
     </motion.div>
   );
 }
-

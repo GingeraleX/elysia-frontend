@@ -75,8 +75,6 @@ export function subscribeBrandName(listener: () => void): () => void {
  * `whiteLabel.brandName || DEFAULT_BRAND_NAME`, for component code that has the
  * theme in hand and only needs the string.
  */
-export function resolveBrandName(
-  whiteLabel?: Pick<WhiteLabelConfig, "brandName"> | null
-): string {
+export function resolveBrandName(whiteLabel?: Pick<WhiteLabelConfig, "brandName"> | null): string {
   return normalize(whiteLabel?.brandName);
 }

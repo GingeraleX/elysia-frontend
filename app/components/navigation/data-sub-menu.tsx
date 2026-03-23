@@ -21,10 +21,18 @@ const DataSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
   const { t } = useLocalization();
   const { isMobile, setOpenMobile } = useSidebar();
-  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
+  const closeIfMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
-  const toDashboard = () => { changePage("data", {}, true); closeIfMobile(); };
-  const toImport = () => { changePage("import", {}, true); closeIfMobile(); };
+  const toDashboard = () => {
+    changePage("data", {}, true);
+    closeIfMobile();
+  };
+  const toImport = () => {
+    changePage("import", {}, true);
+    closeIfMobile();
+  };
 
   return (
     <SidebarGroup>

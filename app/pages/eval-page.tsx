@@ -9,13 +9,7 @@ import { MdOutlineFeedback } from "react-icons/md";
 
 import { SessionContext } from "../components/contexts/session-context";
 import { ChartConfig, ChartContainer } from "@/components/ui/chart";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFeedback } from "../api/get-feedback";
 import { RouterContext } from "../components/contexts/router-context";
@@ -38,8 +32,7 @@ type ChartData = {
 export default function Home() {
   const { id } = useContext(SessionContext);
   const loading = useRef(false);
-  const [feedbackMetadata, setFeedbackMetadata] =
-    useState<FeedbackMetadata | null>(null);
+  const [feedbackMetadata, setFeedbackMetadata] = useState<FeedbackMetadata | null>(null);
 
   const { changePage } = useContext(RouterContext);
 
@@ -82,13 +75,13 @@ export default function Home() {
     const chartData = Array.from(groupedData.values()).sort((a, b) => {
       const dateA = new Date(
         Object.keys(metadata.feedback_by_date).find(
-          (timestamp) => new Date(timestamp).toLocaleDateString() === a.day
-        ) || ""
+          (timestamp) => new Date(timestamp).toLocaleDateString() === a.day,
+        ) || "",
       );
       const dateB = new Date(
         Object.keys(metadata.feedback_by_date).find(
-          (timestamp) => new Date(timestamp).toLocaleDateString() === b.day
-        ) || ""
+          (timestamp) => new Date(timestamp).toLocaleDateString() === b.day,
+        ) || "",
       );
       return dateA.getTime() - dateB.getTime();
     });
@@ -118,15 +111,10 @@ export default function Home() {
   }, [id]);
 
   return (
-    <div
-      className="flex flex-col w-full gap-2 items-start justify-start"
-      tabIndex={0}
-    >
+    <div className="flex flex-col w-full gap-2 items-start justify-start" tabIndex={0}>
       <div className="flex flex-col gap-8 items-start justify-start w-full">
         <div className="flex items-center justify-start gap-2">
-          <p className="text-primary text-xl font-heading font-bold">
-            Evaluation Dashboard
-          </p>
+          <p className="text-primary text-xl font-heading font-bold">Evaluation Dashboard</p>
         </div>
         {loading.current && (
           <div className="w-full flex flex-col items-start justify-start gap-2 fade-in">
@@ -140,24 +128,16 @@ export default function Home() {
                 <CardTitle>
                   <div className="w-full flex items-start justify-between">
                     <p>Feedback Evaluation</p>
-                    <Button
-                      onClick={handleBrowseFeedback}
-                      className="text-primary"
-                    >
+                    <Button onClick={handleBrowseFeedback} className="text-primary">
                       <MdOutlineFeedback />
                       Browse Feedback
                     </Button>
                   </div>
                 </CardTitle>
-                <CardDescription>
-                  Feedback received over the last 30 days
-                </CardDescription>
+                <CardDescription>Feedback received over the last 30 days</CardDescription>
               </CardHeader>
               <CardContent className="flex lg:flex-row flex-col gap-2">
-                <ChartContainer
-                  config={chartConfig}
-                  className="max-h-[25vh] lg:w-2/3 w-full"
-                >
+                <ChartContainer config={chartConfig} className="max-h-[25vh] lg:w-2/3 w-full">
                   <BarChart accessibilityLayer data={feedbackChartData}>
                     <CartesianGrid vertical={false} />
                     <XAxis

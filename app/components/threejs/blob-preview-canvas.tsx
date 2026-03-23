@@ -25,7 +25,7 @@ function BackgroundSync({ bg }: { bg: string }) {
 // ─── Same BasicSphere as AbstractSphere (correct uniforms + geometry) ─────────
 function BasicSphere({ settings }: { settings: GlobeSettings }) {
   const meshRef = useRef<THREE.Mesh>(null!);
-   
+
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const s = settings ?? DEFAULT_GLOBE_SETTINGS;
 
@@ -131,22 +131,22 @@ export default function BlobPreviewCanvas({ settings, className }: BlobPreviewCa
 
   return (
     <div ref={hostRef} className={className}>
-    <Canvas
-      key={`blob-preview-gl-${s.antialias ? "aa" : "noaa"}`}
-      dpr={[Math.min(1, pixelCap), pixelCap]}
-      frameloop={frameloop}
-      camera={{ position: [0, 0, 3.2], fov: 45 }}
-      style={{ background: isTransparent ? "transparent" : bg, width: "100%", height: "100%" }}
-      gl={{ alpha: true, antialias: s.antialias }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(isTransparent ? 0x000000 : new THREE.Color(bg), isTransparent ? 0 : 1);
-      }}
-    >
-      <FrameTicker maxFps={s.maxFps} />
-      <BackgroundSync bg={bg} />
-      <OrbitControls enableZoom={false} enablePan={false} enableRotate={true} />
-      <BasicSphere settings={s} />
-    </Canvas>
+      <Canvas
+        key={`blob-preview-gl-${s.antialias ? "aa" : "noaa"}`}
+        dpr={[Math.min(1, pixelCap), pixelCap]}
+        frameloop={frameloop}
+        camera={{ position: [0, 0, 3.2], fov: 45 }}
+        style={{ background: isTransparent ? "transparent" : bg, width: "100%", height: "100%" }}
+        gl={{ alpha: true, antialias: s.antialias }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(isTransparent ? 0x000000 : new THREE.Color(bg), isTransparent ? 0 : 1);
+        }}
+      >
+        <FrameTicker maxFps={s.maxFps} />
+        <BackgroundSync bg={bg} />
+        <OrbitControls enableZoom={false} enablePan={false} enableRotate={true} />
+        <BasicSphere settings={s} />
+      </Canvas>
     </div>
   );
 }

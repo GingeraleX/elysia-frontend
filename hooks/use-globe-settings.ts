@@ -9,9 +9,7 @@ import {
 const GLOBE_SETTINGS_CHANGED_EVENT = "globeSettingsChanged";
 
 export function useGlobeSettings() {
-  const [settings, setSettings] = useState<GlobeSettings>(
-    DEFAULT_GLOBE_SETTINGS
-  );
+  const [settings, setSettings] = useState<GlobeSettings>(DEFAULT_GLOBE_SETTINGS);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   // Function to load settings from localStorage
@@ -28,10 +26,7 @@ export function useGlobeSettings() {
         return false;
       }
     } catch (error) {
-      console.error(
-        "❌ Failed to load globe settings from localStorage:",
-        error
-      );
+      console.error("❌ Failed to load globe settings from localStorage:", error);
       setSettings(DEFAULT_GLOBE_SETTINGS);
       return false;
     }
@@ -49,16 +44,10 @@ export function useGlobeSettings() {
       setHasUnsavedChanges(false);
     };
 
-    window.addEventListener(
-      GLOBE_SETTINGS_CHANGED_EVENT,
-      handleSettingsChanged
-    );
+    window.addEventListener(GLOBE_SETTINGS_CHANGED_EVENT, handleSettingsChanged);
 
     return () => {
-      window.removeEventListener(
-        GLOBE_SETTINGS_CHANGED_EVENT,
-        handleSettingsChanged
-      );
+      window.removeEventListener(GLOBE_SETTINGS_CHANGED_EVENT, handleSettingsChanged);
     };
   }, [loadSettingsFromStorage]);
 
@@ -83,15 +72,12 @@ export function useGlobeSettings() {
       setSettings((prev) => ({ ...prev, [key]: value }));
       setHasUnsavedChanges(true);
     },
-    []
+    [],
   );
 
   const saveSettings = useCallback(() => {
     try {
-      localStorage.setItem(
-        GLOBE_SETTINGS_STORAGE_KEY,
-        JSON.stringify(settings)
-      );
+      localStorage.setItem(GLOBE_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
       setHasUnsavedChanges(false);
 
       // Dispatch custom event to notify other components

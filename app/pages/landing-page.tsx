@@ -3,7 +3,10 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/app/i18n/use-locale";
-import { useLocalization, SUPPORTED_LANGUAGES } from "@/app/components/contexts/localization-context";
+import {
+  useLocalization,
+  SUPPORTED_LANGUAGES,
+} from "@/app/components/contexts/localization-context";
 import { useTheme } from "@/app/components/theme/theme-context";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,10 +39,9 @@ import { resolveBrandName } from "@/app/config/brand";
 import dynamic from "next/dynamic";
 
 // Dynamically import the 3D sphere (same pattern as ChatPage)
-const AbstractSphereScene = dynamic(
-  () => import("@/app/components/threejs/abstract-sphere"),
-  { ssr: false }
-);
+const AbstractSphereScene = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
+  ssr: false,
+});
 
 /** The contact channel, with the message pre-filled. The product name is
     interpolated rather than written in, so a tenant's prospect ends up asking
@@ -98,17 +100,9 @@ export default function LandingPage() {
           < .blob-front and always-front sections (hero/marquee/footer) 30 <
           platform/CTA 50 < nav 55 < veil 60. */}
       <div className="relative flex min-h-screen flex-col">
-        <Nav
-          brandName={brandName}
-          logoUrl={logoUrl}
-          onLogin={goLogin}
-        />
+        <Nav brandName={brandName} logoUrl={logoUrl} onLogin={goLogin} />
 
-        <Hero
-          brandName={brandName}
-          logoUrl={logoUrl}
-          onLogin={goLogin}
-        />
+        <Hero brandName={brandName} logoUrl={logoUrl} onLogin={goLogin} />
 
         <Marquee />
 
@@ -153,8 +147,7 @@ function EnviriaBackdrop() {
           backgroundImage:
             "linear-gradient(to right, hsl(var(--primary) / 0.5) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--primary) / 0.5) 1px, transparent 1px)",
           backgroundSize: "72px 72px",
-          maskImage:
-            "radial-gradient(ellipse 75% 65% at 50% 30%, black 40%, transparent 85%)",
+          maskImage: "radial-gradient(ellipse 75% 65% at 50% 30%, black 40%, transparent 85%)",
           WebkitMaskImage:
             "radial-gradient(ellipse 75% 65% at 50% 30%, black 40%, transparent 85%)",
         }}
@@ -248,42 +241,42 @@ type BlobAnchor = { key: string; at: number; beat: BlobBeat };
  * would dwarf the content; mobile pulls it back to 0.55.
  */
 const BLOB_KEYS: { key: string; at: number }[] = [
-  { key: "hero",      at: 0.50 },
-  { key: "manifesto", at: 0.50 },
-  { key: "platform",  at: 0.50 },
-  { key: "use-cases", at: 0.50 },
-  { key: "cta",       at: 0.50 },
+  { key: "hero", at: 0.5 },
+  { key: "manifesto", at: 0.5 },
+  { key: "platform", at: 0.5 },
+  { key: "use-cases", at: 0.5 },
+  { key: "cta", at: 0.5 },
 ];
 
 /** Mobile (≤ 480px): the blob is a subtle atmospheric accent — barely
     moves from centre, small scale, gentle CTA departure. The screen is
     too narrow for side-to-side travel; the blob breathes, not swings. */
 const BEATS_MOBILE: BlobBeat[] = [
-  { x:  25, y: -12, scale: 0.30, opacity: 0.65, immerse: 0.00 }, // hero
-  { x: -60, y:  15, scale: 0.50, opacity: 0.72, immerse: 0.55 }, // manifesto
-  { x:   0, y:   0, scale: 0.90, opacity: 0.90, immerse: 0.80 }, // platform
-  { x:  50, y:  50, scale: 0.40, opacity: 0.50, immerse: 0.00 }, // use-cases
-  { x:   0, y: -50, scale: 2.40, opacity: 0.80, immerse: 0.10 }, // cta
+  { x: 25, y: -12, scale: 0.3, opacity: 0.65, immerse: 0.0 }, // hero
+  { x: -60, y: 15, scale: 0.5, opacity: 0.72, immerse: 0.55 }, // manifesto
+  { x: 0, y: 0, scale: 0.9, opacity: 0.9, immerse: 0.8 }, // platform
+  { x: 50, y: 50, scale: 0.4, opacity: 0.5, immerse: 0.0 }, // use-cases
+  { x: 0, y: -50, scale: 2.4, opacity: 0.8, immerse: 0.1 }, // cta
 ];
 
 /** Tablet (≤ 1024px): the blob has presence — moderate side-to-side travel,
     medium scale, a clear but controlled CTA departure. Not yet dramatic. */
 const BEATS_TABLET: BlobBeat[] = [
-  { x:  38, y: -50, scale: 0.70, opacity: 0.70, immerse: 0.00 }, // hero
-  { x: -45, y:   0, scale: 0.38, opacity: 0.78, immerse: 0.65 }, // manifesto
-  { x:   0, y:   0, scale: 0.75, opacity: 0.95, immerse: 0.90 }, // platform
-  { x:   0, y:  40, scale: 0.22, opacity: 0.55, immerse: 0.03 }, // use-cases
-  { x:   0, y:  50, scale: 1.60, opacity: 0.85, immerse: 0.12 }, // cta
+  { x: 38, y: -50, scale: 0.7, opacity: 0.7, immerse: 0.0 }, // hero
+  { x: -45, y: 0, scale: 0.38, opacity: 0.78, immerse: 0.65 }, // manifesto
+  { x: 0, y: 0, scale: 0.75, opacity: 0.95, immerse: 0.9 }, // platform
+  { x: 0, y: 40, scale: 0.22, opacity: 0.55, immerse: 0.03 }, // use-cases
+  { x: 0, y: 50, scale: 1.6, opacity: 0.85, immerse: 0.12 }, // cta
 ];
 
 /** Desktop (> 1024px): full dramatic choreography — wide swings, big scale
     contrast, the CTA departs entirely off-screen. The blob is the star. */
 const BEATS_DESKTOP: BlobBeat[] = [
-  { x:  22, y:   0, scale: 0.90, opacity: 0.70, immerse: 0.00 }, // hero
-  { x: -25, y:  -6, scale: 0.45, opacity: 0.78, immerse: 0.68 }, // manifesto
-  { x:   0, y:   0, scale: 0.90, opacity: 0.95, immerse: 0.92 }, // platform
-  { x:   0, y:  30, scale: 0.30, opacity: 0.55, immerse: 0.05 }, // use-cases
-  { x:   0, y:  80, scale: 2.40, opacity: 0.85, immerse: 0.15 }, // cta
+  { x: 22, y: 0, scale: 0.9, opacity: 0.7, immerse: 0.0 }, // hero
+  { x: -25, y: -6, scale: 0.45, opacity: 0.78, immerse: 0.68 }, // manifesto
+  { x: 0, y: 0, scale: 0.9, opacity: 0.95, immerse: 0.92 }, // platform
+  { x: 0, y: 30, scale: 0.3, opacity: 0.55, immerse: 0.05 }, // use-cases
+  { x: 0, y: 80, scale: 2.4, opacity: 0.85, immerse: 0.15 }, // cta
 ];
 
 /** Breakpoints for the tier interpolation. Below MOBILE_BP → pure mobile;
@@ -349,9 +342,15 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  * page, which is what turns the same waypoints into a single long wave.
  */
 function spline(
-  v0: number, v1: number, v2: number, v3: number,
-  x0: number, x1: number, x2: number, x3: number,
-  x: number
+  v0: number,
+  v1: number,
+  v2: number,
+  v3: number,
+  x0: number,
+  x1: number,
+  x2: number,
+  x3: number,
+  x: number,
 ) {
   const span = x2 - x1 || 1;
   // divided differences, rescaled to this span: uneven spacing between stops
@@ -362,10 +361,7 @@ function spline(
   const t2 = t * t;
   const t3 = t2 * t;
   return (
-    (2 * t3 - 3 * t2 + 1) * v1 +
-    (t3 - 2 * t2 + t) * m1 +
-    (-2 * t3 + 3 * t2) * v2 +
-    (t3 - t2) * m2
+    (2 * t3 - 3 * t2 + 1) * v1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * v2 + (t3 - t2) * m2
   );
 }
 
@@ -468,7 +464,6 @@ function BlobEntity() {
       the first paint (and the server render) uses the CSS fallback */
   const [fit, setFit] = useState<EntityFit | null>(null);
 
-
   /* ── Fit the entity to the viewport, and keep it fitted.
         The box is written in px, so a resize re-renders the blob at its new
         size instead of stretching a bitmap, and r3f's own ResizeObserver picks
@@ -501,9 +496,11 @@ function BlobEntity() {
       }
       // Also update React state for the dpr prop (less critical, can lag)
       setFit((prev) => {
-        const changed = !(prev &&
+        const changed = !(
+          prev &&
           Math.abs(prev.box - next.box) < 2 &&
-          Math.abs(prev.dpr - next.dpr) < 0.01);
+          Math.abs(prev.dpr - next.dpr) < 0.01
+        );
         return changed ? next : prev;
       });
     };
@@ -553,9 +550,7 @@ function BlobEntity() {
         (acc, { key, at, beat }) => {
           let rect = rects.get(key);
           if (!rect) {
-            const el = document.querySelector<HTMLElement>(
-              `[data-blob-anchor="${key}"]`
-            );
+            const el = document.querySelector<HTMLElement>(`[data-blob-anchor="${key}"]`);
             if (!el) return acc;
             const r = el.getBoundingClientRect();
             rect = { top: r.top - frameTop + scrollPos, height: r.height };
@@ -565,7 +560,7 @@ function BlobEntity() {
           acc.push({ key, beat, stop: Math.max(0, rect.top + rect.height * at - vh / 2) });
           return acc;
         },
-        []
+        [],
       );
       stops.sort((a, b) => a.stop - b.stop);
 
@@ -620,10 +615,7 @@ function BlobEntity() {
       lastHeight = h;
       measure();
     });
-    ro.observe(
-      (scrollerRef.current?.firstElementChild as HTMLElement | null) ??
-        document.body
-    );
+    ro.observe((scrollerRef.current?.firstElementChild as HTMLElement | null) ?? document.body);
 
     const raf = requestAnimationFrame(measure);
     const timers = [600, 1600].map((ms) => window.setTimeout(measure, ms));
@@ -641,7 +633,7 @@ function BlobEntity() {
       if (!stops.length) return;
       const w = window.innerWidth;
       const story = blobStoryForWidth(w);
-      const beatByKey = new Map(story.map(s => [s.key, s.beat]));
+      const beatByKey = new Map(story.map((s) => [s.key, s.beat]));
       for (const stop of stops) {
         const next = beatByKey.get(stop.key);
         if (next) stop.beat = next;
@@ -681,9 +673,15 @@ function BlobEntity() {
     const [k0, k1, k2, k3] = [knot(i - 1), knot(i), knot(i + 1), knot(i + 2)];
     const along = (get: (b: BlobBeat) => number) =>
       spline(
-        get(k0.beat), get(k1.beat), get(k2.beat), get(k3.beat),
-        k0.stop, k1.stop, k2.stop, k3.stop,
-        pos
+        get(k0.beat),
+        get(k1.beat),
+        get(k2.beat),
+        get(k3.beat),
+        k0.stop,
+        k1.stop,
+        k2.stop,
+        k3.stop,
+        pos,
       );
 
     const rawX = along((b) => b.x);
@@ -697,8 +695,20 @@ function BlobEntity() {
       x: Math.min(xMax, Math.max(xMin, rawX)),
       y: Math.min(yMax, Math.max(yMin, rawY)),
       scale: along((b) => b.scale),
-      opacity: Math.min(1, Math.max(0, along((b) => b.opacity))),
-      immerse: Math.min(1, Math.max(0, along((b) => b.immerse))),
+      opacity: Math.min(
+        1,
+        Math.max(
+          0,
+          along((b) => b.opacity),
+        ),
+      ),
+      immerse: Math.min(
+        1,
+        Math.max(
+          0,
+          along((b) => b.immerse),
+        ),
+      ),
     };
   };
 
@@ -737,27 +747,51 @@ function BlobEntity() {
       let moved = false;
 
       const dx = target.x - cur.x;
-      if (Math.abs(dx) < EPSILON) { cur.x = target.x; } else { cur.x += dx * LERP_FACTOR; moved = true; }
+      if (Math.abs(dx) < EPSILON) {
+        cur.x = target.x;
+      } else {
+        cur.x += dx * LERP_FACTOR;
+        moved = true;
+      }
 
       const dy = target.y - cur.y;
-      if (Math.abs(dy) < EPSILON) { cur.y = target.y; } else { cur.y += dy * LERP_FACTOR; moved = true; }
+      if (Math.abs(dy) < EPSILON) {
+        cur.y = target.y;
+      } else {
+        cur.y += dy * LERP_FACTOR;
+        moved = true;
+      }
 
       const ds = target.scale - cur.scale;
-      if (Math.abs(ds) < EPSILON) { cur.scale = target.scale; } else { cur.scale += ds * LERP_FACTOR; moved = true; }
+      if (Math.abs(ds) < EPSILON) {
+        cur.scale = target.scale;
+      } else {
+        cur.scale += ds * LERP_FACTOR;
+        moved = true;
+      }
 
       const dop = target.opacity - cur.opacity;
-      if (Math.abs(dop) < EPSILON) { cur.opacity = target.opacity; } else { cur.opacity += dop * LERP_FACTOR; moved = true; }
+      if (Math.abs(dop) < EPSILON) {
+        cur.opacity = target.opacity;
+      } else {
+        cur.opacity += dop * LERP_FACTOR;
+        moved = true;
+      }
 
       const di = target.immerse - cur.immerse;
-      if (Math.abs(di) < EPSILON) { cur.immerse = target.immerse; } else { cur.immerse += di * LERP_FACTOR; moved = true; }
+      if (Math.abs(di) < EPSILON) {
+        cur.immerse = target.immerse;
+      } else {
+        cur.immerse += di * LERP_FACTOR;
+        moved = true;
+      }
 
       // Only touch the DOM when something actually moved — style writes
       // invalidate layout, so skipping idle frames saves real battery.
       if (moved) {
         const el = layerRef.current;
         if (el) {
-          el.style.transform =
-            `translate3d(${cur.x}vw, ${cur.y}vh, 0) scale(${cur.scale})`;
+          el.style.transform = `translate3d(${cur.x}vw, ${cur.y}vh, 0) scale(${cur.scale})`;
           el.style.opacity = String(cur.opacity);
         }
 
@@ -827,10 +861,7 @@ function BlobEntity() {
         className="pointer-events-none fixed inset-0 z-[20]"
         style={{ pointerEvents: "none" }}
       >
-        <div
-          className="absolute h-0 w-0"
-          style={{ left: "50%", top: "50%" }}
-        >
+        <div className="absolute h-0 w-0" style={{ left: "50%", top: "50%" }}>
           <div
             ref={layerRef}
             className="absolute left-0 top-0 will-change-transform"
@@ -933,9 +964,9 @@ function Nav({
      the way the rest of the page numbers its sections — so they never drift. */
   const links = [
     { href: "#manifesto", label: t("landing.navManifesto"), n: "01" },
-    { href: "#platform",  label: t("landing.navPlatform"),  n: "02" },
-    { href: "#use-cases", label: t("landing.navUseCases"),  n: "03" },
-    { href: "#cta",       label: t("landing.navContacts"),  n: "04" },
+    { href: "#platform", label: t("landing.navPlatform"), n: "02" },
+    { href: "#use-cases", label: t("landing.navUseCases"), n: "03" },
+    { href: "#cta", label: t("landing.navContacts"), n: "04" },
   ];
 
   /* Below md the section pill and the two CTAs don't fit beside the brand, so
@@ -970,10 +1001,7 @@ function Nav({
   // to sample. Keeping <nav> filter-free leaves the document root as their
   // backdrop, so the frost on all three is real.
   return (
-    <nav
-      ref={navRef}
-      className="sticky top-0 z-[55] w-full border-b border-border/30"
-    >
+    <nav ref={navRef} className="sticky top-0 z-[55] w-full border-b border-border/30">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-background/55 backdrop-blur-xl"
@@ -983,9 +1011,7 @@ function Nav({
         <div className="flex items-center gap-3">
           <Mark logoUrl={logoUrl} brandName={brandName} />
           <div className="flex flex-col leading-none">
-            <span className="font-display-italic text-2xl text-primary">
-              {brandName}
-            </span>
+            <span className="font-display-italic text-2xl text-primary">{brandName}</span>
             <span className="font-mono-soft text-[9px] uppercase tracking-[0.3em] text-secondary/70 mt-1">
               {t("landing.privateAIStudio")}
             </span>
@@ -1060,20 +1086,10 @@ function Nav({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            className="hidden md:inline-flex"
-            onClick={onLogin}
-          >
+          <Button variant="ghost" size="sm" className="hidden md:inline-flex" onClick={onLogin}>
             {t("landing.signIn")}
           </Button>
-          <Button
-            variant="accept"
-            size="sm"
-            className="hidden md:inline-flex"
-            onClick={onLogin}
-          >
+          <Button variant="accept" size="sm" className="hidden md:inline-flex" onClick={onLogin}>
             {t("landing.getStarted")}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
@@ -1099,10 +1115,7 @@ function Nav({
           only while open; a tap on any entry closes it and lets the anchor
           scroll the inner container to that section. */}
       {menuOpen && (
-        <div
-          id="landing-mobile-menu"
-          className="absolute left-0 right-0 top-full md:hidden"
-        >
+        <div id="landing-mobile-menu" className="absolute left-0 right-0 top-full md:hidden">
           <div className="mx-auto max-w-[1400px] px-6 pb-4 lg:px-12">
             {/* fade-in sits on the glass panel itself, never on an ancestor —
                 an animated opacity/transform up the tree forms a backdrop root
@@ -1120,9 +1133,7 @@ function Nav({
                     <span className="font-mono-soft text-[11px] tracking-[0.18em] text-secondary/60">
                       {l.n}
                     </span>
-                    <span className="font-display-italic text-2xl text-primary">
-                      {l.label}
-                    </span>
+                    <span className="font-display-italic text-2xl text-primary">{l.label}</span>
                     <ArrowUpRight className="ml-auto h-4 w-4 text-secondary/50 transition-colors group-hover:text-accent" />
                   </a>
                 ))}
@@ -1167,16 +1178,14 @@ function Mark({ logoUrl, brandName }: { logoUrl: string; brandName: string }) {
       <div
         aria-hidden
         className="absolute inset-0 rounded-xl opacity-80"
-        style={{ background: "linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--highlight)) 100%)" }}
+        style={{
+          background: "linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--highlight)) 100%)",
+        }}
       />
       <div className="absolute inset-[2px] rounded-[10px] bg-background_alt/90 backdrop-blur-md" />
       {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={logoUrl}
-        alt={brandName}
-        className="relative h-4 w-4"
-      />
+      <img src={logoUrl} alt={brandName} className="relative h-4 w-4" />
     </div>
   );
 }
@@ -1219,16 +1228,10 @@ function Hero({
 
           {/* Editorial heading */}
           <h1 className="mt-8 text-balance tracking-[-0.03em] leading-[0.95] text-primary">
+            <span className="block text-[clamp(2.8rem,9vw,7.5rem)]">{t("landing.heroLine1")}</span>
+            <span className="block text-[clamp(2.8rem,9vw,7.5rem)]">{t("landing.heroLine2")}</span>
             <span className="block text-[clamp(2.8rem,9vw,7.5rem)]">
-              {t("landing.heroLine1")}
-            </span>
-            <span className="block text-[clamp(2.8rem,9vw,7.5rem)]">
-              {t("landing.heroLine2")}
-            </span>
-            <span className="block text-[clamp(2.8rem,9vw,7.5rem)]">
-              <span className="font-display-italic text-enviria">
-                {t("landing.heroLine3")}
-              </span>
+              <span className="font-display-italic text-enviria">{t("landing.heroLine3")}</span>
               <span className="text-accent">.</span>
             </span>
           </h1>
@@ -1255,10 +1258,7 @@ function Hero({
               size="lg"
               className="h-11 px-6 text-[15px]"
               onClick={() =>
-                window.open(
-                  contactLink(`Hi, I have a question about ${brandName}`),
-                  "_blank"
-                )
+                window.open(contactLink(`Hi, I have a question about ${brandName}`), "_blank")
               }
             >
               {t("landing.contactSales")}
@@ -1326,7 +1326,7 @@ const ORACLE_SCOPES: OracleScope[] = [
   "private", // 08 Product   — catalogue
   "private", // 09 HR        — the most sensitive documents there are
   "private", // 10 Support   — ticket queue × logs
-  "hybrid",  // 11 Marketing — public price lists × private COGS
+  "hybrid", // 11 Marketing — public price lists × private COGS
   "private", // 12 PM        — pricing history
 ];
 
@@ -1425,13 +1425,7 @@ function parseTickets(raw: string, fallback: TicketItem[]): TicketItem[] {
   }
 }
 
-type OraclePhase =
-  | "question"
-  | "trace"
-  | "evidence"
-  | "answer"
-  | "hold"
-  | "exit";
+type OraclePhase = "question" | "trace" | "evidence" | "answer" | "hold" | "exit";
 
 /**
  * The beat sheet. One beat arrives at a time, and each beat only schedules its
@@ -1439,14 +1433,7 @@ type OraclePhase =
  * reads in order, nothing snaps in ahead of its turn, and the next question can
  * never be glimpsed while the current answer is still on screen.
  */
-const ORACLE_FLOW: OraclePhase[] = [
-  "question",
-  "trace",
-  "evidence",
-  "answer",
-  "hold",
-  "exit",
-];
+const ORACLE_FLOW: OraclePhase[] = ["question", "trace", "evidence", "answer", "hold", "exit"];
 
 /** has the thread reached — or already moved past — this beat? */
 const atLeast = (phase: OraclePhase, goal: OraclePhase) =>
@@ -1546,10 +1533,7 @@ function TypedText({
 }) {
   return (
     <div className="grid">
-      <p
-        aria-hidden
-        className={`invisible col-start-1 row-start-1 select-none ${className}`}
-      >
+      <p aria-hidden className={`invisible col-start-1 row-start-1 select-none ${className}`}>
         {sizer}
       </p>
       <p className={`col-start-1 row-start-1 ${className}`}>
@@ -1567,13 +1551,7 @@ function TypedText({
 }
 
 /** The hero mockup. Its header wears the tenant's identity, so that comes in as props. */
-function OracleChat({
-  brandName,
-  logoUrl,
-}: {
-  brandName: string;
-  logoUrl: string;
-}) {
+function OracleChat({ brandName, logoUrl }: { brandName: string; logoUrl: string }) {
   const { t } = useLocalization();
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<OraclePhase>("question");
@@ -1635,8 +1613,8 @@ function OracleChat({
           placeholder
             ? "invisible select-none [&_*]:!animate-none"
             : phase === "exit"
-            ? "opacity-0"
-            : "opacity-100"
+              ? "opacity-0"
+              : "opacity-100"
         }`}
       >
         {/* ── The question, typed ── */}
@@ -1690,9 +1668,7 @@ function OracleChat({
                 caretClassName="bg-accent/70"
                 sizer={answerBody(...answerParts)}
                 typed={
-                  placeholder
-                    ? answerBody(...answerParts)
-                    : answerBody(aLead, aHighlight, aTail)
+                  placeholder ? answerBody(...answerParts) : answerBody(aLead, aHighlight, aTail)
                 }
                 done={placeholder || answer.done}
               />
@@ -1707,14 +1683,11 @@ function OracleChat({
         idx and phase always change in the same commit, so a fresh question can
         never render while still wearing the previous answer's phase. */
   useEffect(() => {
-    const after = (next: OraclePhase, ms: number) =>
-      window.setTimeout(() => setPhase(next), ms);
+    const after = (next: OraclePhase, ms: number) => window.setTimeout(() => setPhase(next), ms);
     let timer = 0;
 
     // never move on from a beat that is still being written
-    const ready =
-      (phase !== "question" || question.done) &&
-      (phase !== "answer" || answer.done);
+    const ready = (phase !== "question" || question.done) && (phase !== "answer" || answer.done);
 
     if (ready) {
       if (phase === "question") {
@@ -1765,15 +1738,8 @@ function OracleChat({
         <div className="flex min-w-0 items-center gap-2">
           {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={logoUrl}
-            alt=""
-            aria-hidden
-            className="h-3.5 w-3.5 shrink-0 object-contain"
-          />
-          <span className="shrink-0 font-display-italic text-[15px] text-primary">
-            {brandName}
-          </span>
+          <img src={logoUrl} alt="" aria-hidden className="h-3.5 w-3.5 shrink-0 object-contain" />
+          <span className="shrink-0 font-display-italic text-[15px] text-primary">{brandName}</span>
           <span className="shrink-0 rounded-full border border-accent/35 bg-accent/10 px-2 py-[1px] font-mono-soft text-[8px] uppercase tracking-[0.18em] text-accent">
             {t(`landing.oracle${n}Role`)}
           </span>
@@ -1781,15 +1747,11 @@ function OracleChat({
         <div className="flex shrink-0 items-center gap-1.5">
           {scope !== "private" && (
             <Globe
-              className={`h-2.5 w-2.5 ${
-                scope === "hybrid" ? "text-secondary/55" : "text-accent"
-              }`}
+              className={`h-2.5 w-2.5 ${scope === "hybrid" ? "text-secondary/55" : "text-accent"}`}
             />
           )}
           <Lock
-            className={`h-2.5 w-2.5 ${
-              scope === "hybrid" ? "text-accent" : "text-secondary/55"
-            }`}
+            className={`h-2.5 w-2.5 ${scope === "hybrid" ? "text-accent" : "text-secondary/55"}`}
           />
           <span className="font-mono-soft text-[9px] uppercase tracking-[0.16em] text-secondary/70">
             {t(`landing.oracle${n}Scope`)}
@@ -1947,12 +1909,8 @@ function ChartCard({
       {/* what was measured, and what it amounts to */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[11px] leading-tight text-primary">
-            {title}
-          </p>
-          <p className="mt-[3px] text-[9px] leading-snug text-secondary/75">
-            {desc}
-          </p>
+          <p className="truncate text-[11px] leading-tight text-primary">{title}</p>
+          <p className="mt-[3px] text-[9px] leading-snug text-secondary/75">{desc}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end">
           <span className="font-display-italic text-enviria text-[26px] leading-none tracking-tight">
@@ -2161,8 +2119,14 @@ function ChurnPrecursorChart() {
       <svg viewBox="0 0 300 82" className="h-[82px] w-full" preserveAspectRatio="none">
         {/* baseline */}
         <line
-          x1="0" y1="78" x2="300" y2="78"
-          stroke="hsl(var(--border))" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6"
+          x1="0"
+          y1="78"
+          x2="300"
+          y2="78"
+          stroke="hsl(var(--border))"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.6"
         />
         {/* decay curves */}
         {lines.map((d, i) => (
@@ -2181,7 +2145,10 @@ function ChurnPrecursorChart() {
         ))}
         {/* the cliff: where the pattern resolves */}
         <line
-          x1="228" y1="2" x2="228" y2="78"
+          x1="228"
+          y1="2"
+          x2="228"
+          y2="78"
           stroke="hsl(var(--error))"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
@@ -2238,7 +2205,16 @@ function CompoundingLossChart() {
           </linearGradient>
         </defs>
 
-        <line x1="0" y1="78" x2="300" y2="78" stroke="hsl(var(--border))" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6" />
+        <line
+          x1="0"
+          y1="78"
+          x2="300"
+          y2="78"
+          stroke="hsl(var(--border))"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.6"
+        />
 
         {/* the ARPU gain: flat, satisfied, unaware.
             Fades rather than draws — chart-draw would override its dash pattern. */}
@@ -2274,7 +2250,12 @@ function CompoundingLossChart() {
       {/* crossover — the moment it stopped being worth it */}
       <span
         className="chart-pop absolute h-[7px] w-[7px] rounded-full border-[1.5px] border-error bg-background"
-        style={{ left: "56%", top: "44px", transform: "translate(-50%, -50%)", animationDelay: "0.8s" }}
+        style={{
+          left: "56%",
+          top: "44px",
+          transform: "translate(-50%, -50%)",
+          animationDelay: "0.8s",
+        }}
       />
       <span
         className="chart-fade absolute font-mono-soft text-[8px] text-error/90"
@@ -2304,7 +2285,7 @@ function LeverageQuadrantChart() {
   const { t } = useLocalization();
   // x = effort (0 left → 1 right), y = impact (0 bottom → 1 top)
   const dots = [
-    { x: 0.20, y: 0.86, winner: true },
+    { x: 0.2, y: 0.86, winner: true },
     { x: 0.62, y: 0.62, winner: false },
     { x: 0.78, y: 0.34, winner: false },
     { x: 0.36, y: 0.24, winner: false },
@@ -2335,11 +2316,7 @@ function LeverageQuadrantChart() {
               className={`relative block rounded-full ${
                 d.winner ? "h-3 w-3 bg-accent" : "h-2 w-2 bg-secondary/45"
               }`}
-              style={
-                d.winner
-                  ? { boxShadow: "0 0 14px 1px hsl(var(--accent) / 0.65)" }
-                  : undefined
-              }
+              style={d.winner ? { boxShadow: "0 0 14px 1px hsl(var(--accent) / 0.65)" } : undefined}
             />
           </span>
         ))}
@@ -2405,8 +2382,14 @@ function LineMarginChart() {
       <svg viewBox="0 0 300 82" className="h-[82px] w-full" preserveAspectRatio="none">
         {/* the zero line: the only reason a bar is allowed to go down */}
         <line
-          x1="0" y1={AXIS_Y} x2="300" y2={AXIS_Y}
-          stroke="hsl(var(--border))" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.7"
+          x1="0"
+          y1={AXIS_Y}
+          x2="300"
+          y2={AXIS_Y}
+          stroke="hsl(var(--border))"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.7"
         />
         {rows.map((r, i) => {
           const cx = i * GROUP + GROUP / 2;
@@ -2415,13 +2398,21 @@ function LineMarginChart() {
           return (
             <g key={r.name}>
               <rect
-                x={cx - BAR - 1.5} y={m.y} width={BAR} height={m.height} rx="1.5"
+                x={cx - BAR - 1.5}
+                y={m.y}
+                width={BAR}
+                height={m.height}
+                rx="1.5"
                 fill={r.margin < 0 ? "hsl(var(--error))" : "hsl(var(--accent))"}
                 className="chart-rise"
                 style={{ animationDelay: `${i * 0.07}s`, transformOrigin: m.origin }}
               />
               <rect
-                x={cx + 1.5} y={g.y} width={BAR} height={g.height} rx="1.5"
+                x={cx + 1.5}
+                y={g.y}
+                width={BAR}
+                height={g.height}
+                rx="1.5"
                 fill={r.growth < 0 ? "hsl(var(--error))" : "hsl(var(--highlight))"}
                 opacity="0.45"
                 className="chart-rise"
@@ -2432,7 +2423,11 @@ function LineMarginChart() {
         })}
         {/* the line to shut down is marked, not mentioned */}
         <rect
-          x={4 * GROUP + 9} y="79" width="32" height="1.6" rx="0.8"
+          x={4 * GROUP + 9}
+          y="79"
+          width="32"
+          height="1.6"
+          rx="0.8"
           fill="hsl(var(--error))"
           className="chart-fade"
         />
@@ -2473,8 +2468,14 @@ function PricePositionHistogram() {
     <div className="relative w-full">
       <svg viewBox="0 0 300 82" className="h-[82px] w-full" preserveAspectRatio="none">
         <line
-          x1="0" y1={FLOOR} x2="300" y2={FLOOR}
-          stroke="hsl(var(--border))" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.7"
+          x1="0"
+          y1={FLOOR}
+          x2="300"
+          y2={FLOOR}
+          stroke="hsl(var(--border))"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.7"
         />
         {/* the distribution: contiguous, the way HistogramDisplay bins it */}
         {counts.map((c, i) => {
@@ -2482,7 +2483,10 @@ function PricePositionHistogram() {
           return (
             <rect
               key={i}
-              x={i * BIN + 1} y={FLOOR - h} width={BIN - 2} height={h}
+              x={i * BIN + 1}
+              y={FLOOR - h}
+              width={BIN - 2}
+              height={h}
               fill={i <= CLIFF ? "hsl(var(--accent))" : "hsl(var(--highlight))"}
               opacity={i <= CLIFF ? 0.34 : 0.15}
               className="chart-rise"
@@ -2503,10 +2507,15 @@ function PricePositionHistogram() {
         />
         {/* the price band beyond which we stop buying our own story */}
         <line
-          x1={(CLIFF + 0.5) * BIN} y1="4"
-          x2={(CLIFF + 0.5) * BIN} y2={FLOOR}
-          stroke="hsl(var(--error))" strokeWidth="1" strokeDasharray="3 3"
-          vectorEffect="non-scaling-stroke" opacity="0.8"
+          x1={(CLIFF + 0.5) * BIN}
+          y1="4"
+          x2={(CLIFF + 0.5) * BIN}
+          y2={FLOOR}
+          stroke="hsl(var(--error))"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.8"
         />
       </svg>
 
@@ -2568,9 +2577,7 @@ function ConcentrationTable() {
               className={`trace-row ${i % 2 === 1 ? "bg-background_alt/70" : ""}`}
               style={{ animationDelay: `${0.1 + i * 0.1}s` }}
             >
-              <td className="py-[3px] pr-1 font-mono-soft text-[8px] text-secondary/40">
-                {i + 1}
-              </td>
+              <td className="py-[3px] pr-1 font-mono-soft text-[8px] text-secondary/40">{i + 1}</td>
               {row.map((cell, j) => (
                 <td
                   key={j}
@@ -2578,8 +2585,8 @@ function ConcentrationTable() {
                     j === row.length - 1
                       ? `text-right font-medium ${rest ? "text-error" : "text-accent"}`
                       : rest
-                      ? "italic text-secondary/55"
-                      : "text-primary/85"
+                        ? "italic text-secondary/55"
+                        : "text-primary/85"
                   }`}
                 >
                   {cell}
@@ -2616,12 +2623,8 @@ function CatalogueStrip() {
           <div className="flex h-7 w-full items-center justify-center rounded-md bg-secondary/10">
             <Package className="h-3.5 w-3.5 text-secondary/45" />
           </div>
-          <p className="truncate text-[8px] font-semibold leading-tight text-primary">
-            {p.name}
-          </p>
-          <p className="truncate text-[7px] uppercase tracking-wide text-secondary/55">
-            {p.brand}
-          </p>
+          <p className="truncate text-[8px] font-semibold leading-tight text-primary">{p.name}</p>
+          <p className="truncate text-[7px] uppercase tracking-wide text-secondary/55">{p.brand}</p>
           <div className="mt-auto flex items-center justify-between gap-1">
             <span className="truncate text-[9px] font-bold text-primary">
               {money.format(p.price)}
@@ -2630,11 +2633,7 @@ function CatalogueStrip() {
               {Array.from({ length: 5 }, (_, s) => (
                 <span
                   key={s}
-                  className={
-                    s < Math.round(p.rating)
-                      ? "text-alt_color_b"
-                      : "text-secondary/25"
-                  }
+                  className={s < Math.round(p.rating) ? "text-alt_color_b" : "text-secondary/25"}
                 >
                   ★
                 </span>
@@ -2689,9 +2688,7 @@ function DocumentCitation() {
     return (
       <>
         {d.text.slice(0, at)}
-        <span className={d.wins ? "bg-accent/20 text-primary" : undefined}>
-          {d.mark}
-        </span>
+        <span className={d.wins ? "bg-accent/20 text-primary" : undefined}>{d.mark}</span>
         {d.text.slice(at + d.mark.length)}
       </>
     );
@@ -2703,18 +2700,14 @@ function DocumentCitation() {
         <div
           key={d.file}
           className={`oracle-in rounded-r-lg border-l-2 px-2 py-1 ${
-            d.wins
-              ? "border-accent bg-accent/10"
-              : "border-border/60 bg-background_alt/40"
+            d.wins ? "border-accent bg-accent/10" : "border-border/60 bg-background_alt/40"
           }`}
           style={{ animationDelay: `${i * 0.18}s` }}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-1.5">
               <FileText
-                className={`h-2.5 w-2.5 shrink-0 ${
-                  d.wins ? "text-accent" : "text-secondary/40"
-                }`}
+                className={`h-2.5 w-2.5 shrink-0 ${d.wins ? "text-accent" : "text-secondary/40"}`}
               />
               <span className="truncate font-mono-soft text-[8px] uppercase tracking-[0.1em] text-secondary/60">
                 {d.file} · {d.page}
@@ -2722,9 +2715,7 @@ function DocumentCitation() {
             </span>
             <span
               className={`shrink-0 rounded-full px-1.5 py-[1px] font-mono-soft text-[7px] uppercase tracking-[0.12em] ${
-                d.wins
-                  ? "bg-accent/15 text-accent"
-                  : "bg-secondary/10 text-secondary/50"
+                d.wins ? "bg-accent/15 text-accent" : "bg-secondary/10 text-secondary/50"
               }`}
             >
               {d.verdict}
@@ -2732,9 +2723,7 @@ function DocumentCitation() {
           </div>
           <p
             className={`mt-[3px] text-[9px] leading-snug ${
-              d.wins
-                ? "text-primary/90"
-                : "text-secondary/45 line-through decoration-secondary/30"
+              d.wins ? "text-primary/90" : "text-secondary/45 line-through decoration-secondary/30"
             }`}
           >
             «{quoted(d)}»
@@ -2760,9 +2749,7 @@ function TicketStack() {
           <div
             key={k.id}
             className={`oracle-in flex items-center gap-2 rounded-md border px-2 py-[5px] ${
-              top
-                ? "border-error/35 bg-error/10"
-                : "border-border/50 bg-background_alt/40"
+              top ? "border-error/35 bg-error/10" : "border-border/50 bg-background_alt/40"
             }`}
             style={{ animationDelay: `${i * 0.13}s` }}
           >
@@ -2782,9 +2769,7 @@ function TicketStack() {
             </span>
             <span
               className={`shrink-0 rounded-full px-1.5 py-[1px] font-mono-soft text-[7px] uppercase tracking-[0.1em] ${
-                top
-                  ? "bg-error/15 text-error"
-                  : "bg-secondary/10 text-secondary/50"
+                top ? "bg-error/15 text-error" : "bg-secondary/10 text-secondary/50"
               }`}
             >
               {k.sev}
@@ -2906,26 +2891,10 @@ function PublicPrivateSplit() {
         label={t("landing.oracle11Public")}
       />
       {published.map((r, i) => (
-        <Row
-          key={r.name}
-          name={r.name}
-          price={r.price}
-          accent={false}
-          delay={i * 0.09}
-        />
+        <Row key={r.name} name={r.name} price={r.price} accent={false} delay={i * 0.09} />
       ))}
-      <Legend
-        accent
-        icon={<Lock className="h-2.5 w-2.5" />}
-        label={t("landing.oracle11Private")}
-      />
-      <Row
-        name={t("landing.oracle11Us")}
-        price={ours.price}
-        cogs={ours.cogs}
-        accent
-        delay={0.4}
-      />
+      <Legend accent icon={<Lock className="h-2.5 w-2.5" />} label={t("landing.oracle11Private")} />
+      <Row name={t("landing.oracle11Us")} price={ours.price} cogs={ours.cogs} accent delay={0.4} />
     </div>
   );
 }
@@ -2949,8 +2918,14 @@ function ForecastCone() {
         </defs>
 
         <line
-          x1="0" y1="78" x2="300" y2="78"
-          stroke="hsl(var(--border))" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6"
+          x1="0"
+          y1="78"
+          x2="300"
+          y2="78"
+          stroke="hsl(var(--border))"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.6"
         />
 
         {/* the cone: every outcome the model can still defend */}
@@ -2984,9 +2959,15 @@ function ForecastCone() {
         />
         {/* the wall */}
         <line
-          x1={SPLIT} y1="6" x2={SPLIT} y2="78"
-          stroke="hsl(var(--error))" strokeWidth="1" strokeDasharray="3 3"
-          vectorEffect="non-scaling-stroke" opacity="0.8"
+          x1={SPLIT}
+          y1="6"
+          x2={SPLIT}
+          y2="78"
+          stroke="hsl(var(--error))"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.8"
         />
       </svg>
 
@@ -3056,7 +3037,9 @@ function Marquee() {
           >
             <span
               className="inline-block h-1.5 w-1.5 rounded-full"
-              style={{ background: "linear-gradient(135deg, hsl(var(--accent)), hsl(var(--highlight)))" }}
+              style={{
+                background: "linear-gradient(135deg, hsl(var(--accent)), hsl(var(--highlight)))",
+              }}
             />
             {it}
           </span>
@@ -3078,11 +3061,7 @@ function Manifesto() {
   // entity (.blob-front); the "Costruita per chi…" statement sits BEHIND it
   // (.blob-behind) — the reader dives into the entity while reading it.
   return (
-    <section
-      id="manifesto"
-      data-blob-anchor="manifesto"
-      className="relative px-6 lg:px-12 py-32"
-    >
+    <section id="manifesto" data-blob-anchor="manifesto" className="relative px-6 lg:px-12 py-32">
       <div className="mx-auto grid max-w-[1400px] grid-cols-12 gap-8">
         <div className="col-span-12 lg:col-span-3 blob-front">
           <span className="eyebrow">— {t("landing.manifestoLabel")}</span>
@@ -3218,7 +3197,10 @@ function BentoTile({
       <div
         aria-hidden
         className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-500 group-hover/tile:opacity-100"
-        style={{ background: "linear-gradient(135deg, hsl(var(--accent) / 0.15), hsl(var(--highlight) / 0.10))" }}
+        style={{
+          background:
+            "linear-gradient(135deg, hsl(var(--accent) / 0.15), hsl(var(--highlight) / 0.10))",
+        }}
       />
 
       <div className="relative flex items-center justify-between">
@@ -3242,9 +3224,7 @@ function BentoTile({
 
       <h3
         className={`relative tracking-tight text-primary ${
-          featured
-            ? "font-display-italic text-4xl md:text-5xl"
-            : "text-xl font-medium"
+          featured ? "font-display-italic text-4xl md:text-5xl" : "text-xl font-medium"
         }`}
       >
         {title}
@@ -3261,12 +3241,8 @@ function BentoTile({
       {featured && stat && (
         <div className="relative mt-auto flex items-end justify-between pt-6">
           <div className="flex items-baseline gap-3">
-            <span className="font-display-italic text-enviria text-6xl leading-none">
-              {stat}
-            </span>
-            <span className="text-xs uppercase tracking-[0.2em] text-secondary">
-              {statLabel}
-            </span>
+            <span className="font-display-italic text-enviria text-6xl leading-none">{stat}</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-secondary">{statLabel}</span>
           </div>
           <div className="flex flex-col items-end gap-1 font-mono-soft text-[10px] text-secondary/70">
             <span>{badge1}</span>
@@ -3317,11 +3293,7 @@ function UseCases() {
   // team…") stands IN FRONT of the entity (.blob-front); the case rows sit
   // BEHIND it (.blob-behind) so the blob glides between heading and rows.
   return (
-    <section
-      id="use-cases"
-      data-blob-anchor="use-cases"
-      className="relative px-6 lg:px-12 py-32"
-    >
+    <section id="use-cases" data-blob-anchor="use-cases" className="relative px-6 lg:px-12 py-32">
       <div className="mx-auto max-w-[1400px]">
         <div className="blob-front mb-20 grid grid-cols-12 gap-8">
           <div className="col-span-12 lg:col-span-3">
@@ -3392,11 +3364,7 @@ function Cta({ onLogin, brandName }: { onLogin: () => void; brandName: string })
   // while the blob hands the case-studies section over to the CTA it slides
   // UNDER this card instead of half-covering it.
   return (
-    <section
-      id="cta"
-      data-blob-anchor="cta"
-      className="relative z-50 px-6 lg:px-12 py-32"
-    >
+    <section id="cta" data-blob-anchor="cta" className="relative z-50 px-6 lg:px-12 py-32">
       <div className="mx-auto max-w-[1200px]">
         <div className="relative overflow-hidden rounded-3xl border border-accent/30">
           {/* Background — flat wash only; the entity itself settles behind this card */}
@@ -3423,9 +3391,7 @@ function Cta({ onLogin, brandName }: { onLogin: () => void; brandName: string })
                   {t("landing.ctaTitleHighlight")}
                 </span>
               </h2>
-              <p className="mt-5 max-w-lg text-secondary">
-                {t("landing.ctaDesc")}
-              </p>
+              <p className="mt-5 max-w-lg text-secondary">{t("landing.ctaDesc")}</p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Button
                   variant="accept"
@@ -3442,10 +3408,8 @@ function Cta({ onLogin, brandName }: { onLogin: () => void; brandName: string })
                   className="h-11 px-6 text-[15px]"
                   onClick={() =>
                     window.open(
-                      contactLink(
-                        `Hi, I want to learn about whitelabel options for ${brandName}`
-                      ),
-                      "_blank"
+                      contactLink(`Hi, I want to learn about whitelabel options for ${brandName}`),
+                      "_blank",
                     )
                   }
                 >
@@ -3468,9 +3432,7 @@ function Cta({ onLogin, brandName }: { onLogin: () => void; brandName: string })
                     <span className="font-display-italic text-enviria text-4xl leading-none">
                       {s.v}
                     </span>
-                    <span className="text-[11px] text-secondary/80">
-                      {s.note}
-                    </span>
+                    <span className="text-[11px] text-secondary/80">{s.note}</span>
                   </div>
                 ))}
               </div>
@@ -3486,13 +3448,7 @@ function Cta({ onLogin, brandName }: { onLogin: () => void; brandName: string })
    FOOTER
    ──────────────────────────────────────────────────────────── */
 
-function Footer({
-  brandName,
-  logoUrl,
-}: {
-  brandName: string;
-  logoUrl: string;
-}) {
+function Footer({ brandName, logoUrl }: { brandName: string; logoUrl: string }) {
   const { t } = useLocalization();
 
   return (
@@ -3504,9 +3460,7 @@ function Footer({
         <div className="flex items-center gap-3">
           <Mark logoUrl={logoUrl} brandName={brandName} />
           <div className="flex flex-col leading-none">
-            <span className="font-display-italic text-xl text-primary">
-              {brandName}
-            </span>
+            <span className="font-display-italic text-xl text-primary">{brandName}</span>
             <span className="font-mono-soft text-[10px] uppercase tracking-[0.22em] text-secondary/70 mt-1">
               {t("landing.copyright")}
             </span>

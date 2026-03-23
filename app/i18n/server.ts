@@ -35,8 +35,8 @@ export function localeFromParam(param: string | string[] | undefined): Locale {
  * and the signature accepts either shape, so the call sites stay untouched when
  * the version moves.
  */
-export async function readParams<
-  T extends Record<string, string | string[] | undefined>,
->(params: T | Promise<T>): Promise<T> {
+export async function readParams<T extends Record<string, string | string[] | undefined>>(
+  params: T | Promise<T>,
+): Promise<T> {
   return await params;
 }

@@ -34,4 +34,3 @@ export function WithAuth({ children }: WithAuthProps) {
 
   return <>{children}</>;
 }
-

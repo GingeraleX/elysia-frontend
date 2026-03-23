@@ -9,12 +9,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { MdTimer, MdTextsms } from "react-icons/md";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import {
-  configBool,
-  configText,
-  sectionOf,
-  useSystemConfig,
-} from "@/hooks/use-system-config";
+import { configBool, configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 export default function TimeoutsLoggingConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
@@ -89,9 +84,7 @@ export default function TimeoutsLoggingConfigPage() {
             <MdTimer className="text-warning" />
             Timeouts & Logging
           </h1>
-          <p className="text-secondary mt-2">
-            Configure request timeouts and logging behavior
-          </p>
+          <p className="text-secondary mt-2">Configure request timeouts and logging behavior</p>
         </div>
 
         {/* Timeouts Section */}
@@ -167,12 +160,17 @@ export default function TimeoutsLoggingConfigPage() {
             >
               <p className="text-sm font-medium text-warning mb-2">Level</p>
               <div className="flex items-center gap-2">
-                <span className={`px-3 py-1 rounded text-sm font-medium ${
-                  configText(loggingConfig, "level") === "debug" ? "bg-alt_color_a/20 text-alt_color_a" :
-                  configText(loggingConfig, "level") === "info" ? "bg-highlight/20 text-highlight" :
-                  configText(loggingConfig, "level") === "warn" ? "bg-warning/20 text-warning" :
-                  "bg-error/20 text-error"
-                }`}>
+                <span
+                  className={`px-3 py-1 rounded text-sm font-medium ${
+                    configText(loggingConfig, "level") === "debug"
+                      ? "bg-alt_color_a/20 text-alt_color_a"
+                      : configText(loggingConfig, "level") === "info"
+                        ? "bg-highlight/20 text-highlight"
+                        : configText(loggingConfig, "level") === "warn"
+                          ? "bg-warning/20 text-warning"
+                          : "bg-error/20 text-error"
+                  }`}
+                >
                   {(configText(loggingConfig, "level") || "info").toUpperCase()}
                 </span>
               </div>
@@ -184,9 +182,13 @@ export default function TimeoutsLoggingConfigPage() {
             >
               <p className="text-sm font-medium text-highlight mb-2">Detailed Logging</p>
               <div className="flex items-center gap-2">
-                <span className={`px-3 py-1 rounded text-sm font-medium ${
-                  configBool(loggingConfig, "enableDetailedLogging") ? "bg-accent/20 text-accent" : "bg-foreground/30 text-secondary"
-                }`}>
+                <span
+                  className={`px-3 py-1 rounded text-sm font-medium ${
+                    configBool(loggingConfig, "enableDetailedLogging")
+                      ? "bg-accent/20 text-accent"
+                      : "bg-foreground/30 text-secondary"
+                  }`}
+                >
                   {configBool(loggingConfig, "enableDetailedLogging") ? "Enabled" : "Disabled"}
                 </span>
               </div>
@@ -201,9 +203,18 @@ export default function TimeoutsLoggingConfigPage() {
         >
           <h4 className="font-semibold text-highlight mb-3">💡 Tips</h4>
           <ul className="text-sm text-secondary space-y-2">
-            <li>• <span className="font-medium text-primary">Timeout values</span> are in milliseconds (1000ms = 1s)</li>
-            <li>• <span className="font-medium text-primary">Debug level</span> is useful for development but impacts performance</li>
-            <li>• <span className="font-medium text-primary">Detailed logging</span> includes stack traces for troubleshooting</li>
+            <li>
+              • <span className="font-medium text-primary">Timeout values</span> are in milliseconds
+              (1000ms = 1s)
+            </li>
+            <li>
+              • <span className="font-medium text-primary">Debug level</span> is useful for
+              development but impacts performance
+            </li>
+            <li>
+              • <span className="font-medium text-primary">Detailed logging</span> includes stack
+              traces for troubleshooting
+            </li>
             <li>• Increase timeouts if you have slow networks or API calls</li>
           </ul>
         </motion.div>
@@ -211,4 +222,3 @@ export default function TimeoutsLoggingConfigPage() {
     </motion.div>
   );
 }
-

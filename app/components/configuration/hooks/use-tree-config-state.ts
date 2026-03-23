@@ -16,17 +16,13 @@ import { useLocalization } from "@/app/components/contexts/localization-context"
  */
 export function useTreeConfigState(
   user_id: string | null | undefined,
-  conversation_id: string | null | undefined
+  conversation_id: string | null | undefined,
 ) {
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { t } = useLocalization();
 
-  const [originalConfig, setOriginalConfig] = useState<BackendConfig | null>(
-    null
-  );
-  const [currentConfig, setCurrentConfig] = useState<BackendConfig | null>(
-    null
-  );
+  const [originalConfig, setOriginalConfig] = useState<BackendConfig | null>(null);
+  const [currentConfig, setCurrentConfig] = useState<BackendConfig | null>(null);
   const [changedConfig, setChangedConfig] = useState<boolean>(false);
   const [overridden, setOverridden] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -55,7 +51,7 @@ export function useTreeConfigState(
       console.error("Failed to fetch tree config:", error);
       showErrorToast(
         t("chat.failedToLoadConfig"),
-        error instanceof Error ? error.message : String(error)
+        error instanceof Error ? error.message : String(error),
       );
     } finally {
       setLoading(false);
@@ -84,10 +80,7 @@ export function useTreeConfigState(
     setCurrentConfig({ ...data.config });
     setOverridden(data.overridden === true);
     setChangedConfig(false);
-    showSuccessToast(
-      t("chat.chatConfigSaved"),
-      t("chat.chatConfigSavedDescription")
-    );
+    showSuccessToast(t("chat.chatConfigSaved"), t("chat.chatConfigSavedDescription"));
     setSaving(false);
   };
 
@@ -109,10 +102,7 @@ export function useTreeConfigState(
     setCurrentConfig({ ...data.config });
     setOverridden(false);
     setChangedConfig(false);
-    showSuccessToast(
-      t("chat.chatConfigReset"),
-      t("chat.chatConfigResetDescription")
-    );
+    showSuccessToast(t("chat.chatConfigReset"), t("chat.chatConfigResetDescription"));
     setSaving(false);
   };
 
@@ -125,7 +115,7 @@ export function useTreeConfigState(
   };
 
   // Update general config fields
-   
+
   const updateFields = (key: string, value: unknown) => {
     if (currentConfig) {
       setCurrentConfig({

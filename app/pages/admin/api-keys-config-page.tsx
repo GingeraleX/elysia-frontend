@@ -9,11 +9,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { IoKeyOutline, IoAdd, IoClose } from "react-icons/io5";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import {
-  configRecord,
-  sectionOf,
-  useSystemConfig,
-} from "@/hooks/use-system-config";
+import { configRecord, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 export default function ApiKeysConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
@@ -108,9 +104,7 @@ export default function ApiKeysConfigPage() {
             <IoKeyOutline className="text-error" />
             API Keys Configuration
           </h1>
-          <p className="text-secondary mt-2">
-            Manage API keys for external services and providers
-          </p>
+          <p className="text-secondary mt-2">Manage API keys for external services and providers</p>
         </div>
 
         {/* Standard API Keys */}
@@ -126,9 +120,7 @@ export default function ApiKeysConfigPage() {
         />
 
         {/* Custom Keys Section */}
-        <motion.div
-          className="bg-background_alt rounded-lg border border-border overflow-hidden"
-        >
+        <motion.div className="bg-background_alt rounded-lg border border-border overflow-hidden">
           <div className="flex items-center justify-between p-6 border-b border-border bg-foreground/20">
             <div>
               <h3 className="text-lg font-semibold text-primary">Custom API Keys</h3>
@@ -208,9 +200,7 @@ export default function ApiKeysConfigPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-secondary text-center py-4">
-                No custom keys added yet
-              </p>
+              <p className="text-sm text-secondary text-center py-4">No custom keys added yet</p>
             )}
           </div>
         </motion.div>
@@ -222,7 +212,10 @@ export default function ApiKeysConfigPage() {
         >
           <h4 className="font-semibold text-error mb-2">⚠️ Security Notice</h4>
           <ul className="text-sm text-secondary space-y-1">
-            <li>• API keys are displayed as <code className="bg-error/10 text-error px-1">***</code> in the UI</li>
+            <li>
+              • API keys are displayed as <code className="bg-error/10 text-error px-1">***</code>{" "}
+              in the UI
+            </li>
             <li>• Never share your API keys in logs or with unauthorized users</li>
             <li>• Rotate keys regularly for enhanced security</li>
             <li>• Use environment variables in production</li>
@@ -258,4 +251,3 @@ export default function ApiKeysConfigPage() {
     </motion.div>
   );
 }
-

@@ -54,9 +54,8 @@ const SettingInput = <T extends string | number>({
         onChange={(e) => handleChange(e.target.value)}
         disabled={disabled}
         className={cn(
-          isInvalid &&
-            "border-warning ring-warning/20 focus-visible:ring-warning",
-          disabled && "opacity-50 cursor-not-allowed"
+          isInvalid && "border-warning ring-warning/20 focus-visible:ring-warning",
+          disabled && "opacity-50 cursor-not-allowed",
         )}
       />
       {/* Only show the eye toggle for protected (password/API key) fields */}

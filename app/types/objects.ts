@@ -171,13 +171,13 @@ export type Settings = {
   /** Local OCR model alias — null = use LOCAL_COMPLEX_MODEL (Qwen 9B) */
   LOCAL_OCR_MODEL: string | null;
   // ── Local inference tuning (optional — fall back to model catalog defaults) ──
-  LOCAL_GPU_MEM_GB?: number;          // total GPU/RAM for VRAM chart (default 16)
-  LOCAL_FLASH_TEMPERATURE?: number;   // Flash slot temperature (default from catalog)
-  LOCAL_BRAIN_TEMPERATURE?: number;   // Brain slot temperature
-  LOCAL_OCR_TEMPERATURE?: number;     // OCR slot temperature
-  LOCAL_FLASH_CTX?: number;           // Flash context window override
-  LOCAL_BRAIN_CTX?: number;           // Brain context window override
-  LOCAL_OCR_CTX?: number;             // OCR context window override
+  LOCAL_GPU_MEM_GB?: number; // total GPU/RAM for VRAM chart (default 16)
+  LOCAL_FLASH_TEMPERATURE?: number; // Flash slot temperature (default from catalog)
+  LOCAL_BRAIN_TEMPERATURE?: number; // Brain slot temperature
+  LOCAL_OCR_TEMPERATURE?: number; // OCR slot temperature
+  LOCAL_FLASH_CTX?: number; // Flash context window override
+  LOCAL_BRAIN_CTX?: number; // Brain context window override
+  LOCAL_OCR_CTX?: number; // OCR context window override
   // Processing mode
   PROCESSING_MODE: "cloud" | "local";
   LOGGING_LEVEL: string;

@@ -1,4 +1,3 @@
- 
 export const AggregationResponse: any = {
   id: "12345",
   query: "What is Elysia?",

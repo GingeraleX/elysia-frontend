@@ -8,13 +8,11 @@ import { isEqual } from "lodash";
  */
 export function useConfigState(
   userConfig: UserConfig | null,
-  configIDs: { config_id: string; name: string; default: boolean }[]
+  configIDs: { config_id: string; name: string; default: boolean }[],
 ) {
   // Main configuration state
-  const [currentUserConfig, setCurrentUserConfig] =
-    useState<BackendConfig | null>(null);
-  const [currentFrontendConfig, setCurrentFrontendConfig] =
-    useState<FrontendConfig | null>(null);
+  const [currentUserConfig, setCurrentUserConfig] = useState<BackendConfig | null>(null);
+  const [currentFrontendConfig, setCurrentFrontendConfig] = useState<FrontendConfig | null>(null);
 
   // Change tracking state
   const [changedConfig, setChangedConfig] = useState<boolean>(false);
@@ -52,11 +50,9 @@ export function useConfigState(
   useEffect(() => {
     if (currentUserConfig && configIDs) {
       const backendId = currentUserConfig.id;
-      const configExists = configIDs.some(
-        (config) => config.config_id === backendId
-      );
+      const configExists = configIDs.some((config) => config.config_id === backendId);
       const isDefault = configIDs.some(
-        (config) => config.default && config.config_id === backendId
+        (config) => config.default && config.config_id === backendId,
       );
       setIsDefaultConfig(isDefault);
       setIsNewConfig(!configExists);
@@ -67,10 +63,7 @@ export function useConfigState(
   useEffect(() => {
     if (currentUserConfig && userConfig?.backend) {
       const configsMatch = isEqual(currentUserConfig, userConfig.backend);
-      const frontendConfigsMatch = isEqual(
-        currentFrontendConfig,
-        userConfig.frontend
-      );
+      const frontendConfigsMatch = isEqual(currentFrontendConfig, userConfig.frontend);
       setMatchingConfig(configsMatch && frontendConfigsMatch);
     }
   }, [currentUserConfig, currentFrontendConfig, userConfig]);
@@ -80,15 +73,13 @@ export function useConfigState(
     if (currentUserConfig && configIDs) {
       const exists = configIDs.some(
         (config) =>
-          config.name === currentUserConfig.name &&
-          config.config_id !== currentUserConfig.id
+          config.name === currentUserConfig.name && config.config_id !== currentUserConfig.id,
       );
       setNameExists(exists);
     }
 
     if (currentUserConfig) {
-      const isEmpty =
-        !currentUserConfig.name || currentUserConfig.name.trim() === "";
+      const isEmpty = !currentUserConfig.name || currentUserConfig.name.trim() === "";
       setNameIsEmpty(isEmpty);
     }
     // Depend on the primitive name/id, not the whole object, to avoid re-running on every config mutation
@@ -96,7 +87,7 @@ export function useConfigState(
   }, [currentUserConfig?.name, configIDs, currentUserConfig?.id]);
 
   // Update functions for different config sections
-   
+
   const updateFields = (key: string, value: unknown) => {
     if (currentUserConfig) {
       setCurrentUserConfig({
@@ -108,10 +99,9 @@ export function useConfigState(
   };
 
   const updateFrontendFields = (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => {
     if (currentFrontendConfig) {
       if (typeof keyOrUpdates === "string") {
@@ -132,10 +122,9 @@ export function useConfigState(
   };
 
   const updateSettingsFields = (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => {
     if (currentUserConfig) {
       const settings = currentUserConfig.settings || {};

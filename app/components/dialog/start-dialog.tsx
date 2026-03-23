@@ -64,9 +64,7 @@ const StartDialog: React.FC = () => {
         <div className="max-h-full overflow-y-auto space-y-4">
           <DialogHeader>
             <DialogTitle className="flex gap-3 items-center justify-start">
-              <p className="text-primary text-3xl font-bold">
-                {t("dialog.welcome.title")}
-              </p>
+              <p className="text-primary text-3xl font-bold">{t("dialog.welcome.title")}</p>
             </DialogTitle>
             <DialogDescription className="flex justify-start">
               {t("dialog.welcome.subtitle")}
@@ -93,9 +91,7 @@ const StartDialog: React.FC = () => {
                   checked={dontShowAgain}
                   onCheckedChange={() => setDontShowAgain((p) => !p)}
                 />
-                <p className="text-sm text-secondary">
-                  {t("general.dontShowAgain")}
-                </p>
+                <p className="text-sm text-secondary">{t("general.dontShowAgain")}</p>
               </div>
               <motion.div
                 className="flex flex-col lg:flex-row w-full justify-center gap-2 p-4"
@@ -141,9 +137,7 @@ const StartDialog: React.FC = () => {
                   <Button
                     variant="default"
                     className="w-full "
-                    onClick={() =>
-                      window.open("https://console.weaviate.cloud/", "_blank")
-                    }
+                    onClick={() => window.open("https://console.weaviate.cloud/", "_blank")}
                   >
                     <FaDatabase />
                     {t("dialog.welcome.weaviateCloud")}
@@ -201,11 +195,7 @@ const StartDialog: React.FC = () => {
                         <IoIosCheckmarkCircleOutline className="text-white" />
                         <motion.span
                           animate={{
-                            backgroundPosition: [
-                              "0% 50%",
-                              "100% 50%",
-                              "0% 50%",
-                            ],
+                            backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
                           }}
                           transition={{
                             duration: 3,

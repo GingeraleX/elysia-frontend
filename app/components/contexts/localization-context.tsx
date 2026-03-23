@@ -71,11 +71,11 @@ export const SUPPORTED_LANGUAGES: {
   label: string;
   nativeLabel: string;
 }[] = [
-  { value: "en", label: "English",    nativeLabel: "English"   },
-  { value: "it", label: "Italian",    nativeLabel: "Italiano"  },
-  { value: "de", label: "German",     nativeLabel: "Deutsch"   },
-  { value: "fr", label: "French",     nativeLabel: "Français"  },
-  { value: "es", label: "Spanish",    nativeLabel: "Español"   },
+  { value: "en", label: "English", nativeLabel: "English" },
+  { value: "it", label: "Italian", nativeLabel: "Italiano" },
+  { value: "de", label: "German", nativeLabel: "Deutsch" },
+  { value: "fr", label: "French", nativeLabel: "Français" },
+  { value: "es", label: "Spanish", nativeLabel: "Español" },
   { value: "pt", label: "Portuguese", nativeLabel: "Português" },
 ];
 
@@ -84,38 +84,38 @@ export const TIME_FORMATS: TimeFormat[] = ["24h", "12h"];
 
 /** Curated IANA timezone list grouped by region */
 export const TIMEZONES: { value: string; label: string; region: string }[] = [
-  { value: "UTC",                            label: "UTC (±00:00)",              region: "Universal" },
-  { value: "Europe/London",                  label: "London (GMT/BST)",          region: "Europe"    },
-  { value: "Europe/Rome",                    label: "Rome (CET/CEST)",           region: "Europe"    },
-  { value: "Europe/Berlin",                  label: "Berlin (CET/CEST)",         region: "Europe"    },
-  { value: "Europe/Paris",                   label: "Paris (CET/CEST)",          region: "Europe"    },
-  { value: "Europe/Madrid",                  label: "Madrid (CET/CEST)",         region: "Europe"    },
-  { value: "Europe/Lisbon",                  label: "Lisbon (WET/WEST)",         region: "Europe"    },
-  { value: "Europe/Amsterdam",               label: "Amsterdam (CET/CEST)",      region: "Europe"    },
-  { value: "Europe/Zurich",                  label: "Zurich (CET/CEST)",         region: "Europe"    },
-  { value: "Europe/Warsaw",                  label: "Warsaw (CET/CEST)",         region: "Europe"    },
-  { value: "Europe/Moscow",                  label: "Moscow (MSK)",              region: "Europe"    },
-  { value: "America/New_York",               label: "New York (EST/EDT)",        region: "Americas"  },
-  { value: "America/Chicago",                label: "Chicago (CST/CDT)",         region: "Americas"  },
-  { value: "America/Denver",                 label: "Denver (MST/MDT)",          region: "Americas"  },
-  { value: "America/Los_Angeles",            label: "Los Angeles (PST/PDT)",     region: "Americas"  },
-  { value: "America/Sao_Paulo",              label: "São Paulo (BRT/BRST)",      region: "Americas"  },
-  { value: "America/Argentina/Buenos_Aires", label: "Buenos Aires (ART)",        region: "Americas"  },
-  { value: "America/Mexico_City",            label: "Mexico City (CST/CDT)",     region: "Americas"  },
-  { value: "America/Toronto",                label: "Toronto (EST/EDT)",         region: "Americas"  },
-  { value: "Asia/Dubai",                     label: "Dubai (GST)",               region: "Asia"      },
-  { value: "Asia/Kolkata",                   label: "Kolkata (IST)",             region: "Asia"      },
-  { value: "Asia/Shanghai",                  label: "Shanghai (CST)",            region: "Asia"      },
-  { value: "Asia/Tokyo",                     label: "Tokyo (JST)",               region: "Asia"      },
-  { value: "Asia/Seoul",                     label: "Seoul (KST)",               region: "Asia"      },
-  { value: "Asia/Singapore",                 label: "Singapore (SGT)",           region: "Asia"      },
-  { value: "Asia/Bangkok",                   label: "Bangkok (ICT)",             region: "Asia"      },
-  { value: "Australia/Sydney",               label: "Sydney (AEST/AEDT)",        region: "Oceania"   },
-  { value: "Australia/Melbourne",            label: "Melbourne (AEST/AEDT)",     region: "Oceania"   },
-  { value: "Pacific/Auckland",               label: "Auckland (NZST/NZDT)",      region: "Oceania"   },
-  { value: "Africa/Cairo",                   label: "Cairo (EET)",               region: "Africa"    },
-  { value: "Africa/Johannesburg",            label: "Johannesburg (SAST)",       region: "Africa"    },
-  { value: "Africa/Lagos",                   label: "Lagos (WAT)",               region: "Africa"    },
+  { value: "UTC", label: "UTC (±00:00)", region: "Universal" },
+  { value: "Europe/London", label: "London (GMT/BST)", region: "Europe" },
+  { value: "Europe/Rome", label: "Rome (CET/CEST)", region: "Europe" },
+  { value: "Europe/Berlin", label: "Berlin (CET/CEST)", region: "Europe" },
+  { value: "Europe/Paris", label: "Paris (CET/CEST)", region: "Europe" },
+  { value: "Europe/Madrid", label: "Madrid (CET/CEST)", region: "Europe" },
+  { value: "Europe/Lisbon", label: "Lisbon (WET/WEST)", region: "Europe" },
+  { value: "Europe/Amsterdam", label: "Amsterdam (CET/CEST)", region: "Europe" },
+  { value: "Europe/Zurich", label: "Zurich (CET/CEST)", region: "Europe" },
+  { value: "Europe/Warsaw", label: "Warsaw (CET/CEST)", region: "Europe" },
+  { value: "Europe/Moscow", label: "Moscow (MSK)", region: "Europe" },
+  { value: "America/New_York", label: "New York (EST/EDT)", region: "Americas" },
+  { value: "America/Chicago", label: "Chicago (CST/CDT)", region: "Americas" },
+  { value: "America/Denver", label: "Denver (MST/MDT)", region: "Americas" },
+  { value: "America/Los_Angeles", label: "Los Angeles (PST/PDT)", region: "Americas" },
+  { value: "America/Sao_Paulo", label: "São Paulo (BRT/BRST)", region: "Americas" },
+  { value: "America/Argentina/Buenos_Aires", label: "Buenos Aires (ART)", region: "Americas" },
+  { value: "America/Mexico_City", label: "Mexico City (CST/CDT)", region: "Americas" },
+  { value: "America/Toronto", label: "Toronto (EST/EDT)", region: "Americas" },
+  { value: "Asia/Dubai", label: "Dubai (GST)", region: "Asia" },
+  { value: "Asia/Kolkata", label: "Kolkata (IST)", region: "Asia" },
+  { value: "Asia/Shanghai", label: "Shanghai (CST)", region: "Asia" },
+  { value: "Asia/Tokyo", label: "Tokyo (JST)", region: "Asia" },
+  { value: "Asia/Seoul", label: "Seoul (KST)", region: "Asia" },
+  { value: "Asia/Singapore", label: "Singapore (SGT)", region: "Asia" },
+  { value: "Asia/Bangkok", label: "Bangkok (ICT)", region: "Asia" },
+  { value: "Australia/Sydney", label: "Sydney (AEST/AEDT)", region: "Oceania" },
+  { value: "Australia/Melbourne", label: "Melbourne (AEST/AEDT)", region: "Oceania" },
+  { value: "Pacific/Auckland", label: "Auckland (NZST/NZDT)", region: "Oceania" },
+  { value: "Africa/Cairo", label: "Cairo (EET)", region: "Africa" },
+  { value: "Africa/Johannesburg", label: "Johannesburg (SAST)", region: "Africa" },
+  { value: "Africa/Lagos", label: "Lagos (WAT)", region: "Africa" },
 ];
 
 // ─── Message map ──────────────────────────────────────────────────────────────
@@ -156,8 +156,8 @@ function getBrowserLanguage(): SupportedLocale {
 }
 
 const DEFAULT_PREFS: LocalizationPreferences = {
-  language:   "en",
-  timezone:   "UTC", // replaced after hydration
+  language: "en",
+  timezone: "UTC", // replaced after hydration
   dateFormat: "DD/MM/YYYY",
   timeFormat: "24h",
 };
@@ -168,11 +168,12 @@ function loadPrefs(): LocalizationPreferences {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_PREFS, timezone: getBrowserTimezone(), language: getBrowserLanguage() };
+    if (!raw)
+      return { ...DEFAULT_PREFS, timezone: getBrowserTimezone(), language: getBrowserLanguage() };
     const parsed = JSON.parse(raw) as Partial<LocalizationPreferences>;
     return {
-      language:   parsed.language   ?? DEFAULT_PREFS.language,
-      timezone:   parsed.timezone   ?? getBrowserTimezone(),
+      language: parsed.language ?? DEFAULT_PREFS.language,
+      timezone: parsed.timezone ?? getBrowserTimezone(),
       dateFormat: parsed.dateFormat ?? DEFAULT_PREFS.dateFormat,
       timeFormat: parsed.timeFormat ?? DEFAULT_PREFS.timeFormat,
     };
@@ -206,20 +207,20 @@ function interpolate(template: string, params?: Record<string, string | number>)
   if (!params) return template;
   // Replace {key} placeholders — avoid redundant escape by not escaping }
   return template.replace(/[{](\w+)[}]/g, (_, k: string) =>
-    String(params[k] !== undefined ? params[k] : "{" + k + "}")
+    String(params[k] !== undefined ? params[k] : "{" + k + "}"),
   );
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 
 const LocalizationContext = createContext<LocalizationContextValue>({
-  prefs:          DEFAULT_PREFS,
-  setPrefs:       () => {},
-  t:              (key) => key,
-  formatDate:     () => "",
-  formatTime:     () => "",
+  prefs: DEFAULT_PREFS,
+  setPrefs: () => {},
+  t: (key) => key,
+  formatDate: () => "",
+  formatTime: () => "",
   formatDateTime: () => "",
-  isHydrated:     false,
+  isHydrated: false,
 });
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
@@ -238,12 +239,12 @@ export const LocalizationProvider = ({
    */
   initialLocale?: SupportedLocale;
 }) => {
-  const [prefs, setPrefsState]   = useState<LocalizationPreferences>({
+  const [prefs, setPrefsState] = useState<LocalizationPreferences>({
     ...DEFAULT_PREFS,
     language: initialLocale ?? DEFAULT_PREFS.language,
   });
-  const [messages, setMessages]  = useState<Messages>(
-    getMessages(initialLocale ?? DEFAULT_PREFS.language)
+  const [messages, setMessages] = useState<Messages>(
+    getMessages(initialLocale ?? DEFAULT_PREFS.language),
   );
   const [isHydrated, setHydrated] = useState(false);
 
@@ -288,10 +289,11 @@ export const LocalizationProvider = ({
     });
   }, []);
 
-  const t = useCallback<TranslateFn>((key, params) => {
-    const value =
-      resolveDotKey(messages as Record<string, unknown>, key) ??
-      /* A locale that has not been updated with a newer key must not put its
+  const t = useCallback<TranslateFn>(
+    (key, params) => {
+      const value =
+        resolveDotKey(messages as Record<string, unknown>, key) ??
+        /* A locale that has not been updated with a newer key must not put its
          raw path on screen. This is not hypothetical: the landing's 112
          oracle* keys and its heroLine* exist only in en and it, so de/fr/es/pt
          were rendering literal "landing.oracle1Question" text. Falling back to
@@ -299,67 +301,82 @@ export const LocalizationProvider = ({
          is loud in a much better way than a key path — an untranslated
          sentence is obvious to a reader, a dotted identifier just looks like a
          bug. Skipped when we are already reading English. */
-      (messages === MESSAGE_MAP.en
-        ? undefined
-        : resolveDotKey(MESSAGE_MAP.en as Record<string, unknown>, key));
-    if (value === undefined) return key;
-    /* {brand} is injected for every key, so the locale files can say
+        (messages === MESSAGE_MAP.en
+          ? undefined
+          : resolveDotKey(MESSAGE_MAP.en as Record<string, unknown>, key));
+      if (value === undefined) return key;
+      /* {brand} is injected for every key, so the locale files can say
        "{brand} is your private AI studio" instead of hardcoding a product name
        that a white-label tenant has replaced. An explicit param still wins. */
-    return interpolate(value, { brand, ...params });
-  }, [messages, brand]);
+      return interpolate(value, { brand, ...params });
+    },
+    [messages, brand],
+  );
 
-  const formatDate = useCallback((date: Date | string | number): string => {
-    try {
-      const d = date instanceof Date ? date : new Date(date);
-      const opts: Intl.DateTimeFormatOptions = {
-        timeZone: prefs.timezone,
-        year:  "numeric",
-        month: "2-digit",
-        day:   "2-digit",
-      };
-      const parts = new Intl.DateTimeFormat("en-GB", opts).formatToParts(d);
-      const p: Record<string, string> = {};
-      parts.forEach(({ type, value }) => { p[type] = value; });
-      switch (prefs.dateFormat) {
-        case "MM/DD/YYYY": return `${p.month}/${p.day}/${p.year}`;
-        case "YYYY-MM-DD": return `${p.year}-${p.month}-${p.day}`;
-        default:           return `${p.day}/${p.month}/${p.year}`;
+  const formatDate = useCallback(
+    (date: Date | string | number): string => {
+      try {
+        const d = date instanceof Date ? date : new Date(date);
+        const opts: Intl.DateTimeFormatOptions = {
+          timeZone: prefs.timezone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        };
+        const parts = new Intl.DateTimeFormat("en-GB", opts).formatToParts(d);
+        const p: Record<string, string> = {};
+        parts.forEach(({ type, value }) => {
+          p[type] = value;
+        });
+        switch (prefs.dateFormat) {
+          case "MM/DD/YYYY":
+            return `${p.month}/${p.day}/${p.year}`;
+          case "YYYY-MM-DD":
+            return `${p.year}-${p.month}-${p.day}`;
+          default:
+            return `${p.day}/${p.month}/${p.year}`;
+        }
+      } catch {
+        return "";
       }
-    } catch { return ""; }
-  }, [prefs.timezone, prefs.dateFormat]);
+    },
+    [prefs.timezone, prefs.dateFormat],
+  );
 
-  const formatTime = useCallback((date: Date | string | number): string => {
-    try {
-      const d = date instanceof Date ? date : new Date(date);
-      return new Intl.DateTimeFormat("en-US", {
-        timeZone: prefs.timezone,
-        hour:     "2-digit",
-        minute:   "2-digit",
-        hour12:   prefs.timeFormat === "12h",
-      }).format(d);
-    } catch { return ""; }
-  }, [prefs.timezone, prefs.timeFormat]);
+  const formatTime = useCallback(
+    (date: Date | string | number): string => {
+      try {
+        const d = date instanceof Date ? date : new Date(date);
+        return new Intl.DateTimeFormat("en-US", {
+          timeZone: prefs.timezone,
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: prefs.timeFormat === "12h",
+        }).format(d);
+      } catch {
+        return "";
+      }
+    },
+    [prefs.timezone, prefs.timeFormat],
+  );
 
-  const formatDateTime = useCallback((date: Date | string | number): string => {
-    const d = formatDate(date);
-    const tm = formatTime(date);
-    return d && tm ? `${d} ${tm}` : d || tm;
-  }, [formatDate, formatTime]);
+  const formatDateTime = useCallback(
+    (date: Date | string | number): string => {
+      const d = formatDate(date);
+      const tm = formatTime(date);
+      return d && tm ? `${d} ${tm}` : d || tm;
+    },
+    [formatDate, formatTime],
+  );
 
   const value = useMemo<LocalizationContextValue>(
     () => ({ prefs, setPrefs, t, formatDate, formatTime, formatDateTime, isHydrated }),
-    [prefs, setPrefs, t, formatDate, formatTime, formatDateTime, isHydrated]
+    [prefs, setPrefs, t, formatDate, formatTime, formatDateTime, isHydrated],
   );
 
-  return (
-    <LocalizationContext.Provider value={value}>
-      {children}
-    </LocalizationContext.Provider>
-  );
+  return <LocalizationContext.Provider value={value}>{children}</LocalizationContext.Provider>;
 };
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
-export const useLocalization = (): LocalizationContextValue =>
-  useContext(LocalizationContext);
+export const useLocalization = (): LocalizationContextValue => useContext(LocalizationContext);

@@ -10,8 +10,7 @@ interface UseCollectionDataProps {
 }
 
 export function useCollectionData({ collection, id }: UseCollectionDataProps) {
-  const [collectionData, setCollectionData] =
-    useState<CollectionDataPayload | null>(null);
+  const [collectionData, setCollectionData] = useState<CollectionDataPayload | null>(null);
   const [ascending, setAscending] = useState(true);
   const [sortOn, setSortOn] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -42,7 +41,7 @@ export function useCollectionData({ collection, id }: UseCollectionDataProps) {
         sortOn,
         ascending,
         query,
-      })
+      }),
     );
     setCollectionData(data);
     setLoadingData(false);

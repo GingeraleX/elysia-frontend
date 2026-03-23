@@ -25,7 +25,7 @@ function BasicSphere({
   settings: GlobeSettings;
 } & Record<string, unknown>) {
   const meshRef = useRef<THREE.Mesh>(null);
-   
+
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
   const current = settings || DEFAULT_GLOBE_SETTINGS;
@@ -74,14 +74,10 @@ function BasicSphere({
       value: new THREE.Color((settings || DEFAULT_GLOBE_SETTINGS).lightBColor),
     },
     uLightAPosition: {
-      value: new THREE.Vector3(
-        ...(settings || DEFAULT_GLOBE_SETTINGS).lightAPosition
-      ),
+      value: new THREE.Vector3(...(settings || DEFAULT_GLOBE_SETTINGS).lightAPosition),
     },
     uLightBPosition: {
-      value: new THREE.Vector3(
-        ...(settings || DEFAULT_GLOBE_SETTINGS).lightBPosition
-      ),
+      value: new THREE.Vector3(...(settings || DEFAULT_GLOBE_SETTINGS).lightBPosition),
     },
     uLightAIntensity: {
       value: (settings || DEFAULT_GLOBE_SETTINGS).lightAIntensity,
@@ -92,7 +88,7 @@ function BasicSphere({
     uSubdivision: {
       value: new THREE.Vector2(
         (settings || DEFAULT_GLOBE_SETTINGS).subdivisionX,
-        (settings || DEFAULT_GLOBE_SETTINGS).subdivisionY
+        (settings || DEFAULT_GLOBE_SETTINGS).subdivisionY,
       ),
     },
     uFresnelOffset: {
@@ -118,44 +114,33 @@ function BasicSphere({
     const currentSettings = settings || DEFAULT_GLOBE_SETTINGS;
 
     uniformsRef.current.uTimeFrequency.value = currentSettings.timeFrequency;
-    uniformsRef.current.uDistortionFrequency.value =
-      currentSettings.distortionFrequency;
-    uniformsRef.current.uDistortionStrength.value =
-      currentSettings.distortionStrength;
-    uniformsRef.current.uDisplacementFrequency.value =
-      currentSettings.displacementFrequency;
-    uniformsRef.current.uDisplacementStrength.value =
-      currentSettings.displacementStrength;
-    uniformsRef.current.uLightAColor.value = new THREE.Color(
-      currentSettings.lightAColor
-    );
-    uniformsRef.current.uLightBColor.value = new THREE.Color(
-      currentSettings.lightBColor
-    );
+    uniformsRef.current.uDistortionFrequency.value = currentSettings.distortionFrequency;
+    uniformsRef.current.uDistortionStrength.value = currentSettings.distortionStrength;
+    uniformsRef.current.uDisplacementFrequency.value = currentSettings.displacementFrequency;
+    uniformsRef.current.uDisplacementStrength.value = currentSettings.displacementStrength;
+    uniformsRef.current.uLightAColor.value = new THREE.Color(currentSettings.lightAColor);
+    uniformsRef.current.uLightBColor.value = new THREE.Color(currentSettings.lightBColor);
     uniformsRef.current.uLightAPosition.value = new THREE.Vector3(
-      ...currentSettings.lightAPosition
+      ...currentSettings.lightAPosition,
     );
     uniformsRef.current.uLightBPosition.value = new THREE.Vector3(
-      ...currentSettings.lightBPosition
+      ...currentSettings.lightBPosition,
     );
-    uniformsRef.current.uLightAIntensity.value =
-      currentSettings.lightAIntensity;
-    uniformsRef.current.uLightBIntensity.value =
-      currentSettings.lightBIntensity;
+    uniformsRef.current.uLightAIntensity.value = currentSettings.lightAIntensity;
+    uniformsRef.current.uLightBIntensity.value = currentSettings.lightBIntensity;
     uniformsRef.current.uSubdivision.value = new THREE.Vector2(
       currentSettings.subdivisionX,
-      currentSettings.subdivisionY
+      currentSettings.subdivisionY,
     );
     uniformsRef.current.uFresnelOffset.value = currentSettings.fresnelOffset;
     // Only override these values in debug mode or apply settings
     if (debug) {
-      uniformsRef.current.uFresnelMultiplier.value =
-        currentSettings.fresnelMultiplier;
+      uniformsRef.current.uFresnelMultiplier.value = currentSettings.fresnelMultiplier;
     } else {
       // In non-debug mode, start from 0 and animate to settings value
       uniformsRef.current.uFresnelMultiplier.value = Math.min(
         uniformsRef.current.uFresnelMultiplier.value + 0.01,
-        currentSettings.fresnelMultiplier
+        currentSettings.fresnelMultiplier,
       );
     }
     uniformsRef.current.uFresnelPower.value = currentSettings.fresnelPower;
@@ -175,7 +160,7 @@ function BasicSphere({
         uniformsRef.current.uFresnelMultiplier.value += 0.01;
         uniformsRef.current.uFresnelMultiplier.value = Math.min(
           uniformsRef.current.uFresnelMultiplier.value,
-          currentSettings.fresnelMultiplier || 1.0
+          currentSettings.fresnelMultiplier || 1.0,
         );
 
         if (
@@ -183,57 +168,50 @@ function BasicSphere({
           displacementStrength.current > currentSettings.displacementStrength
         ) {
           const targetDisplacement = displacementStrength.current;
-          const currentDisplacement =
-            uniformsRef.current.uDisplacementStrength.value;
+          const currentDisplacement = uniformsRef.current.uDisplacementStrength.value;
           const factor = 0.1;
 
-          uniformsRef.current.uDisplacementStrength.value =
-            THREE.MathUtils.lerp(
-              currentDisplacement,
-              targetDisplacement,
-              factor
-            );
+          uniformsRef.current.uDisplacementStrength.value = THREE.MathUtils.lerp(
+            currentDisplacement,
+            targetDisplacement,
+            factor,
+          );
 
           displacementStrength.current -= 0.0001;
           displacementStrength.current = Math.max(
             displacementStrength.current,
-            currentSettings.displacementStrength
+            currentSettings.displacementStrength,
           );
         } else {
           // Return to settings value when not actively displacing
-          uniformsRef.current.uDisplacementStrength.value =
-            THREE.MathUtils.lerp(
-              uniformsRef.current.uDisplacementStrength.value,
-              currentSettings.displacementStrength,
-              0.05
-            );
+          uniformsRef.current.uDisplacementStrength.value = THREE.MathUtils.lerp(
+            uniformsRef.current.uDisplacementStrength.value,
+            currentSettings.displacementStrength,
+            0.05,
+          );
         }
 
-        if (
-          distortionStrength &&
-          distortionStrength.current > currentSettings.distortionStrength
-        ) {
+        if (distortionStrength && distortionStrength.current > currentSettings.distortionStrength) {
           const targetDistortion = distortionStrength.current;
-          const currentDistortion =
-            uniformsRef.current.uDistortionStrength.value;
+          const currentDistortion = uniformsRef.current.uDistortionStrength.value;
           const factor = 0.1;
 
           uniformsRef.current.uDistortionStrength.value = THREE.MathUtils.lerp(
             currentDistortion,
             targetDistortion,
-            factor
+            factor,
           );
           distortionStrength.current -= 0.0001;
           distortionStrength.current = Math.max(
             distortionStrength.current,
-            currentSettings.distortionStrength
+            currentSettings.distortionStrength,
           );
         } else {
           // Return to settings value when not actively distorting
           uniformsRef.current.uDistortionStrength.value = THREE.MathUtils.lerp(
             uniformsRef.current.uDistortionStrength.value,
             currentSettings.distortionStrength,
-            0.05
+            0.05,
           );
         }
       }
@@ -248,11 +226,7 @@ function BasicSphere({
           outright when nothing reads it. */}
       <sphereGeometry
         key={`${current.subdivisionX}x${current.subdivisionY}-${current.analyticNormals ? "tangent" : "vertex"}`}
-        args={[
-          1,
-          current.subdivisionX,
-          current.subdivisionY,
-        ]}
+        args={[1, current.subdivisionX, current.subdivisionY]}
         onUpdate={(geometry) => {
           if (current.analyticNormals) geometry.computeTangents();
         }}
@@ -326,13 +300,10 @@ export default function AbstractSphereScene({
     if (success) {
       showSuccessToast(
         "Globe Settings Saved",
-        "Your custom settings have been saved to browser storage"
+        "Your custom settings have been saved to browser storage",
       );
     } else {
-      showErrorToast(
-        "Failed to Save Settings",
-        "Could not save settings to browser storage"
-      );
+      showErrorToast("Failed to Save Settings", "Could not save settings to browser storage");
     }
   };
 
@@ -345,10 +316,7 @@ export default function AbstractSphereScene({
   // Enhanced reset function with toast feedback
   const handleResetToDefaults = () => {
     resetToDefaults();
-    showSuccessToast(
-      "Reset to Defaults",
-      "Globe settings restored to factory defaults"
-    );
+    showSuccessToast("Reset to Defaults", "Globe settings restored to factory defaults");
   };
 
   return (
@@ -364,20 +332,20 @@ export default function AbstractSphereScene({
         />
       )}
       <div ref={hostRef} className="w-full h-full">
-      <Canvas
-        /* Antialiasing is fixed when the context is created, so the canvas is
+        <Canvas
+          /* Antialiasing is fixed when the context is created, so the canvas is
            remounted when the toggle flips instead of silently ignoring it. */
-        key={`blob-gl-${blob.antialias ? "aa" : "noaa"}`}
-        dpr={canvasDpr}
-        frameloop={frameloop}
-        camera={{ position: [0, 0, 3.2], fov }}
-        style={{
-          background: "transparent",
-          pointerEvents: "none",
-          width: "100%",
-          height: "100%",
-        }}
-        /* The canvas must be sized to the container's LAYOUT box, not its
+          key={`blob-gl-${blob.antialias ? "aa" : "noaa"}`}
+          dpr={canvasDpr}
+          frameloop={frameloop}
+          camera={{ position: [0, 0, 3.2], fov }}
+          style={{
+            background: "transparent",
+            pointerEvents: "none",
+            width: "100%",
+            height: "100%",
+          }}
+          /* The canvas must be sized to the container's LAYOUT box, not its
            transformed box. react-use-measure (used by r3f) measures with
            getBoundingClientRect(), which INCLUDES the animated CSS scale()
            on the story layer above. On every resize the observer re-runs that
@@ -392,36 +360,30 @@ export default function AbstractSphereScene({
            once to the full box and the story's CSS scale is pure compositor
            work on top of it, which is what the fitted entity box is designed
            for. */
-        resize={{ scroll: false, offsetSize: true }}
-        gl={{
-          alpha: true,
-          antialias: blob.antialias,
-        }}
-      >
-      <FrameTicker maxFps={blob.maxFps} />
-      {/* CameraRotation removed: the shader's uTime animation already gives
+          resize={{ scroll: false, offsetSize: true }}
+          gl={{
+            alpha: true,
+            antialias: blob.antialias,
+          }}
+        >
+          <FrameTicker maxFps={blob.maxFps} />
+          {/* CameraRotation removed: the shader's uTime animation already gives
           the sphere life (displacement + distortion morph every frame), and
           the CSS scale in LandingPage handles the story movement. Running both
           was a full scene re-render with a new view matrix every frame on top
           of a compositor scale — double work for one effect.
           OrbitControls is debug-only: it sets up wheel listeners for zoom
           that intercept scroll events even when enableZoom is false. */}
-      {debug && (
-        <OrbitControls
-          enableZoom
-          enablePan
-          enableRotate
-        />
-      )}
-      <BasicSphere
-        debug={debug}
-        dispose={null}
-        displacementStrength={displacementStrength}
-        distortionStrength={distortionStrength}
-        settings={blob}
-      />
-    </Canvas>
-    </div>
+          {debug && <OrbitControls enableZoom enablePan enableRotate />}
+          <BasicSphere
+            debug={debug}
+            dispose={null}
+            displacementStrength={displacementStrength}
+            distortionStrength={distortionStrength}
+            settings={blob}
+          />
+        </Canvas>
+      </div>
     </>
   );
 }

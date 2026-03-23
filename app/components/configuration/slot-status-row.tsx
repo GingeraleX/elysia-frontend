@@ -86,7 +86,9 @@ export default function SlotStatusRow({
     );
   } else {
     // Not running
-    statusContent = <span className="text-xs text-secondary/50">{t("settings.models.slotNotRunning")}</span>;
+    statusContent = (
+      <span className="text-xs text-secondary/50">{t("settings.models.slotNotRunning")}</span>
+    );
   }
 
   if (variant === "user") {
@@ -98,13 +100,15 @@ export default function SlotStatusRow({
           {/* Show dot only in local mode (meaningful) */}
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}`} />
           <span className="text-xs text-primary font-mono truncate text-right">
-            {notApplicable
-              ? "—"
-              : loading && !ready
-                ? <LoadingDots className="text-amber-400/80" />
-                : ready
-                  ? (model ?? t("settings.models.slotReady"))
-                  : t("settings.models.slotNotRunning")}
+            {notApplicable ? (
+              "—"
+            ) : loading && !ready ? (
+              <LoadingDots className="text-amber-400/80" />
+            ) : ready ? (
+              (model ?? t("settings.models.slotReady"))
+            ) : (
+              t("settings.models.slotNotRunning")
+            )}
           </span>
         </div>
       </div>
@@ -135,4 +139,3 @@ export default function SlotStatusRow({
     </div>
   );
 }
-

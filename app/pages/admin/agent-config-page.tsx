@@ -9,12 +9,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FaRobot } from "react-icons/fa";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import {
-  configBool,
-  configText,
-  sectionOf,
-  useSystemConfig,
-} from "@/hooks/use-system-config";
+import { configBool, configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 export default function AgentConfigPage() {
@@ -87,9 +82,7 @@ export default function AgentConfigPage() {
             <FaRobot className="text-highlight" />
             {t("chat.agentConfiguration")}
           </h1>
-          <p className="text-secondary mt-2">
-            {t("admin.agentConfigSubtitle")}
-          </p>
+          <p className="text-secondary mt-2">{t("admin.agentConfigSubtitle")}</p>
         </div>
 
         <ConfigSection
@@ -123,8 +116,20 @@ export default function AgentConfigPage() {
           >
             <h4 className="font-semibold text-alt_color_a mb-2">🎯 Current Settings</h4>
             <div className="text-sm text-secondary space-y-1">
-              <p>{t("admin.currentSettingsStyle")} <span className="font-mono text-primary">{configText(agentConfig, "style") || t("admin.notSet")}</span></p>
-              <p>{t("admin.currentSettingsLearning")} <span className="font-mono text-primary">{configBool(agentConfig, "improveOverTime") ? t("admin.enabled") : t("admin.disabled")}</span></p>
+              <p>
+                {t("admin.currentSettingsStyle")}{" "}
+                <span className="font-mono text-primary">
+                  {configText(agentConfig, "style") || t("admin.notSet")}
+                </span>
+              </p>
+              <p>
+                {t("admin.currentSettingsLearning")}{" "}
+                <span className="font-mono text-primary">
+                  {configBool(agentConfig, "improveOverTime")
+                    ? t("admin.enabled")
+                    : t("admin.disabled")}
+                </span>
+              </p>
             </div>
           </motion.div>
         </div>
@@ -132,4 +137,3 @@ export default function AgentConfigPage() {
     </motion.div>
   );
 }
-

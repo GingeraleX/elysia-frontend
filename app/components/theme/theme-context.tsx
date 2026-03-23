@@ -2,7 +2,12 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { TenantTheme } from "@/app/types/theme";
-import { DEFAULT_THEME, readUserColorMode, writeUserColorMode, USER_COLOR_MODE_KEY } from "./utils/theme-defaults";
+import {
+  DEFAULT_THEME,
+  readUserColorMode,
+  writeUserColorMode,
+  USER_COLOR_MODE_KEY,
+} from "./utils/theme-defaults";
 import { writeToCssVars } from "./utils/css-var-injector";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
@@ -81,18 +86,27 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     // floor right here.
     const wl = tenantDefault.whiteLabel;
     const branded = Boolean(
-      wl?.brandName || wl?.logoUrl || wl?.faviconUrl ||
-      wl?.loginTagline || wl?.supportEmail || wl?.docsUrl ||
-      wl?.poweredByText || wl?.poweredByLogoUrl || wl?.githubUrl ||
-      wl?.showPoweredBy === false || wl?.showDocumentation === false ||
-      wl?.showGithubLink === true
+      wl?.brandName ||
+      wl?.logoUrl ||
+      wl?.faviconUrl ||
+      wl?.loginTagline ||
+      wl?.supportEmail ||
+      wl?.docsUrl ||
+      wl?.poweredByText ||
+      wl?.poweredByLogoUrl ||
+      wl?.githubUrl ||
+      wl?.showPoweredBy === false ||
+      wl?.showDocumentation === false ||
+      wl?.showGithubLink === true,
     );
     if (tenantDefault.uuid === "default" && !branded) return;
     setTenantTheme(tenantDefault);
     try {
       const stored = localStorage.getItem(THEME_USER_KEY);
       if (!stored) setTheme(applyUserMode(tenantDefault));
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, [tenantDefault]);
 
   // On mount: apply localStorage override if present (takes priority over backend),
@@ -103,10 +117,13 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     // before the unified preference existed is not lost on upgrade.
     try {
       if (!readUserColorMode()) {
-        const legacy = localStorage.getItem("enviria.landing.colorMode") ?? localStorage.getItem("colorMode");
+        const legacy =
+          localStorage.getItem("enviria.landing.colorMode") ?? localStorage.getItem("colorMode");
         if (legacy === "light" || legacy === "dark") writeUserColorMode(legacy);
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     let base = baseline;
     try {
@@ -120,11 +137,13 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
         if (parsed?.uuid && parsed.uuid !== "default") base = parsed;
         else localStorage.removeItem(THEME_USER_KEY);
       }
-    } catch { /* ignore corrupt data */ }
+    } catch {
+      /* ignore corrupt data */
+    }
     const initial = applyUserMode(base);
     setTheme(initial);
     writeToCssVars(initial);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep CSS vars in sync with the active theme, and publish the resolved brand
@@ -163,10 +182,13 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const updateSection = useCallback(<K extends keyof TenantTheme>(section: K, value: TenantTheme[K]) => {
-    setTheme((prev) => ({ ...prev, [section]: value }));
-    setHasUnsavedChanges(true);
-  }, []);
+  const updateSection = useCallback(
+    <K extends keyof TenantTheme>(section: K, value: TenantTheme[K]) => {
+      setTheme((prev) => ({ ...prev, [section]: value }));
+      setHasUnsavedChanges(true);
+    },
+    [],
+  );
 
   const resetToTenantDefault = useCallback(() => {
     setTheme(applyUserMode(tenantTheme));
@@ -180,7 +202,7 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
   const setColorMode = useCallback((mode: "light" | "dark") => {
     writeUserColorMode(mode);
     setTheme((prev) =>
-      prev.colors.mode === mode ? prev : { ...prev, colors: { ...prev.colors, mode } }
+      prev.colors.mode === mode ? prev : { ...prev, colors: { ...prev.colors, mode } },
     );
   }, []);
 
@@ -189,7 +211,9 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     try {
       localStorage.setItem(THEME_USER_KEY, JSON.stringify(theme));
       setHasUnsavedChanges(false);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     // Step 2: backend DB — so settings survive across devices / cache clears
     try {
@@ -225,20 +249,27 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
     setHasUnsavedChanges(false);
   }, [tenantTheme]);
 
-  const value = useMemo<ThemeContextValue>(() => ({
-    theme,
-    isLoading: false,
-    updateSection,
-    resetToTenantDefault,
-    saveUserOverride,
-    clearUserOverride,
-    setColorMode,
-    hasUnsavedChanges,
-  }), [theme, updateSection, resetToTenantDefault, saveUserOverride, clearUserOverride, setColorMode, hasUnsavedChanges]);
-
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme,
+      isLoading: false,
+      updateSection,
+      resetToTenantDefault,
+      saveUserOverride,
+      clearUserOverride,
+      setColorMode,
+      hasUnsavedChanges,
+    }),
+    [
+      theme,
+      updateSection,
+      resetToTenantDefault,
+      saveUserOverride,
+      clearUserOverride,
+      setColorMode,
+      hasUnsavedChanges,
+    ],
   );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

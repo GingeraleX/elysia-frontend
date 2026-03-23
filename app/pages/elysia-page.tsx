@@ -9,12 +9,9 @@ const V1 = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
   ssr: false,
 });
 
-const V2 = dynamic(
-  () => import("@/app/components/threejs/blobv2/blob-v2-scene"),
-  {
-    ssr: false,
-  }
-);
+const V2 = dynamic(() => import("@/app/components/threejs/blobv2/blob-v2-scene"), {
+  ssr: false,
+});
 
 export default function Home() {
   const [view, setView] = useState<"v1" | "v2">("v2");
@@ -36,11 +33,7 @@ export default function Home() {
         </Button>
       </div>
       {view === "v1" ? (
-        <V1
-          debug={true}
-          displacementStrength={null}
-          distortionStrength={null}
-        />
+        <V1 debug={true} displacementStrength={null} distortionStrength={null} />
       ) : (
         <V2 debug={true} />
       )}

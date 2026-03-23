@@ -19,25 +19,26 @@ export default function CollectionInfoSection({
 }: CollectionInfoSectionProps) {
   const columns = useMemo(
     () => (filePreviewData && filePreviewData.length > 0 ? Object.keys(filePreviewData[0]) : []),
-    [filePreviewData]
+    [filePreviewData],
   );
 
   const fieldTypes = useMemo(() => {
     if (!filePreviewData || filePreviewData.length === 0) return {};
-    
+
     const types: { [key: string]: string } = {};
     const sample = filePreviewData[0];
-    
+
     for (const [key, value] of Object.entries(sample)) {
-      types[key] = typeof value === "number" 
-        ? "number" 
-        : Array.isArray(value) 
-        ? "array" 
-        : typeof value === "boolean" 
-        ? "boolean" 
-        : "text";
+      types[key] =
+        typeof value === "number"
+          ? "number"
+          : Array.isArray(value)
+            ? "array"
+            : typeof value === "boolean"
+              ? "boolean"
+              : "text";
     }
-    
+
     return types;
   }, [filePreviewData]);
 
@@ -150,9 +151,7 @@ export default function CollectionInfoSection({
         transition={{ duration: 0.5, delay: 0.3 }}
         className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 space-y-2"
       >
-        <p className="text-xs font-semibold text-blue-900 dark:text-blue-100">
-          💡 Tips
-        </p>
+        <p className="text-xs font-semibold text-blue-900 dark:text-blue-100">💡 Tips</p>
         <ul className="text-xs text-blue-800 dark:text-blue-200 space-y-1 ml-3 list-disc">
           <li>All fields are indexed and searchable</li>
           <li>Text fields can be vectorized for semantic search</li>
@@ -163,4 +162,3 @@ export default function CollectionInfoSection({
     </div>
   );
 }
-

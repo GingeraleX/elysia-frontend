@@ -7,11 +7,7 @@ import AggregationDisplay from "../chart-table/aggregation-display";
 import BarDisplay from "../chart-table/bar-display";
 import ScatterOrLineDisplay from "../chart-table/scatter-or-line-display";
 import HistogramDisplay from "../chart-table/histogram-display";
-import {
-  AggregationPayload,
-  BarPayload,
-  ScatterOrLinePayload,
-} from "@/app/types/displays";
+import { AggregationPayload, BarPayload, ScatterOrLinePayload } from "@/app/types/displays";
 
 interface TextDisplayProps {
   payload: TextPayload[];
@@ -62,163 +58,123 @@ function extractDisplayBlocks(text: string): {
   const payloads: ResultPayload[] = [];
 
   // ── 1. ```display_payload … ``` ──────────────────────────────────────────
-  let cleanText = text.replace(
-    /```display_payload\s*\n([\s\S]*?)\n?\s*```/g,
-    (_, jsonStr) => {
-      try {
-        const parsed = JSON.parse(jsonStr.trim());
-        if (
-          parsed.type &&
-          DISPLAY_TYPES.has(parsed.type) &&
-          Array.isArray(parsed.objects)
-        ) {
-          payloads.push({
-            type: parsed.type,
-            objects: parsed.objects,
-            metadata: parsed.metadata ?? null,
-            code: parsed.code ?? null,
-          } as ResultPayload);
-          return ""; // strip from text
-        }
-      } catch {
-        /* malformed JSON – keep as generic code block */
+  let cleanText = text.replace(/```display_payload\s*\n([\s\S]*?)\n?\s*```/g, (_, jsonStr) => {
+    try {
+      const parsed = JSON.parse(jsonStr.trim());
+      if (parsed.type && DISPLAY_TYPES.has(parsed.type) && Array.isArray(parsed.objects)) {
+        payloads.push({
+          type: parsed.type,
+          objects: parsed.objects,
+          metadata: parsed.metadata ?? null,
+          code: parsed.code ?? null,
+        } as ResultPayload);
+        return ""; // strip from text
       }
-      return `\`\`\`json\n${jsonStr}\n\`\`\``;
+    } catch {
+      /* malformed JSON – keep as generic code block */
     }
-  );
+    return `\`\`\`json\n${jsonStr}\n\`\`\``;
+  });
 
   // ── 2. ```chart_payload … ``` ────────────────────────────────────────────
-  cleanText = cleanText.replace(
-    /```chart_payload\s*\n([\s\S]*?)\n?\s*```/g,
-    (_, jsonStr) => {
-      try {
-        const parsed = JSON.parse(jsonStr.trim());
-        if (
-          parsed.type === "bar_chart" &&
-          parsed.x_labels &&
-          parsed.y_values
-        ) {
-          // chart_payload bar format → BarPayload wrapped in ResultPayload
-          const barPayload: BarPayload = {
-            title: parsed.title ?? "",
-            description: parsed.description ?? "",
-            x_axis_label: parsed.x_axis_label ?? "",
-            y_axis_label: parsed.y_axis_label ?? "",
-            data: { x_labels: parsed.x_labels, y_values: parsed.y_values },
-          };
-          payloads.push({
-            type: "bar_chart",
-            objects: [barPayload],
-            metadata: null,
-            code: null,
-          } as ResultPayload);
-          return "";
-        }
-
-        if (parsed.type === "scatter_or_line_chart" && parsed.series) {
-          const scatterPayload: ScatterOrLinePayload = {
-            title: parsed.title ?? "",
-            description: parsed.description ?? "",
-            x_axis_label: parsed.x_axis_label ?? "",
-            y_axis_label: parsed.y_axis_label ?? "",
-            data: {
-              x_axis: [],
-              y_axis: (parsed.series as ChartSeriesEntry[]).map((s) => ({
-                label: s.label,
-                kind: s.kind as "scatter" | "line",
-                data_points: (s.y ?? []).map(
-                  (v, i) => ({
-                    value: v,
-                    label: s.x ? String(s.x[i]) : null,
-                  })
-                ),
-              })),
-              normalize_y_axis: false,
-            },
-          };
-          payloads.push({
-            type: "scatter_or_line_chart",
-            objects: [scatterPayload],
-            metadata: null,
-            code: null,
-          } as ResultPayload);
-          return "";
-        }
-
-        // Fallback: chart_payload that looks like a display_payload
-        if (
-          parsed.type &&
-          DISPLAY_TYPES.has(parsed.type) &&
-          Array.isArray(parsed.objects)
-        ) {
-          payloads.push({
-            type: parsed.type,
-            objects: parsed.objects,
-            metadata: null,
-            code: null,
-          } as ResultPayload);
-          return "";
-        }
-      } catch {
-        /* malformed */
+  cleanText = cleanText.replace(/```chart_payload\s*\n([\s\S]*?)\n?\s*```/g, (_, jsonStr) => {
+    try {
+      const parsed = JSON.parse(jsonStr.trim());
+      if (parsed.type === "bar_chart" && parsed.x_labels && parsed.y_values) {
+        // chart_payload bar format → BarPayload wrapped in ResultPayload
+        const barPayload: BarPayload = {
+          title: parsed.title ?? "",
+          description: parsed.description ?? "",
+          x_axis_label: parsed.x_axis_label ?? "",
+          y_axis_label: parsed.y_axis_label ?? "",
+          data: { x_labels: parsed.x_labels, y_values: parsed.y_values },
+        };
+        payloads.push({
+          type: "bar_chart",
+          objects: [barPayload],
+          metadata: null,
+          code: null,
+        } as ResultPayload);
+        return "";
       }
-      return `\`\`\`json\n${jsonStr}\n\`\`\``;
+
+      if (parsed.type === "scatter_or_line_chart" && parsed.series) {
+        const scatterPayload: ScatterOrLinePayload = {
+          title: parsed.title ?? "",
+          description: parsed.description ?? "",
+          x_axis_label: parsed.x_axis_label ?? "",
+          y_axis_label: parsed.y_axis_label ?? "",
+          data: {
+            x_axis: [],
+            y_axis: (parsed.series as ChartSeriesEntry[]).map((s) => ({
+              label: s.label,
+              kind: s.kind as "scatter" | "line",
+              data_points: (s.y ?? []).map((v, i) => ({
+                value: v,
+                label: s.x ? String(s.x[i]) : null,
+              })),
+            })),
+            normalize_y_axis: false,
+          },
+        };
+        payloads.push({
+          type: "scatter_or_line_chart",
+          objects: [scatterPayload],
+          metadata: null,
+          code: null,
+        } as ResultPayload);
+        return "";
+      }
+
+      // Fallback: chart_payload that looks like a display_payload
+      if (parsed.type && DISPLAY_TYPES.has(parsed.type) && Array.isArray(parsed.objects)) {
+        payloads.push({
+          type: parsed.type,
+          objects: parsed.objects,
+          metadata: null,
+          code: null,
+        } as ResultPayload);
+        return "";
+      }
+    } catch {
+      /* malformed */
     }
-  );
+    return `\`\`\`json\n${jsonStr}\n\`\`\``;
+  });
 
   // ── 3. Plain ```json or ``` blocks that look like display payloads ────────
   // Handles the case where the LLM emits raw JSON without the special language
   // tag — e.g. ```\n{"type":"table","objects":[…]}\n```
-  cleanText = cleanText.replace(
-    /```(?:json)?\s*\n(\{[\s\S]*?})\s*\n```/g,
-    (match, jsonStr) => {
-      try {
-        const parsed = JSON.parse(jsonStr.trim());
-        if (
-          parsed.type &&
-          DISPLAY_TYPES.has(parsed.type) &&
-          Array.isArray(parsed.objects)
-        ) {
-          payloads.push({
-            type: parsed.type,
-            objects: parsed.objects,
-            metadata: null,
-            code: null,
-          } as ResultPayload);
-          return ""; // strip
-        }
-      } catch {
-        /* not a display payload */
+  cleanText = cleanText.replace(/```(?:json)?\s*\n(\{[\s\S]*?})\s*\n```/g, (match, jsonStr) => {
+    try {
+      const parsed = JSON.parse(jsonStr.trim());
+      if (parsed.type && DISPLAY_TYPES.has(parsed.type) && Array.isArray(parsed.objects)) {
+        payloads.push({
+          type: parsed.type,
+          objects: parsed.objects,
+          metadata: null,
+          code: null,
+        } as ResultPayload);
+        return ""; // strip
       }
-      return match; // leave unchanged
+    } catch {
+      /* not a display payload */
     }
-  );
+    return match; // leave unchanged
+  });
 
   return { cleanText: cleanText.trim(), payloads };
 }
 
 /** Render a parsed ResultPayload as the right inline display component */
-function RenderInlinePayload({
-  payload,
-}: {
-  payload: ResultPayload;
-  index: number;
-}) {
+function RenderInlinePayload({ payload }: { payload: ResultPayload; index: number }) {
   switch (payload.type) {
     case "table":
     case "mapped":
     case "generic":
-      return (
-        <BoringGenericDisplay
-          payload={payload.objects as { [key: string]: string }[]}
-        />
-      );
+      return <BoringGenericDisplay payload={payload.objects as { [key: string]: string }[]} />;
     case "aggregation":
-      return (
-        <AggregationDisplay
-          aggregation={payload.objects as AggregationPayload[]}
-        />
-      );
+      return <AggregationDisplay aggregation={payload.objects as AggregationPayload[]} />;
     case "bar_chart":
       return <BarDisplay result={payload} />;
     case "scatter_or_line_chart":
@@ -233,11 +189,7 @@ function RenderInlinePayload({
         payload.objects.length > 0 &&
         typeof payload.objects[0] === "object"
       ) {
-        return (
-          <BoringGenericDisplay
-            payload={payload.objects as { [key: string]: string }[]}
-          />
-        );
+        return <BoringGenericDisplay payload={payload.objects as { [key: string]: string }[]} />;
       }
       return null;
   }

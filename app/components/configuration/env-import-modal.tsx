@@ -37,9 +37,9 @@ export default function EnvImportModal({
         <DialogHeader>
           <DialogTitle>Import API Keys from .env</DialogTitle>
           <DialogDescription>
-            Paste your .env file content below. We&apos;ll automatically parse
-            and add your API keys. Supports both <code>KEY=value</code> and{" "}
-            <code>KEY=&quot;value&quot;</code> formats.
+            Paste your .env file content below. We&apos;ll automatically parse and add your API
+            keys. Supports both <code>KEY=value</code> and <code>KEY=&quot;value&quot;</code>{" "}
+            formats.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">

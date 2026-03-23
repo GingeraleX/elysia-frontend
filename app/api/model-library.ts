@@ -83,17 +83,13 @@ export interface LibraryActionResult {
 
 // The proxy verifies the Bearer JWT against the fresh DB row — the login token
 // is the only credential it accepts.
-export async function getModelLibrary(
-  all: boolean = false
-): Promise<LibraryPayload> {
+export async function getModelLibrary(all: boolean = false): Promise<LibraryPayload> {
   try {
     const { data, error } = await api.api.custom["model-library"].get({
       headers: authHeaders(),
       ...(all ? { query: { all: "1" } } : {}),
     });
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     if (error || body.success !== true) {
       return {
         success: false,
@@ -124,17 +120,13 @@ export async function getModelLibrary(
   }
 }
 
-export async function startModelDownload(
-  key: string
-): Promise<LibraryActionResult> {
+export async function startModelDownload(key: string): Promise<LibraryActionResult> {
   try {
     const { data } = await api.api.custom["model-library"]({ key }).download.post(
       {},
       { headers: authHeaders() },
     );
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,
@@ -153,9 +145,7 @@ export async function evictModel(key: string): Promise<LibraryActionResult> {
     const { data } = await api.api.custom["model-library"]({ key }).delete({
       headers: authHeaders(),
     });
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,

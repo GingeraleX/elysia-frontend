@@ -109,9 +109,7 @@ export const DEFAULT_GLOBE_SETTINGS: GlobeSettings = {
  * `{ ...defaults, ...stored }` is not enough — a spread copies an explicit
  * `undefined` straight over the default. Only defined values are taken.
  */
-export function normalizeGlobeSettings(
-  partial?: Partial<GlobeSettings> | null
-): GlobeSettings {
+export function normalizeGlobeSettings(partial?: Partial<GlobeSettings> | null): GlobeSettings {
   const resolved = { ...DEFAULT_GLOBE_SETTINGS };
   if (!partial) return resolved;
 
@@ -130,14 +128,14 @@ export function normalizeGlobeSettings(
  * the surface plus twice more when normals are re-sampled.
  */
 export function noiseSamplesPerVertex(
-  settings: Pick<GlobeSettings, "analyticNormals" | "surfaceNoise">
+  settings: Pick<GlobeSettings, "analyticNormals" | "surfaceNoise">,
 ): number {
   return (settings.analyticNormals ? 3 : 1) * 2 + (settings.surfaceNoise ? 1 : 0);
 }
 
 /** Vertices a `SphereGeometry(1, x, y)` allocates: (x + 1) × (y + 1). */
 export function vertexCountFor(
-  settings: Pick<GlobeSettings, "subdivisionX" | "subdivisionY">
+  settings: Pick<GlobeSettings, "subdivisionX" | "subdivisionY">,
 ): number {
   return (settings.subdivisionX + 1) * (settings.subdivisionY + 1);
 }

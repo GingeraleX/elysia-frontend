@@ -13,9 +13,7 @@ interface DocumentViewProps {
   document: DocumentPayload;
 }
 
-const DocumentView: React.FC<DocumentViewProps> = ({
-  document: docPayload,
-}) => {
+const DocumentView: React.FC<DocumentViewProps> = ({ document: docPayload }) => {
   const [showChunksOnly, setShowChunksOnly] = useState(false);
 
   const scrollToChunk = (index: number) => {
@@ -51,7 +49,7 @@ const DocumentView: React.FC<DocumentViewProps> = ({
           <MarkdownFormat
             key={`normal-${index}`}
             text={docPayload.content?.slice(lastIndex, start)}
-          />
+          />,
         );
       }
 
@@ -74,7 +72,7 @@ const DocumentView: React.FC<DocumentViewProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
       );
 
       chunks.push(
@@ -90,19 +88,14 @@ const DocumentView: React.FC<DocumentViewProps> = ({
               </Badge>
             </div>
           </div>
-        </div>
+        </div>,
       );
 
       lastIndex = end;
     });
 
     if (lastIndex < docPayload.content.length) {
-      doc.push(
-        <MarkdownFormat
-          key="normal-last"
-          text={docPayload.content.slice(lastIndex)}
-        />
-      );
+      doc.push(<MarkdownFormat key="normal-last" text={docPayload.content.slice(lastIndex)} />);
     }
 
     return { doc, chunks };
@@ -127,9 +120,7 @@ const DocumentView: React.FC<DocumentViewProps> = ({
                 <FaArrowUp size={16} />
               </Button>
             </div>
-            <p className="text-sm text-secondary truncate">
-              {docPayload.author}
-            </p>
+            <p className="text-sm text-secondary truncate">{docPayload.author}</p>
           </div>
         </div>
 
@@ -150,9 +141,7 @@ const DocumentView: React.FC<DocumentViewProps> = ({
                 ) : (
                   <>
                     <FaBookmark className="mr-1" />
-                    <span className="hidden xs:inline">
-                      Only Relevant Parts
-                    </span>
+                    <span className="hidden xs:inline">Only Relevant Parts</span>
                     <span className="xs:hidden">Relevant</span>
                   </>
                 )}

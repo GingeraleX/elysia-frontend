@@ -141,8 +141,13 @@ const DataConfig: React.FC<DataConfigProps> = ({
                 <LuFile className="text-secondary w-4 h-4 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-xs text-secondary">Source Files</p>
-                  <p className="text-sm text-primary truncate" title={ingestionMeta.sourceFiles.join(", ")}>
-                    {ingestionMeta.sourceFiles.length} file{ingestionMeta.sourceFiles.length !== 1 ? "s" : ""}: {ingestionMeta.sourceFiles.join(", ")}
+                  <p
+                    className="text-sm text-primary truncate"
+                    title={ingestionMeta.sourceFiles.join(", ")}
+                  >
+                    {ingestionMeta.sourceFiles.length} file
+                    {ingestionMeta.sourceFiles.length !== 1 ? "s" : ""}:{" "}
+                    {ingestionMeta.sourceFiles.join(", ")}
                   </p>
                 </div>
               </div>
@@ -193,18 +198,13 @@ const DataConfig: React.FC<DataConfigProps> = ({
                 <div className="bg-secondary/10 border border-secondary/20 rounded-full px-2 py-1">
                   <p className="text-xs text-secondary font-medium">
                     {collectionMetadata.metadata.named_vectors.length}{" "}
-                    {collectionMetadata.metadata.named_vectors.length === 1
-                      ? "vector"
-                      : "vectors"}
+                    {collectionMetadata.metadata.named_vectors.length === 1 ? "vector" : "vectors"}
                   </p>
                 </div>
               </div>
 
               {!metadataEditor.editingNamedVectors && (
-                <Button
-                  onClick={() => metadataEditor.setEditingNamedVectors(true)}
-                  className=""
-                >
+                <Button onClick={() => metadataEditor.setEditingNamedVectors(true)} className="">
                   <FaEdit className="text-secondary" />
                   <p className="text-secondary">Edit</p>
                 </Button>
@@ -214,105 +214,7 @@ const DataConfig: React.FC<DataConfigProps> = ({
             {metadataEditor.editingNamedVectors ? (
               <div className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {collectionMetadata.metadata.named_vectors.map(
-                    (namedVector) => (
-                      <div
-                        key={namedVector.name}
-                        className="flex flex-col gap-3 p-4 bg-background_alt rounded-lg border border-border shadow-sm"
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <div className="p-2 rounded-md bg-highlight/10 border-highlight/20">
-                              <PiVectorThreeFill className="text-highlight w-4 h-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                                <div className="flex items-center gap-2">
-                                  {namedVector.enabled ? (
-                                    <FaCheck className="text-accent w-3 h-3" />
-                                  ) : (
-                                    <FaTimes className="text-error w-3 h-3" />
-                                  )}
-                                  <p
-                                    className="font-bold text-primary truncate text-sm sm:text-base"
-                                    title={namedVector.name}
-                                  >
-                                    {namedVector.name}
-                                  </p>
-                                </div>
-                                <div className="inline-flex px-2 py-1 rounded-full text-xs font-medium border text-alt_color_a bg-alt_color_a/10 border-alt_color_a/20 w-fit">
-                                  {namedVector.vectorizer}
-                                </div>
-                              </div>
-                              <p className="text-xs text-secondary mt-1">
-                                {namedVector.model}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium text-primary">
-                            Description:
-                          </p>
-                          <textarea
-                            className="w-full border rounded p-2 bg-background text-sm"
-                            rows={3}
-                            value={
-                               
-                              metadataEditor.namedVectorsDraft.find(
-                                (draft) => draft.name === namedVector.name
-                              )?.description || ""
-                            }
-                            onChange={(e) =>
-                              metadataEditor.handleNamedVectorDescriptionChange(
-                                namedVector.name,
-                                e.target.value
-                              )
-                            }
-                            disabled={metadataEditor.savingNamedVectors}
-                            placeholder="Enter description..."
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium text-primary">
-                            Source Properties:
-                          </p>
-                          <div className="flex flex-wrap gap-1">
-                            {namedVector.source_properties?.map((property) => (
-                              <div
-                                key={property}
-                                className="inline-flex px-2 py-1 rounded text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20"
-                              >
-                                {property}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  )}
-                </div>
-
-                <SaveCancelButtons
-                  saving={metadataEditor.savingNamedVectors}
-                  hasChanges={metadataEditor.hasNamedVectorsChanges}
-                  onSave={metadataEditor.handleSaveNamedVectors}
-                  onCancel={() => {
-                    metadataEditor.setEditingNamedVectors(false);
-                    if (collectionMetadata?.metadata.named_vectors) {
-                      metadataEditor.setNamedVectorsDraft(
-                        collectionMetadata.metadata.named_vectors
-                      );
-                    }
-                  }}
-                />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {collectionMetadata.metadata.named_vectors.map(
-                  (namedVector) => (
+                  {collectionMetadata.metadata.named_vectors.map((namedVector) => (
                     <div
                       key={namedVector.name}
                       className="flex flex-col gap-3 p-4 bg-background_alt rounded-lg border border-border shadow-sm"
@@ -341,30 +243,115 @@ const DataConfig: React.FC<DataConfigProps> = ({
                                 {namedVector.vectorizer}
                               </div>
                             </div>
-                            <p className="text-xs text-secondary mt-1">
-                              {namedVector.model}
-                            </p>
+                            <p className="text-xs text-secondary mt-1">{namedVector.model}</p>
                           </div>
                         </div>
                       </div>
-                      {namedVector.description && (
-                        <div className="text-sm text-secondary border-l-2 border-border pl-3">
-                          {namedVector.description}
+
+                      <div className="flex flex-col gap-2">
+                        <p className="text-sm font-medium text-primary">Description:</p>
+                        <textarea
+                          className="w-full border rounded p-2 bg-background text-sm"
+                          rows={3}
+                          value={
+                            metadataEditor.namedVectorsDraft.find(
+                              (draft) => draft.name === namedVector.name,
+                            )?.description || ""
+                          }
+                          onChange={(e) =>
+                            metadataEditor.handleNamedVectorDescriptionChange(
+                              namedVector.name,
+                              e.target.value,
+                            )
+                          }
+                          disabled={metadataEditor.savingNamedVectors}
+                          placeholder="Enter description..."
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-2">
+                        <p className="text-sm font-medium text-primary">Source Properties:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {namedVector.source_properties?.map((property) => (
+                            <div
+                              key={property}
+                              className="inline-flex px-2 py-1 rounded text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20"
+                            >
+                              {property}
+                            </div>
+                          ))}
                         </div>
-                      )}
-                      <div className="flex flex-wrap gap-1">
-                        {namedVector.source_properties?.map((property) => (
-                          <div
-                            key={property}
-                            className="inline-flex px-2 py-1 rounded text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20"
-                          >
-                            {property}
-                          </div>
-                        ))}
                       </div>
                     </div>
-                  )
-                )}
+                  ))}
+                </div>
+
+                <SaveCancelButtons
+                  saving={metadataEditor.savingNamedVectors}
+                  hasChanges={metadataEditor.hasNamedVectorsChanges}
+                  onSave={metadataEditor.handleSaveNamedVectors}
+                  onCancel={() => {
+                    metadataEditor.setEditingNamedVectors(false);
+                    if (collectionMetadata?.metadata.named_vectors) {
+                      metadataEditor.setNamedVectorsDraft(
+                        collectionMetadata.metadata.named_vectors,
+                      );
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {collectionMetadata.metadata.named_vectors.map((namedVector) => (
+                  <div
+                    key={namedVector.name}
+                    className="flex flex-col gap-3 p-4 bg-background_alt rounded-lg border border-border shadow-sm"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className="p-2 rounded-md bg-highlight/10 border-highlight/20">
+                          <PiVectorThreeFill className="text-highlight w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <div className="flex items-center gap-2">
+                              {namedVector.enabled ? (
+                                <FaCheck className="text-accent w-3 h-3" />
+                              ) : (
+                                <FaTimes className="text-error w-3 h-3" />
+                              )}
+                              <p
+                                className="font-bold text-primary truncate text-sm sm:text-base"
+                                title={namedVector.name}
+                              >
+                                {namedVector.name}
+                              </p>
+                            </div>
+                            <div className="inline-flex px-2 py-1 rounded-full text-xs font-medium border text-alt_color_a bg-alt_color_a/10 border-alt_color_a/20 w-fit">
+                              {namedVector.vectorizer}
+                            </div>
+                          </div>
+                          <p className="text-xs text-secondary mt-1">{namedVector.model}</p>
+                        </div>
+                      </div>
+                    </div>
+                    {namedVector.description && (
+                      <div className="text-sm text-secondary border-l-2 border-border pl-3">
+                        {namedVector.description}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-1">
+                      {namedVector.source_properties?.map((property) => (
+                        <div
+                          key={property}
+                          className="inline-flex px-2 py-1 rounded text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20"
+                        >
+                          {property}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </motion.div>

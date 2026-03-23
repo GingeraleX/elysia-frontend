@@ -9,13 +9,13 @@ export async function saveConfig(
   user_id: string | null | undefined,
   backend_config: BackendConfig | null,
   frontend_config: unknown,
-  default_config: boolean
+  default_config: boolean,
 ): Promise<ConfigPayload> {
   if (!user_id || !backend_config?.id) {
     return { error: "No user id or config id", config: null, frontend_config: null, warnings: [] };
   }
-  const { data, error } = await api
-    .user.config({ user_id })({ config_id: backend_config.id })
+  const { data, error } = await api.user
+    .config({ user_id })({ config_id: backend_config.id })
     .post({
       name: backend_config.name,
       config: backend_config,

@@ -9,9 +9,7 @@ const ConfigurationDashboard: React.FC = () => {
       <div className="flex flex-col gap-1 items-start justify-start w-full">
         <div className="flex items-center justify-start gap-2">
           <FaGear size={18} />
-          <p className="text-primary text-xl font-heading font-bold">
-            Configuration Dashboard
-          </p>
+          <p className="text-primary text-xl font-heading font-bold">Configuration Dashboard</p>
         </div>
       </div>
     </div>

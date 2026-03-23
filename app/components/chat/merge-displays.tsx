@@ -9,15 +9,8 @@ interface MergeDisplaysProps {
   payloadsToMerge: ResultPayload[];
   baseKey: string;
   messageId: string;
-  handleViewChange: (
-    view: "chat" | "code" | "result",
-    payload: ResultPayload[] | null
-  ) => void;
-  handleResultPayloadChange: (
-    type: string,
-    payload: unknown,
-    collection_name: string
-  ) => void;
+  handleViewChange: (view: "chat" | "code" | "result", payload: ResultPayload[] | null) => void;
+  handleResultPayloadChange: (type: string, payload: unknown, collection_name: string) => void;
 }
 
 const MergeDisplays: React.FC<MergeDisplaysProps> = ({
@@ -35,29 +28,21 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
 
   const itemCount = payloadsToMerge.reduce(
     (total, payload) => total + countResultObjects(payload),
-    0
+    0,
   );
 
   return (
     <SourceDataSection
       displayType={payloadsToMerge[0].type}
       itemCount={itemCount}
-      collectionNames={payloadsToMerge.map(
-        (payload) => payload.metadata?.collection_name
-      )}
-      actions={
-        <CodeDisplay
-          payload={payloadsToMerge}
-          handleViewChange={handleViewChange}
-        />
-      }
+      collectionNames={payloadsToMerge.map((payload) => payload.metadata?.collection_name)}
+      actions={<CodeDisplay payload={payloadsToMerge} handleViewChange={handleViewChange} />}
     >
       <div className="flex items-center gap-2 mb-3 w-full">
         <div className="flex overflow-x-auto gap-2 flex-nowrap scrollbar-thin scrollbar-thumb-foreground scrollbar-track-background_alt">
           {payloadsToMerge.map((payload, idx) => {
             const tabValue = `${baseKey}-tab-${idx}`;
-            const tabTitle =
-              payload.metadata?.collection_name || `Collection ${idx + 1}`;
+            const tabTitle = payload.metadata?.collection_name || `Collection ${idx + 1}`;
             return (
               <MergedDisplayTabs
                 key={`${baseKey}-tab-${idx}`}

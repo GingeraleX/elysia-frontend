@@ -36,9 +36,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedNodeData, setSelectedNodeData] = useState<NodeData | null>(
-    null
-  );
+  const [selectedNodeData, setSelectedNodeData] = useState<NodeData | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const handleNodeClick = (nodeData: NodeData) => {
@@ -55,7 +53,6 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
 
   const nodeTypes = useMemo(
     () => ({
-       
       decision: (props: { data: NodeData; selected?: boolean }) => (
         <DecisionNode
           {...props}
@@ -64,7 +61,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
         />
       ),
     }),
-    [selectedNodeId]
+    [selectedNodeId],
   );
 
   const nodeWidth = 300;
@@ -72,11 +69,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
 
   // Dagre layout for one turn's graph. A fresh graph per call keeps turns from
   // accumulating stale nodes in the shared layout instance.
-  const getLayoutedElements = (
-    nodes: Node[],
-    edges: Edge[],
-    direction = "TB"
-  ) => {
+  const getLayoutedElements = (nodes: Node[], edges: Edge[], direction = "TB") => {
     const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
     const isHorizontal = direction === "LR";
     dagreGraph.setGraph({
@@ -212,19 +205,13 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
           // Apply sophisticated positioning with curves and flow
           const offsetNodes = result.nodes.map((node, nodeIndex) => {
             const depthFactor = node.position.y / 100; // Use original tree depth
-            const organicOffsetX =
-              horizontalOffset + Math.cos(index + nodeIndex * 0.3) * 50;
-            const organicOffsetY =
-              currentY + Math.sin(index * 0.4 + nodeIndex * 0.2) * 30;
+            const organicOffsetX = horizontalOffset + Math.cos(index + nodeIndex * 0.3) * 50;
+            const organicOffsetY = currentY + Math.sin(index * 0.4 + nodeIndex * 0.2) * 30;
 
             return {
               ...node,
               position: {
-                x:
-                  centerX +
-                  node.position.x +
-                  organicOffsetX +
-                  depthFactor * branchAngle * 100,
+                x: centerX + node.position.x + organicOffsetX + depthFactor * branchAngle * 100,
                 y: organicOffsetY + node.position.y,
               },
             };
@@ -254,8 +241,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
                 strokeDasharray: "8,4",
                 filter:
                   "drop-shadow(0 0 12px hsl(var(--highlight) / 0.6)) drop-shadow(0 0 24px hsl(var(--highlight) / 0.3))",
-                background:
-                  "linear-gradient(90deg, hsl(var(--highlight)), hsl(var(--accent)))",
+                background: "linear-gradient(90deg, hsl(var(--highlight)), hsl(var(--accent)))",
               },
               label: `Query ${index + 2}`,
               labelStyle: {
@@ -302,8 +288,7 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
   }, [turns]);
 
   // Store the ReactFlow instance
-  const [reactFlowInstance, setReactFlowInstance] =
-    useState<ReactFlowInstance | null>(null);
+  const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
   const fitViewCalledRef = useRef(false);
 
   useEffect(() => {

@@ -46,7 +46,10 @@ function parseEnvFile(path: string): Record<string, string> {
   }
 }
 
-const envFile = { ...parseEnvFile(`${backendDir}/.env`), ...parseEnvFile(`${frontendDir}/../.env`) };
+const envFile = {
+  ...parseEnvFile(`${backendDir}/.env`),
+  ...parseEnvFile(`${frontendDir}/../.env`),
+};
 const setting = (key: string): string | undefined => process.env[key] ?? envFile[key];
 
 function hostPort(url: string | undefined, fallback: number): { host: string; port: number } {
@@ -106,7 +109,9 @@ function startMockModel(port: number) {
       const raw = await request.text();
       if (!raw.includes('"stream":true')) {
         return Response.json({
-          choices: [{ message: { content: JSON.stringify({ tool: "text_response", reasoning: "" }) } }],
+          choices: [
+            { message: { content: JSON.stringify({ tool: "text_response", reasoning: "" }) } },
+          ],
         });
       }
       const encoder = new TextEncoder();
@@ -114,7 +119,9 @@ function startMockModel(port: number) {
         start(controller) {
           for (const piece of ANSWER.split(" ")) {
             controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: `${piece} ` } }] })}\n\n`),
+              encoder.encode(
+                `data: ${JSON.stringify({ choices: [{ delta: { content: `${piece} ` } }] })}\n\n`,
+              ),
             );
           }
           controller.enqueue(encoder.encode("data: [DONE]\n\n"));
@@ -300,4 +307,6 @@ next.exited.then(() => {
 });
 
 await waitFor(`http://127.0.0.1:${APP_PORT}/en/app`, "next start", 180_000);
-console.log(`[browser] ready: app=http://127.0.0.1:${APP_PORT} backend=${backendUrl} model=${modelUrl}`);
+console.log(
+  `[browser] ready: app=http://127.0.0.1:${APP_PORT} backend=${backendUrl} model=${modelUrl}`,
+);

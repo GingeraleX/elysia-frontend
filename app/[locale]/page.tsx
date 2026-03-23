@@ -27,9 +27,7 @@ export async function generateMetadata({
   return pageMetadata(localeFromParam(locale), { rest: "", use: "landing" });
 }
 
-export default async function LandingRoute({
-  params,
-}: Readonly<{ params: Params }>) {
+export default async function LandingRoute({ params }: Readonly<{ params: Params }>) {
   const { locale } = await readParams(params);
 
   // Keyed so a language switch, which is a document navigation, cannot be

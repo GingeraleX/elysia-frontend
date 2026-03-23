@@ -18,11 +18,7 @@ export const EvaluationContext = createContext<{
   disableFeedbackNotification: () => {},
 });
 
-export const EvaluationProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+export const EvaluationProvider = ({ children }: { children: React.ReactNode }) => {
   const { changePage } = useContext(RouterContext);
 
   const searchParams = useSearchParams();
@@ -30,8 +26,7 @@ export const EvaluationProvider = ({
 
   const [evalPage, setEvalPage] = useState<"feedback" | null>(null);
 
-  const [showFeedbackNotification, setShowFeedbackNotification] =
-    useState(true);
+  const [showFeedbackNotification, setShowFeedbackNotification] = useState(true);
 
   const disableFeedbackNotification = () => {
     setShowFeedbackNotification(false);

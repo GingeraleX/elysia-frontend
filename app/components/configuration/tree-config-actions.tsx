@@ -63,11 +63,7 @@ export default function TreeConfigActions({
         </Button>
 
         <motion.div
-          animate={
-            changedConfig
-              ? { rotate: [-2, 2, -2, 2, 0], y: [0, -4, 0, -4, 0] }
-              : {}
-          }
+          animate={changedConfig ? { rotate: [-2, 2, -2, 2, 0], y: [0, -4, 0, -4, 0] } : {}}
           transition={{
             duration: 0.5,
             repeat: changedConfig ? Infinity : 0,
@@ -96,12 +92,7 @@ export default function TreeConfigActions({
           {t("general.cancel")}
         </Button>
 
-        <Button
-          size="sm"
-          variant="outline"
-          className="sm:h-9 sm:px-4 sm:text-sm"
-          onClick={onBack}
-        >
+        <Button size="sm" variant="outline" className="sm:h-9 sm:px-4 sm:text-sm" onClick={onBack}>
           <TbArrowBackUp size={16} />
           {t("general.back")}
         </Button>

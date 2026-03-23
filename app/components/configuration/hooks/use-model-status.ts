@@ -36,19 +36,19 @@ export interface ModelStatusData {
   /** Human-readable error when router is unreachable */
   router_error?: string;
   slots: {
-    router?:    ModelSlot;
-    flash?:     ModelSlot;
-    brain?:     ModelSlot;
-    ocr?:       ModelSlot;
-    base?:      ModelSlot;
-    complex?:   ModelSlot;
+    router?: ModelSlot;
+    flash?: ModelSlot;
+    brain?: ModelSlot;
+    ocr?: ModelSlot;
+    base?: ModelSlot;
+    complex?: ModelSlot;
     embedding?: ModelSlot;
     extraction?: ModelSlot;
   };
 }
 
 export function useModelStatus(enabled: boolean, pollMs = 5000) {
-  const [status, setStatus]   = useState<ModelStatusData | null>(null);
+  const [status, setStatus] = useState<ModelStatusData | null>(null);
   const [fetching, setFetching] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -57,17 +57,23 @@ export function useModelStatus(enabled: boolean, pollMs = 5000) {
       const { data, error } = await api.api.custom["model-status"].get();
       // Unreachable backend: keep the last known state rather than blanking the panel.
       if (!error && isRecord(data)) setStatus(data as ModelStatusData);
-    } catch { /* backend unreachable — keep last known state */ }
+    } catch {
+      /* backend unreachable — keep last known state */
+    }
   }, []);
 
   useEffect(() => {
-    if (!enabled) { setStatus(null); return; }
+    if (!enabled) {
+      setStatus(null);
+      return;
+    }
     setFetching(true);
     refresh().finally(() => setFetching(false));
     intervalRef.current = setInterval(refresh, pollMs);
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
   }, [enabled, pollMs, refresh]);
 
   return { status, fetching };
 }
-

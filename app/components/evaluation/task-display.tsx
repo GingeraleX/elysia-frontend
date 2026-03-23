@@ -35,18 +35,12 @@ const TaskDisplay: React.FC<TaskDisplayProps> = ({ tasks_completed }) => {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <div className="flex items-center justify-center w-6 h-6 bg-accent rounded-full">
-                <span className="text-xs font-bold text-white">
-                  {groupIndex + 1}
-                </span>
+                <span className="text-xs font-bold text-white">{groupIndex + 1}</span>
               </div>
-              <p className="text-secondary text-sm font-medium">
-                Task {groupIndex + 1}
-              </p>
+              <p className="text-secondary text-sm font-medium">Task {groupIndex + 1}</p>
             </div>
             <div className="p-3 bg-background rounded-md border border-foreground">
-              <p className="text-primary text-sm leading-relaxed">
-                {taskGroup.prompt}
-              </p>
+              <p className="text-primary text-sm leading-relaxed">{taskGroup.prompt}</p>
             </div>
           </div>
 
@@ -64,9 +58,7 @@ const TaskDisplay: React.FC<TaskDisplayProps> = ({ tasks_completed }) => {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start gap-3">
                     <div className="flex items-center justify-center w-5 h-5 bg-highlight/20 rounded-full flex-shrink-0 mt-0.5">
-                      <span className="text-xs font-bold text-highlight">
-                        {taskIndex + 1}
-                      </span>
+                      <span className="text-xs font-bold text-highlight">{taskIndex + 1}</span>
                     </div>
                     <div className="flex flex-col gap-2 flex-1 min-w-0">
                       <p className="text-primary text-sm font-medium leading-relaxed">
@@ -74,14 +66,12 @@ const TaskDisplay: React.FC<TaskDisplayProps> = ({ tasks_completed }) => {
                       </p>
                       {task.reasoning && (
                         <p className="text-secondary text-xs leading-relaxed">
-                          <span className="font-medium">Reasoning:</span>{" "}
-                          {task.reasoning}
+                          <span className="font-medium">Reasoning:</span> {task.reasoning}
                         </p>
                       )}
                       {task.extra_string && (
                         <p className="text-secondary text-xs leading-relaxed">
-                          <span className="font-medium">Details:</span>{" "}
-                          {task.extra_string}
+                          <span className="font-medium">Details:</span> {task.extra_string}
                         </p>
                       )}
                     </div>

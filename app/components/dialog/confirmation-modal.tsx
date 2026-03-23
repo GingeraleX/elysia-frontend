@@ -27,14 +27,10 @@ const ConfirmationModal: React.FC = () => {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{confirmModalTitle}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {confirmModalDescription}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{confirmModalDescription}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={handleCancelModal}>
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel onClick={handleCancelModal}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleConfirmModal}
             className="bg-error/10 text-error border border-error hover:bg-error/20"

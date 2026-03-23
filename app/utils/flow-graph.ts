@@ -41,7 +41,7 @@ export type FlowTurn = {
  */
 export function buildFlowTurns(
   queries: { [key: string]: Query },
-  initialGraph: GraphPayload | null
+  initialGraph: GraphPayload | null,
 ): FlowTurn[] {
   const turns = Object.values(queries)
     .filter((q) => q.graph)
@@ -68,10 +68,7 @@ export function answerLeafOf(edges: EdgePayload[]): string | null {
  * reasoning lives on edges, never on nodes, so the flow view reads it back here.
  * The last hop into a node wins when a node is entered more than once.
  */
-export function reasoningForNode(
-  edges: EdgePayload[],
-  nodeId: string
-): string | undefined {
+export function reasoningForNode(edges: EdgePayload[], nodeId: string): string | undefined {
   for (let i = edges.length - 1; i >= 0; i--) {
     if (edges[i].to === nodeId) return edges[i].reasoning;
   }

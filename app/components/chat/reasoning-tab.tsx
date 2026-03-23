@@ -64,54 +64,53 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
   // the conversation it described.
   const conversation = useMemo(
     () => conversations.find((c) => c.id === currentConversation) ?? null,
-    [conversations, currentConversation]
+    [conversations, currentConversation],
   );
 
-  const { allEntries, hasSelfHealingErrors, hasModelReasoning, isStreaming } =
-    useMemo(() => {
-      const entries: EntryType[] = [];
-      let hasErrors = false;
-      let hasModel = false;
-      let streaming = false;
+  const { allEntries, hasSelfHealingErrors, hasModelReasoning, isStreaming } = useMemo(() => {
+    const entries: EntryType[] = [];
+    let hasErrors = false;
+    let hasModel = false;
+    let streaming = false;
 
-      Object.entries(conversation?.queries || {}).forEach(([queryId, query]) => {
-        // Live activity comes from the query's own state. It used to be read
-        // from `message.streamed`, a field nothing ever set, so the pulse could
-        // never fire.
-        if (!query.finished) streaming = true;
+    Object.entries(conversation?.queries || {}).forEach(([queryId, query]) => {
+      // Live activity comes from the query's own state. It used to be read
+      // from `message.streamed`, a field nothing ever set, so the pulse could
+      // never fire.
+      if (!query.finished) streaming = true;
 
-        Object.entries(query.messages).forEach(([messageId, message]) => {
-          if (isReasoningEntry(message)) {
-            entries.push({ queryId, messageId, message, entryType: "reasoning" });
-            if ((message.payload as ReasoningTextPayload)?.metadata?.source === "model") {
-              hasModel = true;
-            }
+      Object.entries(query.messages).forEach(([messageId, message]) => {
+        if (isReasoningEntry(message)) {
+          entries.push({ queryId, messageId, message, entryType: "reasoning" });
+          if ((message.payload as ReasoningTextPayload)?.metadata?.source === "model") {
+            hasModel = true;
           }
-          if (message?.type === "self_healing_error") {
-            entries.push({ queryId, messageId, message, entryType: "self_healing" });
-            hasErrors = true;
-          }
-          // The environment preview is evidence, not prose: it belongs next to
-          // the reasoning that refers to it, in the order the backend sent it —
-          // the emission precedes the answer it explains.
-          if (isViewEnvironmentEntry(message)) {
-            entries.push({
-              queryId,
-              messageId,
-              message,
-              entryType: "view_environment",
-            });
-          }
-        });
+        }
+        if (message?.type === "self_healing_error") {
+          entries.push({ queryId, messageId, message, entryType: "self_healing" });
+          hasErrors = true;
+        }
+        // The environment preview is evidence, not prose: it belongs next to
+        // the reasoning that refers to it, in the order the backend sent it —
+        // the emission precedes the answer it explains.
+        if (isViewEnvironmentEntry(message)) {
+          entries.push({
+            queryId,
+            messageId,
+            message,
+            entryType: "view_environment",
+          });
+        }
       });
+    });
 
-      return {
-        allEntries: entries,
-        hasSelfHealingErrors: hasErrors,
-        hasModelReasoning: hasModel,
-        isStreaming: streaming,
-      };
-    }, [conversation]);
+    return {
+      allEntries: entries,
+      hasSelfHealingErrors: hasErrors,
+      hasModelReasoning: hasModel,
+      isStreaming: streaming,
+    };
+  }, [conversation]);
 
   // The raw audit is per turn. The reasoning view offers it for the newest
   // turn, which is the one a reader is usually asking about; older turns age
@@ -167,13 +166,11 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
       ref={scrollContainerRef}
       className={cn(
         "overflow-y-auto px-3 py-2",
-        isPage ? "max-h-[calc(100dvh-16rem)]" : "max-h-[calc(100vh-200px)]"
+        isPage ? "max-h-[calc(100dvh-16rem)]" : "max-h-[calc(100vh-200px)]",
       )}
     >
       {allEntries.length === 0 ? (
-        <p className="text-[11px] text-secondary/40 text-center py-4">
-          {t("chat.reasoningEmpty")}
-        </p>
+        <p className="text-[11px] text-secondary/40 text-center py-4">{t("chat.reasoningEmpty")}</p>
       ) : (
         entries.map(({ queryId, messageId, message, entryType }, index, arr) => {
           const isLast = index === arr.length - 1;
@@ -185,10 +182,7 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
               transition={{ duration: 0.3, ease: "easeOut" }}
             >
               {entryType === "reasoning" && (
-                <ReasoningEntry
-                  payload={message.payload as ReasoningTextPayload}
-                  isLast={isLast}
-                />
+                <ReasoningEntry payload={message.payload as ReasoningTextPayload} isLast={isLast} />
               )}
               {entryType === "self_healing" && (
                 <SelfHealingEntry
@@ -234,9 +228,7 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
         <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-foreground/5">
           <div className="flex min-w-0 items-center gap-2">
             {pulse}
-            <span
-              className={`text-xs font-medium uppercase tracking-wider ${accentText}`}
-            >
+            <span className={`text-xs font-medium uppercase tracking-wider ${accentText}`}>
               {t("chat.reasoning")}
             </span>
             {/* Only the unusual producer is labelled: every backend trace entry

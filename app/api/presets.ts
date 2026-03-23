@@ -92,7 +92,6 @@ export interface PresetTool {
   outcomes: string[];
 }
 
-
 /* ── Decoders ────────────────────────────────────────────────────────────────
  * The routes answer JSON, so every field below is read defensively. These replace
  * `data as unknown as Preset…`, which asserted the shape and then let a renamed
@@ -144,9 +143,10 @@ function asGraph(value: unknown): PresetGraph {
       if (node) nodes[key] = node;
     }
   }
-  const edges = isRecord(value) && Array.isArray(value.edges)
-    ? value.edges.map(asEdge).filter((edge): edge is [string, string] => edge !== null)
-    : [];
+  const edges =
+    isRecord(value) && Array.isArray(value.edges)
+      ? value.edges.map(asEdge).filter((edge): edge is [string, string] => edge !== null)
+      : [];
   return { nodes, edges };
 }
 
@@ -192,8 +192,17 @@ export function asPresetTool(value: unknown): PresetTool {
 }
 
 const ISSUE_CODES: readonly PresetIssueCode[] = [
-  "empty", "too_large", "invalid_node", "invalid_edge", "root_count", "unknown_endpoint",
-  "incoming_to_root", "duplicate_edge", "multiple_parents", "cycle", "unreachable",
+  "empty",
+  "too_large",
+  "invalid_node",
+  "invalid_edge",
+  "root_count",
+  "unknown_endpoint",
+  "incoming_to_root",
+  "duplicate_edge",
+  "multiple_parents",
+  "cycle",
+  "unreachable",
   "branch_structure",
 ];
 
@@ -211,8 +220,7 @@ function asIssues(value: unknown): PresetIssue[] {
 export const CANONICAL_PRESET_ID = "canonical";
 
 function authHeaders(): HeadersInit {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
   return {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -257,7 +265,8 @@ export async function listPresets(tenantId?: string): Promise<PresetListResult> 
   }
   return {
     presets: data.presets.map(asPresetSummary),
-    default_preset_id: typeof data.default_preset_id === "string" ? data.default_preset_id : CANONICAL_PRESET_ID,
+    default_preset_id:
+      typeof data.default_preset_id === "string" ? data.default_preset_id : CANONICAL_PRESET_ID,
     scope: data.scope === "full" ? "full" : "default-only",
     tenant_id: typeof data.tenant_id === "string" ? data.tenant_id : "",
     error: "",
@@ -266,7 +275,7 @@ export async function listPresets(tenantId?: string): Promise<PresetListResult> 
 
 export async function getPreset(
   presetId: string,
-  tenantId?: string
+  tenantId?: string,
 ): Promise<{ preset: PresetDetail | null; error: string; message: string }> {
   const { data, error } = await api.presets({ id: presetId }).get({
     headers: { ...authHeaders(), ...localeHeaders() },
@@ -275,9 +284,7 @@ export async function getPreset(
   if (error) {
     return { preset: null, error: asApiError(error).message, message: "" };
   }
-  const body: Record<string, unknown> = isRecord(data)
-    ? (data as Record<string, unknown>)
-    : {};
+  const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
   if (!isRecord(body.preset)) {
     return {
       preset: null,
@@ -293,7 +300,7 @@ export async function getPreset(
 }
 
 export async function createPreset(
-  draft: PresetDraft & { is_default?: boolean }
+  draft: PresetDraft & { is_default?: boolean },
 ): Promise<PresetMutationResult> {
   const { data, error } = await api.presets.post(draft, {
     headers: { ...authHeaders(), ...localeHeaders() },
@@ -303,7 +310,7 @@ export async function createPreset(
 
 export async function updatePreset(
   presetId: string,
-  patch: Partial<PresetDraft> & { is_default?: boolean; tenant_id?: string }
+  patch: Partial<PresetDraft> & { is_default?: boolean; tenant_id?: string },
 ): Promise<PresetMutationResult> {
   const { data, error } = await api.presets({ id: presetId }).put(patch, {
     headers: { ...authHeaders(), ...localeHeaders() },
@@ -320,12 +327,11 @@ export async function deletePreset(presetId: string): Promise<{ error: string; m
 }
 
 export async function setDefaultPreset(
-  presetId: string
+  presetId: string,
 ): Promise<{ error: string; message: string }> {
-  const { error } = await api.presets({ id: presetId }).default.post(
-    {},
-    { headers: { ...authHeaders(), ...localeHeaders() } }
-  );
+  const { error } = await api
+    .presets({ id: presetId })
+    .default.post({}, { headers: { ...authHeaders(), ...localeHeaders() } });
   if (error) return { error: asApiError(error).message, message: "" };
   return { error: "", message: "" };
 }
@@ -346,11 +352,7 @@ export async function listPresetTools(): Promise<{ tools: PresetTool[]; error: s
 }
 
 /** Shared shape for the two writes: a refusal keeps its machine code. */
-function mutationResult(
-  data: unknown,
-  error: unknown,
-  fallback: string
-): PresetMutationResult {
+function mutationResult(data: unknown, error: unknown, fallback: string): PresetMutationResult {
   if (error) {
     const body = isRecord((error as { value?: unknown }).value)
       ? ((error as { value?: unknown }).value as Record<string, unknown>)
@@ -365,7 +367,9 @@ function mutationResult(
   if (!isRecord(data)) return { ...EMPTY_MUTATION, error: fallback };
   return {
     preset: isRecord(data.preset)
-      ? ("graph" in data.preset ? asPresetDetail(data.preset) : asPresetSummary(data.preset))
+      ? "graph" in data.preset
+        ? asPresetDetail(data.preset)
+        : asPresetSummary(data.preset)
       : null,
     error: "",
     issues: asIssues(data.issues),

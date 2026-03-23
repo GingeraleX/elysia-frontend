@@ -3,13 +3,7 @@ import { IoWarning } from "react-icons/io5";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 // Warning Card Component
-export default function WarningCard({
-  title,
-  issues,
-}: {
-  title: string;
-  issues: string[];
-}) {
+export default function WarningCard({ title, issues }: { title: string; issues: string[] }) {
   const { t } = useLocalization();
   return (
     <motion.div
@@ -20,9 +14,7 @@ export default function WarningCard({
       <IoWarning className="text-warning flex-shrink-0 mt-0.5" size={20} />
       <div className="flex flex-col gap-1">
         <h3 className="text-warning font-medium">{title}</h3>
-        <p className="text-sm text-secondary">
-          {t("warnings.settingsNeedConfiguring")}
-        </p>
+        <p className="text-sm text-secondary">{t("warnings.settingsNeedConfiguring")}</p>
         <ul className="text-sm text-secondary list-disc list-inside">
           {issues.map((issue, index) => (
             <li key={index}>{issue}</li>

@@ -7,10 +7,7 @@ import { motion } from "framer-motion";
 import { MdFeedback } from "react-icons/md";
 
 import { Feedback, FeedbackItem } from "../components/types";
-import {
-  getFeedbackList,
-  type FeedbackFilterValue,
-} from "@/app/api/get-feedback-list";
+import { getFeedbackList, type FeedbackFilterValue } from "@/app/api/get-feedback-list";
 
 // Type for feedback collection data that matches the Feedback structure
 type FeedbackCollectionData = {
@@ -67,20 +64,14 @@ export default function Home() {
   // same rule, this only decides whether the toggle is offered.
   const isOwner = user?.role === "OWNER";
 
-  const [feedbackData, setFeedbackData] =
-    useState<FeedbackCollectionData | null>(null);
+  const [feedbackData, setFeedbackData] = useState<FeedbackCollectionData | null>(null);
   const feedbackLoading = useRef(false);
-  const [feedbackSortOn, setFeedbackSortOn] = useState<string | null>(
-    "feedback_date"
-  );
+  const [feedbackSortOn, setFeedbackSortOn] = useState<string | null>("feedback_date");
   const [feedbackAscending, setFeedbackAscending] = useState<boolean>(false);
   const [feedbackPage, setFeedbackPage] = useState<number>(1);
   const feedbackPageSize = 20;
-  const [feedbackFilter, setFeedbackFilter] =
-    useState<FeedbackFilterValue>("all");
-  const [feedbackScope, setFeedbackScope] = useState<"tenant" | "all">(
-    "tenant"
-  );
+  const [feedbackFilter, setFeedbackFilter] = useState<FeedbackFilterValue>("all");
+  const [feedbackScope, setFeedbackScope] = useState<"tenant" | "all">("tenant");
   const [lastPage, setLastPage] = useState<number>(1);
 
   const fetchFeedbackData = async () => {
@@ -100,7 +91,7 @@ export default function Home() {
       feedbackSortOn ?? "feedback_date",
       feedbackAscending,
       feedbackFilter,
-      isOwner ? feedbackScope : "tenant"
+      isOwner ? feedbackScope : "tenant",
     );
 
     setFeedbackData({
@@ -138,9 +129,7 @@ export default function Home() {
   };
 
   const format_duration = (seconds?: number | null) =>
-    typeof seconds === "number" && seconds > 0
-      ? `${Math.round(seconds)}s`
-      : "—";
+    typeof seconds === "number" && seconds > 0 ? `${Math.round(seconds)}s` : "—";
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -244,9 +233,7 @@ export default function Home() {
                         value={feedbackSortOn || ""}
                         onValueChange={setFeedbackSortOn}
                       >
-                        <DropdownMenuRadioItem value="feedback_date">
-                          Date
-                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="feedback_date">Date</DropdownMenuRadioItem>
                         <DropdownMenuRadioItem value="time_taken_seconds">
                           Query Time
                         </DropdownMenuRadioItem>
@@ -265,12 +252,8 @@ export default function Home() {
                         value={feedbackAscending ? "ascending" : "descending"}
                         onValueChange={handleSortOrderChange}
                       >
-                        <DropdownMenuRadioItem value="ascending">
-                          Ascending
-                        </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="descending">
-                          Descending
-                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="ascending">Ascending</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="descending">Descending</DropdownMenuRadioItem>
                       </DropdownMenuRadioGroup>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -281,9 +264,7 @@ export default function Home() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button size={"sm"} variant={"outline"}>
-                          {feedbackScope === "all"
-                            ? "All tenants"
-                            : "This tenant"}
+                          {feedbackScope === "all" ? "All tenants" : "This tenant"}
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
@@ -294,12 +275,8 @@ export default function Home() {
                             setFeedbackPage(1);
                           }}
                         >
-                          <DropdownMenuRadioItem value="tenant">
-                            This tenant
-                          </DropdownMenuRadioItem>
-                          <DropdownMenuRadioItem value="all">
-                            All tenants
-                          </DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="tenant">This tenant</DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="all">All tenants</DropdownMenuRadioItem>
                         </DropdownMenuRadioGroup>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -314,22 +291,14 @@ export default function Home() {
                     <DropdownMenuContent>
                       <DropdownMenuRadioGroup
                         value={feedbackFilter}
-                        onValueChange={(value) =>
-                          setFeedbackFilter(value as FeedbackFilterValue)
-                        }
+                        onValueChange={(value) => setFeedbackFilter(value as FeedbackFilterValue)}
                       >
-                        <DropdownMenuRadioItem value="all">
-                          All
-                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="all">All</DropdownMenuRadioItem>
                         <DropdownMenuRadioItem value="very_positive">
                           Very Positive
                         </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="positive">
-                          Positive
-                        </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem value="negative">
-                          Negative
-                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="positive">Positive</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="negative">Negative</DropdownMenuRadioItem>
                       </DropdownMenuRadioGroup>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -421,10 +390,7 @@ export default function Home() {
                                       <SlOptions size={14} />
                                     </Button>
                                   </DropdownMenuTrigger>
-                                  <DropdownMenuContent
-                                    side="right"
-                                    align="start"
-                                  >
+                                  <DropdownMenuContent side="right" align="start">
                                     <DropdownMenuItem
                                       onClick={(e) => {
                                         e.stopPropagation();
@@ -469,10 +435,7 @@ export default function Home() {
                         (feedbackData.items?.length ?? 0) === 0 &&
                         !feedbackData.error && (
                           <div className="flex flex-col items-center justify-center gap-2 p-8 text-center bg-background_alt rounded-md border border-foreground">
-                            <MdFeedback
-                              size={28}
-                              className="text-secondary opacity-60"
-                            />
+                            <MdFeedback size={28} className="text-secondary opacity-60" />
                             <p className="text-primary text-sm font-medium">
                               {t("evaluation.noFeedback")}
                             </p>
@@ -483,9 +446,7 @@ export default function Home() {
                         )}
 
                       {feedbackData?.error && (
-                        <p className="text-error text-xs px-1">
-                          {feedbackData.error}
-                        </p>
+                        <p className="text-error text-xs px-1">{feedbackData.error}</p>
                       )}
                     </div>
                   </div>
@@ -506,12 +467,10 @@ export default function Home() {
                       <div className="flex items-center justify-center w-full h-full min-h-[20rem] bg-background_alt rounded-md border border-foreground">
                         <div className="flex flex-col items-center gap-3 text-secondary">
                           <MdFeedback size={48} className="opacity-50" />
-                          <p className="text-lg font-medium">
-                            Select feedback to view details
-                          </p>
+                          <p className="text-lg font-medium">Select feedback to view details</p>
                           <p className="text-sm text-center max-w-md">
-                            Choose a feedback item from the list to see the full
-                            conversation and details.
+                            Choose a feedback item from the list to see the full conversation and
+                            details.
                           </p>
                         </div>
                       </div>

@@ -101,9 +101,7 @@ export default function GeneralSection() {
             {t("settings.localization.title")}
           </p>
         </div>
-        <p className="text-sm text-secondary">
-          {t("settings.localization.description")}
-        </p>
+        <p className="text-sm text-secondary">{t("settings.localization.description")}</p>
       </div>
 
       <SettingGroup>
@@ -149,10 +147,7 @@ export default function GeneralSection() {
             description={t("settings.localization.timezoneDescription")}
           />
           <div className="flex flex-1 items-center justify-start">
-            <Select
-              value={prefs.timezone}
-              onValueChange={(v) => setPrefs({ timezone: v })}
-            >
+            <Select value={prefs.timezone} onValueChange={(v) => setPrefs({ timezone: v })}>
               <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:border-highlight focus:ring-0 transition-colors">
                 <div className="flex items-center gap-2">
                   <MdPublic className="text-secondary shrink-0" />
@@ -191,7 +186,9 @@ export default function GeneralSection() {
             <SettingToggle
               value={prefs.dateFormat}
               labels={DATE_FORMATS}
-              icons={DATE_FORMATS.map((f) => <MdDateRange key={f} />)}
+              icons={DATE_FORMATS.map((f) => (
+                <MdDateRange key={f} />
+              ))}
               onChange={(v) => setPrefs({ dateFormat: v as DateFormat })}
             />
             <p className="text-xs text-secondary pl-1">
@@ -211,7 +208,9 @@ export default function GeneralSection() {
             <SettingToggle
               value={prefs.timeFormat}
               labels={TIME_FORMATS}
-              icons={TIME_FORMATS.map((f) => <MdAccessTime key={f} />)}
+              icons={TIME_FORMATS.map((f) => (
+                <MdAccessTime key={f} />
+              ))}
               onChange={(v) => setPrefs({ timeFormat: v as TimeFormat })}
             />
             <p className="text-xs text-secondary pl-1">
@@ -224,4 +223,3 @@ export default function GeneralSection() {
     </SettingCard>
   );
 }
-

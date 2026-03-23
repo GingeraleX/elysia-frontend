@@ -10,4 +10,3 @@ import { AuthModal } from "@/app/components/auth/auth-modal";
 export default function LoginPage() {
   return <AuthModal />;
 }
-

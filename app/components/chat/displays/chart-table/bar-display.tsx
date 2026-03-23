@@ -21,7 +21,6 @@ interface BarDisplayProps {
   result: ResultPayload;
 }
 
-
 const BarDisplay: React.FC<BarDisplayProps> = ({ result }) => {
   // Transform the chart data for Recharts
   const transformChartData = (chartItem: BarPayload) => {
@@ -32,7 +31,6 @@ const BarDisplay: React.FC<BarDisplayProps> = ({ result }) => {
     const transformedData = [];
 
     for (let i = 0; i < x_labels.length; i++) {
-       
       const dataPoint: Record<string, string | number | null> = {
         [x_axis_label]: x_labels[i],
       };
@@ -55,11 +53,7 @@ const BarDisplay: React.FC<BarDisplayProps> = ({ result }) => {
   return (
     <div className="w-full flex flex-col justify-center items-center gap-8">
       {(result.objects as BarPayload[]).map((chartItem, chartIndex) => {
-        const {
-          data: transformedData,
-          xAxisKey,
-          yAxisKeys,
-        } = transformChartData(chartItem);
+        const { data: transformedData, xAxisKey, yAxisKeys } = transformChartData(chartItem);
 
         return (
           <div

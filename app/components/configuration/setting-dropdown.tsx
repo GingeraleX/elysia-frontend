@@ -52,10 +52,7 @@ const SettingDropdown: React.FC<SettingDropdownProps> = ({
         <Input
           value={currentValue}
           onChange={(e) => setCurrentValue(e.target.value)}
-          className={cn(
-            isInvalid &&
-              "border-warning ring-warning/20 focus-visible:ring-warning"
-          )}
+          className={cn(isInvalid && "border-warning ring-warning/20 focus-visible:ring-warning")}
         />
       ) : (
         <DropdownMenu>
@@ -63,7 +60,7 @@ const SettingDropdown: React.FC<SettingDropdownProps> = ({
             <Button
               className={cn(
                 "w-full justify-start text-left",
-                isInvalid && "border-warning ring-warning/20 border"
+                isInvalid && "border-warning ring-warning/20 border",
               )}
               variant="outline"
             >
@@ -72,11 +69,7 @@ const SettingDropdown: React.FC<SettingDropdownProps> = ({
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-full">
             {values.map((v) => (
-              <DropdownMenuItem
-                key={v}
-                onClick={() => onChange(v)}
-                className="w-full"
-              >
+              <DropdownMenuItem key={v} onClick={() => onChange(v)} className="w-full">
                 {v}
               </DropdownMenuItem>
             ))}

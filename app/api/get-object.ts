@@ -8,7 +8,7 @@ import { list, mapOf, rec } from "@/lib/queries/narrow";
 export async function getObject(
   user_id: string,
   collection_name: string,
-  uuid: string
+  uuid: string,
 ): Promise<CollectionDataPayload> {
   const { data, error } = await api
     .collections({ user_id })

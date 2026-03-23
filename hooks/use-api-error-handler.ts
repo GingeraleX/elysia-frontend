@@ -17,7 +17,7 @@ export const useApiErrorHandler = () => {
   const wrapApiCall = async <T>(
     apiCall: () => Promise<T & { error?: string }>,
     successMessage?: string,
-    errorTitle?: string
+    errorTitle?: string,
   ): Promise<T | null> => {
     try {
       const result = await apiCall();
@@ -33,8 +33,7 @@ export const useApiErrorHandler = () => {
 
       return result;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "An unexpected error occurred";
+      const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred";
       handleApiError(errorMessage, errorTitle);
       return null;
     }

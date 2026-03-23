@@ -17,11 +17,7 @@ interface UserSettingsProps {
   saving: boolean;
 }
 
-export default function UserSettingsComponent({
-  settings,
-  onUpdate,
-  saving,
-}: UserSettingsProps) {
+export default function UserSettingsComponent({ settings, onUpdate, saving }: UserSettingsProps) {
   const [editingProfile, setEditingProfile] = useState(false);
   const [formData, setFormData] = useState<Partial<UserSettings>>(settings || {});
   const [activeTab, setActiveTab] = useState<
@@ -114,26 +110,20 @@ export default function UserSettingsComponent({
                       <input
                         type="text"
                         value={formData.firstName || ""}
-                        onChange={(e) =>
-                          setFormData({ ...formData, firstName: e.target.value })
-                        }
+                        onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         placeholder={t("settings.user.firstName")}
                         className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <input
                         type="text"
                         value={formData.lastName || ""}
-                        onChange={(e) =>
-                          setFormData({ ...formData, lastName: e.target.value })
-                        }
+                        onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         placeholder={t("settings.user.lastName")}
                         className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <textarea
                         value={formData.bio || ""}
-                        onChange={(e) =>
-                          setFormData({ ...formData, bio: e.target.value })
-                        }
+                        onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                         placeholder={t("settings.user.bio")}
                         className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none h-20"
                       />
@@ -164,11 +154,7 @@ export default function UserSettingsComponent({
                   disabled={saving}
                   className="p-2 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-800 transition-colors text-blue-600 dark:text-blue-400 disabled:opacity-50"
                 >
-                  {editingProfile ? (
-                    <MdSave size={24} />
-                  ) : (
-                    <MdEdit size={24} />
-                  )}
+                  {editingProfile ? <MdSave size={24} /> : <MdEdit size={24} />}
                 </button>
 
                 {editingProfile && (
@@ -218,7 +204,10 @@ export default function UserSettingsComponent({
                 <select
                   value={formData.language || "en"}
                   onChange={(e) =>
-                    setFormData({ ...formData, language: e.target.value as UserSettings["language"] })
+                    setFormData({
+                      ...formData,
+                      language: e.target.value as UserSettings["language"],
+                    })
                   }
                   className="mt-2 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
@@ -268,9 +257,7 @@ export default function UserSettingsComponent({
                 <input
                   type="text"
                   value={formData.timezone || "UTC"}
-                  onChange={(e) =>
-                    setFormData({ ...formData, timezone: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
                   placeholder="UTC"
                   className="mt-2 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
@@ -379,7 +366,9 @@ export default function UserSettingsComponent({
                         }
                         className="w-4 h-4 cursor-pointer"
                       />
-                      <span className="text-sm capitalize">{t(`settings.user.${level}`) || level}</span>
+                      <span className="text-sm capitalize">
+                        {t(`settings.user.${level}`) || level}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -480,7 +469,9 @@ export default function UserSettingsComponent({
                         }
                         className="w-4 h-4 cursor-pointer"
                       />
-                      <span className="text-sm capitalize">{t(`settings.user.${size}`) || size}</span>
+                      <span className="text-sm capitalize">
+                        {t(`settings.user.${size}`) || size}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -505,4 +496,3 @@ export default function UserSettingsComponent({
     </div>
   );
 }
-

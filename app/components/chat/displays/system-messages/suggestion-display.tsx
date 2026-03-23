@@ -12,13 +12,8 @@ interface SuggestionDisplayProps {
   handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
 }
 
-const SuggestionDisplay: React.FC<SuggestionDisplayProps> = ({
-  payload,
-  handleSendQuery,
-}) => {
-  const [clickedSuggestion, setClickedSuggestion] = useState<string | null>(
-    null,
-  );
+const SuggestionDisplay: React.FC<SuggestionDisplayProps> = ({ payload, handleSendQuery }) => {
+  const [clickedSuggestion, setClickedSuggestion] = useState<string | null>(null);
   const { t } = useLocalization();
 
   if (payload.suggestions.length === 0) return null;

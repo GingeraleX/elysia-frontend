@@ -33,9 +33,7 @@ export default function AdminSettingsComponent({
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
           {t("settings.admin.accessRequired")}
         </h3>
-        <p className="text-gray-600 dark:text-gray-400">
-          {t("settings.admin.accessRequiredDesc")}
-        </p>
+        <p className="text-gray-600 dark:text-gray-400">{t("settings.admin.accessRequiredDesc")}</p>
       </div>
     );
   }
@@ -128,11 +126,7 @@ export default function AdminSettingsComponent({
                 disabled={saving}
                 className="p-2 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-800 transition-colors text-purple-600 dark:text-purple-400 disabled:opacity-50"
               >
-                {editingGeneral ? (
-                  <MdSave size={24} />
-                ) : (
-                  <MdEdit size={24} />
-                )}
+                {editingGeneral ? <MdSave size={24} /> : <MdEdit size={24} />}
               </button>
               {editingGeneral && (
                 <button
@@ -156,9 +150,7 @@ export default function AdminSettingsComponent({
                   <input
                     type="text"
                     value={formData.tenantName || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, tenantName: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, tenantName: e.target.value })}
                     className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </label>
@@ -170,9 +162,7 @@ export default function AdminSettingsComponent({
                   <input
                     type="text"
                     value={formData.tenantLogo || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, tenantLogo: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, tenantLogo: e.target.value })}
                     className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </label>
@@ -182,17 +172,13 @@ export default function AdminSettingsComponent({
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
-                <p className="text-xs text-purple-600 dark:text-purple-400">
-                  Max Users
-                </p>
+                <p className="text-xs text-purple-600 dark:text-purple-400">Max Users</p>
                 <p className="text-lg font-semibold text-purple-900 dark:text-purple-200">
                   {settings.maxUsersPerTenant}
                 </p>
               </div>
               <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
-                <p className="text-xs text-purple-600 dark:text-purple-400">
-                  Knowledge Base Size
-                </p>
+                <p className="text-xs text-purple-600 dark:text-purple-400">Knowledge Base Size</p>
                 <p className="text-lg font-semibold text-purple-900 dark:text-purple-200">
                   {settings.maxKnowledgeBaseSize}GB
                 </p>
@@ -417,9 +403,7 @@ export default function AdminSettingsComponent({
               </label>
               <div className="space-y-3">
                 <label className="block">
-                  <span className="text-xs text-gray-600 dark:text-gray-400">
-                    Minimum Length
-                  </span>
+                  <span className="text-xs text-gray-600 dark:text-gray-400">Minimum Length</span>
                   <input
                     type="number"
                     value={formData.passwordPolicy?.minLength || 8}
@@ -462,9 +446,7 @@ export default function AdminSettingsComponent({
                     }
                     className="w-4 h-4 rounded cursor-pointer"
                   />
-                  <span className="text-sm text-gray-700 dark:text-gray-300">
-                    Require Numbers
-                  </span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300">Require Numbers</span>
                 </label>
 
                 <label className="flex items-center gap-2">
@@ -572,4 +554,3 @@ export default function AdminSettingsComponent({
     </div>
   );
 }
-

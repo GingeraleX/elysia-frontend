@@ -51,11 +51,7 @@ interface RenderChatProps {
   query_end: Date | null;
   NER: NERPayload | null;
   feedback: number | null;
-  updateFeedback: (
-    conversationId: string,
-    queryId: string,
-    feedback: number
-  ) => void;
+  updateFeedback: (conversationId: string, queryId: string, feedback: number) => void;
   addDisplacement: (value: number) => void;
   addDistortion: (value: number) => void;
   handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
@@ -107,7 +103,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
         // The environment preview is reasoning evidence: it is rendered by the
         // reasoning panel, and the transcript has no card for it.
         message.type !== "view_environment" &&
-        !isReasoningEntry(message)
+        !isReasoningEntry(message),
     );
   };
 
@@ -135,7 +131,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
         }
     )[] = [];
     const messagesToProcess = displayMessages.filter(
-      (m) => m.type !== "User" && m.type !== "suggestion"
+      (m) => m.type !== "User" && m.type !== "suggestion",
     );
 
     let i = 0;
@@ -185,11 +181,8 @@ const RenderChat: React.FC<RenderChatProps> = ({
         currentMessage.type === "text" &&
         (currentMessage.payload as ResponsePayload).type === "response"
       ) {
-        const currentResponsePayload =
-          currentMessage.payload as ResponsePayload;
-        const combinedTextPayloads: TextPayload[] = Array.isArray(
-          currentResponsePayload.objects
-        )
+        const currentResponsePayload = currentMessage.payload as ResponsePayload;
+        const combinedTextPayloads: TextPayload[] = Array.isArray(currentResponsePayload.objects)
           ? [...(currentResponsePayload.objects as TextPayload[])]
           : [];
 
@@ -201,13 +194,9 @@ const RenderChat: React.FC<RenderChatProps> = ({
             nextMessage.type === "text" &&
             (nextMessage.payload as ResponsePayload).type === "response"
           ) {
-            const nextResponsePayloadObjects = (
-              nextMessage.payload as ResponsePayload
-            ).objects;
+            const nextResponsePayloadObjects = (nextMessage.payload as ResponsePayload).objects;
             if (Array.isArray(nextResponsePayloadObjects)) {
-              combinedTextPayloads.push(
-                ...(nextResponsePayloadObjects as TextPayload[])
-              );
+              combinedTextPayloads.push(...(nextResponsePayloadObjects as TextPayload[]));
             }
             j++;
           } else {
@@ -236,20 +225,15 @@ const RenderChat: React.FC<RenderChatProps> = ({
 
       // Handle self-healing error merging
       if (currentMessage.type === "self_healing_error") {
-        const currentSelfHealingPayload =
-          currentMessage.payload as SelfHealingErrorPayload;
-        const combinedSelfHealingPayloads: SelfHealingErrorPayload[] = [
-          currentSelfHealingPayload,
-        ];
+        const currentSelfHealingPayload = currentMessage.payload as SelfHealingErrorPayload;
+        const combinedSelfHealingPayloads: SelfHealingErrorPayload[] = [currentSelfHealingPayload];
 
         let j = i + 1;
 
         while (j < messagesToProcess.length) {
           const nextMessage = messagesToProcess[j];
           if (nextMessage.type === "self_healing_error") {
-            combinedSelfHealingPayloads.push(
-              nextMessage.payload as SelfHealingErrorPayload
-            );
+            combinedSelfHealingPayloads.push(nextMessage.payload as SelfHealingErrorPayload);
             j++;
           } else {
             break;
@@ -267,10 +251,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
             payload: {
               type: "merged_self_healing_errors",
               payloads: combinedSelfHealingPayloads,
-              latest:
-                combinedSelfHealingPayloads[
-                  combinedSelfHealingPayloads.length - 1
-                ],
+              latest: combinedSelfHealingPayloads[combinedSelfHealingPayloads.length - 1],
             } as MergedSelfHealingErrorPayload,
           };
           output.push(syntheticMessage);
@@ -294,18 +275,13 @@ const RenderChat: React.FC<RenderChatProps> = ({
           {displayMessages
             .filter((m) => m.type === "User")
             .map((message, index) => (
-              <div
-                key={`${index}-${message.id}-message`}
-                className="w-full flex"
-              >
+              <div key={`${index}-${message.id}-message`} className="w-full flex">
                 {message.type === "User" && (
                   <UserMessageDisplay
                     NER={NER}
                     onClick={() => setCollapsed((prev) => !prev)}
                     key={`${index}-${message.id}-user`}
-                    payload={
-                      (message.payload as ResultPayload).objects as string[]
-                    }
+                    payload={(message.payload as ResultPayload).objects as string[]}
                     collapsed={collapsed}
                   />
                 )}
@@ -316,9 +292,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
               <div className="flex flex-col gap-5">
                 {processedOutputItems.map((item, index) => {
                   const message =
-                    item.type === "merged_result"
-                      ? item.originalMessage
-                      : (item as Message);
+                    item.type === "merged_result" ? item.originalMessage : (item as Message);
                   const key = `${index}-${message.id}-processed-item`;
 
                   return (
@@ -335,96 +309,75 @@ const RenderChat: React.FC<RenderChatProps> = ({
                               baseKey={`${index}-${item.id}`}
                               messageId={item.id}
                               handleViewChange={handleViewChange}
-                              handleResultPayloadChange={
-                                handleResultPayloadChange
-                              }
+                              handleResultPayloadChange={handleResultPayloadChange}
                             />
                           </div>
                         )}
                         {/* Result Messages */}
-                        {item.type !== "merged_result" &&
-                          message.type === "result" && (
-                            <SourceDataSection
-                              displayType={
-                                (message.payload as ResultPayload).type
-                              }
-                              itemCount={countResultObjects(
-                                message.payload as ResultPayload
-                              )}
-                              collectionNames={[
-                                (message.payload as ResultPayload).metadata
-                                  ?.collection_name,
-                              ]}
-                              actions={
-                                (message.payload as ResultPayload).code && (
-                                  <CodeDisplay
-                                    payload={[
-                                      message.payload as ResultPayload,
-                                    ]}
-                                    handleViewChange={handleViewChange}
-                                  />
-                                )
-                              }
-                            >
-                              <RenderDisplay
-                                payload={message.payload as ResultPayload}
-                                index={index}
-                                messageId={message.id}
-                                handleResultPayloadChange={
-                                  handleResultPayloadChange
+                        {item.type !== "merged_result" && message.type === "result" && (
+                          <SourceDataSection
+                            displayType={(message.payload as ResultPayload).type}
+                            itemCount={countResultObjects(message.payload as ResultPayload)}
+                            collectionNames={[
+                              (message.payload as ResultPayload).metadata?.collection_name,
+                            ]}
+                            actions={
+                              (message.payload as ResultPayload).code && (
+                                <CodeDisplay
+                                  payload={[message.payload as ResultPayload]}
+                                  handleViewChange={handleViewChange}
+                                />
+                              )
+                            }
+                          >
+                            <RenderDisplay
+                              payload={message.payload as ResultPayload}
+                              index={index}
+                              messageId={message.id}
+                              handleResultPayloadChange={handleResultPayloadChange}
+                            />
+                          </SourceDataSection>
+                        )}
+                        {/* Text Messages */}
+                        {item.type !== "merged_result" && message.type === "text" && (
+                          <div className="w-full min-w-0 max-w-full flex flex-col justify-start items-start ">
+                            {(message.payload as ResponsePayload).type === "response" && (
+                              <TextDisplay
+                                key={`${index}-${message.id}-response`}
+                                payload={
+                                  (message.payload as ResponsePayload).objects as TextPayload[]
                                 }
                               />
-                            </SourceDataSection>
-                          )}
-                        {/* Text Messages */}
-                        {item.type !== "merged_result" &&
-                          message.type === "text" && (
-                            <div className="w-full min-w-0 max-w-full flex flex-col justify-start items-start ">
-                              {(message.payload as ResponsePayload).type ===
-                                "response" && (
-                                <TextDisplay
-                                  key={`${index}-${message.id}-response`}
-                                  payload={
-                                    (message.payload as ResponsePayload)
-                                      .objects as TextPayload[]
-                                  }
-                                />
-                              )}
-                              {/* TODO Replace with text_with_title */}
-                              {(message.payload as ResponsePayload).type ===
-                                "summary" && (
-                                <SummaryDisplay
-                                  key={`${index}-${message.id}-summary`}
-                                  payload={
-                                    (message.payload as ResponsePayload)
-                                      .objects as SummaryPayload[]
-                                  }
-                                />
-                              )}
+                            )}
+                            {/* TODO Replace with text_with_title */}
+                            {(message.payload as ResponsePayload).type === "summary" && (
+                              <SummaryDisplay
+                                key={`${index}-${message.id}-summary`}
+                                payload={
+                                  (message.payload as ResponsePayload).objects as SummaryPayload[]
+                                }
+                              />
+                            )}
 
-                              {(message.payload as ResponsePayload).type ===
-                                "text_with_citations" && (
-                                <CitationDisplay
-                                  key={`${index}-${message.id}-summary`}
-                                  payload={message.payload as ResponsePayload}
-                                />
-                              )}
-                            </div>
-                          )}
+                            {(message.payload as ResponsePayload).type ===
+                              "text_with_citations" && (
+                              <CitationDisplay
+                                key={`${index}-${message.id}-summary`}
+                                payload={message.payload as ResponsePayload}
+                              />
+                            )}
+                          </div>
+                        )}
                         {/* Error Messages */}
                         {item.type !== "merged_result" &&
-                          ["error", "authentication_error"].includes(
-                            message.type
-                          ) && (
+                          ["error", "authentication_error"].includes(message.type) && (
                             <ErrorMessageDisplay
                               key={`${index}-${message.id}-error`}
                               error={(message.payload as TextPayload).text}
                             />
                           )}
                         {item.type !== "merged_result" &&
-                          ["tree_timeout_error", "user_timeout_error"].includes(
-                            message.type
-                          ) && (
+                          ["tree_timeout_error", "user_timeout_error"].includes(message.type) && (
                             <InfoMessageDisplay
                               key={`${index}-${message.id}-info`}
                               info={(message.payload as TextPayload).text}
@@ -437,24 +390,21 @@ const RenderChat: React.FC<RenderChatProps> = ({
                               payload={message.payload as RateLimitPayload}
                             />
                           )}
-                        {item.type !== "merged_result" &&
-                          message.type === "warning" && (
-                            <WarningDisplay
-                              key={`${index}-${message.id}-warning`}
-                              warning={(message.payload as TextPayload).text}
-                            />
-                          )}
-                        {item.type !== "merged_result" &&
-                          message.type === "self_healing_error" && (
-                            <SelfHealingErrorDisplay
-                              key={`${index}-${message.id}-self-healing-error`}
-                              payload={
-                                message.payload as
-                                  | SelfHealingErrorPayload
-                                  | MergedSelfHealingErrorPayload
-                              }
-                            />
-                          )}
+                        {item.type !== "merged_result" && message.type === "warning" && (
+                          <WarningDisplay
+                            key={`${index}-${message.id}-warning`}
+                            warning={(message.payload as TextPayload).text}
+                          />
+                        )}
+                        {item.type !== "merged_result" && message.type === "self_healing_error" && (
+                          <SelfHealingErrorDisplay
+                            key={`${index}-${message.id}-self-healing-error`}
+                            payload={
+                              message.payload as
+                                SelfHealingErrorPayload | MergedSelfHealingErrorPayload
+                            }
+                          />
+                        )}
                       </div>
                     </DisplayProvider>
                   );
@@ -474,10 +424,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
               {displayMessages
                 .filter((m) => m.type === "suggestion")
                 .map((message, index) => (
-                  <div
-                    key={`${index}-${message.id}-message`}
-                    className="w-full flex"
-                  >
+                  <div key={`${index}-${message.id}-message`} className="w-full flex">
                     {message.type === "suggestion" && isLastQuery && (
                       <SuggestionDisplay
                         key={`${index}-${message.id}-suggestion`}
@@ -491,9 +438,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
           )}
           {!socketOnline && (
             <div className="w-full flex justify-center items-center">
-              <p className="text-primary text-sm shine">
-                {t("chat.connectionLost")}
-              </p>
+              <p className="text-primary text-sm shine">{t("chat.connectionLost")}</p>
             </div>
           )}
         </div>

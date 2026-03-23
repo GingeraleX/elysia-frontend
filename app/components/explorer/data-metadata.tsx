@@ -38,12 +38,10 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
   metadataEditor,
   collectionDataProperties,
 }) => {
-  const [mappingTypes, setMappingTypes] = useState<
-    Record<string, Record<string, string>>
-  >({});
-  const [mappingTypeDescriptions, setMappingTypeDescriptions] = useState<
-    Record<string, string>
-  >({});
+  const [mappingTypes, setMappingTypes] = useState<Record<string, Record<string, string>>>({});
+  const [mappingTypeDescriptions, setMappingTypeDescriptions] = useState<Record<string, string>>(
+    {},
+  );
 
   useEffect(() => {
     // Fetch mapping types on mount
@@ -55,8 +53,8 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
               acc[curr.name] = curr.fields;
               return acc;
             },
-            {} as Record<string, Record<string, string>>
-          )
+            {} as Record<string, Record<string, string>>,
+          ),
         );
         setMappingTypeDescriptions(
           res.mapping_types.reduce(
@@ -64,8 +62,8 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
               acc[curr.name] = curr.description;
               return acc;
             },
-            {} as Record<string, string>
-          )
+            {} as Record<string, string>,
+          ),
         );
       }
     });
@@ -94,9 +92,7 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
           onSave={metadataEditor.handleSaveSummary}
           onCancel={() => {
             metadataEditor.setEditingSummary(false);
-            metadataEditor.setSummaryDraft(
-              collectionMetadata?.metadata?.summary || ""
-            );
+            metadataEditor.setSummaryDraft(collectionMetadata?.metadata?.summary || "");
           }}
         />
       </motion.div>
@@ -120,7 +116,7 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
               onCancel={() => {
                 metadataEditor.setEditingFieldDisplayTypes(false);
                 metadataEditor.setFieldDisplayTypesDraft(
-                  collectionMetadata.metadata.field_display_types ?? {}
+                  collectionMetadata.metadata.field_display_types ?? {},
                 );
               }}
               onChange={metadataEditor.handleFieldDisplayTypeChange}
@@ -166,9 +162,7 @@ const DataMetadata: React.FC<DataMetadataProps> = ({
           delay: 0.4,
         }}
       >
-        <MetadataFieldsDisplay
-          fields={collectionMetadata?.metadata?.fields || {}}
-        />
+        <MetadataFieldsDisplay fields={collectionMetadata?.metadata?.fields || {}} />
       </motion.div>
     </motion.div>
   );

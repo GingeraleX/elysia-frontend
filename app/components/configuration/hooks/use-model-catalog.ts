@@ -92,9 +92,9 @@ export function useModelCatalog(enabled: boolean): {
           // Key by alias — this matches what the frontend dropdowns use
           const key = entry.alias;
           if (!key) continue;
-          if (entry.modelMaxCtx)    maxCtx[key]     = entry.modelMaxCtx;
-          if (entry.ctxSize)        defaultCtx[key] = entry.ctxSize;
-          if (entry.kvGbPerKToken)  kvPerKToken[key] = entry.kvGbPerKToken;
+          if (entry.modelMaxCtx) maxCtx[key] = entry.modelMaxCtx;
+          if (entry.ctxSize) defaultCtx[key] = entry.ctxSize;
+          if (entry.kvGbPerKToken) kvPerKToken[key] = entry.kvGbPerKToken;
           if (entry.genParams?.temperature !== undefined)
             defaultTemp[key] = entry.genParams.temperature;
         }
@@ -111,9 +111,10 @@ export function useModelCatalog(enabled: boolean): {
       }
     })();
 
-    return () => { cancelled = true; };
-  // Only re-fetch when enabled transitions false → true (e.g. switching to local tab)
-   
+    return () => {
+      cancelled = true;
+    };
+    // Only re-fetch when enabled transitions false → true (e.g. switching to local tab)
   }, [enabled]);
 
   // Reset fetch guard when switching away so next local-tab visit refreshes
@@ -123,4 +124,3 @@ export function useModelCatalog(enabled: boolean): {
 
   return { maps, loading, error };
 }
-

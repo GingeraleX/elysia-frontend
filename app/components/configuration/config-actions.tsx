@@ -52,14 +52,9 @@ export default function ConfigActions({
 }: ConfigActionsProps) {
   const { t } = useLocalization();
 
-  const showSaveButton =
-    (!matchingConfig || isNewConfig) && !loadingConfig && isConfigValid;
+  const showSaveButton = (!matchingConfig || isNewConfig) && !loadingConfig && isConfigValid;
   const showSetDefaultButton =
-    matchingConfig &&
-    !isNewConfig &&
-    !isDefaultConfig &&
-    !loadingConfig &&
-    !loadingConfigs;
+    matchingConfig && !isNewConfig && !isDefaultConfig && !loadingConfig && !loadingConfigs;
 
   return (
     <div className="flex flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
@@ -79,11 +74,7 @@ export default function ConfigActions({
       {/* Action buttons */}
       <div className="flex flex-row gap-2">
         <motion.div
-          animate={
-            changedConfig
-              ? { rotate: [-2, 2, -2, 2, 0], y: [0, -4, 0, -4, 0] }
-              : {}
-          }
+          animate={changedConfig ? { rotate: [-2, 2, -2, 2, 0], y: [0, -4, 0, -4, 0] } : {}}
           transition={{
             duration: 0.5,
             repeat: changedConfig ? Infinity : 0,
@@ -95,10 +86,7 @@ export default function ConfigActions({
           {showSaveButton && (
             <Button
               disabled={
-                (!changedConfig && !isNewConfig) ||
-                !isConfigValid ||
-                nameExists ||
-                nameIsEmpty
+                (!changedConfig && !isNewConfig) || !isConfigValid || nameExists || nameIsEmpty
               }
               className="bg-accent/10 text-accent hover:bg-accent/20 w-full sm:w-auto"
               onClick={() => {

@@ -55,7 +55,7 @@ export function proxy(request: NextRequest) {
   const fromHeader = pickLocaleFromAcceptLanguage(request.headers.get("accept-language"));
   const resolved = isLocale(firstSegment)
     ? firstSegment
-    : fromCookie ?? fromHeader ?? DEFAULT_LOCALE;
+    : (fromCookie ?? fromHeader ?? DEFAULT_LOCALE);
 
   const headers = new Headers(request.headers);
   headers.set("x-locale", resolved);
@@ -100,9 +100,10 @@ export function proxy(request: NextRequest) {
   const isWorkspacePath = head === APP_SEGMENT;
   const hasLegacyPageParam = pathname === "/" && url.searchParams.has("page");
 
-  const targetSegments = isWorkspacePath || hasLegacyPageParam
-    ? [resolved, APP_SEGMENT, ...tail]
-    : [resolved, ...segments];
+  const targetSegments =
+    isWorkspacePath || hasLegacyPageParam
+      ? [resolved, APP_SEGMENT, ...tail]
+      : [resolved, ...segments];
 
   const target = new URL(url);
   target.pathname = `/${targetSegments.join("/")}`;

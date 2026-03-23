@@ -95,10 +95,10 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("settings.title")}</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            {t("settings.subtitle")}
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {t("settings.title")}
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400">{t("settings.subtitle")}</p>
         </div>
         {error && (
           <motion.div
@@ -130,11 +130,7 @@ export default function SettingsPage() {
                   activeCategory === category.id
                     ? "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700"
                     : "hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                } ${
-                  !category.available
-                    ? "opacity-50 cursor-not-allowed"
-                    : "cursor-pointer"
-                }`}
+                } ${!category.available ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                 whileHover={category.available ? { x: 4 } : {}}
                 whileTap={category.available ? { scale: 0.98 } : {}}
               >
@@ -155,14 +151,10 @@ export default function SettingsPage() {
                   >
                     {category.label}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {category.description}
-                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{category.description}</p>
                 </div>
                 {!category.available && (
-                  <span className="text-xs font-semibold text-gray-400 dark:text-gray-600">
-                    🔒
-                  </span>
+                  <span className="text-xs font-semibold text-gray-400 dark:text-gray-600">🔒</span>
                 )}
               </motion.button>
             );
@@ -181,11 +173,7 @@ export default function SettingsPage() {
             className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {categories.map((category) => (
-              <option
-                key={category.id}
-                value={category.id}
-                disabled={!category.available}
-              >
+              <option key={category.id} value={category.id} disabled={!category.available}>
                 {category.label} {!category.available ? `(${t("settings.locked")})` : ""}
               </option>
             ))}
@@ -229,4 +217,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-

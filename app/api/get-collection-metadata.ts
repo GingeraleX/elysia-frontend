@@ -6,12 +6,9 @@ import { rec } from "@/lib/queries/narrow";
 
 export async function getCollectionMetadata(
   user_id: string,
-  collection_name: string
+  collection_name: string,
 ): Promise<MetadataPayload> {
-  const { data, error } = await api
-    .collections({ user_id })
-    .metadata({ collection_name })
-    .get();
+  const { data, error } = await api.collections({ user_id }).metadata({ collection_name }).get();
   const empty: MetadataPayload = {
     error: "",
     metadata: {

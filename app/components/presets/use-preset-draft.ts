@@ -70,10 +70,7 @@ export function usePresetDraft(): PresetDraft {
     setBaseline(null);
   }, []);
 
-  const dirty = useMemo(
-    () => (history ? isDirty(history, baseline) : false),
-    [history, baseline]
-  );
+  const dirty = useMemo(() => (history ? isDirty(history, baseline) : false), [history, baseline]);
 
   return {
     present: history?.present ?? null,

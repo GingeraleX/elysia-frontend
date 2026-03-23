@@ -144,4 +144,3 @@ export function writeUserColorMode(mode: "light" | "dark"): void {
     /* storage blocked — the choice still applies for this session */
   }
 }
-

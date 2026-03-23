@@ -49,14 +49,14 @@ export interface PlanResult {
 
 function fmtGb(gb: number | undefined | null): string {
   if (gb == null || !isFinite(gb) || gb <= 0) return "0";
-  if (gb < 1)  return `${Math.round(gb * 1024)} MB`;
+  if (gb < 1) return `${Math.round(gb * 1024)} MB`;
   return `${gb % 1 === 0 ? gb : gb.toFixed(1)} GB`;
 }
 
 const SLOT_COLORS: Record<string, string> = {
   flash: "#60a5fa",
   brain: "#a78bfa",
-  ocr:   "#34d399",
+  ocr: "#34d399",
 };
 
 // ── Remediation list ─────────────────────────────────────────────────────────
@@ -80,11 +80,12 @@ function RemediationList({
       </div>
       <div className="flex flex-col gap-1.5">
         {visible.map((r, i) => (
-          <div key={i} className="flex items-center justify-between gap-2 rounded bg-amber-500/5 px-2 py-1.5 border border-amber-500/15">
+          <div
+            key={i}
+            className="flex items-center justify-between gap-2 rounded bg-amber-500/5 px-2 py-1.5 border border-amber-500/15"
+          >
             <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-xs text-primary truncate">
-                {r.shortLabel ?? r.message}
-              </span>
+              <span className="text-xs text-primary truncate">{r.shortLabel ?? r.message}</span>
               <span className="text-[10px] font-semibold text-emerald-400/80">
                 {t("settings.models.savesGb", { gb: r.savingsGb.toFixed(1) })}
               </span>
@@ -133,16 +134,26 @@ export interface ModelMemoryBarProps {
   onApplyRemediation?: (remediation: Remediation) => void;
 }
 
-export default function ModelMemoryBar({ planResult, loading, error, onApplyRemediation }: ModelMemoryBarProps) {
+export default function ModelMemoryBar({
+  planResult,
+  loading,
+  error,
+  onApplyRemediation,
+}: ModelMemoryBarProps) {
   const { t } = useLocalization();
   if (error) {
     return (
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.memoryEstimate")}</span>
+          <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+            {t("settings.models.memoryEstimate")}
+          </span>
           <span className="text-xs text-amber-500/70">{error}</span>
         </div>
-        <div className="w-full rounded-full overflow-hidden bg-white/5 opacity-30" style={{ height: "14px" }} />
+        <div
+          className="w-full rounded-full overflow-hidden bg-white/5 opacity-30"
+          style={{ height: "14px" }}
+        />
       </div>
     );
   }
@@ -150,34 +161,44 @@ export default function ModelMemoryBar({ planResult, loading, error, onApplyReme
     return (
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.memoryEstimate")}</span>
+          <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+            {t("settings.models.memoryEstimate")}
+          </span>
           <span className="text-xs text-secondary opacity-50">{t("general.loading")}</span>
         </div>
-        <div className="w-full rounded-full overflow-hidden bg-white/5 animate-pulse" style={{ height: "14px" }} />
+        <div
+          className="w-full rounded-full overflow-hidden bg-white/5 animate-pulse"
+          style={{ height: "14px" }}
+        />
       </div>
     );
   }
 
-
   const { fits, budgetGb, totalGb, freeGb, perSlot = [], remediations = [] } = planResult;
   const displayTotal = fits ? budgetGb : totalGb;
 
-  const slots = perSlot.map((s) => ({
-    key:   s.slot,
-    label: s.slot === "brain" && s.label.includes("Big Brain") ? "Big Brain" : s.slot.charAt(0).toUpperCase() + s.slot.slice(1),
-    gb:    s.weightGb,
-    kv:    s.kvGb,
-    color: SLOT_COLORS[s.slot] ?? "#94a3b8",
-  })).filter((s) => s.gb > 0);
+  const slots = perSlot
+    .map((s) => ({
+      key: s.slot,
+      label:
+        s.slot === "brain" && s.label.includes("Big Brain")
+          ? "Big Brain"
+          : s.slot.charAt(0).toUpperCase() + s.slot.slice(1),
+      gb: s.weightGb,
+      kv: s.kvGb,
+      color: SLOT_COLORS[s.slot] ?? "#94a3b8",
+    }))
+    .filter((s) => s.gb > 0);
 
-  const pctOf = (gb: number) =>
-    `${Math.max(1.5, (gb / displayTotal) * 100).toFixed(2)}%`;
+  const pctOf = (gb: number) => `${Math.max(1.5, (gb / displayTotal) * 100).toFixed(2)}%`;
 
   return (
     <div className="flex flex-col gap-2">
       {/* Header */}
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.memoryEstimate")}</span>
+        <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+          {t("settings.models.memoryEstimate")}
+        </span>
         <span className="text-xs font-mono">
           <span className={!fits ? "text-red-400 font-bold" : "text-primary"}>
             {fmtGb(totalGb)}
@@ -238,9 +259,7 @@ export default function ModelMemoryBar({ planResult, loading, error, onApplyReme
             <span className="text-xs text-secondary">{label}</span>
             <span className="text-xs font-mono text-primary">{fmtGb(gb)}</span>
             {kv > 0.04 && (
-              <span className="text-xs font-mono text-secondary opacity-40">
-                +{fmtGb(kv)} KV
-              </span>
+              <span className="text-xs font-mono text-secondary opacity-40">+{fmtGb(kv)} KV</span>
             )}
           </div>
         ))}
@@ -260,4 +279,3 @@ export default function ModelMemoryBar({ planResult, loading, error, onApplyReme
     </div>
   );
 }
-

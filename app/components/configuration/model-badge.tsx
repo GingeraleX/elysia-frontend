@@ -1,10 +1,5 @@
 import { ModelProvider } from "@/app/types/objects";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FaTachometerAlt, FaBullseye } from "react-icons/fa";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
@@ -20,13 +15,7 @@ export default function ModelBadges({
 }) {
   const { t } = useLocalization();
 
-  if (
-    !modelsData ||
-    !provider ||
-    !model ||
-    !modelsData[provider] ||
-    !modelsData[provider][model]
-  ) {
+  if (!modelsData || !provider || !model || !modelsData[provider] || !modelsData[provider][model]) {
     return null;
   }
 

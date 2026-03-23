@@ -45,30 +45,18 @@ const ErrorToastActions: React.FC<{ errorText: string }> = ({ errorText }) => {
 };
 
 export const ToastContext = createContext<{
-  analyzeCollection: (
-    collection: Collection,
-    user_id: string,
-    socket: WebSocket
-  ) => void;
+  analyzeCollection: (collection: Collection, user_id: string, socket: WebSocket) => void;
   currentToasts: Toast[];
   showErrorToast: (title: string, description?: string) => void;
   showSuccessToast: (title: string, description?: string) => void;
   showWarningToast: (title: string, description?: string) => void;
   finishProcessingSocket: (collection_name: string, error: string) => void;
-  updateProcessingSocket: (
-    collection_name: string,
-    progress: number,
-    message: string
-  ) => void;
+  updateProcessingSocket: (collection_name: string, progress: number, message: string) => void;
   // Confirmation Modal
   isConfirmModalOpen: boolean;
   confirmModalTitle: string;
   confirmModalDescription: string;
-  showConfirmModal: (
-    title: string,
-    description: string,
-    onConfirm: () => void
-  ) => void;
+  showConfirmModal: (title: string, description: string, onConfirm: () => void) => void;
   handleConfirmModal: () => void;
   handleCancelModal: () => void;
 }>({
@@ -99,9 +87,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [confirmModalTitle, setConfirmModalTitle] = useState("");
   const [confirmModalDescription, setConfirmModalDescription] = useState("");
-  const [pendingCallback, setPendingCallback] = useState<(() => void) | null>(
-    null
-  );
+  const [pendingCallback, setPendingCallback] = useState<(() => void) | null>(null);
 
   // Helper function to format elapsed time
   const formatElapsedTime = (startTime: number): string => {
@@ -127,7 +113,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         action: <ErrorToastActions errorText={fullErrorText} />,
       });
     },
-    [toast]
+    [toast],
   );
 
   const showSuccessToast = useCallback(
@@ -138,7 +124,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         variant: "default",
       });
     },
-    [toast]
+    [toast],
   );
 
   const showWarningToast = useCallback(
@@ -150,7 +136,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         action: <ToastAction altText="Dismiss">Dismiss</ToastAction>,
       });
     },
-    [toast]
+    [toast],
   );
 
   // Confirmation Modal Methods
@@ -161,7 +147,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
       setPendingCallback(() => onConfirm);
       setIsConfirmModalOpen(true);
     },
-    []
+    [],
   );
 
   const handleConfirmModal = useCallback(() => {
@@ -187,9 +173,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         console.log("Starting analysis of " + collection.name + "...");
       }
 
-      const isProcessing = currentToasts.some(
-        (toast) => toast.collection_name === collection.name
-      );
+      const isProcessing = currentToasts.some((toast) => toast.collection_name === collection.name);
 
       if (isProcessing) {
         setTimeout(() => {
@@ -231,10 +215,10 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
           } else {
             showErrorToast(
               "Error analyzing " + collection.name + "...",
-              t("chat.connectionLostBackend", { socket: String(socket), userId: user_id })
+              t("chat.connectionLostBackend", { socket: String(socket), userId: user_id }),
             );
             setCurrentToasts((prev) =>
-              prev.filter((toast) => toast.collection_name !== collection.name)
+              prev.filter((toast) => toast.collection_name !== collection.name),
             );
             return prev;
           }
@@ -243,18 +227,12 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         });
       }, 0);
     },
-    [currentToasts, toast, t, showErrorToast]
+    [currentToasts, toast, t, showErrorToast],
   );
 
-  const updateProcessingSocket = (
-    collection_name: string,
-    progress: number,
-    message: string
-  ) => {
+  const updateProcessingSocket = (collection_name: string, progress: number, message: string) => {
     setCurrentToasts((prev) => {
-      const currentToast = prev.find(
-        (toast) => toast.collection_name === collection_name
-      );
+      const currentToast = prev.find((toast) => toast.collection_name === collection_name);
 
       if (!currentToast) {
         return prev;
@@ -274,21 +252,17 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
       return prev.map((toast) =>
         toast.collection_name === collection_name
           ? { ...toast, progress: newProgress, currentMessage: message }
-          : toast
+          : toast,
       );
     });
   };
 
   const finishProcessingSocket = (collection_name: string, error: string) => {
     if (process.env.NODE_ENV === "development") {
-      console.log(
-        "Finished analysis of " + collection_name + " with error: " + error
-      );
+      console.log("Finished analysis of " + collection_name + " with error: " + error);
     }
     setCurrentToasts((prev) => {
-      const currentToast = prev.find(
-        (toast) => toast.collection_name === collection_name
-      );
+      const currentToast = prev.find((toast) => toast.collection_name === collection_name);
 
       if (!currentToast) {
         return prev;
@@ -315,10 +289,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
           description: `Collection analyzed successfully (Total time: ${finalElapsedTime})`,
           progress: 100,
           action: (
-            <ToastAction
-              altText="Close"
-              onClick={() => currentToast.toast.dismiss()}
-            >
+            <ToastAction altText="Close" onClick={() => currentToast.toast.dismiss()}>
               Close
             </ToastAction>
           ),

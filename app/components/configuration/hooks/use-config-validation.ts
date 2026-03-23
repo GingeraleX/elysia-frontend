@@ -1,9 +1,5 @@
 import { useMemo } from "react";
-import {
-  BackendConfig,
-  FrontendConfig,
-  ModelProvider,
-} from "@/app/types/objects";
+import { BackendConfig, FrontendConfig, ModelProvider } from "@/app/types/objects";
 
 /**
  * Custom hook for validating configuration settings
@@ -12,7 +8,7 @@ import {
 export function useConfigValidation(
   currentUserConfig: BackendConfig | null,
   currentFrontendConfig: FrontendConfig | null,
-  modelsData: { [key: string]: ModelProvider } | null
+  modelsData: { [key: string]: ModelProvider } | null,
 ) {
   // Dynamic validation based on current config values
   const currentValidation = useMemo(() => {
@@ -35,33 +31,25 @@ export function useConfigValidation(
     const mode = (s.PROCESSING_MODE as string) || "cloud";
     const isCloud = mode === "cloud";
 
-    const isWeaviateLocal  = s.WEAVIATE_IS_LOCAL  as boolean;
+    const isWeaviateLocal = s.WEAVIATE_IS_LOCAL as boolean;
     const isWeaviateCustom = s.WEAVIATE_IS_CUSTOM as boolean;
-    const isStorageCustom  = currentFrontendConfig?.save_location_weaviate_is_custom as boolean;
+    const isStorageCustom = currentFrontendConfig?.save_location_weaviate_is_custom as boolean;
 
     // Validate the active mode's provider/model fields
-    const baseProvider    = isCloud ? s.CLOUD_BASE_PROVIDER    : s.LOCAL_BASE_PROVIDER;
-    const baseModel       = isCloud ? s.CLOUD_BASE_MODEL        : s.LOCAL_BASE_MODEL;
-    const complexProvider = isCloud ? s.CLOUD_COMPLEX_PROVIDER  : s.LOCAL_COMPLEX_PROVIDER;
-    const complexModel    = isCloud ? s.CLOUD_COMPLEX_MODEL     : s.LOCAL_COMPLEX_MODEL;
+    const baseProvider = isCloud ? s.CLOUD_BASE_PROVIDER : s.LOCAL_BASE_PROVIDER;
+    const baseModel = isCloud ? s.CLOUD_BASE_MODEL : s.LOCAL_BASE_MODEL;
+    const complexProvider = isCloud ? s.CLOUD_COMPLEX_PROVIDER : s.LOCAL_COMPLEX_PROVIDER;
+    const complexModel = isCloud ? s.CLOUD_COMPLEX_MODEL : s.LOCAL_COMPLEX_MODEL;
 
     return {
-      wcd_url: isWeaviateCustom
-        ? true
-        : Boolean(s.WCD_URL?.trim()),
-      wcd_api_key: isWeaviateLocal || isWeaviateCustom
-        ? true
-        : Boolean(s.WCD_API_KEY?.trim()),
-      base_provider:    Boolean((baseProvider    as string)?.trim()),
-      base_model:       Boolean((baseModel       as string)?.trim()),
+      wcd_url: isWeaviateCustom ? true : Boolean(s.WCD_URL?.trim()),
+      wcd_api_key: isWeaviateLocal || isWeaviateCustom ? true : Boolean(s.WCD_API_KEY?.trim()),
+      base_provider: Boolean((baseProvider as string)?.trim()),
+      base_model: Boolean((baseModel as string)?.trim()),
       complex_provider: Boolean((complexProvider as string)?.trim()),
-      complex_model:    Boolean((complexModel    as string)?.trim()),
-      custom_weaviate_http_host: isWeaviateCustom
-        ? Boolean(s.CUSTOM_HTTP_HOST?.trim())
-        : true,
-      custom_weaviate_grpc_host: isWeaviateCustom
-        ? Boolean(s.CUSTOM_GRPC_HOST?.trim())
-        : true,
+      complex_model: Boolean((complexModel as string)?.trim()),
+      custom_weaviate_http_host: isWeaviateCustom ? Boolean(s.CUSTOM_HTTP_HOST?.trim()) : true,
+      custom_weaviate_grpc_host: isWeaviateCustom ? Boolean(s.CUSTOM_GRPC_HOST?.trim()) : true,
       custom_storage_http_host: isStorageCustom
         ? Boolean(currentFrontendConfig?.save_location_custom_http_host?.trim())
         : true,
@@ -77,10 +65,12 @@ export function useConfigValidation(
     const s = currentUserConfig.settings;
     const isCloud = ((s.PROCESSING_MODE as string) || "cloud") === "cloud";
 
-    const baseProvider    = (isCloud ? s.CLOUD_BASE_PROVIDER    : s.LOCAL_BASE_PROVIDER)    as string;
-    const baseModel       = (isCloud ? s.CLOUD_BASE_MODEL        : s.LOCAL_BASE_MODEL)        as string;
-    const complexProvider = (isCloud ? s.CLOUD_COMPLEX_PROVIDER  : s.LOCAL_COMPLEX_PROVIDER)  as string;
-    const complexModel    = (isCloud ? s.CLOUD_COMPLEX_MODEL     : s.LOCAL_COMPLEX_MODEL)     as string;
+    const baseProvider = (isCloud ? s.CLOUD_BASE_PROVIDER : s.LOCAL_BASE_PROVIDER) as string;
+    const baseModel = (isCloud ? s.CLOUD_BASE_MODEL : s.LOCAL_BASE_MODEL) as string;
+    const complexProvider = (
+      isCloud ? s.CLOUD_COMPLEX_PROVIDER : s.LOCAL_COMPLEX_PROVIDER
+    ) as string;
+    const complexModel = (isCloud ? s.CLOUD_COMPLEX_MODEL : s.LOCAL_COMPLEX_MODEL) as string;
 
     const missingKeys: string[] = [];
     const availableKeysLower = Object.keys(s.API_KEYS || {}).map((k) => k.toLowerCase());
@@ -112,15 +102,10 @@ export function useConfigValidation(
       currentFrontendConfig?.save_trees_to_weaviate;
 
     if (needsStorageValidation) {
-      const isStorageLocal =
-        currentFrontendConfig?.save_location_weaviate_is_local;
-      const isStorageCustom =
-        currentFrontendConfig?.save_location_weaviate_is_custom;
+      const isStorageLocal = currentFrontendConfig?.save_location_weaviate_is_local;
+      const isStorageCustom = currentFrontendConfig?.save_location_weaviate_is_custom;
 
-      if (
-        !isStorageCustom &&
-        !currentFrontendConfig?.save_location_wcd_url?.trim()
-      ) {
+      if (!isStorageCustom && !currentFrontendConfig?.save_location_wcd_url?.trim()) {
         issues.push("Storage URL required when saving is enabled");
       }
       if (
@@ -130,16 +115,10 @@ export function useConfigValidation(
       ) {
         issues.push("Storage API Key required when saving is enabled");
       }
-      if (
-        isStorageCustom &&
-        !currentFrontendConfig?.save_location_custom_http_host?.trim()
-      ) {
+      if (isStorageCustom && !currentFrontendConfig?.save_location_custom_http_host?.trim()) {
         issues.push("Storage HTTP Host required when saving is enabled");
       }
-      if (
-        isStorageCustom &&
-        !currentFrontendConfig?.save_location_custom_grpc_host?.trim()
-      ) {
+      if (isStorageCustom && !currentFrontendConfig?.save_location_custom_grpc_host?.trim()) {
         issues.push("Storage GRPC Host required when saving is enabled");
       }
     }
@@ -163,13 +142,10 @@ export function useConfigValidation(
   // Helper functions to get warning issues for each section
   const getWeaviateIssues = () => {
     const issues: string[] = [];
-    const isWeaviateLocal = currentUserConfig?.settings
-      ?.WEAVIATE_IS_LOCAL as boolean;
-    const isWeaviateCustom = currentUserConfig?.settings
-      ?.WEAVIATE_IS_CUSTOM as boolean;
+    const isWeaviateLocal = currentUserConfig?.settings?.WEAVIATE_IS_LOCAL as boolean;
+    const isWeaviateCustom = currentUserConfig?.settings?.WEAVIATE_IS_CUSTOM as boolean;
 
-    if (!isWeaviateCustom && !currentValidation.wcd_url)
-      issues.push("Weaviate Cluster URL");
+    if (!isWeaviateCustom && !currentValidation.wcd_url) issues.push("Weaviate Cluster URL");
     if (
       !isWeaviateLocal &&
       !isWeaviateCustom &&

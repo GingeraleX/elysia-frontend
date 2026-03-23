@@ -27,7 +27,7 @@ const ReasoningEntry = ({ payload, isLast = false }: ReasoningEntryProps) => {
             key={idx}
             className={cn(
               "text-sm text-primary flex flex-col gap-2 w-full",
-              isModel && "italic text-secondary/85"
+              isModel && "italic text-secondary/85",
             )}
           >
             <div className="flex-1">

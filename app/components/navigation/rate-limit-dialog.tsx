@@ -65,18 +65,18 @@ const RateLimitDialog: React.FC = () => {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("dialog.rateLimit.title")}</DialogTitle>
-          <DialogDescription>
-            {t("dialog.rateLimit.description")}
-          </DialogDescription>
+          <DialogDescription>{t("dialog.rateLimit.description")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6">
-          <p>
-            {t("dialog.rateLimit.body")}
-          </p>
+          <p>{t("dialog.rateLimit.body")}</p>
           <div className="flex flex-col gap-2">
             <p>{t("dialog.rateLimit.subscribeNewsletter")}</p>
             <div className="flex flex-row gap-2">
-              <Input placeholder={t("dialog.rateLimit.emailPlaceholder")} disabled={true} className="border-secondary" />
+              <Input
+                placeholder={t("dialog.rateLimit.emailPlaceholder")}
+                disabled={true}
+                className="border-secondary"
+              />
               <Button variant="outline" className="text-primary border-secondary" disabled={true}>
                 {t("dialog.rateLimit.subscribe")}
               </Button>
@@ -98,23 +98,15 @@ const RateLimitDialog: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() =>
-                  openLink(
-                    "https://www.linkedin.com/company/weaviate-io/posts/?feedView=all"
-                  )
+                  openLink("https://www.linkedin.com/company/weaviate-io/posts/?feedView=all")
                 }
               >
                 <FaLinkedin className="text-primary" /> LinkedIn
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => openLink("https://x.com/weaviate_io")}
-              >
+              <Button variant="ghost" onClick={() => openLink("https://x.com/weaviate_io")}>
                 <FaSquareXTwitter className="text-primary" /> X
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => openLink("https://newsletter.weaviate.io/")}
-              >
+              <Button variant="ghost" onClick={() => openLink("https://newsletter.weaviate.io/")}>
                 <FaNewspaper className="text-primary" /> Newsletter
               </Button>
             </div>
@@ -133,16 +125,11 @@ const RateLimitDialog: React.FC = () => {
             <div className="flex flex-row gap-2">
               <Button
                 variant="ghost"
-                onClick={() =>
-                  openLink("https://www.linkedin.com/in/dannyjameswilliams/")
-                }
+                onClick={() => openLink("https://www.linkedin.com/in/dannyjameswilliams/")}
               >
                 <FaLinkedin className="text-primary" /> LinkedIn
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => openLink("https://x.com/drdannywilliams")}
-              >
+              <Button variant="ghost" onClick={() => openLink("https://x.com/drdannywilliams")}>
                 <FaSquareXTwitter className="text-primary" /> X
               </Button>
             </div>
@@ -161,16 +148,11 @@ const RateLimitDialog: React.FC = () => {
             <div className="flex flex-row gap-2">
               <Button
                 variant="ghost"
-                onClick={() =>
-                  openLink("https://www.linkedin.com/in/edwardschmuhl/")
-                }
+                onClick={() => openLink("https://www.linkedin.com/in/edwardschmuhl/")}
               >
                 <FaLinkedin className="text-primary" /> LinkedIn
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => openLink("https://x.com/aestheticedwar1")}
-              >
+              <Button variant="ghost" onClick={() => openLink("https://x.com/aestheticedwar1")}>
                 <FaSquareXTwitter className="text-primary" /> X
               </Button>
             </div>
@@ -178,14 +160,12 @@ const RateLimitDialog: React.FC = () => {
         </div>
         <DialogFooter className="flex flex-col lg:flex-row justify-center lg:justify-between w-full gap-4 mt-5">
           <div className="flex items-center space-x-2">
-            <Checkbox
-              id="dontshowagain"
-              checked={dontShowAgain}
-              onCheckedChange={handleCheck}
-            />
+            <Checkbox id="dontshowagain" checked={dontShowAgain} onCheckedChange={handleCheck} />
             <p className="text-sm">{t("general.dontShowAgain")}</p>
           </div>
-          <Button variant="outline" onClick={handleContinue}>{t("general.gotIt")}</Button>
+          <Button variant="outline" onClick={handleContinue}>
+            {t("general.gotIt")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

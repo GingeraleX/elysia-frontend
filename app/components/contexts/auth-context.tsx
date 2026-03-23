@@ -27,7 +27,11 @@ interface AuthContextType {
   isLoading: boolean;
   isGuest: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, companyName?: string) => Promise<{ pending: boolean; message: string }>;
+  register: (
+    email: string,
+    password: string,
+    companyName?: string,
+  ) => Promise<{ pending: boolean; message: string }>;
   logout: () => void;
   continueAsGuest: () => void;
 }
@@ -90,11 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // only has to lose its ?page=login — the path itself, locale prefix
         // included, is already where the user needs to be.
         if (typeof window !== "undefined") {
-          window.history.replaceState(
-            null,
-            "",
-            `${window.location.pathname}?page=chat`
-          );
+          window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
         }
       }
     } catch (error) {
@@ -108,7 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = async (
     email: string,
     password: string,
-    companyName?: string
+    companyName?: string,
   ): Promise<{ pending: boolean; message: string }> => {
     setIsLoading(true);
     try {
@@ -147,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     apiClient.clearAuthToken();
     setUser(null);
     setIsGuest(false);
-    
+
     // Back to the landing page. This one is a real navigation rather than the
     // history patch the other two use: the marketing page is now a different
     // document, not a view inside this one, and leaving the workspace mounted
@@ -162,14 +162,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const continueAsGuest = () => {
     localStorage.setItem("guest_mode", "true");
     setIsGuest(true);
-    
+
     // Soft redirect to chat page (no full reload)
     if (typeof window !== "undefined") {
-      window.history.replaceState(
-        null,
-        "",
-        `${window.location.pathname}?page=chat`
-      );
+      window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
     }
   };
 
@@ -197,4 +193,3 @@ export function useAuth() {
   }
   return context;
 }
-

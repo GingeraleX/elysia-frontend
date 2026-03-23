@@ -32,9 +32,9 @@ export default function FileUploadSection({
         const text = await file.text();
         const lines = text.split("\n").filter((l) => l.trim());
         if (lines.length < 2) throw new Error("CSV must have headers and at least one row");
-        const headers = lines[0].split(",").map(h => h.trim());
+        const headers = lines[0].split(",").map((h) => h.trim());
         return lines.slice(1, 11).map((line) => {
-          const values = line.split(",").map(v => v.trim());
+          const values = line.split(",").map((v) => v.trim());
           const obj: Record<string, string> = {};
           headers.forEach((header, idx) => {
             obj[header] = values[idx] || "";
@@ -70,44 +70,50 @@ export default function FileUploadSection({
     }
   };
 
-  const handleFile = useCallback(async (file: File) => {
-    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+  const handleFile = useCallback(
+    async (file: File) => {
+      const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
 
-    if (!SUPPORTED_FORMATS.includes(ext)) {
-      setError(`Unsupported format. Use: ${SUPPORTED_FORMATS.join(", ")}`);
-      return;
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      setError("File too large (max 100MB)");
-      return;
-    }
-
-    try {
-      const parsed = await parseFile(file);
-      if (parsed.length === 0) {
-        setError("File is empty");
+      if (!SUPPORTED_FORMATS.includes(ext)) {
+        setError(`Unsupported format. Use: ${SUPPORTED_FORMATS.join(", ")}`);
         return;
       }
-      onFileUpload(file, parsed);
-    } catch {
-      // Error already set in parseFile
-    }
-  }, [onFileUpload]);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const files = e.dataTransfer.files;
-    if (files.length > 0) handleFile(files[0]);
-  }, [handleFile]);
+      if (file.size > MAX_FILE_SIZE) {
+        setError("File too large (max 100MB)");
+        return;
+      }
+
+      try {
+        const parsed = await parseFile(file);
+        if (parsed.length === 0) {
+          setError("File is empty");
+          return;
+        }
+        onFileUpload(file, parsed);
+      } catch {
+        // Error already set in parseFile
+      }
+    },
+    [onFileUpload],
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const files = e.dataTransfer.files;
+      if (files.length > 0) handleFile(files[0]);
+    },
+    [handleFile],
+  );
 
   const handleFileInput = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.currentTarget.files;
       if (files?.length) handleFile(files[0]);
     },
-    [handleFile]
+    [handleFile],
   );
 
   return (
@@ -124,8 +130,8 @@ export default function FileUploadSection({
           isDragging
             ? "border-accent bg-accent/5"
             : error
-            ? "border-error bg-background_error/5"
-            : "border-border hover:border-accent/50"
+              ? "border-error bg-background_error/5"
+              : "border-border hover:border-accent/50"
         }`}
       >
         <input
@@ -138,9 +144,7 @@ export default function FileUploadSection({
 
         <motion.div
           animate={{ scale: isDragging ? 1.1 : 1 }}
-          className={`p-3 rounded-full ${
-            error ? "bg-background_error/20" : "bg-accent/20"
-          }`}
+          className={`p-3 rounded-full ${error ? "bg-background_error/20" : "bg-accent/20"}`}
         >
           {error ? (
             <MdError className="text-2xl text-error" />
@@ -195,4 +199,3 @@ export default function FileUploadSection({
     </div>
   );
 }
-

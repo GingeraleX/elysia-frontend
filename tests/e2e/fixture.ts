@@ -71,7 +71,10 @@ function parseEnvFile(path: string): Record<string, string> {
 
 const repoRoot = join(import.meta.dir, "../../..");
 const backendDir = join(repoRoot, "backend");
-const envFile = { ...parseEnvFile(join(backendDir, ".env")), ...parseEnvFile(join(repoRoot, ".env")) };
+const envFile = {
+  ...parseEnvFile(join(backendDir, ".env")),
+  ...parseEnvFile(join(repoRoot, ".env")),
+};
 
 const setting = (key: string): string | undefined => process.env[key] ?? envFile[key];
 
@@ -120,7 +123,11 @@ async function answers(baseUrl: string, timeoutMs = 1_000): Promise<boolean> {
   }
 }
 
-async function waitForReady(baseUrl: string, timeoutMs: number, isAlive: () => boolean): Promise<void> {
+async function waitForReady(
+  baseUrl: string,
+  timeoutMs: number,
+  isAlive: () => boolean,
+): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (await answers(baseUrl)) return;
@@ -149,7 +156,12 @@ export async function ensureBackend(): Promise<Fixture> {
         `E2E_BACKEND_URL=${explicit} does not answer /api/routes — the contract suite cannot run against it`,
       );
     }
-    return { status: "ready", baseUrl: explicit, knownAccountId: await firstAccountId(), stop: noop };
+    return {
+      status: "ready",
+      baseUrl: explicit,
+      knownAccountId: await firstAccountId(),
+      stop: noop,
+    };
   }
 
   const missing = await missingInfrastructure();
@@ -203,7 +215,9 @@ export async function ensureBackend(): Promise<Fixture> {
     await waitForReady(baseUrl, READY_TIMEOUT_MS, () => !exited);
   } catch (error) {
     child.kill();
-    throw new Error(`${String((error as Error).message)}\n--- backend output ---\n${output.slice(-2000)}`);
+    throw new Error(
+      `${String((error as Error).message)}\n--- backend output ---\n${output.slice(-2000)}`,
+    );
   }
 
   return {

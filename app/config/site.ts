@@ -23,9 +23,10 @@ import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
  * dev-only; metadataBase needs an absolute origin for OG URLs to resolve.
  */
 
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://enviria.it"
-).replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://enviria.it").replace(
+  /\/$/,
+  "",
+);
 
 /**
  * The name every absolute SEO surface carries — <title>, og:site_name, the
@@ -137,7 +138,7 @@ const NOT_ADVERTISED_ROBOTS: Metadata["robots"] = {
 /** Localized title/description for a public, indexable page. */
 export function pageMetadata(
   locale: Locale,
-  options: { rest?: string; use?: string } = {}
+  options: { rest?: string; use?: string } = {},
 ): Metadata {
   const t = createT(locale);
   const use = options.use ?? "landing";

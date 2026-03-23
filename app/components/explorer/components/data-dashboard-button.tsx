@@ -108,12 +108,9 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
   }, [collection.total, springValue, hasAnimated, unprocessed]);
 
   useEffect(() => {
-    setIsProcessing(
-      currentToasts.some((toast) => toast.collection_name === collection.name)
-    );
+    setIsProcessing(currentToasts.some((toast) => toast.collection_name === collection.name));
     setProgress(
-      currentToasts.find((toast) => toast.collection_name === collection.name)
-        ?.progress ?? 0
+      currentToasts.find((toast) => toast.collection_name === collection.name)?.progress ?? 0,
     );
   }, [currentToasts, collection.name]);
 
@@ -153,9 +150,7 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
         {/* Badge with count or warning */}
         <motion.div
           className={`flex items-center justify-center ${
-            unprocessed
-              ? "bg-warning/10 text-warning"
-              : "bg-highlight/10 text-highlight"
+            unprocessed ? "bg-warning/10 text-warning" : "bg-highlight/10 text-highlight"
           } rounded-lg px-3 py-1 flex-shrink-0 min-w-[3rem]`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -204,26 +199,36 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="right" align="start">
-                <DropdownMenuItem onClick={() => { triggerAnalysis(collection.name, user_id); }} className="text-secondary hover:text-primary">
-                  <PiMagicWandFill />
-                  <span>{t("data.reAnalyze")}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { deleteCollection(collection.name); }} className="text-secondary hover:text-error">
-                  <GoTrash />
-                  <span>{t("data.clearAnalysis")}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={async () => {
-                    const result = await deleteWeaviateCollection(collection.name);
-                    if (result.status === "success") {
-                      await fetchCollections();
-                    }
-                  }}
-                  className="text-secondary hover:text-destructive"
-                >
-                  <GoTrash />
-                  <span>{t("data.deleteFromWeaviate")}</span>
-                </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  triggerAnalysis(collection.name, user_id);
+                }}
+                className="text-secondary hover:text-primary"
+              >
+                <PiMagicWandFill />
+                <span>{t("data.reAnalyze")}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  deleteCollection(collection.name);
+                }}
+                className="text-secondary hover:text-error"
+              >
+                <GoTrash />
+                <span>{t("data.clearAnalysis")}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={async () => {
+                  const result = await deleteWeaviateCollection(collection.name);
+                  if (result.status === "success") {
+                    await fetchCollections();
+                  }
+                }}
+                className="text-secondary hover:text-destructive"
+              >
+                <GoTrash />
+                <span>{t("data.deleteFromWeaviate")}</span>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -240,7 +245,11 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
           </Button>
         )}
         {isProcessing && (
-          <Button disabled={isProcessing} variant="outline" className="text-highlight border-highlight border bg-highlight/10 hover:bg-highlight/20">
+          <Button
+            disabled={isProcessing}
+            variant="outline"
+            className="text-highlight border-highlight border bg-highlight/10 hover:bg-highlight/20"
+          >
             <WaveText text={`${t("data.analyzing")} ${progress}%`} />
           </Button>
         )}

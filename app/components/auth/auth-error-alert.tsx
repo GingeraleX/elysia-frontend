@@ -10,15 +10,14 @@ interface AuthErrorAlertProps {
 }
 
 export function AuthErrorAlert({ error, onRetry, isRetrying }: AuthErrorAlertProps) {
-  const shouldShowRetry = onRetry && error.retryable && !error.userMessage.includes("already registered");
+  const shouldShowRetry =
+    onRetry && error.retryable && !error.userMessage.includes("already registered");
 
   return (
     <div className="rounded-md bg-destructive/15 px-4 py-3 flex items-start gap-3 border border-destructive/30">
       <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-destructive">
-          {error.userMessage}
-        </p>
+        <p className="text-sm font-medium text-destructive">{error.userMessage}</p>
         {shouldShowRetry && (
           <Button
             variant="ghost"
@@ -35,4 +34,3 @@ export function AuthErrorAlert({ error, onRetry, isRetrying }: AuthErrorAlertPro
     </div>
   );
 }
-

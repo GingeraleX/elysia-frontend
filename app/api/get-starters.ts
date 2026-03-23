@@ -25,9 +25,7 @@ export async function getStarters(
     refresh,
   });
   if (error) return { starters: [], error: asApiError(error).message };
-  const body: Record<string, unknown> = isRecord(data)
-    ? (data as Record<string, unknown>)
-    : {};
+  const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
   const starters = Array.isArray(body.starters)
     ? (body.starters as unknown[]).filter(
         (s): s is string => typeof s === "string" && s.trim().length > 0,

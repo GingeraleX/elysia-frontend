@@ -5,9 +5,7 @@ import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
 import { rec, strArray } from "@/lib/queries/narrow";
 
 /** The caller's active configuration; kept non-throwing for the settings form. */
-export async function getConfig(
-  user_id: string | null | undefined
-): Promise<ConfigPayload> {
+export async function getConfig(user_id: string | null | undefined): Promise<ConfigPayload> {
   if (!user_id) {
     return { error: "No user id", config: null, frontend_config: null, warnings: [] };
   }

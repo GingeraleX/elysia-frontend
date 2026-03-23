@@ -64,16 +64,17 @@ const PresetPicker: React.FC<PresetPickerProps> = ({ conversationId }) => {
       setSelected(presetId === CANONICAL_PRESET_ID ? null : presetId);
       setOpen(false);
     },
-    [conversationId]
+    [conversationId],
   );
 
   const activeSummary = useMemo(
     () => presets.find((preset) => preset.id === (selected ?? CANONICAL_PRESET_ID)) ?? presets[0],
-    [presets, selected]
+    [presets, selected],
   );
 
   // A stored id that the backend did not return: deleted, or another tenant's.
-  const vanished = Boolean(selected) && presets.length > 0 && !presets.some((p) => p.id === selected);
+  const vanished =
+    Boolean(selected) && presets.length > 0 && !presets.some((p) => p.id === selected);
 
   if (presets.length <= 1) return null;
 
@@ -88,7 +89,9 @@ const PresetPicker: React.FC<PresetPickerProps> = ({ conversationId }) => {
         aria-expanded={open}
         title={t("chat.presetPicker") || "Preset"}
         className={`flex h-8 max-w-[190px] items-center gap-1.5 rounded-lg px-2 text-[11px] font-mono-soft tracking-wide transition-colors ${
-          open ? "bg-foreground_alt/60 text-primary" : "text-secondary/80 hover:bg-foreground_alt/40 hover:text-primary"
+          open
+            ? "bg-foreground_alt/60 text-primary"
+            : "text-secondary/80 hover:bg-foreground_alt/40 hover:text-primary"
         }`}
       >
         {vanished ? (
@@ -119,7 +122,9 @@ const PresetPicker: React.FC<PresetPickerProps> = ({ conversationId }) => {
                   aria-selected={isActive}
                   onClick={() => choose(preset.id)}
                   className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors ${
-                    isActive ? "bg-accent/10 text-primary" : "text-secondary hover:bg-foreground_alt/50 hover:text-primary"
+                    isActive
+                      ? "bg-accent/10 text-primary"
+                      : "text-secondary hover:bg-foreground_alt/50 hover:text-primary"
                   }`}
                 >
                   <span className="grid h-4 w-4 shrink-0 place-items-center">
@@ -130,11 +135,9 @@ const PresetPicker: React.FC<PresetPickerProps> = ({ conversationId }) => {
                     <span className="block text-[10px] text-secondary/70">
                       {(t("chat.presetNodes") || "{count} nodes").replace(
                         "{count}",
-                        String(preset.node_count)
+                        String(preset.node_count),
                       )}
-                      {preset.is_default
-                        ? ` · ${t("chat.presetDefault") || "default"}`
-                        : ""}
+                      {preset.is_default ? ` · ${t("chat.presetDefault") || "default"}` : ""}
                     </span>
                   </span>
                 </button>

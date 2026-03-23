@@ -8,7 +8,13 @@ import { useLocalization } from "@/app/components/contexts/localization-context"
  * Uses the design system's neon accent colors and animations
  * Professional loading state that matches Elysia's aesthetic
  */
-export function LoadingSpinner({ size = "medium", fullScreen = false }: { size?: "small" | "medium" | "large"; fullScreen?: boolean }) {
+export function LoadingSpinner({
+  size = "medium",
+  fullScreen = false,
+}: {
+  size?: "small" | "medium" | "large";
+  fullScreen?: boolean;
+}) {
   const { t } = useLocalization();
   const sizeClasses = {
     small: "h-6 w-6 border-2",
@@ -25,9 +31,14 @@ export function LoadingSpinner({ size = "medium", fullScreen = false }: { size?:
   const spinnerContent = (
     <div className="flex flex-col items-center gap-3">
       {/* Spinner ring with neon accent */}
-      <div className={`${sizeClasses[size]} rounded-full border-border border-t-accent border-r-accent animate-spin relative`}>
+      <div
+        className={`${sizeClasses[size]} rounded-full border-border border-t-accent border-r-accent animate-spin relative`}
+      >
         {/* Pulsing dot in center */}
-        <div className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 ${dotSizes[size]} rounded-full bg-accent`} style={{ animation: "pulsing_color 2s ease-in-out infinite" }} />
+        <div
+          className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 ${dotSizes[size]} rounded-full bg-accent`}
+          style={{ animation: "pulsing_color 2s ease-in-out infinite" }}
+        />
       </div>
     </div>
   );
@@ -68,8 +79,14 @@ export function LoadingDots({ className = "" }: { className?: string }) {
   return (
     <div className={`flex gap-1 items-center ${className}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current pulsing" />
-      <span className="h-1.5 w-1.5 rounded-full bg-current pulsing" style={{ animationDelay: "0.1s" }} />
-      <span className="h-1.5 w-1.5 rounded-full bg-current pulsing" style={{ animationDelay: "0.2s" }} />
+      <span
+        className="h-1.5 w-1.5 rounded-full bg-current pulsing"
+        style={{ animationDelay: "0.1s" }}
+      />
+      <span
+        className="h-1.5 w-1.5 rounded-full bg-current pulsing"
+        style={{ animationDelay: "0.2s" }}
+      />
     </div>
   );
 }
@@ -79,8 +96,5 @@ export function LoadingDots({ className = "" }: { className?: string }) {
  * Mimics the shape of content while loading
  */
 export function SkeletonLoader({ className = "" }: { className?: string }) {
-  return (
-    <div className={`bg-foreground_alt rounded-lg animate-pulse ${className}`} />
-  );
+  return <div className={`bg-foreground_alt rounded-lg animate-pulse ${className}`} />;
 }
-

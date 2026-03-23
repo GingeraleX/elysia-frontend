@@ -15,9 +15,7 @@ interface CollectionBreadcrumbProps {
   collectionName?: string;
 }
 
-const CollectionBreadcrumb: React.FC<CollectionBreadcrumbProps> = ({
-  collectionName,
-}) => {
+const CollectionBreadcrumb: React.FC<CollectionBreadcrumbProps> = ({ collectionName }) => {
   const { changePage } = useContext(RouterContext);
   return (
     <Breadcrumb>

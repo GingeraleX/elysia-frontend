@@ -26,10 +26,7 @@ import { useModelStatus } from "@/app/components/configuration/hooks/use-model-s
 import { useModelCatalog } from "@/app/components/configuration/hooks/use-model-catalog";
 import { useDownloadedModels } from "@/app/components/configuration/hooks/use-downloaded-models";
 import { AuthContext } from "@/app/components/contexts/auth-context";
-import ModelMemoryBar, {
-  type PlanResult,
-  type Remediation,
-} from "../model-memory-bar";
+import ModelMemoryBar, { type PlanResult, type Remediation } from "../model-memory-bar";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 import SlotStatusRow from "../slot-status-row";
@@ -38,16 +35,34 @@ import SlotStatusRow from "../slot-status-row";
 // These provide instant UI defaults when a model dropdown changes, without
 // waiting for the plan-stack API round-trip.
 const ALIAS_DEFAULT_TEMP: Record<string, number> = {
-  "gemini-2.5-flash-lite": 0.7, "gemini-1.5-flash-8b": 0.7, "gemini-1.5-flash": 0.7,
-  "gemini-2.0-flash": 0.7, "gemini-2.5-flash": 0.7, "deepseek-r1-1.5b": 0.6,
-  "gemini-2.5-pro": 0.7, "gemini-2.5-pro-preview": 0.7,
-  "deepseek-r1-7b": 0.6, "deepseek-r1-8b": 0.6, "deepseek-r1-llama-8b": 0.6, "deepseek-r1-14b": 0.6,
-  "gemini-1.5-pro-vision": 1.0, "gemini-vl-2b": 0.7, "gemini-vl-2b-think": 1.0,
-  "gemini-vl-4b": 0.7, "gemini-vl-4b-think": 1.0, "gemini-vl-8b": 0.7, "gemini-vl-8b-think": 1.0,
-  "gemini-ocr-2": 0.0, "gemini-vl-30b": 1.0, "gemini-vl-30b-instruct": 0.7,
+  "gemini-2.5-flash-lite": 0.7,
+  "gemini-1.5-flash-8b": 0.7,
+  "gemini-1.5-flash": 0.7,
+  "gemini-2.0-flash": 0.7,
+  "gemini-2.5-flash": 0.7,
+  "deepseek-r1-1.5b": 0.6,
+  "gemini-2.5-pro": 0.7,
+  "gemini-2.5-pro-preview": 0.7,
+  "deepseek-r1-7b": 0.6,
+  "deepseek-r1-8b": 0.6,
+  "deepseek-r1-llama-8b": 0.6,
+  "deepseek-r1-14b": 0.6,
+  "gemini-1.5-pro-vision": 1.0,
+  "gemini-vl-2b": 0.7,
+  "gemini-vl-2b-think": 1.0,
+  "gemini-vl-4b": 0.7,
+  "gemini-vl-4b-think": 1.0,
+  "gemini-vl-8b": 0.7,
+  "gemini-vl-8b-think": 1.0,
+  "gemini-ocr-2": 0.0,
+  "gemini-vl-30b": 1.0,
+  "gemini-vl-30b-instruct": 0.7,
   "gemini-big-brain": 1.0,
   // Gemma 4 slot (port 8084) — Google-recommended defaults: temp=1.0, top_p=0.95, top_k=64
-  "gemma-4-e2b": 1.0, "gemma-4-e4b": 1.0, "gemma-4-26b": 1.0, "gemma-4-31b": 1.0,
+  "gemma-4-e2b": 1.0,
+  "gemma-4-e4b": 1.0,
+  "gemma-4-26b": 1.0,
+  "gemma-4-31b": 1.0,
 };
 
 /**
@@ -55,16 +70,34 @@ const ALIAS_DEFAULT_TEMP: Record<string, number> = {
  * Qwen3.5 / Qwen3-VL = 262144 (256K), DeepSeek-R1 = 131072 (128K), OCR-2 = 8192 (8K).
  */
 const ALIAS_MAX_CTX: Record<string, number> = {
-  "gemini-2.5-flash-lite": 262144, "gemini-1.5-flash-8b": 262144, "gemini-1.5-flash": 262144,
-  "gemini-2.0-flash": 262144, "gemini-2.5-flash": 262144, "deepseek-r1-1.5b": 131072,
-  "gemini-2.5-pro": 262144, "gemini-2.5-pro-preview": 262144,
-  "deepseek-r1-7b": 131072, "deepseek-r1-8b": 131072, "deepseek-r1-llama-8b": 131072, "deepseek-r1-14b": 131072,
-  "gemini-1.5-pro-vision": 262144, "gemini-vl-2b": 262144, "gemini-vl-2b-think": 262144,
-  "gemini-vl-4b": 262144, "gemini-vl-4b-think": 262144, "gemini-vl-8b": 262144, "gemini-vl-8b-think": 262144,
-  "gemini-ocr-2": 8192, "gemini-vl-30b": 262144, "gemini-vl-30b-instruct": 262144,
+  "gemini-2.5-flash-lite": 262144,
+  "gemini-1.5-flash-8b": 262144,
+  "gemini-1.5-flash": 262144,
+  "gemini-2.0-flash": 262144,
+  "gemini-2.5-flash": 262144,
+  "deepseek-r1-1.5b": 131072,
+  "gemini-2.5-pro": 262144,
+  "gemini-2.5-pro-preview": 262144,
+  "deepseek-r1-7b": 131072,
+  "deepseek-r1-8b": 131072,
+  "deepseek-r1-llama-8b": 131072,
+  "deepseek-r1-14b": 131072,
+  "gemini-1.5-pro-vision": 262144,
+  "gemini-vl-2b": 262144,
+  "gemini-vl-2b-think": 262144,
+  "gemini-vl-4b": 262144,
+  "gemini-vl-4b-think": 262144,
+  "gemini-vl-8b": 262144,
+  "gemini-vl-8b-think": 262144,
+  "gemini-ocr-2": 8192,
+  "gemini-vl-30b": 262144,
+  "gemini-vl-30b-instruct": 262144,
   "gemini-big-brain": 262144,
   // Gemma 4 — E2B/E4B: 128K; 26B/31B: 256K
-  "gemma-4-e2b": 131072, "gemma-4-e4b": 131072, "gemma-4-26b": 262144, "gemma-4-31b": 262144,
+  "gemma-4-e2b": 131072,
+  "gemma-4-e4b": 131072,
+  "gemma-4-26b": 262144,
+  "gemma-4-31b": 262144,
 };
 
 /**
@@ -72,32 +105,69 @@ const ALIAS_MAX_CTX: Record<string, number> = {
  * These match the ctxSize values in MODEL_SWAP_CATALOG.
  */
 const ALIAS_DEFAULT_CTX: Record<string, number> = {
-  "gemini-2.5-flash-lite": 32768, "gemini-1.5-flash-8b": 32768, "gemini-1.5-flash": 32768,
-  "gemini-2.0-flash": 32768, "gemini-2.5-flash": 32768, "deepseek-r1-1.5b": 32768,
-  "gemini-2.5-pro": 131072, "gemini-2.5-pro-preview": 131072,
-  "deepseek-r1-7b": 65536, "deepseek-r1-8b": 65536, "deepseek-r1-llama-8b": 65536, "deepseek-r1-14b": 65536,
-  "gemini-1.5-pro-vision": 32768, "gemini-vl-2b": 32768, "gemini-vl-2b-think": 32768,
-  "gemini-vl-4b": 32768, "gemini-vl-4b-think": 32768, "gemini-vl-8b": 32768, "gemini-vl-8b-think": 32768,
-  "gemini-ocr-2": 8192, "gemini-vl-30b": 32768, "gemini-vl-30b-instruct": 32768,
+  "gemini-2.5-flash-lite": 32768,
+  "gemini-1.5-flash-8b": 32768,
+  "gemini-1.5-flash": 32768,
+  "gemini-2.0-flash": 32768,
+  "gemini-2.5-flash": 32768,
+  "deepseek-r1-1.5b": 32768,
+  "gemini-2.5-pro": 131072,
+  "gemini-2.5-pro-preview": 131072,
+  "deepseek-r1-7b": 65536,
+  "deepseek-r1-8b": 65536,
+  "deepseek-r1-llama-8b": 65536,
+  "deepseek-r1-14b": 65536,
+  "gemini-1.5-pro-vision": 32768,
+  "gemini-vl-2b": 32768,
+  "gemini-vl-2b-think": 32768,
+  "gemini-vl-4b": 32768,
+  "gemini-vl-4b-think": 32768,
+  "gemini-vl-8b": 32768,
+  "gemini-vl-8b-think": 32768,
+  "gemini-ocr-2": 8192,
+  "gemini-vl-30b": 32768,
+  "gemini-vl-30b-instruct": 32768,
   "gemini-big-brain": 131072,
   // Gemma 4 — default 32K ctx (safe for most VRAM configs); E4B-brain uses 64K (has more VRAM headroom)
-  "gemma-4-e2b": 32768, "gemma-4-e4b": 32768, "gemma-4-26b": 32768, "gemma-4-31b": 32768,
+  "gemma-4-e2b": 32768,
+  "gemma-4-e4b": 32768,
+  "gemma-4-26b": 32768,
+  "gemma-4-31b": 32768,
   // Gemma 4 Flash/Brain slot variants
-  "gemma-4-e2b-flash": 32768, "gemma-4-e4b-brain": 65536,
+  "gemma-4-e2b-flash": 32768,
+  "gemma-4-e4b-brain": 65536,
 };
 
 /** KV cache cost in GB per 1000 context tokens — used for inline cost display */
 const ALIAS_KV_PER_KTOKEN: Record<string, number> = {
-  "gemini-2.5-flash-lite": 0.014, "gemini-1.5-flash-8b": 0.028, "gemini-1.5-flash": 0.046,
-  "gemini-2.0-flash": 0.046, "gemini-2.5-flash": 0.046, "deepseek-r1-1.5b": 0.018,
-  "gemini-2.5-pro": 0.115, "gemini-2.5-pro-preview": 0.115,
-  "deepseek-r1-7b": 0.079, "deepseek-r1-8b": 0.090, "deepseek-r1-llama-8b": 0.090, "deepseek-r1-14b": 0.140,
-  "gemini-1.5-pro-vision": 0.090, "gemini-vl-2b": 0.028, "gemini-vl-2b-think": 0.028,
-  "gemini-vl-4b": 0.046, "gemini-vl-4b-think": 0.046, "gemini-vl-8b": 0.090, "gemini-vl-8b-think": 0.090,
-  "gemini-ocr-2": 0.040, "gemini-vl-30b": 0.034, "gemini-vl-30b-instruct": 0.034,
-  "gemini-big-brain": 0.250,
+  "gemini-2.5-flash-lite": 0.014,
+  "gemini-1.5-flash-8b": 0.028,
+  "gemini-1.5-flash": 0.046,
+  "gemini-2.0-flash": 0.046,
+  "gemini-2.5-flash": 0.046,
+  "deepseek-r1-1.5b": 0.018,
+  "gemini-2.5-pro": 0.115,
+  "gemini-2.5-pro-preview": 0.115,
+  "deepseek-r1-7b": 0.079,
+  "deepseek-r1-8b": 0.09,
+  "deepseek-r1-llama-8b": 0.09,
+  "deepseek-r1-14b": 0.14,
+  "gemini-1.5-pro-vision": 0.09,
+  "gemini-vl-2b": 0.028,
+  "gemini-vl-2b-think": 0.028,
+  "gemini-vl-4b": 0.046,
+  "gemini-vl-4b-think": 0.046,
+  "gemini-vl-8b": 0.09,
+  "gemini-vl-8b-think": 0.09,
+  "gemini-ocr-2": 0.04,
+  "gemini-vl-30b": 0.034,
+  "gemini-vl-30b-instruct": 0.034,
+  "gemini-big-brain": 0.25,
   // Gemma 4 — approximate GQA KV cost (per Google architecture)
-  "gemma-4-e2b": 0.032, "gemma-4-e4b": 0.064, "gemma-4-26b": 0.046, "gemma-4-31b": 0.110,
+  "gemma-4-e2b": 0.032,
+  "gemma-4-e4b": 0.064,
+  "gemma-4-26b": 0.046,
+  "gemma-4-31b": 0.11,
 };
 
 // ── Temperature slider ──────────────────────────────────────────────────────
@@ -153,12 +223,12 @@ function TempSlider({
 
 // ── Context length selector ─────────────────────────────────────────────────
 const CTX_OPTIONS = [
-  { v: 2048,   l: "2k" },
-  { v: 4096,   l: "4k" },
-  { v: 8192,   l: "8k" },
-  { v: 16384,  l: "16k" },
-  { v: 32768,  l: "32k" },
-  { v: 65536,  l: "64k" },
+  { v: 2048, l: "2k" },
+  { v: 4096, l: "4k" },
+  { v: 8192, l: "8k" },
+  { v: 16384, l: "16k" },
+  { v: 32768, l: "32k" },
+  { v: 65536, l: "64k" },
   { v: 131072, l: "128k" },
   { v: 262144, l: "256k" },
 ];
@@ -186,7 +256,9 @@ function CtxSelector({
         <span className="text-xs font-mono text-primary">
           {value >= 1024 ? `${(value / 1024).toFixed(0)}k` : value}
           {kvGb > 0.05 && (
-            <span className="text-secondary opacity-50 ml-1.5">+{kvGb < 1 ? `${Math.round(kvGb * 1024)} MB` : `${kvGb.toFixed(1)} GB`} KV</span>
+            <span className="text-secondary opacity-50 ml-1.5">
+              +{kvGb < 1 ? `${Math.round(kvGb * 1024)} MB` : `${kvGb.toFixed(1)} GB`} KV
+            </span>
           )}
         </span>
       </div>
@@ -206,7 +278,8 @@ function CtxSelector({
                     : "border-foreground/25 text-secondary/60 hover:text-primary hover:border-foreground/50"
               }`}
             >
-              {l}{isDefault && " ★"}
+              {l}
+              {isDefault && " ★"}
             </button>
           );
         })}
@@ -226,10 +299,9 @@ interface ModelsSectionProps {
   complexProviderValid?: boolean;
   complexModelValid?: boolean;
   onUpdateSettings: (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => void;
   onUpdateConfig: (config: BackendConfig) => void;
   setChangedConfig: (changed: boolean) => void;
@@ -269,7 +341,17 @@ export default function ModelsSection({
   const [modeError, setModeError] = useState<string | null>(null);
 
   // Stack mode from shared StackModeContext — syncs with ImportDataPage
-  const { stackMode, stackSwitching, stackBooting, slotApplying, switchStack, applyModels, scriptsConfigured, sshMode, modelWarnings } = useStackMode();
+  const {
+    stackMode,
+    stackSwitching,
+    stackBooting,
+    slotApplying,
+    switchStack,
+    applyModels,
+    scriptsConfigured,
+    sshMode,
+    modelWarnings,
+  } = useStackMode();
   const { t } = useLocalization();
 
   // Poll model readiness when viewing local tab
@@ -286,12 +368,12 @@ export default function ModelsSection({
   const isOwnerRole =
     String((authUser as { role?: string } | null)?.role ?? "").toUpperCase() === "OWNER";
   const { available: downloadedAliases } = useDownloadedModels(
-    viewTab === "local" && !isOwnerRole && !!authUser
+    viewTab === "local" && !isOwnerRole && !!authUser,
   );
 
   // Merged lookup helpers — dynamic catalog wins, static tables are the fallback
-  const maxCtxFor     = (alias: string): number =>
-    catalogMaps.maxCtx[alias]     ?? ALIAS_MAX_CTX[alias]     ?? 32768;
+  const maxCtxFor = (alias: string): number =>
+    catalogMaps.maxCtx[alias] ?? ALIAS_MAX_CTX[alias] ?? 32768;
   const defaultCtxFor = (alias: string): number =>
     catalogMaps.defaultCtx[alias] ?? ALIAS_DEFAULT_CTX[alias] ?? 32768;
   const defaultTempFor = (alias: string): number =>
@@ -299,47 +381,44 @@ export default function ModelsSection({
   const kvPerKTokenFor = (alias: string): number | undefined =>
     catalogMaps.kvPerKToken[alias] ?? ALIAS_KV_PER_KTOKEN[alias];
 
-
   // ── Local inference param state ────────────────────────────────────────
   const s = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
 
   // GPU memory for chart (persisted to settings)
-  const [gpuMemGb, setGpuMemGb] = useState<number>(
-    (s.LOCAL_GPU_MEM_GB as number) || 16
-  );
+  const [gpuMemGb, setGpuMemGb] = useState<number>((s.LOCAL_GPU_MEM_GB as number) || 16);
 
   // Temperature per slot — seeded from settings or catalog defaults
   const [flashTemp, setFlashTemp] = useState<number>(
     (s.LOCAL_FLASH_TEMPERATURE as number) ??
-    ALIAS_DEFAULT_TEMP[(s.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ??
-    0.7
+      ALIAS_DEFAULT_TEMP[(s.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ??
+      0.7,
   );
   const [brainTemp, setBrainTemp] = useState<number>(
     (s.LOCAL_BRAIN_TEMPERATURE as number) ??
-    ALIAS_DEFAULT_TEMP[(s.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"] ??
-    0.7
+      ALIAS_DEFAULT_TEMP[(s.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"] ??
+      0.7,
   );
   const [ocrTemp, setOcrTemp] = useState<number>(
     (s.LOCAL_OCR_TEMPERATURE as number) ??
-    ALIAS_DEFAULT_TEMP[(s.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"] ??
-    1.0
+      ALIAS_DEFAULT_TEMP[(s.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"] ??
+      1.0,
   );
 
   // Context window per slot — seeded from settings or catalog defaults
   const [flashCtx, setFlashCtx] = useState<number>(
     (s.LOCAL_FLASH_CTX as number) ||
-    ALIAS_DEFAULT_CTX[(s.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ||
-    32768
+      ALIAS_DEFAULT_CTX[(s.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ||
+      32768,
   );
   const [brainCtx, setBrainCtx] = useState<number>(
     (s.LOCAL_BRAIN_CTX as number) ||
-    ALIAS_DEFAULT_CTX[(s.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"] ||
-    131072
+      ALIAS_DEFAULT_CTX[(s.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"] ||
+      131072,
   );
   const [ocrCtx, setOcrCtx] = useState<number>(
     (s.LOCAL_OCR_CTX as number) ||
-    ALIAS_DEFAULT_CTX[(s.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"] ||
-    32768
+      ALIAS_DEFAULT_CTX[(s.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"] ||
+      32768,
   );
 
   // Pending changes flag — set whenever any local model/param changes, cleared on Apply
@@ -391,23 +470,45 @@ export default function ModelsSection({
   // Trigger plan-stack on model/ctx/gpu changes
   useEffect(() => {
     fetchPlan();
-    return () => { if (planTimerRef.current) clearTimeout(planTimerRef.current); };
+    return () => {
+      if (planTimerRef.current) clearTimeout(planTimerRef.current);
+    };
   }, [fetchPlan]);
 
   // Sync viewTab when global mode changes
-  useEffect(() => { setViewTab(activeMode); }, [activeMode]);
+  useEffect(() => {
+    setViewTab(activeMode);
+  }, [activeMode]);
 
   // Reseed temp/ctx state when config loads (e.g. user switches config)
   useEffect(() => {
     const ns = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
     setGpuMemGb((ns.LOCAL_GPU_MEM_GB as number) || 16);
-    setFlashTemp((ns.LOCAL_FLASH_TEMPERATURE as number) ?? defaultTempFor((ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"));
-    setBrainTemp((ns.LOCAL_BRAIN_TEMPERATURE as number) ?? defaultTempFor((ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"));
-    setOcrTemp  ((ns.LOCAL_OCR_TEMPERATURE   as number) ?? defaultTempFor((ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"));
-    setFlashCtx ((ns.LOCAL_FLASH_CTX as number) || defaultCtxFor((ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"));
-    setBrainCtx ((ns.LOCAL_BRAIN_CTX as number) || defaultCtxFor((ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"));
-    setOcrCtx   ((ns.LOCAL_OCR_CTX   as number) || defaultCtxFor((ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    setFlashTemp(
+      (ns.LOCAL_FLASH_TEMPERATURE as number) ??
+        defaultTempFor((ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"),
+    );
+    setBrainTemp(
+      (ns.LOCAL_BRAIN_TEMPERATURE as number) ??
+        defaultTempFor((ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"),
+    );
+    setOcrTemp(
+      (ns.LOCAL_OCR_TEMPERATURE as number) ??
+        defaultTempFor((ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"),
+    );
+    setFlashCtx(
+      (ns.LOCAL_FLASH_CTX as number) ||
+        defaultCtxFor((ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"),
+    );
+    setBrainCtx(
+      (ns.LOCAL_BRAIN_CTX as number) ||
+        defaultCtxFor((ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"),
+    );
+    setOcrCtx(
+      (ns.LOCAL_OCR_CTX as number) ||
+        defaultCtxFor((ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserConfig?.id]);
 
   // Stack mode is GPU-only — managed by StackModeContext, no local fetch needed
@@ -427,18 +528,19 @@ export default function ModelsSection({
   // Apply all pending local changes (models + temp + ctx) to the running stack.
   // Uses per-slot swap — only restarts slots that actually changed.
   // Full stack restart is only triggered by the mode slider (StackModeSlider).
-  async function handleApply() {    if (stackBooting || stackSwitching || slotApplying) return;
+  async function handleApply() {
+    if (stackBooting || stackSwitching || slotApplying) return;
     const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
     const overrides: ModelOverrides = {
-      base_model:        (curS.LOCAL_BASE_MODEL    as string) || undefined,
-      complex_model:     (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
-      ocr_model:         (curS.LOCAL_OCR_MODEL     as string) || undefined,
+      base_model: (curS.LOCAL_BASE_MODEL as string) || undefined,
+      complex_model: (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
+      ocr_model: (curS.LOCAL_OCR_MODEL as string) || undefined,
       flash_temperature: flashTemp,
       brain_temperature: brainTemp,
-      ocr_temperature:   ocrTemp,
-      flash_ctx:         flashCtx,
-      brain_ctx:         brainCtx,
-      ocr_ctx:           ocrCtx,
+      ocr_temperature: ocrTemp,
+      flash_ctx: flashCtx,
+      brain_ctx: brainCtx,
+      ocr_ctx: ocrCtx,
     };
     const ok = await applyModels(overrides);
     if (ok) {
@@ -466,24 +568,32 @@ export default function ModelsSection({
       else if (r.slot === "ocr") setOcrCtx(r.newCtx);
       markPending();
     } else if (r.action === "unload_slot") {
-      if (r.slot === "flash") { onUpdateSettings("LOCAL_BASE_MODEL",    ""); markPending(); }
-      else if (r.slot === "brain") { onUpdateSettings("LOCAL_COMPLEX_MODEL", ""); markPending(); }
-      else if (r.slot === "ocr")   { onUpdateSettings("LOCAL_OCR_MODEL",     ""); markPending(); }
+      if (r.slot === "flash") {
+        onUpdateSettings("LOCAL_BASE_MODEL", "");
+        markPending();
+      } else if (r.slot === "brain") {
+        onUpdateSettings("LOCAL_COMPLEX_MODEL", "");
+        markPending();
+      } else if (r.slot === "ocr") {
+        onUpdateSettings("LOCAL_OCR_MODEL", "");
+        markPending();
+      }
     }
     await handleApply();
   }
-
 
   // Big brain locks local model fields — everything routes to the 32B model
   const isCloud = viewTab === "cloud";
   const isBigBrain = !isCloud && stackMode === "big_brain";
 
   // Build model overrides from current settings — forwarded to start_agents.sh as GGUF env vars
-  const stackOverrides: ModelOverrides | undefined = !isCloud ? {
-    base_model:    (currentUserConfig?.settings?.LOCAL_BASE_MODEL    as string) || undefined,
-    complex_model: (currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL as string) || undefined,
-    ocr_model:     (currentUserConfig?.settings?.LOCAL_OCR_MODEL     as string) || undefined,
-  } : undefined;
+  const stackOverrides: ModelOverrides | undefined = !isCloud
+    ? {
+        base_model: (currentUserConfig?.settings?.LOCAL_BASE_MODEL as string) || undefined,
+        complex_model: (currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL as string) || undefined,
+        ocr_model: (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || undefined,
+      }
+    : undefined;
 
   const isViewingActive = viewTab === activeMode;
 
@@ -496,68 +606,65 @@ export default function ModelsSection({
     markPending();
     // Also update the ctx/temp defaults when the model alias changes
     if (settingsKey === "LOCAL_BASE_MODEL" && value) {
-      const defCtx  = defaultCtxFor(value);
+      const defCtx = defaultCtxFor(value);
       const defTemp = defaultTempFor(value);
       const prevAlias = (currentUserConfig?.settings?.LOCAL_BASE_MODEL as string) || "";
-      if (flashCtx  === (defaultCtxFor(prevAlias)  || 32768))  setFlashCtx(defCtx);
+      if (flashCtx === (defaultCtxFor(prevAlias) || 32768)) setFlashCtx(defCtx);
       if (Math.abs(flashTemp - (defaultTempFor(prevAlias) ?? 0.7)) < 0.01) setFlashTemp(defTemp);
     }
     if (settingsKey === "LOCAL_COMPLEX_MODEL" && value) {
-      const defCtx  = defaultCtxFor(value);
+      const defCtx = defaultCtxFor(value);
       const defTemp = defaultTempFor(value);
       const prevAlias = (currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL as string) || "";
-      if (brainCtx  === (defaultCtxFor(prevAlias)  || 131072)) setBrainCtx(defCtx);
+      if (brainCtx === (defaultCtxFor(prevAlias) || 131072)) setBrainCtx(defCtx);
       if (Math.abs(brainTemp - (defaultTempFor(prevAlias) ?? 0.7)) < 0.01) setBrainTemp(defTemp);
     }
     if (settingsKey === "LOCAL_OCR_MODEL" && value) {
-      const defCtx  = defaultCtxFor(value);
+      const defCtx = defaultCtxFor(value);
       const defTemp = defaultTempFor(value);
       const prevAlias = (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "";
-      if (ocrCtx   === (defaultCtxFor(prevAlias)  || 32768))  setOcrCtx(defCtx);
-      if (Math.abs(ocrTemp  - (defaultTempFor(prevAlias) ?? 1.0)) < 0.01) setOcrTemp(defTemp);
+      if (ocrCtx === (defaultCtxFor(prevAlias) || 32768)) setOcrCtx(defCtx);
+      if (Math.abs(ocrTemp - (defaultTempFor(prevAlias) ?? 1.0)) < 0.01) setOcrTemp(defTemp);
     }
   }
 
   // Per-mode settings keys
-  const providerBaseKey  = isCloud ? "CLOUD_BASE_PROVIDER"    : "LOCAL_BASE_PROVIDER";
-  const modelBaseKey     = isCloud ? "CLOUD_BASE_MODEL"        : "LOCAL_BASE_MODEL";
-  const providerCmplxKey = isCloud ? "CLOUD_COMPLEX_PROVIDER"  : "LOCAL_COMPLEX_PROVIDER";
-  const modelCmplxKey    = isCloud ? "CLOUD_COMPLEX_MODEL"     : "LOCAL_COMPLEX_MODEL";
+  const providerBaseKey = isCloud ? "CLOUD_BASE_PROVIDER" : "LOCAL_BASE_PROVIDER";
+  const modelBaseKey = isCloud ? "CLOUD_BASE_MODEL" : "LOCAL_BASE_MODEL";
+  const providerCmplxKey = isCloud ? "CLOUD_COMPLEX_PROVIDER" : "LOCAL_COMPLEX_PROVIDER";
+  const modelCmplxKey = isCloud ? "CLOUD_COMPLEX_MODEL" : "LOCAL_COMPLEX_MODEL";
 
-  const baseProvider    = (currentUserConfig?.settings?.[providerBaseKey]  as string) || "";
-  const baseModel       = (currentUserConfig?.settings?.[modelBaseKey]     as string) || "";
+  const baseProvider = (currentUserConfig?.settings?.[providerBaseKey] as string) || "";
+  const baseModel = (currentUserConfig?.settings?.[modelBaseKey] as string) || "";
   const complexProvider = (currentUserConfig?.settings?.[providerCmplxKey] as string) || "";
-  const complexModel    = (currentUserConfig?.settings?.[modelCmplxKey]    as string) || "";
+  const complexModel = (currentUserConfig?.settings?.[modelCmplxKey] as string) || "";
 
-  const providers    = modelsData ? Object.keys(modelsData) : [];
+  const providers = modelsData ? Object.keys(modelsData) : [];
 
   function modelOptions(provider: string): ComboboxOption[] {
     if (!modelsData || !provider || !modelsData[provider]) return [];
     const entries = Object.entries(modelsData[provider]);
     // Local provider + tenant admin: hide anything whose weights aren't on the
     // box. Empty set = library unknown/unconfigured → show everything.
-    const restrict =
-      provider === "local" && !isOwnerRole && downloadedAliases.size > 0;
-    const visible = restrict
-      ? entries.filter(([id]) => downloadedAliases.has(id))
-      : entries;
+    const restrict = provider === "local" && !isOwnerRole && downloadedAliases.size > 0;
+    const visible = restrict ? entries.filter(([id]) => downloadedAliases.has(id)) : entries;
     return visible.map(([id, info]) => ({
       value: id,
       label: info.name && info.name !== id ? info.name : id,
     }));
   }
 
-  const baseModels    = modelOptions(baseProvider);
+  const baseModels = modelOptions(baseProvider);
   const complexModels = modelOptions(complexProvider);
 
   // Validation applies to the active mode's fields
-  const tabBaseProviderValid    = isViewingActive ? baseProviderValid    : true;
-  const tabBaseModelValid       = isViewingActive ? baseModelValid       : true;
-  const tabComplexModelValid    = isViewingActive ? complexModelValid    : true;
+  const tabBaseProviderValid = isViewingActive ? baseProviderValid : true;
+  const tabBaseModelValid = isViewingActive ? baseModelValid : true;
+  const tabComplexModelValid = isViewingActive ? complexModelValid : true;
 
-  const borderCls  = isCloud ? "border-highlight/40"  : "border-accent/40";
-  const accentText = isCloud ? "text-highlight"        : "text-accent";
-  const accentBg   = isCloud ? "bg-highlight/10"       : "bg-accent/10";
+  const borderCls = isCloud ? "border-highlight/40" : "border-accent/40";
+  const accentText = isCloud ? "text-highlight" : "text-accent";
+  const accentBg = isCloud ? "bg-highlight/10" : "bg-accent/10";
 
   return (
     <SettingCard>
@@ -576,10 +683,7 @@ export default function ModelsSection({
 
       {/* Warning Card for Models Issues */}
       {modelsIssues.length > 0 && (
-        <WarningCard
-          title={t("settings.models.configRequired")}
-          issues={modelsIssues}
-        />
+        <WarningCard title={t("settings.models.configRequired")} issues={modelsIssues} />
       )}
 
       <SettingGroup>
@@ -589,26 +693,29 @@ export default function ModelsSection({
             <div className="flex gap-1 p-1 bg-background rounded-lg border border-foreground/20 w-fit">
               {(["cloud", "local"] as SystemMode[]).map((tab) => {
                 const isSelected = tab === viewTab;
-                const isActive   = tab === activeMode;
+                const isActive = tab === activeMode;
                 return (
                   <button
                     key={tab}
                     onClick={() => setViewTab(tab)}
                     className={`
                       flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
-                      ${isSelected
-                        ? tab === "cloud"
-                          ? "bg-highlight/15 text-highlight border border-highlight/40"
-                          : "bg-accent/15 text-accent border border-accent/40"
-                        : "text-secondary hover:text-primary hover:bg-foreground/10"
+                      ${
+                        isSelected
+                          ? tab === "cloud"
+                            ? "bg-highlight/15 text-highlight border border-highlight/40"
+                            : "bg-accent/15 text-accent border border-accent/40"
+                          : "text-secondary hover:text-primary hover:bg-foreground/10"
                       }
                     `}
                   >
                     {tab === "cloud" ? <MdCloudQueue size={14} /> : <FaServer size={12} />}
                     {tab === "cloud" ? t("settings.models.online") : t("settings.models.offline")}
                     {isActive && (
-                      <span className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
-                        ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}>
+                      <span
+                        className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
+                        ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}
+                      >
                         ACTIVE
                       </span>
                     )}
@@ -619,26 +726,32 @@ export default function ModelsSection({
 
             {/* Switch button — only on inactive tab */}
             {isViewingActive ? (
-                  <span className={`text-xs font-medium ${accentText}`}>
-                    {t("general.currentlyActive")}
-                  </span>
-              ) : (
-                <Button
-                  disabled={switching}
-                  onClick={() => handleSwitch(viewTab)}
-                  className={`text-xs flex items-center gap-1.5 h-7 px-3
-                    ${isCloud
-                      ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
-                      : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
+              <span className={`text-xs font-medium ${accentText}`}>
+                {t("general.currentlyActive")}
+              </span>
+            ) : (
+              <Button
+                disabled={switching}
+                onClick={() => handleSwitch(viewTab)}
+                className={`text-xs flex items-center gap-1.5 h-7 px-3
+                    ${
+                      isCloud
+                        ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
+                        : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
                     }`}
-                >
-                  {switching
-                    ? <FaSpinner className="animate-spin" size={11} />
-                    : isCloud ? <MdCloudQueue size={12} /> : <FaServer size={11} />}
-                  {switching ? t("general.switchingLabel") : `${t("general.switchTo", { mode: isCloud ? t("settings.models.online") : t("settings.models.offline") })}`}
-                </Button>
-              )
-            }
+              >
+                {switching ? (
+                  <FaSpinner className="animate-spin" size={11} />
+                ) : isCloud ? (
+                  <MdCloudQueue size={12} />
+                ) : (
+                  <FaServer size={11} />
+                )}
+                {switching
+                  ? t("general.switchingLabel")
+                  : `${t("general.switchTo", { mode: isCloud ? t("settings.models.online") : t("settings.models.offline") })}`}
+              </Button>
+            )}
           </div>
 
           {modeError && <p className="text-error text-xs">⚠️ {modeError}</p>}
@@ -649,9 +762,16 @@ export default function ModelsSection({
           <div className="flex items-start gap-2 text-xs text-warning rounded-md border border-warning/40 bg-warning/10 px-3 py-2">
             <IoWarningOutline className="mt-0.5 flex-shrink-0" size={14} />
             <span>
-              {missingApiKeys.length === 1 ? t("settings.models.missingApiKey") : t("settings.models.missingApiKeys")}:{" "}
-              <strong>{missingApiKeys.join(", ")}</strong>.{" "}
-              {t("settings.models.addInApiKeys", { item: missingApiKeys.length === 1 ? missingApiKeys[0] : t("settings.models.missingApiKeys").toLowerCase() })}
+              {missingApiKeys.length === 1
+                ? t("settings.models.missingApiKey")
+                : t("settings.models.missingApiKeys")}
+              : <strong>{missingApiKeys.join(", ")}</strong>.{" "}
+              {t("settings.models.addInApiKeys", {
+                item:
+                  missingApiKeys.length === 1
+                    ? missingApiKeys[0]
+                    : t("settings.models.missingApiKeys").toLowerCase(),
+              })}
             </span>
           </div>
         )}
@@ -659,14 +779,20 @@ export default function ModelsSection({
         {/* ── GPU stack mode (local tab only) ── */}
         {!isCloud && (
           <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.stackMode")}</span>
+            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+              {t("settings.models.stackMode")}
+            </span>
             <StackModeSlider overrides={stackOverrides} />
             {/* Model file warnings from the last stack switch (e.g. OCR model not downloaded) */}
             {modelWarnings.length > 0 && (
               <div className="flex flex-col gap-1 mt-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2">
-                <p className="text-xs font-semibold text-warning">{t("settings.models.modelFileWarnings")}</p>
+                <p className="text-xs font-semibold text-warning">
+                  {t("settings.models.modelFileWarnings")}
+                </p>
                 {modelWarnings.map((w, i) => (
-                  <p key={i} className="text-xs text-warning/80 font-mono break-all">{w}</p>
+                  <p key={i} className="text-xs text-warning/80 font-mono break-all">
+                    {w}
+                  </p>
                 ))}
               </div>
             )}
@@ -682,7 +808,9 @@ export default function ModelsSection({
                 {t("settings.models.memoryEstimate")}
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-secondary opacity-50">{t("settings.models.gpuRam")}</span>
+                <span className="text-xs text-secondary opacity-50">
+                  {t("settings.models.gpuRam")}
+                </span>
                 <input
                   type="number"
                   min={4}
@@ -714,27 +842,36 @@ export default function ModelsSection({
         {!isCloud && (
           <button
             type="button"
-            disabled={stackBooting || stackSwitching || slotApplying || (planResult !== null && !planResult.fits)}
+            disabled={
+              stackBooting ||
+              stackSwitching ||
+              slotApplying ||
+              (planResult !== null && !planResult.fits)
+            }
             onClick={handleApply}
             title={
               planResult !== null && !planResult.fits
                 ? t("settings.models.stackExceedsVram")
-                : !scriptsConfigured ? t("settings.models.noScriptsConfiguredHint") : undefined
+                : !scriptsConfigured
+                  ? t("settings.models.noScriptsConfiguredHint")
+                  : undefined
             }
             className={[
               "w-full py-2 text-sm font-semibold rounded-md border transition-all flex items-center justify-center gap-2",
               planResult !== null && !planResult.fits
                 ? "border-error/50 text-error/80 bg-error/5 cursor-not-allowed"
                 : pendingChanges && !stackBooting && !stackSwitching && !slotApplying
-                ? scriptsConfigured
-                  ? "border-accent/60 text-accent bg-accent/8 hover:bg-accent/12"
-                  : "border-warning/50 text-warning/80 bg-warning/5 hover:bg-warning/10"
-                : "border-foreground/30 text-secondary hover:text-primary hover:border-foreground/50",
-              (stackBooting || stackSwitching || slotApplying) ? "opacity-50 cursor-not-allowed" : "",
+                  ? scriptsConfigured
+                    ? "border-accent/60 text-accent bg-accent/8 hover:bg-accent/12"
+                    : "border-warning/50 text-warning/80 bg-warning/5 hover:bg-warning/10"
+                  : "border-foreground/30 text-secondary hover:text-primary hover:border-foreground/50",
+              stackBooting || stackSwitching || slotApplying ? "opacity-50 cursor-not-allowed" : "",
             ].join(" ")}
           >
             {stackBooting || slotApplying ? (
-              <><FaSpinner className="animate-spin" size={12} /> {t("general.applyingLabel")}</>
+              <>
+                <FaSpinner className="animate-spin" size={12} /> {t("general.applyingLabel")}
+              </>
             ) : pendingChanges && !scriptsConfigured ? (
               t("settings.models.saveSettings")
             ) : pendingChanges ? (
@@ -749,7 +886,9 @@ export default function ModelsSection({
         {!isCloud && (
           <div className="flex flex-col gap-1.5 rounded-md border border-foreground/20 px-3 py-2.5 bg-background_alt">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-secondary uppercase tracking-wider">{t("settings.models.gpuStackStatus")}</p>
+              <p className="text-xs font-semibold text-secondary uppercase tracking-wider">
+                {t("settings.models.gpuStackStatus")}
+              </p>
               {scriptsConfigured && sshMode && (
                 <span className="text-[10px] text-secondary/40 font-mono">SSH</span>
               )}
@@ -763,62 +902,78 @@ export default function ModelsSection({
             )}
 
             {/* Router unreachable hint (only in local mode when router probe failed) */}
-            {modelStatus?.mode === "local" && modelStatus.router_reachable === false && scriptsConfigured && (
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-xs text-warning/70 leading-relaxed">
-                  {sshMode
-                    ? <>{t("settings.models.stackNotRunningSsh")} <code className="font-mono text-warning/70">ssh -N -L 8090:localhost:8090 c01-ts</code></>
-                    : <>{t("settings.models.stackNotRunningLocal")}</>
-                  }
-                </p>
-                <button
-                  type="button"
-                  disabled={stackBooting || stackSwitching || slotApplying}
-                  onClick={async () => {
-                    const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
-                    await switchStack(stackMode, {
-                      force: true,
-                      base_model:        (curS.LOCAL_BASE_MODEL    as string) || undefined,
-                      complex_model:     (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
-                      ocr_model:         (curS.LOCAL_OCR_MODEL     as string) || undefined,
-                      flash_temperature: flashTemp,
-                      brain_temperature: brainTemp,
-                      ocr_temperature:   ocrTemp,
-                      flash_ctx:         flashCtx,
-                      brain_ctx:         brainCtx,
-                      ocr_ctx:           ocrCtx,
-                    });
-                  }}
-                  className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border border-accent/50
+            {modelStatus?.mode === "local" &&
+              modelStatus.router_reachable === false &&
+              scriptsConfigured && (
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <p className="text-xs text-warning/70 leading-relaxed">
+                    {sshMode ? (
+                      <>
+                        {t("settings.models.stackNotRunningSsh")}{" "}
+                        <code className="font-mono text-warning/70">
+                          ssh -N -L 8090:localhost:8090 c01-ts
+                        </code>
+                      </>
+                    ) : (
+                      <>{t("settings.models.stackNotRunningLocal")}</>
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={stackBooting || stackSwitching || slotApplying}
+                    onClick={async () => {
+                      const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
+                      await switchStack(stackMode, {
+                        force: true,
+                        base_model: (curS.LOCAL_BASE_MODEL as string) || undefined,
+                        complex_model: (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
+                        ocr_model: (curS.LOCAL_OCR_MODEL as string) || undefined,
+                        flash_temperature: flashTemp,
+                        brain_temperature: brainTemp,
+                        ocr_temperature: ocrTemp,
+                        flash_ctx: flashCtx,
+                        brain_ctx: brainCtx,
+                        ocr_ctx: ocrCtx,
+                      });
+                    }}
+                    className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border border-accent/50
                     text-accent bg-accent/8 hover:bg-accent/15 transition-all
                     disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                >
-                  {(stackBooting || stackSwitching)
-                    ? <><FaSpinner className="animate-spin" size={10} /> {t("general.startingLabel")}</>
-                    : <>▶ {t("general.start")}</>
-                  }
-                </button>
-              </div>
-            )}
+                  >
+                    {stackBooting || stackSwitching ? (
+                      <>
+                        <FaSpinner className="animate-spin" size={10} />{" "}
+                        {t("general.startingLabel")}
+                      </>
+                    ) : (
+                      <>▶ {t("general.start")}</>
+                    )}
+                  </button>
+                </div>
+              )}
 
             {/* Router unreachable — no control mechanism configured at all */}
-            {modelStatus?.mode === "local" && modelStatus.router_reachable === false && !scriptsConfigured && (
-              <p className="text-xs text-warning/60 leading-relaxed">
-                {t("settings.models.routerUnreachableNoControl")}
-              </p>
-            )}
+            {modelStatus?.mode === "local" &&
+              modelStatus.router_reachable === false &&
+              !scriptsConfigured && (
+                <p className="text-xs text-warning/60 leading-relaxed">
+                  {t("settings.models.routerUnreachableNoControl")}
+                </p>
+              )}
 
             {!modelStatus && (
-              <p className="text-xs text-secondary/50 animate-pulse">{t("general.checkingServer")}</p>
+              <p className="text-xs text-secondary/50 animate-pulse">
+                {t("general.checkingServer")}
+              </p>
             )}
             {modelStatus && (
               <div className="flex flex-col gap-1 mt-0.5">
                 {(
                   [
                     { key: "router", label: t("settings.models.portRouter") },
-                    { key: "flash",  label: t("settings.models.portFlash") },
-                    { key: "brain",  label: t("settings.models.portBrain") },
-                    { key: "ocr",    label: t("settings.models.portOcr") },
+                    { key: "flash", label: t("settings.models.portFlash") },
+                    { key: "brain", label: t("settings.models.portBrain") },
+                    { key: "ocr", label: t("settings.models.portOcr") },
                   ] as { key: keyof typeof modelStatus.slots; label: string }[]
                 ).map(({ key, label }) => {
                   const slot = modelStatus?.slots?.[key];
@@ -826,10 +981,16 @@ export default function ModelsSection({
                   // Brain is not loaded in ingestion/ocr-solo modes
                   const notApplicable =
                     // Brain not started in ingestion, ocr-solo, or flash-only modes
-                    (key === "brain" && (stackMode === "ingestion" || stackMode === "ocr-solo" || stackMode === "flash")) ||
+                    (key === "brain" &&
+                      (stackMode === "ingestion" ||
+                        stackMode === "ocr-solo" ||
+                        stackMode === "flash")) ||
                     // OCR not started in conversation, flash-only, or big_brain modes
                     // In big_brain mode the brain slot absorbs all OCR aliases — no separate :8083
-                    (key === "ocr"   && (stackMode === "conversation" || stackMode === "flash" || stackMode === "big_brain")) ||
+                    (key === "ocr" &&
+                      (stackMode === "conversation" ||
+                        stackMode === "flash" ||
+                        stackMode === "big_brain")) ||
                     // Flash not started in big_brain or ocr-solo modes
                     (key === "flash" && (stackMode === "big_brain" || stackMode === "ocr-solo"));
                   return (
@@ -850,12 +1011,12 @@ export default function ModelsSection({
         )}
 
         {/* ── Base Model ── */}
-        <div className={`flex flex-col gap-3 ${isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}`}>
+        <div
+          className={`flex flex-col gap-3 ${isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}`}
+        >
           <div className="flex flex-col w-full">
             <p className="text-primary font-bold">{t("settings.models.baseModel")}</p>
-            <p className="text-sm text-secondary">
-              {t("settings.models.baseModelDescription")}
-            </p>
+            <p className="text-sm text-secondary">{t("settings.models.baseModelDescription")}</p>
           </div>
           <div className="flex flex-col gap-3 sm:gap-4 w-full">
             <div className="w-full">
@@ -876,12 +1037,16 @@ export default function ModelsSection({
                     setChangedConfig(true);
                   }
                 }}
-              placeholder={loadingModels ? t("settings.models.loadingModels") : t("settings.models.selectModel")}
-              searchPlaceholder={t("settings.models.searchModels")}
-              isInvalid={!tabBaseProviderValid}
+                placeholder={
+                  loadingModels
+                    ? t("settings.models.loadingModels")
+                    : t("settings.models.selectModel")
+                }
+                searchPlaceholder={t("settings.models.searchModels")}
+                isInvalid={!tabBaseProviderValid}
               />
             </div>
-              {baseProvider && (
+            {baseProvider && (
               <div className="w-full">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
                   <p className="text-sm text-secondary">{t("settings.models.model")}</p>
@@ -897,7 +1062,11 @@ export default function ModelsSection({
                       onUpdateSettings(modelBaseKey, value);
                     }
                   }}
-                  placeholder={loadingModels ? t("settings.models.loadingModels") : t("settings.models.selectModel")}
+                  placeholder={
+                    loadingModels
+                      ? t("settings.models.loadingModels")
+                      : t("settings.models.selectModel")
+                  }
                   searchPlaceholder={t("settings.models.searchModels")}
                   isInvalid={!tabBaseModelValid}
                 />
@@ -938,12 +1107,15 @@ export default function ModelsSection({
             <div className="flex items-start gap-2 text-xs text-alt_color_a rounded-md border border-alt_color_a/40 bg-alt_color_a/10 px-3 py-2">
               <span className="mt-0.5 shrink-0">🧠</span>
               <span>
-                <strong>{t("settings.models.brainModeActive")}</strong> — {t("settings.models.brainModeDescription")}
+                <strong>{t("settings.models.brainModeActive")}</strong> —{" "}
+                {t("settings.models.brainModeDescription")}
               </span>
             </div>
           )}
           <div className="flex flex-col w-full">
-            <p className="text-primary font-bold">{isBigBrain ? t("settings.models.brainModel") : t("settings.models.complexModel")}</p>
+            <p className="text-primary font-bold">
+              {isBigBrain ? t("settings.models.brainModel") : t("settings.models.complexModel")}
+            </p>
             <p className="text-sm text-secondary">
               {isBigBrain
                 ? t("settings.models.brainModelDescription")
@@ -969,7 +1141,11 @@ export default function ModelsSection({
                     setChangedConfig(true);
                   }
                 }}
-                placeholder={loadingModels ? t("settings.models.loadingProviders") : t("settings.models.selectProvider")}
+                placeholder={
+                  loadingModels
+                    ? t("settings.models.loadingProviders")
+                    : t("settings.models.selectProvider")
+                }
                 searchPlaceholder={t("settings.models.searchProviders")}
               />
             </div>
@@ -977,7 +1153,11 @@ export default function ModelsSection({
               <div className="w-full">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
                   <p className="text-sm text-secondary">{t("settings.models.model")}</p>
-                  <ModelBadges modelsData={modelsData} provider={complexProvider} model={complexModel} />
+                  <ModelBadges
+                    modelsData={modelsData}
+                    provider={complexProvider}
+                    model={complexModel}
+                  />
                 </div>
                 <SettingCombobox
                   value={complexModel}
@@ -989,7 +1169,11 @@ export default function ModelsSection({
                       onUpdateSettings(modelCmplxKey, value);
                     }
                   }}
-                  placeholder={loadingModels ? t("settings.models.loadingModels") : t("settings.models.selectModel")}
+                  placeholder={
+                    loadingModels
+                      ? t("settings.models.loadingModels")
+                      : t("settings.models.selectModel")
+                  }
                   searchPlaceholder={t("settings.models.searchModels")}
                   isInvalid={!tabComplexModelValid}
                 />
@@ -1028,27 +1212,43 @@ export default function ModelsSection({
         <SettingItem>
           <SettingTitle
             title={t("settings.models.embeddingModel")}
-            description={isCloud
-              ? t("settings.models.embeddingModelCloud")
-              : t("settings.models.embeddingModelLocal")}
+            description={
+              isCloud
+                ? t("settings.models.embeddingModelCloud")
+                : t("settings.models.embeddingModelLocal")
+            }
           />
           <SettingCombobox
-            value={isCloud
-              ? ((currentUserConfig?.settings?.CLOUD_EMBED_MODEL as string) || "gemini-embedding-001")
-              : ((currentUserConfig?.settings?.LOCAL_EMBED_MODEL as string) || "Xenova/all-MiniLM-L6-v2")}
-            values={isCloud
-              ? [
-                  { value: "gemini-embedding-001",   label: "Gemini Embedding 001  (3072-dim)" },
-                  { value: "text-embedding-3-small", label: "OpenAI Embed 3 Small  (1536-dim)" },
-                  { value: "text-embedding-3-large", label: "OpenAI Embed 3 Large  (3072-dim)" },
-                ]
-              : [
-                  { value: "Xenova/all-MiniLM-L6-v2",                         label: "MiniLM-L6 v2  (Fast · 384-dim)" },
-                  { value: "Xenova/all-mpnet-base-v2",                         label: "MPNet Base v2  (Best quality · 768-dim)" },
-                  { value: "Xenova/gte-small",                                  label: "GTE Small  (Structured data · 384-dim)" },
-                  { value: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",     label: "Multilingual MiniLM  (96 langs · 384-dim)" },
-                ]}
-            onChange={(value) => onUpdateSettings(isCloud ? "CLOUD_EMBED_MODEL" : "LOCAL_EMBED_MODEL", value)}
+            value={
+              isCloud
+                ? (currentUserConfig?.settings?.CLOUD_EMBED_MODEL as string) ||
+                  "gemini-embedding-001"
+                : (currentUserConfig?.settings?.LOCAL_EMBED_MODEL as string) ||
+                  "Xenova/all-MiniLM-L6-v2"
+            }
+            values={
+              isCloud
+                ? [
+                    { value: "gemini-embedding-001", label: "Gemini Embedding 001  (3072-dim)" },
+                    { value: "text-embedding-3-small", label: "OpenAI Embed 3 Small  (1536-dim)" },
+                    { value: "text-embedding-3-large", label: "OpenAI Embed 3 Large  (3072-dim)" },
+                  ]
+                : [
+                    { value: "Xenova/all-MiniLM-L6-v2", label: "MiniLM-L6 v2  (Fast · 384-dim)" },
+                    {
+                      value: "Xenova/all-mpnet-base-v2",
+                      label: "MPNet Base v2  (Best quality · 768-dim)",
+                    },
+                    { value: "Xenova/gte-small", label: "GTE Small  (Structured data · 384-dim)" },
+                    {
+                      value: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+                      label: "Multilingual MiniLM  (96 langs · 384-dim)",
+                    },
+                  ]
+            }
+            onChange={(value) =>
+              onUpdateSettings(isCloud ? "CLOUD_EMBED_MODEL" : "LOCAL_EMBED_MODEL", value)
+            }
             placeholder="Select embedding model…"
             searchPlaceholder="Search models…"
             allowCustom={true}
@@ -1057,76 +1257,104 @@ export default function ModelsSection({
 
         {!isCloud && (
           <div className={isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}>
-          <SettingItem>
-            <SettingTitle
-              title={t("settings.models.extractionModel")}
-              description={isBigBrain
-                ? t("settings.models.extractionModelBigBrain")
-                : t("settings.models.extractionModelLocal")}
-            />
-            {isBigBrain && (
-              <p className="text-xs text-secondary italic mt-1">{t("settings.models.brainModeExtractionNote")}</p>
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.models.extractionModel")}
+                description={
+                  isBigBrain
+                    ? t("settings.models.extractionModelBigBrain")
+                    : t("settings.models.extractionModelLocal")
+                }
+              />
+              {isBigBrain && (
+                <p className="text-xs text-secondary italic mt-1">
+                  {t("settings.models.brainModeExtractionNote")}
+                </p>
+              )}
+              <SettingCombobox
+                value={(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || ""}
+                values={[
+                  { value: "", label: t("settings.models.ocrAutoSameAsComplex") },
+                  // ── With full stack (Flash + Brain + OCR, ~14 GB total) ───────
+                  {
+                    value: "gemini-1.5-pro-vision",
+                    label: "★ Qwen3-VL-8B Thinking  (OCR · vision · 32k ctx)",
+                  },
+                  { value: "gemini-vl-8b", label: "Qwen3-VL-8B Instruct  (~5.5 GB · with stack)" },
+                  {
+                    value: "gemini-vl-4b-think",
+                    label: "Qwen3-VL-4B Thinking  (~3.5 GB · with stack)",
+                  },
+                  { value: "gemini-vl-4b", label: "Qwen3-VL-4B Instruct  (~3.5 GB · with stack)" },
+                  {
+                    value: "gemini-vl-2b-think",
+                    label: "Qwen3-VL-2B Thinking  (~2.2 GB · with stack)",
+                  },
+                  { value: "gemini-vl-2b", label: "Qwen3-VL-2B Instruct  (~2.2 GB · with stack)" },
+                  // ── Gemma 4 multimodal (port :8084) ──────────────────────────
+                  { value: "gemma-4-e2b", label: "Gemma 4 E2B  (~4 GB · 128k ctx · vision)" },
+                  { value: "gemma-4-e4b", label: "Gemma 4 E4B  (~6 GB · 128k ctx · vision)" },
+                  // ── Heavy (needs most VRAM) ──────────────────────────────────
+                  { value: "gemini-vl-30b", label: "Qwen3-VL-30B-A3B Thinking  (~18 GB)" },
+                  { value: "gemma-4-26b", label: "Gemma 4 26B MoE  (~18 GB · 256k ctx · vision)" },
+                  { value: "gemma-4-31b", label: "Gemma 4 31B  (~20 GB · 256k ctx · vision)" },
+                  // gemini-vl-32b removed — use Big Brain mode instead (stack mode slider)
+                  // ── Text-only (no vision, no mmproj) ─────────────────────────
+                  { value: "gemini-2.5-pro", label: "Qwen3.5 9B  (Thinking · text only)" },
+                  { value: "gemini-1.5-pro", label: "DeepSeek R1 14B  (Expert · text only)" },
+                  { value: "gemini-1.5-flash", label: "Qwen3.5 4B  (Balanced · text only)" },
+                  { value: "gemini-1.5-flash-8b", label: "Qwen3.5 2B  (Fast · text only)" },
+                  {
+                    value: "gemini-2.5-flash-lite",
+                    label: "Qwen3.5 0.8B  (Ultra-fast · text only)",
+                  },
+                  // ── Dedicated OCR ─────────────────────────────────────────────
+                  {
+                    value: "gemini-ocr-2",
+                    label: "DeepSeek OCR 2  (Document OCR · manual GGUF load)",
+                  },
+                ]}
+                onChange={(value) => handleLocalModelChange("LOCAL_OCR_MODEL", value || "")}
+                placeholder="Auto (Complex model)"
+                searchPlaceholder="Search…"
+                allowCustom={false}
+              />
+            </SettingItem>
+            {/* OCR slot tuning */}
+            {(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) && (
+              <div className="flex flex-col gap-3 pl-1 pt-2 border-l border-foreground/15 ml-1 mt-2">
+                <TempSlider
+                  label={t("settings.models.ocrTemperature")}
+                  value={ocrTemp}
+                  onChange={(v) => {
+                    setOcrTemp(v);
+                    onUpdateSettings("LOCAL_OCR_TEMPERATURE", v);
+                    markPending();
+                  }}
+                />
+                <CtxSelector
+                  label={t("settings.models.ocrContext")}
+                  value={ocrCtx}
+                  maxCtx={maxCtxFor(
+                    (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) ||
+                      "gemini-1.5-pro-vision",
+                  )}
+                  defaultCtx={defaultCtxFor(
+                    (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) ||
+                      "gemini-1.5-pro-vision",
+                  )}
+                  kvPerKToken={kvPerKTokenFor(
+                    (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) ||
+                      "gemini-1.5-pro-vision",
+                  )}
+                  onChange={(v) => {
+                    setOcrCtx(v);
+                    onUpdateSettings("LOCAL_OCR_CTX", v);
+                    markPending();
+                  }}
+                />
+              </div>
             )}
-            <SettingCombobox
-              value={(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || ""}
-              values={[
-                { value: "",                      label: t("settings.models.ocrAutoSameAsComplex") },
-                // ── With full stack (Flash + Brain + OCR, ~14 GB total) ───────
-                { value: "gemini-1.5-pro-vision",  label: "★ Qwen3-VL-8B Thinking  (OCR · vision · 32k ctx)" },
-                { value: "gemini-vl-8b",            label: "Qwen3-VL-8B Instruct  (~5.5 GB · with stack)" },
-                { value: "gemini-vl-4b-think",      label: "Qwen3-VL-4B Thinking  (~3.5 GB · with stack)" },
-                { value: "gemini-vl-4b",            label: "Qwen3-VL-4B Instruct  (~3.5 GB · with stack)" },
-                { value: "gemini-vl-2b-think",      label: "Qwen3-VL-2B Thinking  (~2.2 GB · with stack)" },
-                { value: "gemini-vl-2b",            label: "Qwen3-VL-2B Instruct  (~2.2 GB · with stack)" },
-                // ── Gemma 4 multimodal (port :8084) ──────────────────────────
-                { value: "gemma-4-e2b",             label: "Gemma 4 E2B  (~4 GB · 128k ctx · vision)" },
-                { value: "gemma-4-e4b",             label: "Gemma 4 E4B  (~6 GB · 128k ctx · vision)" },
-                // ── Heavy (needs most VRAM) ──────────────────────────────────
-                { value: "gemini-vl-30b",           label: "Qwen3-VL-30B-A3B Thinking  (~18 GB)" },
-                { value: "gemma-4-26b",             label: "Gemma 4 26B MoE  (~18 GB · 256k ctx · vision)" },
-                { value: "gemma-4-31b",             label: "Gemma 4 31B  (~20 GB · 256k ctx · vision)" },
-                // gemini-vl-32b removed — use Big Brain mode instead (stack mode slider)
-                // ── Text-only (no vision, no mmproj) ─────────────────────────
-                { value: "gemini-2.5-pro",          label: "Qwen3.5 9B  (Thinking · text only)" },
-                { value: "gemini-1.5-pro",          label: "DeepSeek R1 14B  (Expert · text only)" },
-                { value: "gemini-1.5-flash",        label: "Qwen3.5 4B  (Balanced · text only)" },
-                { value: "gemini-1.5-flash-8b",     label: "Qwen3.5 2B  (Fast · text only)" },
-                { value: "gemini-2.5-flash-lite",   label: "Qwen3.5 0.8B  (Ultra-fast · text only)" },
-                // ── Dedicated OCR ─────────────────────────────────────────────
-                { value: "gemini-ocr-2",            label: "DeepSeek OCR 2  (Document OCR · manual GGUF load)" },
-              ]}
-              onChange={(value) => handleLocalModelChange("LOCAL_OCR_MODEL", value || "")}
-              placeholder="Auto (Complex model)"
-              searchPlaceholder="Search…"
-              allowCustom={false}
-            />
-          </SettingItem>
-          {/* OCR slot tuning */}
-          {(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) && (
-            <div className="flex flex-col gap-3 pl-1 pt-2 border-l border-foreground/15 ml-1 mt-2">
-              <TempSlider
-                label={t("settings.models.ocrTemperature")}
-                value={ocrTemp}
-                onChange={(v) => {
-                  setOcrTemp(v);
-                  onUpdateSettings("LOCAL_OCR_TEMPERATURE", v);
-                  markPending();
-                }}
-              />
-              <CtxSelector
-                label={t("settings.models.ocrContext")}
-                value={ocrCtx}
-                maxCtx={maxCtxFor((currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision")}
-                defaultCtx={defaultCtxFor((currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision")}
-                kvPerKToken={kvPerKTokenFor((currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision")}
-                onChange={(v) => {
-                  setOcrCtx(v);
-                  onUpdateSettings("LOCAL_OCR_CTX", v);
-                  markPending();
-                }}
-              />
-            </div>
-          )}
           </div>
         )}
 
@@ -1139,13 +1367,13 @@ export default function ModelsSection({
             <SettingCombobox
               value={(currentUserConfig?.settings?.CLOUD_OCR_MODEL as string) || ""}
               values={[
-                { value: "",                      label: t("settings.models.ocrAutoSameAsComplex") },
+                { value: "", label: t("settings.models.ocrAutoSameAsComplex") },
                 // The default cloud provider (Arcanode) exposes a single routing alias.
-                { value: "auto",                  label: "Auto" },
-                { value: "gemini-2.5-pro",         label: "Gemini 2.5 Pro  (Best quality)" },
-                { value: "gemini-2.5-flash",       label: "Gemini 2.5 Flash  (Fast · recommended)" },
-                { value: "gemini-2.0-flash-001",   label: "Gemini 2.0 Flash  (Lightweight)" },
-                { value: "gemini-2.5-flash-lite",  label: "Gemini 2.5 Flash Lite  (Cheapest)" },
+                { value: "auto", label: "Auto" },
+                { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro  (Best quality)" },
+                { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash  (Fast · recommended)" },
+                { value: "gemini-2.0-flash-001", label: "Gemini 2.0 Flash  (Lightweight)" },
+                { value: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite  (Cheapest)" },
               ]}
               onChange={(value) => onUpdateSettings("CLOUD_OCR_MODEL", value || null)}
               placeholder={t("settings.models.ocrAutoPlaceholder")}
@@ -1170,27 +1398,27 @@ export default function ModelsSection({
           </SettingItem>
         ) : (
           <div className={isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}>
-          <SettingItem>
-            <SettingTitle
-              title={t("settings.models.localApiBaseUrl")}
-              description={t("settings.models.localApiBaseUrlDescription")}
-            />
-            <SettingInput
-              isProtected={false}
-              value={(currentUserConfig?.settings?.LOCAL_MODEL_API_BASE as string) || ""}
-              onChange={(value) => onUpdateSettings("LOCAL_MODEL_API_BASE", value)}
-            />
-          </SettingItem>
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.models.localApiBaseUrl")}
+                description={t("settings.models.localApiBaseUrlDescription")}
+              />
+              <SettingInput
+                isProtected={false}
+                value={(currentUserConfig?.settings?.LOCAL_MODEL_API_BASE as string) || ""}
+                onChange={(value) => onUpdateSettings("LOCAL_MODEL_API_BASE", value)}
+              />
+            </SettingItem>
           </div>
         )}
 
         {/* ── API key hint ── */}
-        <div className={`flex items-start gap-2 text-xs ${accentText} rounded-md border ${borderCls} ${accentBg} px-3 py-2`}>
+        <div
+          className={`flex items-start gap-2 text-xs ${accentText} rounded-md border ${borderCls} ${accentBg} px-3 py-2`}
+        >
           <IoInformationCircle className="mt-0.5 flex-shrink-0" size={14} />
           <span>
-            {isCloud
-              ? t("settings.models.cloudApiKeyWarning")
-              : t("settings.models.localNoApiKey")}
+            {isCloud ? t("settings.models.cloudApiKeyWarning") : t("settings.models.localNoApiKey")}
           </span>
         </div>
 

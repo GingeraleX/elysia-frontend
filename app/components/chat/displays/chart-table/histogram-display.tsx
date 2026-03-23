@@ -21,7 +21,6 @@ interface HistogramDisplayProps {
   result: ResultPayload;
 }
 
-
 const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
   // Transform the chart data for Recharts
   const transformChartData = (chartItem: HistogramPayload) => {
@@ -64,8 +63,7 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
 
     for (let i = 0; i < numBins; i++) {
       const binMin = minValue + i * binWidth;
-      const binMax =
-        i === numBins - 1 ? maxValue : minValue + (i + 1) * binWidth;
+      const binMax = i === numBins - 1 ? maxValue : minValue + (i + 1) * binWidth;
       bins.push({
         min: binMin,
         max: binMax,
@@ -75,7 +73,6 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
 
     // Count values in each bin for each series
     const transformedData = bins.map((bin) => {
-       
       const dataPoint: Record<string, string | number | null> = {
         category: bin.label,
       };
@@ -83,8 +80,7 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
       series.forEach((serie) => {
         let count = 0;
         serie.distribution.forEach((value) => {
-          const numValue =
-            typeof value === "string" ? parseFloat(value) : value;
+          const numValue = typeof value === "string" ? parseFloat(value) : value;
           if (!isNaN(numValue) && numValue >= bin.min && numValue <= bin.max) {
             count++;
           }
@@ -105,11 +101,7 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
   return (
     <div className="w-full flex flex-col justify-center items-center gap-8">
       {(result.objects as HistogramPayload[]).map((chartItem, chartIndex) => {
-        const {
-          data: transformedData,
-          series,
-          xAxisKey,
-        } = transformChartData(chartItem);
+        const { data: transformedData, series, xAxisKey } = transformChartData(chartItem);
 
         return (
           <div

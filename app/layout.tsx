@@ -99,21 +99,21 @@ export default async function RootLayout({
         {/* LocalizationProvider wraps ToastProvider so toast strings inside
             ToastProvider itself (e.g. analysis connection-lost) can use t() */}
         <QueryProvider>
-        <AuthProvider>
-          <LocalizationProvider initialLocale={locale}>
-            <ToastProvider>
-              <SessionProvider>
-              <ModeProvider>
-                <StackModeProvider>
-                  {/* Heavy providers wrapped conditionally in children */}
-                  {children}
-                </StackModeProvider>
-                <Toaster />
-              </ModeProvider>
-            </SessionProvider>
-            </ToastProvider>
-          </LocalizationProvider>
-        </AuthProvider>
+          <AuthProvider>
+            <LocalizationProvider initialLocale={locale}>
+              <ToastProvider>
+                <SessionProvider>
+                  <ModeProvider>
+                    <StackModeProvider>
+                      {/* Heavy providers wrapped conditionally in children */}
+                      {children}
+                    </StackModeProvider>
+                    <Toaster />
+                  </ModeProvider>
+                </SessionProvider>
+              </ToastProvider>
+            </LocalizationProvider>
+          </AuthProvider>
         </QueryProvider>
         <JsonLd data={jsonLdGraph(locale)} />
       </body>

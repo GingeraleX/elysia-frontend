@@ -1,4 +1,3 @@
- 
 export const chartResponse: any = {
   id: "12345",
   query: "Create a cool chart",
@@ -104,10 +103,7 @@ export const chartResponse: any = {
       user_id: "c5163446-4eff-5c3f-b362-33932ca630d4",
       payload: {
         error: "",
-        suggestions: [
-          "Why is this chart so cool?",
-          "What is the temperature at 12:00?",
-        ],
+        suggestions: ["Why is this chart so cool?", "What is the temperature at 12:00?"],
       },
     },
   ],

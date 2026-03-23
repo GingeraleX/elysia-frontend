@@ -79,7 +79,9 @@ live("Eden clients against a live backend", () => {
     // The migrated client must surface the backend's refusal, not throw: screens
     // render `error` inline.
     const { api } = await client();
-    const response = await api.collections({ user_id: fixture.knownAccountId ?? "none" }).list.get();
+    const response = await api
+      .collections({ user_id: fixture.knownAccountId ?? "none" })
+      .list.get();
     expect(response.status).toBe(403);
     expect(response.data).toBeNull();
     expect(JSON.stringify(response.error)).toContain("tenant_mismatch");

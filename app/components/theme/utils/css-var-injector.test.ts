@@ -18,9 +18,18 @@ describe("cssVarInjector", () => {
     it("emits every core variable the theme layer consumes", () => {
       const vars = themeToCssVarMap(DEFAULT_THEME);
       const expected = [
-        "--accent", "--background", "--foreground", "--border", "--primary",
-        "--secondary", "--muted", "--destructive", "--ring", "--card",
-        "--popover", "--radius",
+        "--accent",
+        "--background",
+        "--foreground",
+        "--border",
+        "--primary",
+        "--secondary",
+        "--muted",
+        "--destructive",
+        "--ring",
+        "--card",
+        "--popover",
+        "--radius",
       ];
       for (const key of expected) {
         expect(key in vars).toBe(true);
@@ -35,4 +44,3 @@ describe("cssVarInjector", () => {
     });
   });
 });
-

@@ -125,6 +125,6 @@ export const GUEST_CORRECT_SETTINGS: CorrectSettings = {
   base_provider: true,
   complex_model: true,
   complex_provider: true,
-  wcd_url: true,     // WEAVIATE_IS_LOCAL = true
+  wcd_url: true, // WEAVIATE_IS_LOCAL = true
   wcd_api_key: true, // WEAVIATE_IS_LOCAL = true
 };

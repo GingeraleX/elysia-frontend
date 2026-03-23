@@ -2,12 +2,7 @@
 
 import React from "react";
 import { Input } from "@/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { IoWarning } from "react-icons/io5";
 import { BackendConfig } from "@/app/types/objects";
 
@@ -62,9 +57,7 @@ export default function ConfigNameEditor({
               ) : (
                 <span
                   className={`text-sm lg:text-base text-primary font-medium border rounded-md px-4 py-1 flex-1 truncate cursor-pointer hover:bg-foreground_alt/10 transition-colors ${
-                    nameExists || nameIsEmpty
-                      ? "border-destructive"
-                      : "border-foreground_alt"
+                    nameExists || nameIsEmpty ? "border-destructive" : "border-foreground_alt"
                   }`}
                   onDoubleClick={onEditStart}
                 >

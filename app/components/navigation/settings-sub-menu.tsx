@@ -22,7 +22,9 @@ const SettingsSubMenu: React.FC = () => {
   const { unsavedChanges, updateUnsavedChanges } = useContext(SessionContext);
   const { t } = useLocalization();
   const { isMobile, setOpenMobile } = useSidebar();
-  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
+  const closeIfMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <SidebarGroup>
@@ -33,14 +35,20 @@ const SettingsSubMenu: React.FC = () => {
         <SidebarMenuItem className="list-none" key={"settings"}>
           <SidebarMenuButton
             variant={currentPage === "settings" ? "active" : "default"}
-            onClick={() => { changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); closeIfMobile(); }}
+            onClick={() => {
+              changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+              closeIfMobile();
+            }}
           >
             <IoSettingsOutline />
             <p>{t("settings.configuration")}</p>
           </SidebarMenuButton>
           <SidebarMenuButton
             variant={currentPage === "theme" ? "active" : "default"}
-            onClick={() => { changePage("theme", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); closeIfMobile(); }}
+            onClick={() => {
+              changePage("theme", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+              closeIfMobile();
+            }}
           >
             <IoColorPaletteOutline />
             <p>{t("settings.themeSoon")}</p>

@@ -9,7 +9,7 @@ export interface UseCollectionMetadataEditorProps {
   collectionMetadata: MetadataPayload | null;
   metadataRows: {
     properties: { [key: string]: string };
-     
+
     items: Record<string, unknown>[];
   };
   collectionDataProperties: { [key: string]: string };
@@ -30,9 +30,7 @@ export interface UseCollectionMetadataEditorReturn {
   editingMappings: boolean;
   setEditingMappings: React.Dispatch<React.SetStateAction<boolean>>;
   mappingsDraft: Record<string, Record<string, string>>;
-  setMappingsDraft: React.Dispatch<
-    React.SetStateAction<Record<string, Record<string, string>>>
-  >;
+  setMappingsDraft: React.Dispatch<React.SetStateAction<Record<string, Record<string, string>>>>;
   savingMappings: boolean;
   hasMappingsChanges: boolean;
   showAddGroupDropdown: boolean;
@@ -40,7 +38,7 @@ export interface UseCollectionMetadataEditorReturn {
   handleMappingChange: (group: string, subkey: string, value: string) => void;
   handleAddGroup: (
     displayType: string,
-    mappingTypes: Record<string, Record<string, string>>
+    mappingTypes: Record<string, Record<string, string>>,
   ) => void;
   handleRemoveGroup: (group: string) => void;
   handleAddSubkey: (group: string) => void;
@@ -61,15 +59,10 @@ export interface UseCollectionMetadataEditorReturn {
   editingNamedVectors: boolean;
   setEditingNamedVectors: React.Dispatch<React.SetStateAction<boolean>>;
   namedVectorsDraft: MetadataNamedVector[];
-  setNamedVectorsDraft: React.Dispatch<
-    React.SetStateAction<MetadataNamedVector[]>
-  >;
+  setNamedVectorsDraft: React.Dispatch<React.SetStateAction<MetadataNamedVector[]>>;
   savingNamedVectors: boolean;
   hasNamedVectorsChanges: boolean;
-  handleNamedVectorDescriptionChange: (
-    vectorName: string,
-    description: string
-  ) => void;
+  handleNamedVectorDescriptionChange: (vectorName: string, description: string) => void;
   handleSaveNamedVectors: () => Promise<void>;
 }
 
@@ -91,8 +84,7 @@ export function useCollectionMetadataEditor({
     }
   }, [collectionMetadata?.metadata?.summary]);
 
-  const hasSummaryChanges =
-    summaryDraft !== (collectionMetadata?.metadata?.summary || "");
+  const hasSummaryChanges = summaryDraft !== (collectionMetadata?.metadata?.summary || "");
 
   const handleSaveSummary = async () => {
     if (!collection || !id) return;
@@ -110,9 +102,7 @@ export function useCollectionMetadataEditor({
 
   // Mappings editing
   const [editingMappings, setEditingMappings] = useState(false);
-  const [mappingsDraft, setMappingsDraft] = useState<
-    Record<string, Record<string, string>>
-  >({});
+  const [mappingsDraft, setMappingsDraft] = useState<Record<string, Record<string, string>>>({});
   const [savingMappings, setSavingMappings] = useState(false);
   const [showAddGroupDropdown, setShowAddGroupDropdown] = useState(false);
 
@@ -134,11 +124,7 @@ export function useCollectionMetadataEditor({
     }
   }, [editingMappings, collectionMetadata]);
 
-  const handleMappingChange = (
-    group: string,
-    subkey: string,
-    value: string
-  ) => {
+  const handleMappingChange = (group: string, subkey: string, value: string) => {
     setMappingsDraft((prev) => ({
       ...prev,
       [group]: {
@@ -150,15 +136,12 @@ export function useCollectionMetadataEditor({
 
   const handleAddGroup = (
     displayType: string,
-    mappingTypes: Record<string, Record<string, string>>
+    mappingTypes: Record<string, Record<string, string>>,
   ) => {
     const fields = Object.keys(mappingTypes[displayType] || []);
     const availableProperties = Object.keys(collectionDataProperties);
     const autoMappedFields = Object.fromEntries(
-      fields.map((field) => [
-        field,
-        availableProperties.includes(field) ? field : "",
-      ])
+      fields.map((field) => [field, availableProperties.includes(field) ? field : ""]),
     );
     setMappingsDraft((prev) => ({
       ...prev,
@@ -199,8 +182,7 @@ export function useCollectionMetadataEditor({
   };
 
   const hasMappingsChanges =
-    JSON.stringify(mappingsDraft) !==
-    JSON.stringify(collectionMetadata?.metadata?.mappings || {});
+    JSON.stringify(mappingsDraft) !== JSON.stringify(collectionMetadata?.metadata?.mappings || {});
 
   const handleSaveMappings = async () => {
     if (!collection || !id) return;
@@ -229,7 +211,7 @@ export function useCollectionMetadataEditor({
   }, [collectionMetadata?.metadata?.field_display_types]);
 
   const handleFieldDisplayTypeChange = (field: string, displayType: string) => {
-    setFieldDisplayTypesDraft(prev => ({ ...prev, [field]: displayType }));
+    setFieldDisplayTypesDraft((prev) => ({ ...prev, [field]: displayType }));
   };
 
   const hasFieldDisplayTypesChanges =
@@ -252,9 +234,7 @@ export function useCollectionMetadataEditor({
 
   // Named vectors editing
   const [editingNamedVectors, setEditingNamedVectors] = useState(false);
-  const [namedVectorsDraft, setNamedVectorsDraft] = useState<
-    MetadataNamedVector[]
-  >([]);
+  const [namedVectorsDraft, setNamedVectorsDraft] = useState<MetadataNamedVector[]>([]);
   const [savingNamedVectors, setSavingNamedVectors] = useState(false);
 
   useEffect(() => {
@@ -266,14 +246,9 @@ export function useCollectionMetadataEditor({
     }
   }, [editingNamedVectors, collectionMetadata]);
 
-  const handleNamedVectorDescriptionChange = (
-    vectorName: string,
-    description: string
-  ) => {
+  const handleNamedVectorDescriptionChange = (vectorName: string, description: string) => {
     setNamedVectorsDraft((prev) =>
-      prev.map((vector) =>
-        vector.name === vectorName ? { ...vector, description } : vector
-      )
+      prev.map((vector) => (vector.name === vectorName ? { ...vector, description } : vector)),
     );
   };
 
@@ -286,13 +261,11 @@ export function useCollectionMetadataEditor({
     setSavingNamedVectors(true);
     try {
       // Convert the object format to array format for the API
-      const namedVectorsArray = Object.entries(namedVectorsDraft).map(
-        ([name, vector]) => ({
-          name,
-          description: vector.description,
-          enabled: vector.enabled,
-        })
-      );
+      const namedVectorsArray = Object.entries(namedVectorsDraft).map(([name, vector]) => ({
+        name,
+        description: vector.description,
+        enabled: vector.enabled,
+      }));
 
       await patchCollectionMetadata(id, collection.name, {
         named_vectors: namedVectorsArray,

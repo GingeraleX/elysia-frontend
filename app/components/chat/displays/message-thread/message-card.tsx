@@ -39,9 +39,7 @@ const MessageCard: React.FC<MessageCardProps> = ({ message, id }) => {
         </p>
       </div>
       <div className="flex flex-row gap-2 justify-end">
-        <p className="text-secondary text-sm">
-          {formatDate(message.timestamp)}
-        </p>
+        <p className="text-secondary text-sm">{formatDate(message.timestamp)}</p>
       </div>
     </div>
   );

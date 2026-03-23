@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useContext, useEffect, useState } from "react";
-import { LuFolder, LuFile, LuExternalLink, LuRefreshCw, LuDownload, LuTrash2 } from "react-icons/lu";
+import {
+  LuFolder,
+  LuFile,
+  LuExternalLink,
+  LuRefreshCw,
+  LuDownload,
+  LuTrash2,
+} from "react-icons/lu";
 import { motion } from "framer-motion";
 import { CollectionContext } from "../components/contexts/collection-context";
 import { RouterContext } from "../components/contexts/router-context";
@@ -29,8 +36,7 @@ interface FileEntry {
 }
 
 export default function FilesPage() {
-  const { collections, loadingCollections, fetchCollections } =
-    useContext(CollectionContext);
+  const { collections, loadingCollections, fetchCollections } = useContext(CollectionContext);
   const { changePage } = useContext(RouterContext);
   useContext(SessionContext); // ensure user is authenticated
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
@@ -41,7 +47,10 @@ export default function FilesPage() {
   const [hasMetadata, setHasMetadata] = useState(false);
 
   // Delete confirmation state
-  const [deleteConfirm, setDeleteConfirm] = useState<{ collection: string; filename: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    collection: string;
+    filename: string;
+  } | null>(null);
   const [deletingFile, setDeletingFile] = useState<string | null>(null); // "collection::filename"
 
   const loadFileEntries = () => {
@@ -59,7 +68,11 @@ export default function FilesPage() {
       try {
         if (!col.metadata_json) continue;
         let meta: Record<string, unknown>;
-        try { meta = JSON.parse(col.metadata_json); } catch { continue; }
+        try {
+          meta = JSON.parse(col.metadata_json);
+        } catch {
+          continue;
+        }
         const sourceFiles: string[] = (meta?.source_files as string[]) ?? [];
         const ingestedAt: string | undefined = meta?.ingested_at as string | undefined;
         const recordCount: number | undefined = col.total;
@@ -118,12 +131,13 @@ export default function FilesPage() {
     try {
       const result = await deleteFileRecords(file.collection, file.filename);
       if (result.success) {
-        showSuccessToast("File deleted", `Removed ${result.deleted_count} records from "${file.filename}"`);
+        showSuccessToast(
+          "File deleted",
+          `Removed ${result.deleted_count} records from "${file.filename}"`,
+        );
         // Optimistically remove entry from local state
         setFileEntries((prev) =>
-          prev.filter(
-            (e) => !(e.collection === file.collection && e.filename === file.filename)
-          )
+          prev.filter((e) => !(e.collection === file.collection && e.filename === file.filename)),
         );
         // Refresh collections to update record counts
         setTimeout(() => fetchCollections(), 500);
@@ -154,9 +168,7 @@ export default function FilesPage() {
         />
 
         <SettingGroup>
-          <p className="text-secondary text-sm">
-            {t("data.ingestedFilesDesc")}
-          </p>
+          <p className="text-secondary text-sm">{t("data.ingestedFilesDesc")}</p>
         </SettingGroup>
       </SettingCard>
 
@@ -173,7 +185,10 @@ export default function FilesPage() {
             <p className="text-lg font-medium">{t("data.noCollectionsFound")}</p>
             <p className="text-sm text-center max-w-md">
               {t("data.noCollectionsDescBefore")}
-              <span className="text-accent cursor-pointer underline" onClick={() => changePage("import", {}, true)}>
+              <span
+                className="text-accent cursor-pointer underline"
+                onClick={() => changePage("import", {}, true)}
+              >
                 {/* There is no nav.importData key, and t() answers a missing key
                     with the key path rather than undefined, so the ?? that used
                     to stand here never reached the fallback it was written for.
@@ -188,8 +203,15 @@ export default function FilesPage() {
             <LuFile size={48} className="opacity-40" />
             <p className="text-lg font-medium">{t("data.noFileMetadata")}</p>
             <p className="text-sm text-center max-w-md">
-              {t("data.noFileMetadataDesc").replace("{count}", String(collections.length)).split("Dashboard")[0]}
-              <span className="text-accent cursor-pointer underline" onClick={() => changePage("data", {}, true)}>
+              {
+                t("data.noFileMetadataDesc")
+                  .replace("{count}", String(collections.length))
+                  .split("Dashboard")[0]
+              }
+              <span
+                className="text-accent cursor-pointer underline"
+                onClick={() => changePage("data", {}, true)}
+              >
                 {t("data.dashboard")}
               </span>
               {t("data.noFileMetadataDesc").split("Dashboard")[1] ?? ""}
@@ -205,8 +227,8 @@ export default function FilesPage() {
                   acc[entry.collection].push(entry);
                   return acc;
                 },
-                {} as Record<string, FileEntry[]>
-              )
+                {} as Record<string, FileEntry[]>,
+              ),
             ).map(([collectionName, files], colIdx) => (
               <motion.div
                 key={collectionName}
@@ -218,11 +240,10 @@ export default function FilesPage() {
                 {/* Collection header */}
                 <div className="flex items-center gap-2 px-2">
                   <LuFolder size={16} className="text-accent shrink-0" />
-                  <p className="text-primary font-semibold text-sm">
-                    {collectionName}
-                  </p>
+                  <p className="text-primary font-semibold text-sm">{collectionName}</p>
                   <Badge className="text-xs bg-accent/10 text-accent border-accent/20">
-                    {files.length} {files.length !== 1 ? t("data.files_count_other") : t("data.files_count_one")}
+                    {files.length}{" "}
+                    {files.length !== 1 ? t("data.files_count_other") : t("data.files_count_one")}
                   </Badge>
                 </div>
                 <Separator />
@@ -232,8 +253,7 @@ export default function FilesPage() {
                   const isConfirmingDelete =
                     deleteConfirm?.collection === file.collection &&
                     deleteConfirm?.filename === file.filename;
-                  const isDeleting =
-                    deletingFile === `${file.collection}::${file.filename}`;
+                  const isDeleting = deletingFile === `${file.collection}::${file.filename}`;
 
                   return (
                     <motion.div
@@ -245,9 +265,7 @@ export default function FilesPage() {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <LuFile size={14} className="text-secondary shrink-0" />
-                        <p className="text-primary text-sm truncate">
-                          {file.filename}
-                        </p>
+                        <p className="text-primary text-sm truncate">{file.filename}</p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         {file.ingestedAt && (
@@ -262,7 +280,12 @@ export default function FilesPage() {
                         )}
 
                         {/* View collection */}
-                        <Button size="sm" variant="ghost" className="flex items-center gap-1 text-accent" onClick={() => viewCollection(file.collection)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="flex items-center gap-1 text-accent"
+                          onClick={() => viewCollection(file.collection)}
+                        >
                           <LuExternalLink size={12} />
                           <span className="hidden sm:inline text-xs">{t("data.view")}</span>
                         </Button>
@@ -328,4 +351,3 @@ export default function FilesPage() {
     </div>
   );
 }
-

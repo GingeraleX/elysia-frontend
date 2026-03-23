@@ -24,7 +24,7 @@ const VSYNC_FPS = 60;
 export function useFrameLoop(
   hostRef: RefObject<HTMLElement | null>,
   pauseWhenHidden: boolean,
-  maxFps: number
+  maxFps: number,
 ): FrameLoopMode {
   const [paused, setPaused] = useState(false);
 
@@ -46,7 +46,7 @@ export function useFrameLoop(
           onScreen = entries[0]?.isIntersecting ?? true;
           apply();
         },
-        { threshold: 0 }
+        { threshold: 0 },
       );
       observer.observe(host);
     }
@@ -81,10 +81,7 @@ export function FrameTicker({ maxFps }: { maxFps: number }) {
 
   useEffect(() => {
     if (!(maxFps > 0 && maxFps < VSYNC_FPS)) return;
-    const id = window.setInterval(
-      () => invalidate(),
-      Math.round(1000 / maxFps)
-    );
+    const id = window.setInterval(() => invalidate(), Math.round(1000 / maxFps));
     return () => window.clearInterval(id);
   }, [invalidate, maxFps]);
 

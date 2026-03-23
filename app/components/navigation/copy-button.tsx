@@ -18,9 +18,7 @@ interface CopyToClipboardProps {
  * result and falls back to the textarea + execCommand path, which is what makes
  * it work when the app is opened over plain http (e.g. http://<lan-ip>:3000).
  */
-const CopyToClipboardButton: React.FC<CopyToClipboardProps> = ({
-  copyText,
-}) => {
+const CopyToClipboardButton: React.FC<CopyToClipboardProps> = ({ copyText }) => {
   const { t } = useLocalization();
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,7 +57,7 @@ const CopyToClipboardButton: React.FC<CopyToClipboardProps> = ({
 
       flash(legacyCopy(text) ? "copied" : "error");
     },
-    [copyText]
+    [copyText],
   );
 
   const label =
@@ -76,19 +74,11 @@ const CopyToClipboardButton: React.FC<CopyToClipboardProps> = ({
       variant="ghost"
       aria-label={label}
       className={`${
-        status === "copied"
-          ? "text-accent"
-          : status === "error"
-            ? "text-error"
-            : "text-secondary"
+        status === "copied" ? "text-accent" : status === "error" ? "text-error" : "text-secondary"
       } h-9 w-9`}
       title={label}
     >
-      {status === "copied" ? (
-        <IoCheckmarkOutline size={14} />
-      ) : (
-        <MdContentCopy size={14} />
-      )}
+      {status === "copied" ? <IoCheckmarkOutline size={14} /> : <MdContentCopy size={14} />}
     </Button>
   );
 };

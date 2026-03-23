@@ -1,4 +1,3 @@
- 
 export const histogramResponse: any = {
   id: "12345",
   query: "Show me a histogram of wind speeds",
@@ -47,9 +46,9 @@ export const histogramResponse: any = {
             data: {
               "Wind Speed (km/h)": {
                 distribution: [
-                  2.7, 4.1, 5.3, 6.8, 8.2, 9.4, 10.1, 11.5, 12.3, 13.7,
-                  14.9, 16.2, 17.4, 18.8, 20.1, 22.3, 24.5, 26.7, 29.1, 32.4,
-                  35.2, 38.6, 41.0, 44.3, 46.6, 3.5, 7.9, 15.1, 23.8, 31.0,
+                  2.7, 4.1, 5.3, 6.8, 8.2, 9.4, 10.1, 11.5, 12.3, 13.7, 14.9, 16.2, 17.4, 18.8,
+                  20.1, 22.3, 24.5, 26.7, 29.1, 32.4, 35.2, 38.6, 41.0, 44.3, 46.6, 3.5, 7.9, 15.1,
+                  23.8, 31.0,
                 ],
               },
             },
@@ -110,4 +109,3 @@ export const histogramResponse: any = {
   feedback: 0,
   index: 0,
 };
-

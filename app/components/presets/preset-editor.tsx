@@ -106,7 +106,7 @@ const PresetEditor: React.FC = () => {
       setSelectedId(preset.id);
       load({ name: preset.name, nodes: preset.graph.nodes, edges: preset.graph.edges });
     },
-    [confirmDiscard, load]
+    [confirmDiscard, load],
   );
 
   const startNew = useCallback(async () => {
@@ -132,9 +132,7 @@ const PresetEditor: React.FC = () => {
       setMessage(t("presets.nameRequired") || "A preset name is required");
       return;
     }
-    const result = selectedId
-      ? await updatePreset(selectedId, body)
-      : await createPreset(body);
+    const result = selectedId ? await updatePreset(selectedId, body) : await createPreset(body);
     setBusy(false);
     if (result.issues.length > 0 || result.error) {
       setIssues(result.issues);
@@ -206,7 +204,7 @@ const PresetEditor: React.FC = () => {
         return { ...current, nodes };
       });
     },
-    [commit]
+    [commit],
   );
 
   const removeNode = useCallback(
@@ -221,7 +219,7 @@ const PresetEditor: React.FC = () => {
         };
       });
     },
-    [commit]
+    [commit],
   );
 
   const addEdge = useCallback(() => {
@@ -240,7 +238,7 @@ const PresetEditor: React.FC = () => {
         edges: current.edges.filter((_, i) => i !== index),
       }));
     },
-    [commit]
+    [commit],
   );
 
   const nodeIds = useMemo(() => Object.keys(present?.nodes ?? {}).sort(), [present]);
@@ -328,7 +326,10 @@ const PresetEditor: React.FC = () => {
           </p>
           <ul className="mt-1 space-y-0.5">
             {issues.slice(0, 5).map((issue, index) => (
-              <li key={`${issue.code}-${index}`} className="font-mono-soft text-[10px] text-secondary/80">
+              <li
+                key={`${issue.code}-${index}`}
+                className="font-mono-soft text-[10px] text-secondary/80"
+              >
                 {issue.code} · {issue.detail}
               </li>
             ))}
@@ -405,7 +406,9 @@ const PresetEditor: React.FC = () => {
                       type="button"
                       onClick={() => patchNode(id, { is_root: true })}
                       className={`rounded px-1.5 text-[10px] ${
-                        node.is_root ? "bg-accent/20 text-accent" : "text-secondary/70 hover:text-primary"
+                        node.is_root
+                          ? "bg-accent/20 text-accent"
+                          : "text-secondary/70 hover:text-primary"
                       }`}
                       title={t("presets.root") || "Root"}
                     >
@@ -415,11 +418,19 @@ const PresetEditor: React.FC = () => {
                       type="button"
                       onClick={() => patchNode(id, { is_branch: !node.is_branch })}
                       className={`rounded px-1.5 text-[10px] ${
-                        node.is_branch ? "bg-foreground_alt/60 text-primary" : "text-secondary/70 hover:text-primary"
+                        node.is_branch
+                          ? "bg-foreground_alt/60 text-primary"
+                          : "text-secondary/70 hover:text-primary"
                       }`}
-                      title={node.is_branch ? t("presets.branch") || "Branch" : t("presets.answer") || "Answer"}
+                      title={
+                        node.is_branch
+                          ? t("presets.branch") || "Branch"
+                          : t("presets.answer") || "Answer"
+                      }
                     >
-                      {node.is_branch ? t("presets.branch") || "Branch" : t("presets.answer") || "Answer"}
+                      {node.is_branch
+                        ? t("presets.branch") || "Branch"
+                        : t("presets.answer") || "Answer"}
                     </button>
                     <button
                       type="button"

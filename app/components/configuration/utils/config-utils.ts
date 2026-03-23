@@ -10,7 +10,7 @@ import { BackendConfig, FrontendConfig } from "@/app/types/objects";
  */
 export function shouldHighlightUseSameCluster(
   currentUserConfig: BackendConfig | null,
-  currentFrontendConfig: FrontendConfig | null
+  currentFrontendConfig: FrontendConfig | null,
 ): boolean {
   if (!currentUserConfig || !currentFrontendConfig) return false;
 
@@ -21,23 +21,18 @@ export function shouldHighlightUseSameCluster(
   if (!isSavingEnabled) return false;
 
   // Get Weaviate cluster settings
-  const isWeaviateLocal = currentUserConfig.settings
-    ?.WEAVIATE_IS_LOCAL as boolean;
+  const isWeaviateLocal = currentUserConfig.settings?.WEAVIATE_IS_LOCAL as boolean;
   const weaviateUrl = currentUserConfig.settings?.WCD_URL?.trim() || "";
   const weaviateApiKey = currentUserConfig.settings?.WCD_API_KEY?.trim() || "";
-  const weaviateGrpcPort =
-    currentUserConfig.settings?.LOCAL_WEAVIATE_GRPC_PORT || 0;
+  const weaviateGrpcPort = currentUserConfig.settings?.LOCAL_WEAVIATE_GRPC_PORT || 0;
   const weaviatePort = currentUserConfig.settings?.LOCAL_WEAVIATE_PORT || 0;
 
   // Get storage settings
   const isStorageLocal = currentFrontendConfig.save_location_weaviate_is_local;
   const storageUrl = currentFrontendConfig.save_location_wcd_url?.trim() || "";
-  const storageApiKey =
-    currentFrontendConfig.save_location_wcd_api_key?.trim() || "";
-  const storageGrpcPort =
-    currentFrontendConfig.save_location_local_weaviate_grpc_port || 0;
-  const storagePort =
-    currentFrontendConfig.save_location_local_weaviate_port || 0;
+  const storageApiKey = currentFrontendConfig.save_location_wcd_api_key?.trim() || "";
+  const storageGrpcPort = currentFrontendConfig.save_location_local_weaviate_grpc_port || 0;
+  const storagePort = currentFrontendConfig.save_location_local_weaviate_port || 0;
 
   // Compare URLs
   const urlsMatch = weaviateUrl === storageUrl;
@@ -64,7 +59,7 @@ export function shouldHighlightUseSameCluster(
  */
 export function copyWeaviateValuesToStorage(
   currentUserConfig: BackendConfig | null,
-  currentFrontendConfig: FrontendConfig | null
+  currentFrontendConfig: FrontendConfig | null,
 ): FrontendConfig | null {
   if (!currentUserConfig || !currentFrontendConfig) return null;
 
@@ -102,10 +97,7 @@ export function copyWeaviateValuesToStorage(
  * Generate a unique configuration name
  * Appends a number to the base name if it already exists
  */
-export function generateUniqueConfigName(
-  baseName: string,
-  configList: { name: string }[]
-): string {
+export function generateUniqueConfigName(baseName: string, configList: { name: string }[]): string {
   if (!configList.some((config) => config.name === baseName)) {
     return baseName;
   }

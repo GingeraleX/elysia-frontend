@@ -23,11 +23,7 @@ interface LoadingDotsProps {
 export default function LoadingDots({ className = "", size = "xs" }: LoadingDotsProps) {
   const dotCls = size === "sm" ? "w-1.5 h-1.5" : "w-1 h-1";
   return (
-    <span
-      className={`flex items-center gap-0.5 ${className}`}
-      aria-label="Loading"
-      role="status"
-    >
+    <span className={`flex items-center gap-0.5 ${className}`} aria-label="Loading" role="status">
       {[0, 1, 2].map((i) => (
         <span
           key={i}
@@ -38,4 +34,3 @@ export default function LoadingDots({ className = "", size = "xs" }: LoadingDots
     </span>
   );
 }
-

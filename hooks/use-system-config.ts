@@ -49,7 +49,9 @@ interface UseSystemConfigState {
 /** A section field as text. Missing and falsy values read as "". */
 export function configText(section: ConfigSection | undefined, key: string): string {
   const value = section?.[key];
-  return value === undefined || value === null || value === false || value === 0 ? "" : String(value);
+  return value === undefined || value === null || value === false || value === 0
+    ? ""
+    : String(value);
 }
 
 /** A section field as a boolean flag. */
@@ -61,7 +63,7 @@ export function configBool(section: ConfigSection | undefined, key: string): boo
 export function configNumber(
   section: ConfigSection | undefined,
   key: string,
-  fallback: number
+  fallback: number,
 ): number {
   const value = section?.[key];
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -80,7 +82,7 @@ export function sectionOf(sections: ConfigSection, name: string): ConfigSection 
 /** A section field holding a string map (API keys, custom settings). */
 export function configRecord(
   section: ConfigSection | undefined,
-  key: string
+  key: string,
 ): Record<string, string> {
   const value = section?.[key];
   const out: Record<string, string> = {};
@@ -167,38 +169,35 @@ export const useSystemConfig = () => {
   }, []);
 
   // Update section
-  const updateSection = useCallback(
-    async (section: string, updates: Record<string, unknown>) => {
-      setState((prev) => ({ ...prev, saving: true, error: null }));
+  const updateSection = useCallback(async (section: string, updates: Record<string, unknown>) => {
+    setState((prev) => ({ ...prev, saving: true, error: null }));
 
-      try {
-        const { data, error } = await api.system.config({ section }).patch(updates);
-        if (error) {
-          throw new Error(edenMessage(error) || `Failed to update ${section}`);
-        }
-
-        const config = configOf(data);
-        if (!config) {
-          throw new Error(errorOf(data) || "Failed to update section");
-        }
-
-        setState((prev) => ({
-          ...prev,
-          sections: { ...prev.sections, [section]: config },
-          saving: false,
-        }));
-        return true;
-      } catch (error) {
-        setState((prev) => ({
-          ...prev,
-          error: error instanceof Error ? error.message : "Unknown error",
-          saving: false,
-        }));
-        return false;
+    try {
+      const { data, error } = await api.system.config({ section }).patch(updates);
+      if (error) {
+        throw new Error(edenMessage(error) || `Failed to update ${section}`);
       }
-    },
-    []
-  );
+
+      const config = configOf(data);
+      if (!config) {
+        throw new Error(errorOf(data) || "Failed to update section");
+      }
+
+      setState((prev) => ({
+        ...prev,
+        sections: { ...prev.sections, [section]: config },
+        saving: false,
+      }));
+      return true;
+    } catch (error) {
+      setState((prev) => ({
+        ...prev,
+        error: error instanceof Error ? error.message : "Unknown error",
+        saving: false,
+      }));
+      return false;
+    }
+  }, []);
 
   // Validate configuration
   const validate = useCallback(async () => {

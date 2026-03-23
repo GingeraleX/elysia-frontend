@@ -1,4 +1,3 @@
- 
 export const ticketResponse: any = {
   id: "12345",
   query: "list all issues related to pdf",

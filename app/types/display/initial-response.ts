@@ -1,4 +1,3 @@
- 
 export const InitialResponseQuery: any = {
   id: "12345",
   query: "Let's start this chat!",

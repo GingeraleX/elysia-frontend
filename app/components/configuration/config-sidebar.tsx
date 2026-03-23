@@ -9,11 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  IoMdAddCircle,
-  IoIosRefresh,
-  IoIosCheckmarkCircle,
-} from "react-icons/io";
+import { IoMdAddCircle, IoIosRefresh, IoIosCheckmarkCircle } from "react-icons/io";
 import { MdDelete } from "react-icons/md";
 import { DeleteButton } from "@/app/components/navigation/delete-button";
 import { BackendConfig } from "@/app/types/objects";
@@ -65,9 +61,7 @@ export default function ConfigSidebar({
               <SelectTrigger className="w-full">
                 <SelectValue>
                   <span className="flex items-center gap-2">
-                    {configIDs.find(
-                      (c) => c.config_id === currentUserConfig.id
-                    )?.default && (
+                    {configIDs.find((c) => c.config_id === currentUserConfig.id)?.default && (
                       <div className="w-2 h-2 rounded-full bg-highlight" />
                     )}
                     {currentUserConfig.name}
@@ -140,11 +134,7 @@ export function DesktopConfigSidebar({
             >
               <Button
                 key={configID.config_id + "_config_" + index}
-                variant={
-                  configID.config_id === currentUserConfig?.id
-                    ? "default"
-                    : "ghost"
-                }
+                variant={configID.config_id === currentUserConfig?.id ? "default" : "ghost"}
                 className={`justify-start w-full text-left truncate ${
                   configID.config_id === currentUserConfig?.id
                     ? "bg-background_alt text-primary"
@@ -175,9 +165,7 @@ export function DesktopConfigSidebar({
           ))}
         {loadingConfigs && (
           <div className="flex flex-row items-center justify-center w-full">
-            <p className="text-primary shine text-sm mt-4">
-              {t("settings.loadingConfigs")}
-            </p>
+            <p className="text-primary shine text-sm mt-4">{t("settings.loadingConfigs")}</p>
           </div>
         )}
       </div>

@@ -113,12 +113,8 @@ const ProductView: React.FC<ProductViewProps> = ({ product }) => {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.8, duration: 0.6 }}
                 >
-                  <div className="flex items-center">
-                    {renderStars(product.rating)}
-                  </div>
-                  <span className="text-sm opacity-70 font-light">
-                    {product.rating.toFixed(1)}
-                  </span>
+                  <div className="flex items-center">{renderStars(product.rating)}</div>
+                  <span className="text-sm opacity-70 font-light">{product.rating.toFixed(1)}</span>
                 </motion.div>
               )}
             </motion.div>
@@ -164,53 +160,45 @@ const ProductView: React.FC<ProductViewProps> = ({ product }) => {
               <div className="text-xs text-secondary/40 uppercase tracking-[0.2em] font-medium">
                 Collection
               </div>
-              <div className="text-lg text-primary font-light">
-                {product.collection}
-              </div>
+              <div className="text-lg text-primary font-light">{product.collection}</div>
             </div>
             <div className="text-center space-y-3">
               <div className="text-xs text-secondary/40 uppercase tracking-[0.2em] font-medium">
                 Category
               </div>
-              <div className="text-lg text-primary font-light">
-                {product.category}
-              </div>
+              <div className="text-lg text-primary font-light">{product.category}</div>
             </div>
             <div className="text-center space-y-3">
               <div className="text-xs text-secondary/40 uppercase tracking-[0.2em] font-medium">
                 Type
               </div>
-              <div className="text-lg text-primary font-light">
-                {product.subcategory}
-              </div>
+              <div className="text-lg text-primary font-light">{product.subcategory}</div>
             </div>
           </motion.div>
 
           {/* Tags */}
-          {product.tags &&
-            Array.isArray(product.tags) &&
-            product.tags.length > 0 && (
-              <motion.div
-                className="text-center"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.4, duration: 0.6 }}
-              >
-                <div className="flex flex-wrap justify-center gap-4">
-                  {product.tags.map((tag, i) => (
-                    <motion.span
-                      key={i}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 1.4 + i * 0.1, duration: 0.4 }}
-                      className="px-6 py-3 bg-secondary/3 text-secondary/60 text-sm uppercase tracking-wide rounded-full border border-secondary/8 hover:bg-secondary/8 hover:border-secondary/15 transition-all duration-500 cursor-default"
-                    >
-                      {tag}
-                    </motion.span>
-                  ))}
-                </div>
-              </motion.div>
-            )}
+          {product.tags && Array.isArray(product.tags) && product.tags.length > 0 && (
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.4, duration: 0.6 }}
+            >
+              <div className="flex flex-wrap justify-center gap-4">
+                {product.tags.map((tag, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 1.4 + i * 0.1, duration: 0.4 }}
+                    className="px-6 py-3 bg-secondary/3 text-secondary/60 text-sm uppercase tracking-wide rounded-full border border-secondary/8 hover:bg-secondary/8 hover:border-secondary/15 transition-all duration-500 cursor-default"
+                  >
+                    {tag}
+                  </motion.span>
+                ))}
+              </div>
+            </motion.div>
+          )}
         </motion.div>
       </div>
     </motion.div>

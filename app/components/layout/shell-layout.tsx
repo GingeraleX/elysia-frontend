@@ -8,14 +8,14 @@ import { SocketContext } from "@/app/components/contexts/socket-context";
 import { FaCircle } from "react-icons/fa6";
 import packageJson from "../../../package.json";
 
-const BlobPreviewCanvas = dynamic(
-  () => import("../threejs/blob-preview-canvas"),
-  { ssr: false, loading: () => null }
-);
+const BlobPreviewCanvas = dynamic(() => import("../threejs/blob-preview-canvas"), {
+  ssr: false,
+  loading: () => null,
+});
 
 const ThreejsBackground = dynamic(
   () => import("./threejs-background").then((mod) => ({ default: mod.ThreejsBackground })),
-  { ssr: false, loading: () => null }
+  { ssr: false, loading: () => null },
 );
 
 /**
@@ -53,8 +53,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
             backgroundImage:
               "linear-gradient(to right, hsl(250 25% 96% / 0.7) 1px, transparent 1px), linear-gradient(to bottom, hsl(250 25% 96% / 0.7) 1px, transparent 1px)",
             backgroundSize: "64px 64px",
-            maskImage:
-              "radial-gradient(ellipse 70% 60% at 50% 30%, black 40%, transparent 80%)",
+            maskImage: "radial-gradient(ellipse 70% 60% at 50% 30%, black 40%, transparent 80%)",
             WebkitMaskImage:
               "radial-gradient(ellipse 70% 60% at 50% 30%, black 40%, transparent 80%)",
           }}
@@ -70,9 +69,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
         )}
 
         {/* Main Content - Foreground */}
-        <div className="relative z-10 w-full h-full">
-          {children}
-        </div>
+        <div className="relative z-10 w-full h-full">{children}</div>
 
         {/* Status dot + version — fixed bottom-right */}
         <div className="fixed bottom-3 right-4 z-50 flex items-center gap-1.5 pointer-events-none select-none">
@@ -97,9 +94,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content - Foreground */}
-      <div className="relative z-10 w-full h-full">
-        {children}
-      </div>
+      <div className="relative z-10 w-full h-full">{children}</div>
 
       {/* Status dot + version — fixed bottom-right */}
       <div className="fixed bottom-3 right-4 z-50 flex items-center gap-1.5 pointer-events-none select-none">

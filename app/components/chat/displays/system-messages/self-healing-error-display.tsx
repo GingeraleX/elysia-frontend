@@ -3,15 +3,8 @@
 import React, { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import MarkdownFormat from "../../components/markdown-format";
-import {
-  SelfHealingErrorPayload,
-  MergedSelfHealingErrorPayload,
-} from "@/app/types/chat";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { SelfHealingErrorPayload, MergedSelfHealingErrorPayload } from "@/app/types/chat";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FaCircle, FaCode } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { IoMdCloseCircle } from "react-icons/io";
@@ -124,9 +117,7 @@ const buttonHoverVariants = {
   },
 };
 
-const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({
-  payload,
-}) => {
+const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({ payload }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showErrorCode, setShowErrorCode] = useState<{
     [key: number]: boolean;
@@ -139,8 +130,7 @@ const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({
     }
 
     const isMerged =
-      (payload as MergedSelfHealingErrorPayload).type ===
-      "merged_self_healing_errors";
+      (payload as MergedSelfHealingErrorPayload).type === "merged_self_healing_errors";
 
     const displayPayload = isMerged
       ? (payload as MergedSelfHealingErrorPayload).latest
@@ -171,7 +161,7 @@ const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({
   const renderSingleError = (
     errorPayload: SelfHealingErrorPayload,
     index: number = 0,
-    isInList = false
+    isInList = false,
   ) => {
     const currentlyShowingError = showErrorCode[index] || false;
     const hasErrorMessage = !!errorPayload.error_message;
@@ -268,9 +258,7 @@ const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({
                         {!hasErrorMessage && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <CopyToClipboardButton
-                                copyText={errorPayload.feedback}
-                              />
+                              <CopyToClipboardButton copyText={errorPayload.feedback} />
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>Copy feedback</p>
@@ -352,9 +340,7 @@ const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({
                           animate={{ x: 0, opacity: 1 }}
                           transition={{ delay: 0.2 }}
                         >
-                          <CopyToClipboardButton
-                            copyText={errorPayload.error_message}
-                          />
+                          <CopyToClipboardButton copyText={errorPayload.error_message} />
                           <motion.div
                             variants={buttonHoverVariants}
                             whileHover="hover"
@@ -414,9 +400,7 @@ const SelfHealingErrorDisplay: React.FC<SelfHealingErrorDisplayProps> = ({
         <motion.div
           variants={expandVariants}
           initial="collapsed"
-          animate={
-            isExpanded && allPayloads.length > 1 ? "expanded" : "collapsed"
-          }
+          animate={isExpanded && allPayloads.length > 1 ? "expanded" : "collapsed"}
           className="overflow-hidden"
         >
           <motion.div className="flex flex-col gap-2 w-full pb-2">

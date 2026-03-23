@@ -7,15 +7,12 @@ import DisplayPagination from "../../components/display-pagination";
 
 interface DocumentDisplayProps {
   payload: DocumentPayload[];
-  handleResultPayloadChange: (
-    type: string,
-    payload: unknown
-  ) => void;
+  handleResultPayloadChange: (type: string, payload: unknown) => void;
 }
 
 // Safely extract a display title from a DocumentPayload even when fields
 // are missing (raw Weaviate records may use doc_title, name, content, etc.)
- 
+
 function fieldOf(source: unknown, key: string): string {
   if (source === null || typeof source !== "object") return "";
   const value = Reflect.get(source, key);
@@ -55,9 +52,7 @@ const DocumentDisplay: React.FC<DocumentDisplayProps> = ({
                 {document.chunk_spans && document.chunk_spans.length > 0 && (
                   <div className="flex flex-row justify-center items-center gap-1 text-primary">
                     <FaBookmark className="text-xs text-alt_color_a" />
-                    <p className="text-xs text-alt_color_a">
-                      {document.chunk_spans.length}
-                    </p>
+                    <p className="text-xs text-alt_color_a">{document.chunk_spans.length}</p>
                   </div>
                 )}
               </div>

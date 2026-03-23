@@ -6,14 +6,12 @@ import { rec, strArray } from "@/lib/queries/narrow";
 
 export async function loadConfig(
   user_id: string | null | undefined,
-  config_id: string | null
+  config_id: string | null,
 ): Promise<ConfigPayload> {
   if (!user_id || !config_id) {
     return { error: "No user id or config id", config: null, frontend_config: null, warnings: [] };
   }
-  const { data, error } = await api
-    .user.config({ user_id })({ config_id })
-    .load.get();
+  const { data, error } = await api.user.config({ user_id })({ config_id }).load.get();
   if (error) {
     return { error: asApiError(error).message, config: null, frontend_config: null, warnings: [] };
   }

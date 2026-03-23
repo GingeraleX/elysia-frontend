@@ -49,21 +49,16 @@ const TicketView: React.FC<TicketViewProps> = ({ ticket }) => {
               <Badge className="bg-background_alt">{ticket.status}</Badge>
             )}
 
-            {ticket.tags &&
-              Array.isArray(ticket.tags) &&
-              ticket.tags.length > 0 && (
-                <>
-                  <div className="h-6 border-l border-secondary mx-2"></div>
-                  {ticket.tags.map((label, idx) => (
-                    <Badge
-                      key={`${idx}-${label}`}
-                      className="bg-background_alt"
-                    >
-                      {label}
-                    </Badge>
-                  ))}
-                </>
-              )}
+            {ticket.tags && Array.isArray(ticket.tags) && ticket.tags.length > 0 && (
+              <>
+                <div className="h-6 border-l border-secondary mx-2"></div>
+                {ticket.tags.map((label, idx) => (
+                  <Badge key={`${idx}-${label}`} className="bg-background_alt">
+                    {label}
+                  </Badge>
+                ))}
+              </>
+            )}
           </div>
           {ticket.url && (
             <Button
@@ -86,9 +81,7 @@ const TicketView: React.FC<TicketViewProps> = ({ ticket }) => {
         >
           <div className="flex flex-row w-full bg-foreground rounded-t-lg gap-1 p-3">
             <p className="text-sm font-bold text-primary">{ticket.author}</p>
-            <p className="text-sm text-primary">
-              opened this on {formatDate(ticket.created_at)}
-            </p>
+            <p className="text-sm text-primary">opened this on {formatDate(ticket.created_at)}</p>
           </div>
           <div className="flex flex-col p-4 justify-start items-start overflow-x-auto">
             <MarkdownFormat text={ticket.content} />
@@ -96,9 +89,7 @@ const TicketView: React.FC<TicketViewProps> = ({ ticket }) => {
           {ticket.ELYSIA_SUMMARY && (
             <div className="flex flex-col gap-2 w-full p-4 pt-0">
               <p className="text-sm font-bold text-secondary">Summary</p>
-              <p className="text-xs text-primary font-normal">
-                {ticket.ELYSIA_SUMMARY}
-              </p>
+              <p className="text-xs text-primary font-normal">{ticket.ELYSIA_SUMMARY}</p>
               <Separator />
             </div>
           )}
@@ -108,9 +99,7 @@ const TicketView: React.FC<TicketViewProps> = ({ ticket }) => {
           <div className="lg:w-1/5 w-full flex flex-col gap-2 p-2">
             <div className="flex flex-col gap-2 w-full">
               <p className="text-sm  text-secondary">Last updated</p>
-              <p className="text-xs text-primary font-normal">
-                {formatDate(ticket.updated_at)}
-              </p>
+              <p className="text-xs text-primary font-normal">{formatDate(ticket.updated_at)}</p>
             </div>
           </div>
         )}
@@ -122,10 +111,7 @@ const TicketView: React.FC<TicketViewProps> = ({ ticket }) => {
           {Array.isArray(ticket.comments) ? (
             <div className="flex flex-col gap-2">
               {ticket.comments.map((comment, idx) => (
-                <div
-                  key={idx}
-                  className="text-sm p-2 bg-background/20 rounded-md"
-                >
+                <div key={idx} className="text-sm p-2 bg-background/20 rounded-md">
                   {comment}
                 </div>
               ))}

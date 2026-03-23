@@ -6,9 +6,7 @@ interface BoringGenericDisplayProps {
   payload: { [key: string]: string }[];
 }
 
-const BoringGenericDisplay: React.FC<BoringGenericDisplayProps> = ({
-  payload,
-}) => {
+const BoringGenericDisplay: React.FC<BoringGenericDisplayProps> = ({ payload }) => {
   return (
     <div className="w-full max-w-full min-w-0 flex flex-col justify-start items-start">
       <DataTable

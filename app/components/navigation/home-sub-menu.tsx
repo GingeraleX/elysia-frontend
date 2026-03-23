@@ -64,8 +64,14 @@ function ConversationTitleRow({
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Enter") { e.preventDefault(); commit(); }
-    if (e.key === "Escape") { setEditing(false); setDraft(title); }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commit();
+    }
+    if (e.key === "Escape") {
+      setEditing(false);
+      setDraft(title);
+    }
   }
 
   const { t } = useLocalization();
@@ -87,10 +93,7 @@ function ConversationTitleRow({
         </div>
       ) : (
         <>
-          <SidebarMenuButton
-            variant={isActive ? "active" : "default"}
-            onClick={onSelect}
-          >
+          <SidebarMenuButton variant={isActive ? "active" : "default"} onClick={onSelect}>
             <p className="truncate max-w-[10rem]">{title}</p>
           </SidebarMenuButton>
           <DropdownMenu>
@@ -130,7 +133,9 @@ const HomeSubMenu: React.FC = () => {
   } = useContext(ConversationContext);
   const { t } = useLocalization();
   const { isMobile, setOpenMobile } = useSidebar();
-  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
+  const closeIfMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <SidebarGroup>
@@ -139,9 +144,7 @@ const HomeSubMenu: React.FC = () => {
           <div
             className={`flex items-center ${loadingConversations || creatingNewConversation || loadingConversation ? "shine" : ""}`}
           >
-            {creatingNewConversation && (
-              <FaCircle className="text-secondary pulsing mr-2" />
-            )}
+            {creatingNewConversation && <FaCircle className="text-secondary pulsing mr-2" />}
             {loadingConversations ||
               (loadingConversation && <p>{t("chat.loadingConversations")}</p>)}
             {!loadingConversations && !loadingConversation && (
@@ -166,8 +169,7 @@ const HomeSubMenu: React.FC = () => {
         {Object.entries(conversationPreviews)
           ?.sort(
             ([, a], [, b]) =>
-              new Date(b.last_update_time).getTime() -
-              new Date(a.last_update_time).getTime()
+              new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime(),
           )
           .map(([key, value]) => (
             <ConversationTitleRow
@@ -175,7 +177,10 @@ const HomeSubMenu: React.FC = () => {
               convId={key}
               title={value.title}
               isActive={currentConversation === key}
-              onSelect={() => { selectConversation(key); closeIfMobile(); }}
+              onSelect={() => {
+                selectConversation(key);
+                closeIfMobile();
+              }}
               onDelete={() => removeConversation(key)}
               onRename={(newTitle) => renameConversation(key, newTitle)}
             />

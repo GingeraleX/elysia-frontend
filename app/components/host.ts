@@ -17,7 +17,7 @@
 const IS_PROXY_MODE = process.env.NEXT_PUBLIC_PROXY_MODE === "true";
 
 const getBackendUrl = (): string => {
-  if (IS_PROXY_MODE) return "";   // same-origin — nginx proxies to backend
+  if (IS_PROXY_MODE) return ""; // same-origin — nginx proxies to backend
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
   if (backendUrl && backendUrl !== "") return backendUrl;
   return "http://localhost:3000"; // dev fallback
@@ -29,21 +29,22 @@ const getWebSocketProtocol = (): string => {
 };
 
 const getHostFromUrl = (url: string): string => {
-  try { return new URL(url).host; }
-  catch { return "localhost:3000"; }
+  try {
+    return new URL(url).host;
+  } catch {
+    return "localhost:3000";
+  }
 };
 
 // `host` is prepended to every API fetch call.
 // In proxy mode it is "" so calls become relative paths that nginx routes.
-export const host =
-  IS_PROXY_MODE
-    ? ""
-    : process.env.NEXT_PUBLIC_IS_STATIC !== "true"
-      ? getBackendUrl()
-      : "";
+export const host = IS_PROXY_MODE
+  ? ""
+  : process.env.NEXT_PUBLIC_IS_STATIC !== "true"
+    ? getBackendUrl()
+    : "";
 
-export const public_path =
-  process.env.NEXT_PUBLIC_IS_STATIC !== "true" ? "/" : "/static/";
+export const public_path = process.env.NEXT_PUBLIC_IS_STATIC !== "true" ? "/" : "/static/";
 
 // WebSocket base URL — called client-side only.
 export const getWebsocketHost = () => {

@@ -12,16 +12,10 @@ const SelfHealingEntry = ({ payload, isLast = false }: SelfHealingEntryProps) =>
   return (
     <div className="flex items-start gap-2 py-1.5">
       <div className="flex-1 min-w-0">
-        <p
-          className={`text-xs font-bold ${isLast ? "text-highlight" : "text-highlight/70"}`}
-        >
+        <p className={`text-xs font-bold ${isLast ? "text-highlight" : "text-highlight/70"}`}>
           {t("chat.selfHealingDetails")}
         </p>
-        <MarkdownFormat
-          text={payload.feedback}
-          size="sm"
-          variant="highlight"
-        />
+        <MarkdownFormat text={payload.feedback} size="sm" variant="highlight" />
       </div>
     </div>
   );

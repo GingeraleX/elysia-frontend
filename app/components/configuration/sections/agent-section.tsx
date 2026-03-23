@@ -18,13 +18,12 @@ import { useTheme } from "@/app/components/theme/theme-context";
 
 interface AgentSectionProps {
   currentUserConfig: BackendConfig | null;
-   
+
   onUpdateFields: (key: string, value: unknown) => void;
   onUpdateSettings?: (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => void;
   title?: string; // Optional title override
   showDocumentation?: boolean; // Option to hide documentation button
@@ -54,25 +53,63 @@ export default function AgentSection({
         header={title}
         buttonIcon={showDocumentation ? <SiDocsify /> : undefined}
         buttonText={showDocumentation ? t("general.documentation") : undefined}
-        onClick={showDocumentation ? () => { window.open(wl.docsUrl || "https://weaviate.github.io/elysia/", "_blank"); } : undefined}
+        onClick={
+          showDocumentation
+            ? () => {
+                window.open(wl.docsUrl || "https://weaviate.github.io/elysia/", "_blank");
+              }
+            : undefined
+        }
       />
       <SettingGroup>
         <SettingItem>
-          <SettingTitle title={t("settings.agent.description")} description={t("settings.agent.descriptionLabel")} />
-          <SettingTextarea value={currentUserConfig?.agent_description || ""} onChange={(value) => { onUpdateFields("agent_description", value); }} />
+          <SettingTitle
+            title={t("settings.agent.description")}
+            description={t("settings.agent.descriptionLabel")}
+          />
+          <SettingTextarea
+            value={currentUserConfig?.agent_description || ""}
+            onChange={(value) => {
+              onUpdateFields("agent_description", value);
+            }}
+          />
         </SettingItem>
         <SettingItem>
-          <SettingTitle title={t("settings.agent.endGoal")} description={t("settings.agent.endGoalLabel")} />
-          <SettingTextarea value={currentUserConfig?.end_goal || ""} onChange={(value) => { onUpdateFields("end_goal", value); }} />
+          <SettingTitle
+            title={t("settings.agent.endGoal")}
+            description={t("settings.agent.endGoalLabel")}
+          />
+          <SettingTextarea
+            value={currentUserConfig?.end_goal || ""}
+            onChange={(value) => {
+              onUpdateFields("end_goal", value);
+            }}
+          />
         </SettingItem>
         <SettingItem>
-          <SettingTitle title={t("settings.agent.style")} description={t("settings.agent.styleLabel")} />
-          <SettingTextarea value={currentUserConfig?.style || ""} onChange={(value) => { onUpdateFields("style", value); }} />
+          <SettingTitle
+            title={t("settings.agent.style")}
+            description={t("settings.agent.styleLabel")}
+          />
+          <SettingTextarea
+            value={currentUserConfig?.style || ""}
+            onChange={(value) => {
+              onUpdateFields("style", value);
+            }}
+          />
         </SettingItem>
         {showFeedbackSetting && (
           <SettingItem>
-            <SettingTitle title={t("settings.agent.improveOverTime")} description={t("settings.agent.improveOverTimeDescription")} />
-            <SettingCheckbox value={currentUserConfig?.settings.USE_FEEDBACK || false} onChange={(value) => { onUpdateSettings?.("USE_FEEDBACK", value); }} />
+            <SettingTitle
+              title={t("settings.agent.improveOverTime")}
+              description={t("settings.agent.improveOverTimeDescription")}
+            />
+            <SettingCheckbox
+              value={currentUserConfig?.settings.USE_FEEDBACK || false}
+              onChange={(value) => {
+                onUpdateSettings?.("USE_FEEDBACK", value);
+              }}
+            />
           </SettingItem>
         )}
       </SettingGroup>

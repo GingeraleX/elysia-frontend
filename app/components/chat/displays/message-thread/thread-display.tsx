@@ -7,16 +7,10 @@ import DisplayPagination from "../../components/display-pagination";
 
 interface ThreadDisplayProps {
   payload: ThreadPayload[];
-  handleResultPayloadChange: (
-    type: string,
-    payload: unknown,
-  ) => void;
+  handleResultPayloadChange: (type: string, payload: unknown) => void;
 }
 
-const ThreadDisplay: React.FC<ThreadDisplayProps> = ({
-  payload,
-  handleResultPayloadChange,
-}) => {
+const ThreadDisplay: React.FC<ThreadDisplayProps> = ({ payload, handleResultPayloadChange }) => {
   return (
     <DisplayPagination>
       {payload.map((message, idx) => (

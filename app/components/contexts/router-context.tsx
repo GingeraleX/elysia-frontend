@@ -1,5 +1,3 @@
- 
-
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
@@ -13,7 +11,7 @@ export const RouterContext = createContext<{
     params?: Record<string, unknown>,
     replace?: boolean,
     guarded?: boolean,
-    onConfirm?: () => void
+    onConfirm?: () => void,
   ) => void;
 }>({
   currentPage: "chat",
@@ -32,7 +30,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
     params: Record<string, unknown> = {},
     replace: boolean = false,
     guarded: boolean = false,
-    onConfirm?: () => void
+    onConfirm?: () => void,
   ) => {
     if (guarded) {
       showConfirmModal(
@@ -41,7 +39,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
         () => {
           onConfirm?.();
           changePageFunction(page, params, replace);
-        }
+        },
       );
       return;
     } else {
@@ -52,7 +50,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
   const changePageFunction = (
     page: string,
     params: Record<string, unknown> = {},
-    replace: boolean = false
+    replace: boolean = false,
   ) => {
     let finalParams: Record<string, unknown>;
 
@@ -71,7 +69,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
        workspace now lives at "/app" (or "/it/app"), and writing "/" here would
        put ?page=settings onto the marketing page's URL. */
     const url = `${window.location.pathname}?${new URLSearchParams(
-      Object.fromEntries(Object.entries(finalParams).map(([k, v]) => [k, String(v)]))
+      Object.fromEntries(Object.entries(finalParams).map(([k, v]) => [k, String(v)])),
     ).toString()}`;
 
     if (replace) {

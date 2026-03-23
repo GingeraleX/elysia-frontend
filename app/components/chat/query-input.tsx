@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ArrowUp,
-  GitBranch,
-  Trash2,
-  X,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUp, GitBranch, Trash2, X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useLocalization } from "@/app/components/contexts/localization-context";
@@ -46,8 +40,7 @@ const QueryInput: React.FC<QueryInputProps> = ({
      sidebar. Shifting the anchor by half the sidebar gap keeps the composer
      centred on the messages instead of on the whole window. On mobile the
      sidebar is an overlay sheet and takes no room, hence the 0 offset. */
-  const sidebarShift =
-    !isMobile && open ? "calc(var(--sidebar-width) / 2)" : "0px";
+  const sidebarShift = !isMobile && open ? "calc(var(--sidebar-width) / 2)" : "0px";
 
   const isBusy = currentStatus !== "";
 
@@ -97,9 +90,7 @@ const QueryInput: React.FC<QueryInputProps> = ({
             type="button"
             onClick={() => setMimick(!mimick)}
             className={`text-[11px] font-mono-soft tracking-wider px-2 py-1 rounded-md transition-colors ${
-              mimick
-                ? "bg-accent/15 text-accent"
-                : "text-secondary hover:bg-foreground_alt/40"
+              mimick ? "bg-accent/15 text-accent" : "text-secondary hover:bg-foreground_alt/40"
             }`}
           >
             mimick
@@ -144,8 +135,8 @@ const QueryInput: React.FC<QueryInputProps> = ({
           ref={textareaRef}
           placeholder={
             query_length !== 0
-              ? (t("chat.placeholderFollowUp") || "Continua la conversazione…")
-              : (t("chat.placeholderFirst") || `Cosa vuoi chiedere a ${getBrandName()}?`)
+              ? t("chat.placeholderFollowUp") || "Continua la conversazione…"
+              : t("chat.placeholderFirst") || `Cosa vuoi chiedere a ${getBrandName()}?`
           }
           className="w-full bg-transparent px-5 pt-4 pb-2 outline-none text-[14px] leading-relaxed text-primary placeholder:text-secondary/55 resize-none min-h-[52px] max-h-[160px]"
           value={query}
@@ -177,8 +168,8 @@ const QueryInput: React.FC<QueryInputProps> = ({
                   showRoute && !route
                     ? "text-primary"
                     : route
-                    ? "text-accent"
-                    : "text-secondary/70 hover:text-primary"
+                      ? "text-accent"
+                      : "text-secondary/70 hover:text-primary"
                 }`}
                 onClick={() => setShowRoute(!showRoute)}
                 aria-label="Route avanzato"
@@ -225,7 +216,8 @@ const QueryInput: React.FC<QueryInputProps> = ({
       </div>
 
       <p className="hidden md:block font-mono-soft text-[10px] tracking-wider text-secondary/50 mt-1">
-        {t("chat.disclaimer") || `${getBrandName()} può commettere errori. Verifica le informazioni importanti.`}
+        {t("chat.disclaimer") ||
+          `${getBrandName()} può commettere errori. Verifica le informazioni importanti.`}
       </p>
     </div>
   );

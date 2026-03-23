@@ -15,21 +15,12 @@ export function Toaster() {
 
   return (
     <ToastProvider>
-      {toasts.map(function ({
-        id,
-        title,
-        description,
-        action,
-        progress,
-        ...props
-      }) {
+      {toasts.map(function ({ id, title, description, action, progress, ...props }) {
         return (
           <Toast key={id} {...props} progress={progress}>
             <div className="grid gap-1">
               {title && <ToastTitle>{title}</ToastTitle>}
-              {description && (
-                <ToastDescription>{description}</ToastDescription>
-              )}
+              {description && <ToastDescription>{description}</ToastDescription>}
             </div>
             {action}
             <ToastClose />

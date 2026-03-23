@@ -73,7 +73,10 @@ export const StackModeContext = createContext<StackModeContextValue>({
 });
 
 /** Returns true when all required slots for `mode` report ready. */
-function checkSlotsReady(mode: StackMode, slots: Record<string, { ready: boolean } | undefined>): boolean {
+function checkSlotsReady(
+  mode: StackMode,
+  slots: Record<string, { ready: boolean } | undefined>,
+): boolean {
   if (mode === "big_brain") {
     return !!slots.brain?.ready;
   }
@@ -92,19 +95,19 @@ function checkSlotsReady(mode: StackMode, slots: Record<string, { ready: boolean
 }
 
 export function StackModeProvider({ children }: { children: React.ReactNode }) {
-  const [stackMode, setStackMode]       = useState<StackMode>("conversation");
+  const [stackMode, setStackMode] = useState<StackMode>("conversation");
   const [stackSwitching, setStackSwitching] = useState(false);
-  const [stackBooting, setStackBooting]     = useState(false);
-  const [stackLoading, setStackLoading]     = useState(true);
-  const [slotApplying, setSlotApplying]     = useState(false);
+  const [stackBooting, setStackBooting] = useState(false);
+  const [stackLoading, setStackLoading] = useState(true);
+  const [slotApplying, setSlotApplying] = useState(false);
   const [scriptsConfigured, setScriptsConfigured] = useState(false);
-  const [sshMode, setSshMode]               = useState(false);
+  const [sshMode, setSshMode] = useState(false);
   const [swapConfigured, setSwapConfigured] = useState(false);
-  const [modelWarnings, setModelWarnings]   = useState<string[]>([]);
+  const [modelWarnings, setModelWarnings] = useState<string[]>([]);
 
   const bootIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const bootTimeoutRef  = useRef<ReturnType<typeof setTimeout>  | null>(null);
-  const bootModeRef     = useRef<StackMode>("conversation");
+  const bootTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bootModeRef = useRef<StackMode>("conversation");
 
   // Stop any running boot poll + timeout
   const stopBootPoll = useCallback(() => {
@@ -121,40 +124,50 @@ export function StackModeProvider({ children }: { children: React.ReactNode }) {
   // Poll model-status until required slots are ready, then clear stackBooting.
   // Gives up after 90 s (big_brain may crash / model file not found) and reverts
   // the displayed stack mode back to conversation so the UI doesn't spin forever.
-  const startBootPoll = useCallback((mode: StackMode) => {
-    stopBootPoll();
-    bootModeRef.current = mode;
-    setStackBooting(true);
-
-    const poll = async () => {
-      try {
-        const { data, error } = await api.api.custom["model-status"].get();
-        if (error || !isRecord(data)) return;
-        const slots = isRecord(data.slots) ? data.slots : {};
-        if (checkSlotsReady(bootModeRef.current, slots as Record<string, { ready: boolean } | undefined>)) {
-          setStackBooting(false);
-          stopBootPoll();
-        }
-      } catch { /* backend unreachable — keep polling */ }
-    };
-
-    // Hard timeout — give up after 90 s.
-    // big_brain: if model file not found, start_agents.sh falls back to conversation and
-    // the big_brain slots will never become ready. Stop the spinner and revert mode UI.
-    bootTimeoutRef.current = setTimeout(() => {
-      setStackBooting(false);
-      // If the target mode was big_brain but it never became ready, revert to conversation
-      // so the slider shows the correct active state instead of spinning forever.
-      if (bootModeRef.current === "big_brain") {
-        setStackMode("conversation");
-      }
+  const startBootPoll = useCallback(
+    (mode: StackMode) => {
       stopBootPoll();
-    }, 90_000);
+      bootModeRef.current = mode;
+      setStackBooting(true);
 
-    // Poll immediately, then every 3 s
-    poll();
-    bootIntervalRef.current = setInterval(poll, 3000);
-  }, [stopBootPoll]);
+      const poll = async () => {
+        try {
+          const { data, error } = await api.api.custom["model-status"].get();
+          if (error || !isRecord(data)) return;
+          const slots = isRecord(data.slots) ? data.slots : {};
+          if (
+            checkSlotsReady(
+              bootModeRef.current,
+              slots as Record<string, { ready: boolean } | undefined>,
+            )
+          ) {
+            setStackBooting(false);
+            stopBootPoll();
+          }
+        } catch {
+          /* backend unreachable — keep polling */
+        }
+      };
+
+      // Hard timeout — give up after 90 s.
+      // big_brain: if model file not found, start_agents.sh falls back to conversation and
+      // the big_brain slots will never become ready. Stop the spinner and revert mode UI.
+      bootTimeoutRef.current = setTimeout(() => {
+        setStackBooting(false);
+        // If the target mode was big_brain but it never became ready, revert to conversation
+        // so the slider shows the correct active state instead of spinning forever.
+        if (bootModeRef.current === "big_brain") {
+          setStackMode("conversation");
+        }
+        stopBootPoll();
+      }, 90_000);
+
+      // Poll immediately, then every 3 s
+      poll();
+      bootIntervalRef.current = setInterval(poll, 3000);
+    },
+    [stopBootPoll],
+  );
 
   // Cleanup on unmount
   useEffect(() => () => stopBootPoll(), [stopBootPoll]);
@@ -168,75 +181,92 @@ export function StackModeProvider({ children }: { children: React.ReactNode }) {
         setSshMode(res.ssh_mode ?? false);
         setSwapConfigured(res.swap_configured ?? false);
       })
-      .catch(() => {/* leave default on network error */})
+      .catch(() => {
+        /* leave default on network error */
+      })
       .finally(() => setStackLoading(false));
   }, []);
 
-  const switchStack = useCallback(async (
-    to: StackMode,
-    overrides?: ModelOverrides,
-  ): Promise<boolean> => {
-    if (stackSwitching) return false;
-    setStackSwitching(true);
-    try {
-      // If re-clicking the same mode, force-restart — the user is likely
-      // trying to bring up slots that are "Not running" even though the backend
-      // already thinks it's in this mode (e.g. fresh page load default).
-      const needsForce = to === stackMode;
-      const mergedOverrides = needsForce
-        ? { ...overrides, force: true }
-        : overrides;
-      const res = await apiSetStackMode(to, mergedOverrides);
-      if (res.success) {
-        setStackMode(res.stack_mode);
-        // Surface model file warnings (e.g. OCR GGUF not downloaded yet)
-        setModelWarnings(Array.isArray(res.model_warnings) ? res.model_warnings : []);
-        // Sync control-plane config status from response
-        if (res.scripts_configured !== undefined) setScriptsConfigured(res.scripts_configured);
-        if (res.spawn_error) {
-          console.error("[StackMode] Spawn error reported by backend:", res.spawn_error);
+  const switchStack = useCallback(
+    async (to: StackMode, overrides?: ModelOverrides): Promise<boolean> => {
+      if (stackSwitching) return false;
+      setStackSwitching(true);
+      try {
+        // If re-clicking the same mode, force-restart — the user is likely
+        // trying to bring up slots that are "Not running" even though the backend
+        // already thinks it's in this mode (e.g. fresh page load default).
+        const needsForce = to === stackMode;
+        const mergedOverrides = needsForce ? { ...overrides, force: true } : overrides;
+        const res = await apiSetStackMode(to, mergedOverrides);
+        if (res.success) {
+          setStackMode(res.stack_mode);
+          // Surface model file warnings (e.g. OCR GGUF not downloaded yet)
+          setModelWarnings(Array.isArray(res.model_warnings) ? res.model_warnings : []);
+          // Sync control-plane config status from response
+          if (res.scripts_configured !== undefined) setScriptsConfigured(res.scripts_configured);
+          if (res.spawn_error) {
+            console.error("[StackMode] Spawn error reported by backend:", res.spawn_error);
+          }
+          if (res.spawned) {
+            // Stack script started — poll until slots are actually ready
+            startBootPoll(res.stack_mode);
+          } else {
+            // No script (state-only update) or already same mode — no boot wait needed
+            setStackBooting(false);
+            stopBootPoll();
+          }
+          return true;
         }
-        if (res.spawned) {
-          // Stack script started — poll until slots are actually ready
-          startBootPoll(res.stack_mode);
-        } else {
-          // No script (state-only update) or already same mode — no boot wait needed
-          setStackBooting(false);
-          stopBootPoll();
-        }
-        return true;
+        return false;
+      } catch {
+        return false;
+      } finally {
+        setStackSwitching(false);
       }
-      return false;
-    } catch {
-      return false;
-    } finally {
-      setStackSwitching(false);
-    }
-  }, [stackSwitching, stackMode, startBootPoll, stopBootPoll]);
+    },
+    [stackSwitching, stackMode, startBootPoll, stopBootPoll],
+  );
 
   /**
    * Apply user model config from Settings — only changed slots are swapped.
    * If any slot was spawned, reuse the boot poll to track readiness.
    */
-  const applyModels = useCallback(async (overrides: ModelOverrides): Promise<boolean> => {
-    if (slotApplying) return false;
-    setSlotApplying(true);
-    try {
-      const res = await apiApplyModelConfig(overrides);
-      if (res.success && res.spawned) {
-        // Reuse the existing boot poll — it checks all slots, not just the switched one
-        startBootPoll(stackMode);
+  const applyModels = useCallback(
+    async (overrides: ModelOverrides): Promise<boolean> => {
+      if (slotApplying) return false;
+      setSlotApplying(true);
+      try {
+        const res = await apiApplyModelConfig(overrides);
+        if (res.success && res.spawned) {
+          // Reuse the existing boot poll — it checks all slots, not just the switched one
+          startBootPoll(stackMode);
+        }
+        return res.success;
+      } catch {
+        return false;
+      } finally {
+        setSlotApplying(false);
       }
-      return res.success;
-    } catch {
-      return false;
-    } finally {
-      setSlotApplying(false);
-    }
-  }, [slotApplying, stackMode, startBootPoll]);
+    },
+    [slotApplying, stackMode, startBootPoll],
+  );
 
   return (
-    <StackModeContext.Provider value={{ stackMode, stackSwitching, stackBooting, stackLoading, slotApplying, scriptsConfigured, sshMode, swapConfigured, switchStack, applyModels, modelWarnings }}>
+    <StackModeContext.Provider
+      value={{
+        stackMode,
+        stackSwitching,
+        stackBooting,
+        stackLoading,
+        slotApplying,
+        scriptsConfigured,
+        sshMode,
+        swapConfigured,
+        switchStack,
+        applyModels,
+        modelWarnings,
+      }}
+    >
       {children}
     </StackModeContext.Provider>
   );

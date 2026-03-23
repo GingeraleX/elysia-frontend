@@ -7,8 +7,7 @@
  * server answers in the guest scope.
  */
 export function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
   return {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -18,7 +17,6 @@ export function authHeaders(extra: Record<string, string> = {}): Record<string, 
 
 /** The interface language, so server-side messages arrive localized. */
 export function localeHeaders(): Record<string, string> {
-  const lang =
-    typeof window !== "undefined" ? localStorage.getItem("language") : null;
+  const lang = typeof window !== "undefined" ? localStorage.getItem("language") : null;
   return lang ? { "Accept-Language": lang } : {};
 }

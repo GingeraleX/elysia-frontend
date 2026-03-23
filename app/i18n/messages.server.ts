@@ -49,7 +49,7 @@ function resolveDotKey(obj: Messages, key: string): string | undefined {
 function interpolate(template: string, params?: Record<string, string | number>): string {
   if (!params) return template;
   return template.replace(/[{](\w+)[}]/g, (_, k: string) =>
-    String(params[k] !== undefined ? params[k] : "{" + k + "}")
+    String(params[k] !== undefined ? params[k] : "{" + k + "}"),
   );
 }
 
@@ -102,7 +102,10 @@ export function notFoundCopy(locale: Locale): {
    carry {brand} — see notFoundCopy().
    ──────────────────────────────────────────────────────────── */
 
-export const NOT_FOUND_COPY: Record<Locale, { heading: string; body: string; home: string; support: string }> = {
+export const NOT_FOUND_COPY: Record<
+  Locale,
+  { heading: string; body: string; home: string; support: string }
+> = {
   en: {
     heading: "This page doesn't exist",
     body: "The address you followed isn't part of {brand}. It may have been renamed, or the link may be out of date.",

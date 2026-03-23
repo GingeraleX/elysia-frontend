@@ -27,11 +27,7 @@ export const CollectionContext = createContext<{
   getRandomPrompts: () => [],
 });
 
-export const CollectionProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+export const CollectionProvider = ({ children }: { children: React.ReactNode }) => {
   const { id, fetchCollectionFlag } = useContext(SessionContext);
   const { isGuest } = useContext(AuthContext) ?? { isGuest: false };
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
@@ -64,11 +60,9 @@ export const CollectionProvider = ({
       console.log(
         isGuest
           ? `[CollectionContext] Calling guest showcase collections API`
-          : `[CollectionContext] Calling getCollections API for id: ${id}`
+          : `[CollectionContext] Calling getCollections API for id: ${id}`,
       );
-      const result = isGuest
-        ? await getGuestCollectionsResult()
-        : await getCollectionsResult(id);
+      const result = isGuest ? await getGuestCollectionsResult() : await getCollectionsResult(id);
       console.log(`[CollectionContext] Received ${result.collections.length} collections`);
       setCollections(result.collections);
       setCollectionsError(result.error);
@@ -127,10 +121,7 @@ export const CollectionProvider = ({
 
   const deleteCollection = async (collection_name: string) => {
     if (isGuest) {
-      toastRef.current.showErrorToast(
-        t("guest.title"),
-        t("guest.signInModifyCollections")
-      );
+      toastRef.current.showErrorToast(t("guest.title"), t("guest.signInModifyCollections"));
       return;
     }
     if (!id) return;
@@ -141,7 +132,7 @@ export const CollectionProvider = ({
     } else {
       toastRef.current.showSuccessToast(
         t("collections.analysisRemoved"),
-        t("collections.analysisRemovedDesc", { name: collection_name })
+        t("collections.analysisRemovedDesc", { name: collection_name }),
       );
       // Refetch after deletion
       await fetchCollections();
@@ -173,7 +164,11 @@ export const CollectionProvider = ({
 
         // Parse metadata for richer question generation
         let meta: Record<string, unknown> = {};
-        try { meta = JSON.parse(col.metadata_json!); } catch { /* ignore */ }
+        try {
+          meta = JSON.parse(col.metadata_json!);
+        } catch {
+          /* ignore */
+        }
 
         const recordCount = (meta.record_count as number | undefined) ?? col.total ?? 0;
         const sourceFiles = (meta.source_files as string[] | undefined) ?? [];
@@ -201,9 +196,7 @@ export const CollectionProvider = ({
 
     // 3. Collections exist but not yet analyzed — prompt to explore them
     if (collections.length > 0) {
-      const names = collections.map((c) =>
-        c.name.replace(/_+/g, " ").trim()
-      );
+      const names = collections.map((c) => c.name.replace(/_+/g, " ").trim());
       return [
         t("chat.starters.collectionContents", { label: names[0] }),
         t("chat.starters.summarizeSources"),

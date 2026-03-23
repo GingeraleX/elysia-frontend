@@ -12,11 +12,7 @@
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import {
-  getModeStatus,
-  toggleMode as apiToggleMode,
-  SystemMode,
-} from "@/app/api/mode-toggle";
+import { getModeStatus, toggleMode as apiToggleMode, SystemMode } from "@/app/api/mode-toggle";
 
 interface ModeContextValue {
   /** Current backend processing mode. */
@@ -49,26 +45,31 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     getModeStatus()
       .then((res) => setMode(res.mode))
-      .catch(() => {/* leave default "cloud" on network error */})
+      .catch(() => {
+        /* leave default "cloud" on network error */
+      })
       .finally(() => setLoading(false));
   }, []);
 
-  const switchMode = useCallback(async (to: SystemMode): Promise<boolean> => {
-    if (to === mode || switching) return false;
-    setSwitching(true);
-    try {
-      const res = await apiToggleMode(to);
-      if (res.success) {
-        setMode(res.mode);
-        return true;
+  const switchMode = useCallback(
+    async (to: SystemMode): Promise<boolean> => {
+      if (to === mode || switching) return false;
+      setSwitching(true);
+      try {
+        const res = await apiToggleMode(to);
+        if (res.success) {
+          setMode(res.mode);
+          return true;
+        }
+        return false;
+      } catch {
+        return false;
+      } finally {
+        setSwitching(false);
       }
-      return false;
-    } catch {
-      return false;
-    } finally {
-      setSwitching(false);
-    }
-  }, [mode, switching]);
+    },
+    [mode, switching],
+  );
 
   return (
     <ModeContext.Provider value={{ mode, switching, loading, switchMode }}>
@@ -81,4 +82,3 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
 export function useMode(): ModeContextValue {
   return useContext(ModeContext);
 }
-

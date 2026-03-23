@@ -8,16 +8,10 @@ import DisplayPagination from "../../components/display-pagination";
 
 interface ProductDisplayProps {
   products: ProductPayload[];
-  handleResultPayloadChange: (
-    type: string,
-    payload: unknown
-  ) => void;
+  handleResultPayloadChange: (type: string, payload: unknown) => void;
 }
 
-const ProductDisplay: React.FC<ProductDisplayProps> = ({
-  products,
-  handleResultPayloadChange,
-}) => {
+const ProductDisplay: React.FC<ProductDisplayProps> = ({ products, handleResultPayloadChange }) => {
   if (products.length === 0) return null;
 
   const containerVariants = {
@@ -32,12 +26,7 @@ const ProductDisplay: React.FC<ProductDisplayProps> = ({
   };
 
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="w-full"
-    >
+    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="w-full">
       <DisplayPagination layout="horizontal" itemsPerPage={3}>
         {products.map((product, idx) => (
           <ProductCard

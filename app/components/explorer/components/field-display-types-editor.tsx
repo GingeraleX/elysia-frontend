@@ -16,18 +16,18 @@ import SaveCancelButtons from "./save-cancel-buttons";
 
 /** All recognised display types — must stay in sync with MAPPING_TYPES in collections.ts */
 const DISPLAY_TYPES = [
-  { value: "text",          label: "Text" },
-  { value: "image",         label: "Image" },
-  { value: "table",         label: "Table" },
-  { value: "chart_bar",     label: "Chart — Bar" },
-  { value: "chart_line",    label: "Chart — Line" },
+  { value: "text", label: "Text" },
+  { value: "image", label: "Image" },
+  { value: "table", label: "Table" },
+  { value: "chart_bar", label: "Chart — Bar" },
+  { value: "chart_line", label: "Chart — Line" },
   { value: "chart_scatter", label: "Chart — Scatter" },
-  { value: "entity",        label: "Entity" },
-  { value: "document",      label: "Document" },
-  { value: "product",       label: "Product" },
-  { value: "person",        label: "Person" },
-  { value: "event",         label: "Event" },
-  { value: "link",          label: "Link" },
+  { value: "entity", label: "Entity" },
+  { value: "document", label: "Document" },
+  { value: "product", label: "Product" },
+  { value: "person", label: "Person" },
+  { value: "event", label: "Event" },
+  { value: "link", label: "Link" },
 ] as const;
 
 interface FieldDisplayTypesEditorProps {
@@ -74,7 +74,11 @@ const FieldDisplayTypesEditor: React.FC<FieldDisplayTypesEditorProps> = ({
           </span>
         </div>
         {!editing && (
-          <Button variant="outline" onClick={onEdit} className="border-foreground bg-transparent hover:bg-foreground/10">
+          <Button
+            variant="outline"
+            onClick={onEdit}
+            className="border-foreground bg-transparent hover:bg-foreground/10"
+          >
             <FaEdit className="text-secondary" />
             <p className="text-primary">Edit</p>
           </Button>
@@ -102,19 +106,13 @@ const FieldDisplayTypesEditor: React.FC<FieldDisplayTypesEditorProps> = ({
               <div className="flex-shrink-0">{getDisplayIcon(currentType)}</div>
 
               {/* Field name */}
-              <p
-                className="flex-1 text-sm text-primary font-medium truncate"
-                title={field}
-              >
+              <p className="flex-1 text-sm text-primary font-medium truncate" title={field}>
                 {field}
               </p>
 
               {/* Selector (edit mode) or badge (read mode) */}
               {editing ? (
-                <Select
-                  value={currentType}
-                  onValueChange={(value) => onChange(field, value)}
-                >
+                <Select value={currentType} onValueChange={(value) => onChange(field, value)}>
                   <SelectTrigger className="w-[130px] h-7 text-xs border-background_alt bg-background_alt">
                     <SelectValue />
                   </SelectTrigger>
@@ -144,4 +142,3 @@ const FieldDisplayTypesEditor: React.FC<FieldDisplayTypesEditorProps> = ({
 };
 
 export default FieldDisplayTypesEditor;
-

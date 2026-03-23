@@ -22,13 +22,15 @@ export async function downloadFileRecords(
   tenantId?: string,
 ): Promise<void> {
   // Try original file first
-  const dlParams = new URLSearchParams({ collection_name: collectionName, source_filename: sourceFilename });
+  const dlParams = new URLSearchParams({
+    collection_name: collectionName,
+    source_filename: sourceFilename,
+  });
   if (tenantId) dlParams.set("tenant_id", tenantId);
 
-  const dlRes = await fetch(
-    `${backendBaseUrl()}/api/files/download?${dlParams}`,
-    { headers: authHeaders() },
-  );
+  const dlRes = await fetch(`${backendBaseUrl()}/api/files/download?${dlParams}`, {
+    headers: authHeaders(),
+  });
   if (dlRes.ok) {
     const blob = await dlRes.blob();
     const url = URL.createObjectURL(blob);
@@ -62,4 +64,3 @@ export async function downloadFileRecords(
   a.click();
   URL.revokeObjectURL(url);
 }
-

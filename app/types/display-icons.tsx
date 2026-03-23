@@ -85,8 +85,7 @@ export const getDisplayConfig = (display_type: string): DisplayConfig =>
   displayConfigs[display_type] || defaultConfig;
 
 export const getDisplayIcon = (display_type: string) => {
-  const { icon: Icon, bgColor, textColor, tooltip } =
-    getDisplayConfig(display_type);
+  const { icon: Icon, bgColor, textColor, tooltip } = getDisplayConfig(display_type);
 
   return (
     <Tooltip>

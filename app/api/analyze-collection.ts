@@ -54,7 +54,7 @@ function asFieldMetadata(value: unknown): FieldMetadata | null {
           top_values: list(value.top_values, (entry) =>
             isRecord(entry) && typeof entry.value === "string" && typeof entry.count === "number"
               ? { value: entry.value, count: entry.count }
-              : null
+              : null,
           ),
         }
       : {}),
@@ -64,7 +64,7 @@ function asFieldMetadata(value: unknown): FieldMetadata | null {
 
 export async function analyzeCollection(
   tenant_id: string,
-  collection_name: string
+  collection_name: string,
 ): Promise<AnalyzeCollectionResult> {
   const startTime = performance.now();
 
@@ -85,7 +85,9 @@ export async function analyzeCollection(
       success: body.success === true,
       error: typeof body.error === "string" ? body.error : "",
       ...(uploadId !== null ? { upload_id: uploadId } : {}),
-      ...(typeof body.collection_name === "string" ? { collection_name: body.collection_name } : {}),
+      ...(typeof body.collection_name === "string"
+        ? { collection_name: body.collection_name }
+        : {}),
       ...(typeof body.record_count === "number" ? { record_count: body.record_count } : {}),
       ...(typeof body.field_count === "number" ? { field_count: body.field_count } : {}),
       ...(Array.isArray(body.fields)
@@ -94,7 +96,7 @@ export async function analyzeCollection(
       ...(isRecord(body.field_display_types)
         ? {
             field_display_types: mapOf(body.field_display_types, (type) =>
-              typeof type === "string" ? type : null
+              typeof type === "string" ? type : null,
             ),
           }
         : {}),
@@ -112,9 +114,7 @@ export async function analyzeCollection(
     };
   } finally {
     if (process.env.NODE_ENV === "development") {
-      console.log(
-        `[analyzeCollection] took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
+      console.log(`[analyzeCollection] took ${(performance.now() - startTime).toFixed(2)}ms`);
     }
   }
 }

@@ -1,4 +1,3 @@
- 
 export const documentResponse: any = {
   id: "12345",
   query: "What is hybrid search in Weaviate?",
@@ -170,10 +169,7 @@ export const documentResponse: any = {
           query_type: "hybrid",
           chunked: false,
           query_output: {
-            target_collections: [
-              "Weaviate_documentation",
-              "ELYSIA_CHUNKED_weaviate_blogs__",
-            ],
+            target_collections: ["Weaviate_documentation", "ELYSIA_CHUNKED_weaviate_blogs__"],
             search_type: "hybrid",
             search_query: "what is Weaviate?",
             sort_by: null,
@@ -331,10 +327,7 @@ export const documentResponse: any = {
           query_type: "hybrid",
           chunked: true,
           query_output: {
-            target_collections: [
-              "Weaviate_documentation",
-              "ELYSIA_CHUNKED_weaviate_blogs__",
-            ],
+            target_collections: ["Weaviate_documentation", "ELYSIA_CHUNKED_weaviate_blogs__"],
             search_type: "hybrid",
             search_query: "what is Weaviate?",
             sort_by: null,

@@ -19,7 +19,7 @@ export default function PreviewSection({
 }: PreviewSectionProps) {
   const columns = useMemo(
     () => (filePreviewData?.length ? Object.keys(filePreviewData[0]) : []),
-    [filePreviewData]
+    [filePreviewData],
   );
 
   return (
@@ -36,7 +36,9 @@ export default function PreviewSection({
         </div>
         <div className="p-3 rounded-lg border border-border">
           <p className="text-xs text-muted-foreground">Model</p>
-          <p className="font-semibold text-sm truncate text-xs text-foreground">{embedderConfig?.model}</p>
+          <p className="font-semibold text-sm truncate text-xs text-foreground">
+            {embedderConfig?.model}
+          </p>
         </div>
         <div className="p-3 rounded-lg border border-border">
           <p className="text-xs text-muted-foreground">Records</p>
@@ -54,7 +56,9 @@ export default function PreviewSection({
                 {Object.entries(row).map(([key, value]: [string, unknown]) => (
                   <div key={key} className="flex gap-2 mb-1 last:mb-0">
                     <span className="text-muted-foreground font-medium">{key}:</span>
-                    <span className={`${key === embedderConfig?.vectorField ? "text-primary font-semibold" : "text-foreground"}`}>
+                    <span
+                      className={`${key === embedderConfig?.vectorField ? "text-primary font-semibold" : "text-foreground"}`}
+                    >
                       {String(value).substring(0, 50)}
                     </span>
                   </div>
@@ -69,9 +73,17 @@ export default function PreviewSection({
       <div className="p-4 rounded-lg border border-border">
         <h4 className="font-semibold text-base text-white mb-3">Statistics</h4>
         <ul className="space-y-1 text-xs text-muted-foreground">
-          <li>• <span className="text-foreground font-medium">Fields:</span> {columns.length}</li>
-          <li>• <span className="text-foreground font-medium">Vector Field:</span> {embedderConfig?.vectorField}</li>
-          <li>• <span className="text-foreground font-medium">Preview Rows:</span> {Math.min(5, filePreviewData?.length || 0)}</li>
+          <li>
+            • <span className="text-foreground font-medium">Fields:</span> {columns.length}
+          </li>
+          <li>
+            • <span className="text-foreground font-medium">Vector Field:</span>{" "}
+            {embedderConfig?.vectorField}
+          </li>
+          <li>
+            • <span className="text-foreground font-medium">Preview Rows:</span>{" "}
+            {Math.min(5, filePreviewData?.length || 0)}
+          </li>
         </ul>
       </div>
 
@@ -82,4 +94,3 @@ export default function PreviewSection({
     </div>
   );
 }
-

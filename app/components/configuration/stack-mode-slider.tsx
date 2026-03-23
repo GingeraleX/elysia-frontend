@@ -64,12 +64,12 @@ export const BRAIN_SLOT_OCR_ALIASES: string[] = [
  * but routes to the right internal mode under the hood.
  */
 export const VISUAL_SEGMENT_MAP: Record<string, "conversation" | "ingestion" | "big_brain"> = {
-  conversation:     "conversation",
-  flash:            "conversation",   // flash-only is closest to chat
-  ingestion:        "ingestion",
-  "ingestion-full": "ingestion",      // full stack ingestion still maps to Ingest
-  "ocr-solo":       "ingestion",      // solo 30B OCR → visual "Ingest" stays active
-  big_brain:        "big_brain",
+  conversation: "conversation",
+  flash: "conversation", // flash-only is closest to chat
+  ingestion: "ingestion",
+  "ingestion-full": "ingestion", // full stack ingestion still maps to Ingest
+  "ocr-solo": "ingestion", // solo 30B OCR → visual "Ingest" stays active
+  big_brain: "big_brain",
 };
 
 /**
@@ -91,41 +91,41 @@ export function resolveIngestionMode(overrides?: ModelOverrides): StackMode {
 // Short display labels for the ingestion hint line.
 // Keys are Gemini aliases; values are ≤14-char labels for the compact hint.
 const OCR_SHORT: Record<string, string> = {
-  "":                       "Default VL-8B",  // "" = default OCR (Qwen3-VL-8B on port 8083)
-  "gemini-ocr-2":           "DeepSeek OCR 2",
-  "gemini-1.5-pro-vision":  "VL-8B OCR",
-  "gemini-vl-8b":           "VL-8B OCR",
-  "gemini-vl-8b-think":     "VL-8B OCR",
-  "gemini-vl-4b":           "VL-4B OCR",
-  "gemini-vl-4b-think":     "VL-4B OCR",
-  "gemini-vl-2b":           "VL-2B OCR",
-  "gemini-vl-2b-think":     "VL-2B OCR",
-  "gemini-vl-30b":          "VL-30B OCR",
+  "": "Default VL-8B", // "" = default OCR (Qwen3-VL-8B on port 8083)
+  "gemini-ocr-2": "DeepSeek OCR 2",
+  "gemini-1.5-pro-vision": "VL-8B OCR",
+  "gemini-vl-8b": "VL-8B OCR",
+  "gemini-vl-8b-think": "VL-8B OCR",
+  "gemini-vl-4b": "VL-4B OCR",
+  "gemini-vl-4b-think": "VL-4B OCR",
+  "gemini-vl-2b": "VL-2B OCR",
+  "gemini-vl-2b-think": "VL-2B OCR",
+  "gemini-vl-30b": "VL-30B OCR",
   "gemini-vl-30b-instruct": "VL-30B OCR",
-  "gemini-big-brain":       "VL-32B (solo)",
-  "gemini-vl-32b":          "VL-32B (solo)",
+  "gemini-big-brain": "VL-32B (solo)",
+  "gemini-vl-32b": "VL-32B (solo)",
   // Text-only OCR — run on flash or brain slots, not OCR-VL slot
-  "gemini-2.5-pro":         "9B (brain)",
-  "gemini-1.5-pro":         "R1-14B (brain)",
-  "gemini-1.5-flash":       "4B (flash)",
-  "gemini-1.5-flash-8b":    "2B (flash)",
-  "gemini-2.5-flash-lite":  "0.8B (flash)",
+  "gemini-2.5-pro": "9B (brain)",
+  "gemini-1.5-pro": "R1-14B (brain)",
+  "gemini-1.5-flash": "4B (flash)",
+  "gemini-1.5-flash-8b": "2B (flash)",
+  "gemini-2.5-flash-lite": "0.8B (flash)",
 };
 
 const BASE_SHORT: Record<string, string> = {
   "gemini-2.5-flash-lite": "0.8B Flash",
-  "gemini-1.5-flash-8b":   "2B Flash",
-  "gemini-1.5-flash":      "4B Flash",
-  "deepseek-r1-1.5b":      "R1-1.5B",
-  "gemini-2.5-pro":        "9B Brain",
-  "gemini-1.5-pro":        "R1-14B",
-  "deepseek-r1-7b":        "R1-7B",
-  "deepseek-r1-8b":        "R1-8B",
-  "deepseek-r1-14b":       "R1-14B",
+  "gemini-1.5-flash-8b": "2B Flash",
+  "gemini-1.5-flash": "4B Flash",
+  "deepseek-r1-1.5b": "R1-1.5B",
+  "gemini-2.5-pro": "9B Brain",
+  "gemini-1.5-pro": "R1-14B",
+  "deepseek-r1-7b": "R1-7B",
+  "deepseek-r1-8b": "R1-8B",
+  "deepseek-r1-14b": "R1-14B",
 };
 
 function ingestionHint(overrides: ModelOverrides | undefined, t: TFunc): string {
-  const ocrAlias  = overrides?.ocr_model ?? "";
+  const ocrAlias = overrides?.ocr_model ?? "";
   const baseAlias = overrides?.base_model || "gemini-1.5-flash";
 
   if (SOLO_OCR_ALIASES.includes(ocrAlias)) {
@@ -136,23 +136,23 @@ function ingestionHint(overrides: ModelOverrides | undefined, t: TFunc): string 
     return t("settings.models.stackBrainIngest");
   }
   if (BRAIN_SLOT_OCR_ALIASES.includes(ocrAlias)) {
-    const ocrName  = OCR_SHORT[ocrAlias]  ?? ocrAlias;
+    const ocrName = OCR_SHORT[ocrAlias] ?? ocrAlias;
     const baseName = BASE_SHORT[baseAlias] ?? baseAlias;
     return t("settings.models.stackBrainOcrWarn", { ocr: ocrName, base: baseName });
   }
-  const ocrName  = OCR_SHORT[ocrAlias]  ?? ocrAlias;
+  const ocrName = OCR_SHORT[ocrAlias] ?? ocrAlias;
   const baseName = BASE_SHORT[baseAlias] ?? baseAlias;
   return t("settings.models.stackIngestHint", { ocr: ocrName, base: baseName });
 }
 
 const COMPLEX_SHORT: Record<string, string> = {
-  "gemini-2.5-pro":          "9B Thinking",
-  "gemini-2.5-pro-preview":  "9B Thinking",
-  "gemini-1.5-pro":          "R1-14B Expert",
-  "gemini-big-brain":        "VL-32B Thinking",
-  "deepseek-r1-7b":          "R1-7B",
-  "deepseek-r1-8b":          "R1-8B",
-  "deepseek-r1-14b":         "R1-14B",
+  "gemini-2.5-pro": "9B Thinking",
+  "gemini-2.5-pro-preview": "9B Thinking",
+  "gemini-1.5-pro": "R1-14B Expert",
+  "gemini-big-brain": "VL-32B Thinking",
+  "deepseek-r1-7b": "R1-7B",
+  "deepseek-r1-8b": "R1-8B",
+  "deepseek-r1-14b": "R1-14B",
 };
 
 function brainHint(overrides: ModelOverrides | undefined, t: TFunc): string {
@@ -160,7 +160,6 @@ function brainHint(overrides: ModelOverrides | undefined, t: TFunc): string {
   const label = COMPLEX_SHORT[complexAlias] ?? complexAlias;
   return t("settings.models.stackBrainHint", { label });
 }
-
 
 const SEGMENTS: Segment[] = [
   {
@@ -215,7 +214,8 @@ interface StackModeSliderProps {
  * The correct segment is always highlighted based on VISUAL_SEGMENT_MAP.
  */
 export default function StackModeSlider({ compact = false, overrides }: StackModeSliderProps) {
-  const { stackMode, stackSwitching, stackBooting, switchStack, scriptsConfigured, sshMode } = useStackMode();
+  const { stackMode, stackSwitching, stackBooting, switchStack, scriptsConfigured, sshMode } =
+    useStackMode();
   const { t } = useLocalization();
 
   // Map internal stack mode (including hidden modes) to the visible segment
@@ -231,10 +231,13 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
 
   // Extra context for hidden modes shown in the status line
   const hiddenModeNote =
-    stackMode === "ocr-solo"       ? " " + t("settings.models.stackModeOcrSolo") :
-    stackMode === "ingestion-full" ? " " + t("settings.models.stackModeFull") :
-    stackMode === "flash"          ? " " + t("settings.models.stackModeFlashOnly") :
-    "";
+    stackMode === "ocr-solo"
+      ? " " + t("settings.models.stackModeOcrSolo")
+      : stackMode === "ingestion-full"
+        ? " " + t("settings.models.stackModeFull")
+        : stackMode === "flash"
+          ? " " + t("settings.models.stackModeFlashOnly")
+          : "";
 
   const statusText = stackSwitching
     ? t("settings.models.stackSendingSignal")
@@ -265,9 +268,7 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
           // When user clicks "Ingest", resolve to the correct internal mode
           // When user clicks "Brain", ensure the complex_model override is forwarded
           const handleClick = () => {
-            const actualMode = value === "ingestion"
-              ? resolveIngestionMode(overrides)
-              : value;
+            const actualMode = value === "ingestion" ? resolveIngestionMode(overrides) : value;
             switchStack(actualMode, overrides);
           };
 

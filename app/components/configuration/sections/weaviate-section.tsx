@@ -26,16 +26,14 @@ interface WeaviateSectionProps {
   customWeaviateHttpHostValid: boolean;
   customWeaviateGrpcHostValid: boolean;
   onUpdateSettings: (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => void;
   onUpdateFrontend: (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => void;
 }
 
@@ -73,10 +71,7 @@ export default function WeaviateSection({
 
       {/* Warning Card for Weaviate Issues */}
       {weaviateIssues.length > 0 && (
-        <WarningCard
-          title={t("settings.weaviate.configRequired")}
-          issues={weaviateIssues}
-        />
+        <WarningCard title={t("settings.weaviate.configRequired")} issues={weaviateIssues} />
       )}
 
       <SettingGroup>
@@ -88,7 +83,6 @@ export default function WeaviateSection({
           <SettingToggle
             value={isLocal ? "Local" : isCustom ? "Custom" : "Cloud"}
             onChange={(value) => {
-               
               const updates: Record<string, unknown> = {
                 WEAVIATE_IS_LOCAL: value === "Local",
                 WEAVIATE_IS_CUSTOM: value === "Custom",
@@ -106,7 +100,11 @@ export default function WeaviateSection({
               onUpdateSettings(updates);
             }}
             values={["Cloud", "Local", "Custom"]}
-            labels={[t("settings.weaviate.cloud"), t("settings.weaviate.local"), t("settings.weaviate.custom")]}
+            labels={[
+              t("settings.weaviate.cloud"),
+              t("settings.weaviate.local"),
+              t("settings.weaviate.custom"),
+            ]}
             icons={[
               <FaCloud key="cloud" />,
               <FaServer key="server" />,
@@ -139,9 +137,7 @@ export default function WeaviateSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  currentUserConfig?.settings.LOCAL_WEAVIATE_GRPC_PORT || 0
-                }
+                value={currentUserConfig?.settings.LOCAL_WEAVIATE_GRPC_PORT || 0}
                 onChange={(value) => {
                   onUpdateSettings("LOCAL_WEAVIATE_GRPC_PORT", value);
                 }}
@@ -174,9 +170,7 @@ export default function WeaviateSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  (currentUserConfig?.settings.CUSTOM_HTTP_HOST as string) || ""
-                }
+                value={(currentUserConfig?.settings.CUSTOM_HTTP_HOST as string) || ""}
                 onChange={(value) => {
                   onUpdateSettings("CUSTOM_HTTP_HOST", value);
                 }}
@@ -191,9 +185,7 @@ export default function WeaviateSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  (currentUserConfig?.settings.CUSTOM_HTTP_PORT as number) || 80
-                }
+                value={(currentUserConfig?.settings.CUSTOM_HTTP_PORT as number) || 80}
                 onChange={(value) => {
                   onUpdateSettings("CUSTOM_HTTP_PORT", value);
                 }}
@@ -206,10 +198,7 @@ export default function WeaviateSection({
                 description={t("settings.weaviate.httpSecureDesc")}
               />
               <SettingCheckbox
-                value={
-                  (currentUserConfig?.settings.CUSTOM_HTTP_SECURE as boolean) ||
-                  false
-                }
+                value={(currentUserConfig?.settings.CUSTOM_HTTP_SECURE as boolean) || false}
                 onChange={(value) => {
                   onUpdateSettings("CUSTOM_HTTP_SECURE", value);
                 }}
@@ -222,9 +211,7 @@ export default function WeaviateSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  (currentUserConfig?.settings.CUSTOM_GRPC_HOST as string) || ""
-                }
+                value={(currentUserConfig?.settings.CUSTOM_GRPC_HOST as string) || ""}
                 onChange={(value) => {
                   onUpdateSettings("CUSTOM_GRPC_HOST", value);
                 }}
@@ -239,10 +226,7 @@ export default function WeaviateSection({
               />
               <SettingInput
                 isProtected={false}
-                value={
-                  (currentUserConfig?.settings.CUSTOM_GRPC_PORT as number) ||
-                  50051
-                }
+                value={(currentUserConfig?.settings.CUSTOM_GRPC_PORT as number) || 50051}
                 onChange={(value) => {
                   onUpdateSettings("CUSTOM_GRPC_PORT", value);
                 }}
@@ -255,10 +239,7 @@ export default function WeaviateSection({
                 description={t("settings.weaviate.grpcSecureDesc")}
               />
               <SettingCheckbox
-                value={
-                  (currentUserConfig?.settings.CUSTOM_GRPC_SECURE as boolean) ||
-                  false
-                }
+                value={(currentUserConfig?.settings.CUSTOM_GRPC_SECURE as boolean) || false}
                 onChange={(value) => {
                   onUpdateSettings("CUSTOM_GRPC_SECURE", value);
                 }}

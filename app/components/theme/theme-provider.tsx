@@ -19,11 +19,23 @@ type PublicBranding = {
   found?: boolean;
   domain?: string;
   guest?: boolean;
-} & Partial<Pick<WhiteLabelConfig,
-  "brandName" | "logoUrl" | "faviconUrl" | "loginTagline" | "supportEmail" | "docsUrl" |
-  "showPoweredBy" | "poweredByText" | "poweredByLogoUrl" |
-  "showGithubLink" | "githubUrl" | "showDocumentation"
->>;
+} & Partial<
+  Pick<
+    WhiteLabelConfig,
+    | "brandName"
+    | "logoUrl"
+    | "faviconUrl"
+    | "loginTagline"
+    | "supportEmail"
+    | "docsUrl"
+    | "showPoweredBy"
+    | "poweredByText"
+    | "poweredByLogoUrl"
+    | "showGithubLink"
+    | "githubUrl"
+    | "showDocumentation"
+  >
+>;
 
 /**
  * ThemeProvider — fetches the tenant's active theme from the backend,
@@ -65,18 +77,19 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
        tenant chose. */
     function mergeBranding(data: PublicBranding) {
       const branding: Partial<WhiteLabelConfig> = {};
-      if (data.brandName)    branding.brandName = data.brandName;
-      if (data.logoUrl)      branding.logoUrl = data.logoUrl;
-      if (data.faviconUrl)   branding.faviconUrl = data.faviconUrl;
+      if (data.brandName) branding.brandName = data.brandName;
+      if (data.logoUrl) branding.logoUrl = data.logoUrl;
+      if (data.faviconUrl) branding.faviconUrl = data.faviconUrl;
       if (data.loginTagline) branding.loginTagline = data.loginTagline;
       if (data.supportEmail) branding.supportEmail = data.supportEmail;
-      if (data.docsUrl)      branding.docsUrl = data.docsUrl;
-      if (data.poweredByText)    branding.poweredByText = data.poweredByText;
+      if (data.docsUrl) branding.docsUrl = data.docsUrl;
+      if (data.poweredByText) branding.poweredByText = data.poweredByText;
       if (data.poweredByLogoUrl) branding.poweredByLogoUrl = data.poweredByLogoUrl;
-      if (data.githubUrl)        branding.githubUrl = data.githubUrl;
-      if (typeof data.showPoweredBy === "boolean")     branding.showPoweredBy = data.showPoweredBy;
-      if (typeof data.showGithubLink === "boolean")    branding.showGithubLink = data.showGithubLink;
-      if (typeof data.showDocumentation === "boolean") branding.showDocumentation = data.showDocumentation;
+      if (data.githubUrl) branding.githubUrl = data.githubUrl;
+      if (typeof data.showPoweredBy === "boolean") branding.showPoweredBy = data.showPoweredBy;
+      if (typeof data.showGithubLink === "boolean") branding.showGithubLink = data.showGithubLink;
+      if (typeof data.showDocumentation === "boolean")
+        branding.showDocumentation = data.showDocumentation;
       if (Object.keys(branding).length === 0) return;
 
       setTenantDefault((prev) => ({
@@ -140,7 +153,11 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
     // landing and login trees mount this provider without an auth context,
     // and the flag is what AuthContext itself reads.
     let guestMode = false;
-    try { guestMode = localStorage.getItem("guest_mode") === "true"; } catch { /* ignore */ }
+    try {
+      guestMode = localStorage.getItem("guest_mode") === "true";
+    } catch {
+      /* ignore */
+    }
 
     if (userId && token) fetchActiveTheme(token);
     else if (guestMode) fetchGuestBranding();
@@ -149,10 +166,5 @@ export function ThemeProvider({ children, userId }: ThemeProviderProps) {
     return () => controller.abort();
   }, [userId]);
 
-  return (
-    <ThemeContextProvider tenantDefault={tenantDefault}>
-      {children}
-    </ThemeContextProvider>
-  );
+  return <ThemeContextProvider tenantDefault={tenantDefault}>{children}</ThemeContextProvider>;
 }
-

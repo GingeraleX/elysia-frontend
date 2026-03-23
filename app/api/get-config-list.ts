@@ -4,7 +4,7 @@ import { ConfigListPayload } from "@/app/types/payloads";
 import { list, rec, str, strArray } from "@/lib/queries/narrow";
 
 export async function getConfigList(
-  user_id: string | null | undefined
+  user_id: string | null | undefined,
 ): Promise<ConfigListPayload> {
   if (!user_id) return { error: "No user id", configs: [], warnings: [] };
   const { data, error } = await api.user.config({ user_id }).list.get({

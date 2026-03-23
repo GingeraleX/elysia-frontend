@@ -10,12 +10,12 @@ import { useTheme } from "@/app/components/theme/theme-context";
 type ColorMode = "dark" | "light";
 const MODE_CYCLE: ColorMode[] = ["dark", "light"];
 const MODE_ICONS: Record<ColorMode, React.ReactNode> = {
-  dark:   <Moon size={15} />,
-  light:  <Sun size={15} />,
+  dark: <Moon size={15} />,
+  light: <Sun size={15} />,
 };
 const MODE_LABELS: Record<ColorMode, string> = {
-  dark:   "Dark",
-  light:  "Light",
+  dark: "Dark",
+  light: "Light",
 };
 
 /**
@@ -24,7 +24,13 @@ const MODE_LABELS: Record<ColorMode, string> = {
  *  • Color mode cycle (dark → light)
  *  • Logout / exit guest mode
  */
-export function UserProfile({ inline = false, variant = "avatar" }: { inline?: boolean; variant?: "avatar" | "sidebar" }) {
+export function UserProfile({
+  inline = false,
+  variant = "avatar",
+}: {
+  inline?: boolean;
+  variant?: "avatar" | "sidebar";
+}) {
   const { user, isGuest, logout } = useAuth();
   const { theme, setColorMode } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
@@ -68,7 +74,10 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
       : "absolute top-11 right-0 mt-1 w-60";
 
   return (
-    <div className={`${inline ? "relative" : "fixed top-4 right-4 z-50"} ${variant === "sidebar" ? "w-full" : ""}`} ref={menuRef}>
+    <div
+      className={`${inline ? "relative" : "fixed top-4 right-4 z-50"} ${variant === "sidebar" ? "w-full" : ""}`}
+      ref={menuRef}
+    >
       {/* Avatar Button */}
       {variant === "sidebar" ? (
         <button
@@ -80,12 +89,8 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
             {initials}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-sm font-semibold leading-tight text-primary">
-              {label}
-            </span>
-            <span className="truncate text-xs leading-tight text-secondary">
-              Account
-            </span>
+            <span className="text-sm font-semibold leading-tight text-primary">{label}</span>
+            <span className="truncate text-xs leading-tight text-secondary">Account</span>
           </span>
         </button>
       ) : (
@@ -100,7 +105,9 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className={`${menuPosition} bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50`}>
+        <div
+          className={`${menuPosition} bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50`}
+        >
           {/* User Info */}
           <div className="p-4 border-b border-border">
             <p className="text-xs text-secondary">
@@ -110,9 +117,7 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
               {user?.email || t("auth.guest")}
             </p>
             {user?.role && (
-              <p className="text-xs text-accent mt-2 capitalize">
-                {user.role.toLowerCase()}
-              </p>
+              <p className="text-xs text-accent mt-2 capitalize">{user.role.toLowerCase()}</p>
             )}
           </div>
 
@@ -146,7 +151,10 @@ export function UserProfile({ inline = false, variant = "avatar" }: { inline?: b
 
             {/* Logout */}
             <button
-              onClick={() => { logout(); setIsOpen(false); }}
+              onClick={() => {
+                logout();
+                setIsOpen(false);
+              }}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_error/20 text-sm text-error hover:text-error transition-colors duration-200"
             >
               <LogOut size={15} />

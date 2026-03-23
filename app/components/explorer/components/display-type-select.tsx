@@ -1,9 +1,5 @@
 import React, { useState } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { getDisplayIcon } from "@/app/types/display-icons";
 import { FaPlus } from "react-icons/fa";
@@ -50,9 +46,7 @@ const DisplayTypeSelect: React.FC<DisplayTypeSelectProps> = ({
                     {type.replace(/_/g, " ")}
                   </h4>
                   {description && (
-                    <p className="text-secondary text-xs leading-relaxed">
-                      {description}
-                    </p>
+                    <p className="text-secondary text-xs leading-relaxed">{description}</p>
                   )}
                 </div>
               </div>

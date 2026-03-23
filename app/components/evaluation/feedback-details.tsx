@@ -11,11 +11,7 @@ import { MdOutlineClose, MdInfo } from "react-icons/md";
 import { motion } from "framer-motion";
 
 // Import modern setting components
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-} from "../configuration/setting-components";
+import { SettingCard, SettingHeader, SettingGroup } from "../configuration/setting-components";
 
 export default function FeedbackDetails({
   feedbackData,
@@ -79,12 +75,8 @@ export default function FeedbackDetails({
               className="flex flex-col p-4 border border-foreground bg-background_alt rounded-md"
             >
               <div className="w-full flex justify-between items-center mb-2">
-                <p className="text-sm font-medium text-secondary">
-                  Conversation ID
-                </p>
-                <CopyToClipboardButton
-                  copyText={feedbackItem.conversation_id ?? ""}
-                />
+                <p className="text-sm font-medium text-secondary">Conversation ID</p>
+                <CopyToClipboardButton copyText={feedbackItem.conversation_id ?? ""} />
               </div>
               <p className="text-primary text-sm font-mono truncate">
                 {feedbackItem.conversation_id ?? "—"}
@@ -114,12 +106,8 @@ export default function FeedbackDetails({
               transition={{ delay: 0.25 }}
               className="flex flex-col p-4 border border-foreground bg-background_alt rounded-md"
             >
-              <p className="text-sm font-medium text-secondary mb-2">
-                Base Model
-              </p>
-              <p className="text-primary text-sm">
-                {feedbackItem.base_lm_used ?? "—"}
-              </p>
+              <p className="text-sm font-medium text-secondary mb-2">Base Model</p>
+              <p className="text-primary text-sm">{feedbackItem.base_lm_used ?? "—"}</p>
             </motion.div>
 
             <motion.div
@@ -128,12 +116,8 @@ export default function FeedbackDetails({
               transition={{ delay: 0.3 }}
               className="flex flex-col p-4 border border-foreground bg-background_alt rounded-md"
             >
-              <p className="text-sm font-medium text-secondary mb-2">
-                Complex Model
-              </p>
-              <p className="text-primary text-sm">
-                {feedbackItem.complex_lm_used ?? "—"}
-              </p>
+              <p className="text-sm font-medium text-secondary mb-2">Complex Model</p>
+              <p className="text-primary text-sm">{feedbackItem.complex_lm_used ?? "—"}</p>
             </motion.div>
           </div>
         </SettingGroup>
@@ -168,21 +152,16 @@ export default function FeedbackDetails({
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: messageIndex * 0.05 }}
                       >
-                        <DebugMessageDisplay
-                          message={message}
-                          messageIndex={messageIndex}
-                        />
+                        <DebugMessageDisplay message={message} messageIndex={messageIndex} />
                       </motion.div>
-                    )
+                    ),
                   )}
                 </div>
 
                 {(feedbackItem.action_information ?? []).length > 0 && (
                   <div className="flex flex-col gap-3 p-4 bg-background_alt rounded-md border border-foreground">
                     <div className="flex items-center gap-2">
-                      <p className="text-primary text-sm font-medium">
-                        Queries Performed
-                      </p>
+                      <p className="text-primary text-sm font-medium">Queries Performed</p>
                     </div>
                     <Separator className="my-2" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

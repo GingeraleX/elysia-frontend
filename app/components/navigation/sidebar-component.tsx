@@ -49,10 +49,10 @@ import {
 } from "@/components/ui/sidebar";
 import dynamic from "next/dynamic";
 
-const BlobPreviewCanvas = dynamic(
-  () => import("@/app/components/threejs/blob-preview-canvas"),
-  { ssr: false, loading: () => null }
-);
+const BlobPreviewCanvas = dynamic(() => import("@/app/components/threejs/blob-preview-canvas"), {
+  ssr: false,
+  loading: () => null,
+});
 
 import { Separator } from "@/components/ui/separator";
 
@@ -79,7 +79,6 @@ const SidebarComponent: React.FC = () => {
   const showBlobInSidebar = theme.components.showBlobInSidebar;
   const { settings: blobSettings } = useGlobeSettingsBridge();
 
-
   const [items, setItems] = useState<
     {
       title: string;
@@ -97,7 +96,9 @@ const SidebarComponent: React.FC = () => {
         title: t("nav.chat"),
         mode: ["chat"],
         icon: <MdChatBubbleOutline />,
-        onClick: () => { changePage("chat", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); },
+        onClick: () => {
+          changePage("chat", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+        },
       },
       {
         title: t("nav.data"),
@@ -109,7 +110,9 @@ const SidebarComponent: React.FC = () => {
         ),
         warning: !collections?.some((c) => c.processed === true),
         loading: loadingCollections,
-        onClick: () => { changePage("data", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); },
+        onClick: () => {
+          changePage("data", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+        },
       },
       {
         title: t("nav.settings"),
@@ -117,13 +120,17 @@ const SidebarComponent: React.FC = () => {
         // active state as soon as the theme editor is open.
         mode: ["settings", "elysia", "theme"],
         icon: <MdOutlineSettingsInputComponent />,
-        onClick: () => { changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); },
+        onClick: () => {
+          changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+        },
       },
       {
         title: t("nav.evaluation"),
         mode: ["eval", "feedback", "display"],
         icon: <AiOutlineExperiment />,
-        onClick: () => { changePage("eval", {}, true, unsavedChanges, () => updateUnsavedChanges(false)); },
+        onClick: () => {
+          changePage("eval", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+        },
       },
     ];
     setItems(_items);
@@ -135,7 +142,10 @@ const SidebarComponent: React.FC = () => {
     window.open(url, "_blank");
   };
 
-  const sidebarVariant = theme.layout.sidebarVariant === "default" ? "sidebar" : theme.layout.sidebarVariant as "floating" | "inset";
+  const sidebarVariant =
+    theme.layout.sidebarVariant === "default"
+      ? "sidebar"
+      : (theme.layout.sidebarVariant as "floating" | "inset");
   const isEnviria = theme.layout.layoutPreset === "enviria";
 
   // ── Enviria layout variant ──────────────────────────────────────────────────
@@ -151,12 +161,12 @@ const SidebarComponent: React.FC = () => {
       eval: <FlaskConical className="h-[15px] w-[15px]" strokeWidth={1.6} />,
     };
 
-    const getEnviriaIcon = (item: typeof items[number]) => {
+    const getEnviriaIcon = (item: (typeof items)[number]) => {
       const key = item.mode[0];
       return enviriaIconMap[key] || item.icon;
     };
 
-    const renderEnviriaItem = (item: typeof items[number], idx: number) => {
+    const renderEnviriaItem = (item: (typeof items)[number], idx: number) => {
       const active = item.mode.includes(currentPage);
       const kbd = String(idx + 1);
       return (
@@ -166,9 +176,11 @@ const SidebarComponent: React.FC = () => {
             onClick={item.onClick}
             aria-current={active ? "page" : undefined}
             className={`group/nav relative flex w-full items-center gap-3 rounded-lg px-2 py-[7px] text-[13px] tracking-tight outline-none transition-all duration-200
-              ${active
-                ? "bg-foreground_alt/70 text-primary"
-                : "text-secondary hover:bg-foreground_alt/40 hover:text-primary"}
+              ${
+                active
+                  ? "bg-foreground_alt/70 text-primary"
+                  : "text-secondary hover:bg-foreground_alt/40 hover:text-primary"
+              }
               focus-visible:ring-2 focus-visible:ring-accent/50`}
           >
             {/* Glow trace bar (active) */}
@@ -187,26 +199,17 @@ const SidebarComponent: React.FC = () => {
             {/* Icon tile */}
             <span
               className={`relative grid h-[26px] w-[26px] place-items-center rounded-md transition-all duration-200 ${
-                active
-                  ? "text-accent"
-                  : "text-secondary group-hover/nav:text-primary"
+                active ? "text-accent" : "text-secondary group-hover/nav:text-primary"
               }`}
               style={{
-                background: active
-                  ? "hsl(var(--accent) / 0.12)"
-                  : "transparent",
-                boxShadow: active
-                  ? "inset 0 0 0 1px hsl(var(--accent) / 0.3)"
-                  : undefined,
+                background: active ? "hsl(var(--accent) / 0.12)" : "transparent",
+                boxShadow: active ? "inset 0 0 0 1px hsl(var(--accent) / 0.3)" : undefined,
               }}
             >
               {item.loading ? (
                 <Loader2 className="h-[14px] w-[14px] animate-spin text-accent" strokeWidth={1.8} />
               ) : item.warning ? (
-                <AlertTriangle
-                  className="h-[14px] w-[14px] text-warning"
-                  strokeWidth={1.8}
-                />
+                <AlertTriangle className="h-[14px] w-[14px] text-warning" strokeWidth={1.8} />
               ) : (
                 getEnviriaIcon(item)
               )}
@@ -288,7 +291,7 @@ const SidebarComponent: React.FC = () => {
                     socketOnline ? "text-accent" : "text-warning"
                   }`}
                 >
-                  {socketOnline ? (t("nav.connected") || "Connesso") : "Offline"}
+                  {socketOnline ? t("nav.connected") || "Connesso" : "Offline"}
                 </span>
               </div>
             </div>
@@ -297,9 +300,7 @@ const SidebarComponent: React.FC = () => {
 
         <SidebarContent className="px-2">
           <SidebarGroup className="px-1 py-2">
-            <p className="eyebrow px-2 pb-2">
-              {t("nav.workspace") || "Workspace"}
-            </p>
+            <p className="eyebrow px-2 pb-2">{t("nav.workspace") || "Workspace"}</p>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">{primaryItems.map(renderEnviriaItem)}</SidebarMenu>
             </SidebarGroupContent>
@@ -308,9 +309,7 @@ const SidebarComponent: React.FC = () => {
           <div className="mx-3 my-1 h-px bg-border/40" />
 
           <SidebarGroup className="px-1 py-2">
-            <p className="eyebrow px-2 pb-2">
-              {t("nav.tools") || "Strumenti"}
-            </p>
+            <p className="eyebrow px-2 pb-2">{t("nav.tools") || "Strumenti"}</p>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">{secondaryItems.map(renderEnviriaItem)}</SidebarMenu>
             </SidebarGroupContent>
@@ -397,10 +396,7 @@ const SidebarComponent: React.FC = () => {
                   >
                     <p className="flex items-center gap-2">
                       {item.loading ? (
-                        <FaCircle
-                          scale={0.2}
-                          className="text-lg pulsing_color"
-                        />
+                        <FaCircle scale={0.2} className="text-lg pulsing_color" />
                       ) : item.warning ? (
                         <IoIosWarning className="text-warning" />
                       ) : (
@@ -421,9 +417,9 @@ const SidebarComponent: React.FC = () => {
         {(currentPage === "data" || currentPage === "collection" || currentPage === "import") && (
           <DataSubMenu />
         )}
-        {(currentPage === "eval" ||
-          currentPage === "feedback" ||
-          currentPage === "display") && <EvalSubMenu />}
+        {(currentPage === "eval" || currentPage === "feedback" || currentPage === "display") && (
+          <EvalSubMenu />
+        )}
         {(currentPage === "settings" || currentPage === "elysia" || currentPage === "theme") && (
           <SettingsSubMenu />
         )}

@@ -4,12 +4,7 @@
  */
 
 import { useState, useCallback, useEffect } from "react";
-import { 
-  UserSettings, 
-  AdminSettings, 
-  OwnerSettings, 
-  SettingsState 
-} from "@/app/types/settings";
+import { UserSettings, AdminSettings, OwnerSettings, SettingsState } from "@/app/types/settings";
 
 import { useQueryClient } from "@tanstack/react-query";
 import {

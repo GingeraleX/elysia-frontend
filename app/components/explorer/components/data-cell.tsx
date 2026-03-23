@@ -5,33 +5,16 @@ import ReactMarkdown from "react-markdown";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  XIcon,
-} from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ChevronDownIcon, ChevronRightIcon, CopyIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface DataCellProps {
-   
   selectedCell: Record<string, unknown> | null;
   onClose?: () => void;
 }
 
-type DataType =
-  | "text"
-  | "number"
-  | "json"
-  | "array"
-  | "boolean"
-  | "null"
-  | "undefined";
+type DataType = "text" | "number" | "json" | "array" | "boolean" | "null" | "undefined";
 
 const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
   const [expandedFields, setExpandedFields] = useState<Set<string>>(new Set());
@@ -131,17 +114,10 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
 
     if (type === "json" || type === "array") {
       return (
-        <Collapsible
-          open={isExpanded}
-          onOpenChange={() => toggleFieldExpansion(key)}
-        >
+        <Collapsible open={isExpanded} onOpenChange={() => toggleFieldExpansion(key)}>
           <div className="flex items-center justify-between">
             <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-0 h-auto font-normal"
-              >
+              <Button variant="ghost" size="sm" className="p-0 h-auto font-normal">
                 {isExpanded ? (
                   <ChevronDownIcon className="w-4 h-4 mr-1" />
                 ) : (
@@ -178,26 +154,17 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
 
     if (isLongContent) {
       return (
-        <Collapsible
-          open={isExpanded}
-          onOpenChange={() => toggleFieldExpansion(key)}
-        >
+        <Collapsible open={isExpanded} onOpenChange={() => toggleFieldExpansion(key)}>
           <div className="flex items-center justify-between mb-2">
             <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-0 h-auto font-normal"
-              >
+              <Button variant="ghost" size="sm" className="p-0 h-auto font-normal">
                 {isExpanded ? (
                   <ChevronDownIcon className="w-4 h-4 mr-1" />
                 ) : (
                   <ChevronRightIcon className="w-4 h-4 mr-1" />
                 )}
                 <span className="text-secondary text-sm">
-                  {isExpanded
-                    ? "Show less"
-                    : `Show more (${formattedValue.length} chars)`}
+                  {isExpanded ? "Show less" : `Show more (${formattedValue.length} chars)`}
                 </span>
               </Button>
             </CollapsibleTrigger>
@@ -304,10 +271,7 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
       <div className="sticky top-0 z-20 bg-background flex items-center justify-between py-2 border-b border-border">
         <div className="flex items-center gap-2">
           <h3 className="font-bold">Data Details</h3>
-          <Badge
-            variant="default"
-            className="bg-background_alt border border-border"
-          >
+          <Badge variant="default" className="bg-background_alt border border-border">
             {Object.keys(selectedCell).length} fields
           </Badge>
         </div>
@@ -330,23 +294,15 @@ const DataCell: React.FC<DataCellProps> = ({ selectedCell, onClose }) => {
             <Card key={key} className="border border-border bg-background_alt">
               <CardHeader className="pb-2 pt-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <span
-                    className="font-medium text-primary truncate"
-                    title={key}
-                  >
+                  <span className="font-medium text-primary truncate" title={key}>
                     {key}
                   </span>
-                  <Badge
-                    variant="default"
-                    className={cn("text-xs border", getTypeColor(dataType))}
-                  >
+                  <Badge variant="default" className={cn("text-xs border", getTypeColor(dataType))}>
                     {dataType}
                   </Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-0 pb-3">
-                {renderContent(value, dataType, key)}
-              </CardContent>
+              <CardContent className="pt-0 pb-3">{renderContent(value, dataType, key)}</CardContent>
             </Card>
           );
         })}

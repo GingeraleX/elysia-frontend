@@ -10,13 +10,13 @@ Elysia is a Next.js 15 single-page application providing the full user interface
 
 **Framework & Core**
 
-| Library | Version | Purpose |
-|---|---|---|
-| Next.js | 15 (App Router) | Framework, routing, SSR/static export |
-| React | 18 | Component model |
-| TypeScript | 5 | Type safety (`strict: true`) |
-| Tailwind CSS | 3 | Utility-first styling |
-| Bun | latest | Package manager & dev runtime |
+| Library      | Version         | Purpose                               |
+| ------------ | --------------- | ------------------------------------- |
+| Next.js      | 15 (App Router) | Framework, routing, SSR/static export |
+| React        | 18              | Component model                       |
+| TypeScript   | 5               | Type safety (`strict: true`)          |
+| Tailwind CSS | 3               | Utility-first styling                 |
+| Bun          | latest          | Package manager & dev runtime         |
 
 **UI Components**
 
@@ -203,24 +203,28 @@ frontend/
 ## Features
 
 ### Authentication & Multi-Tenancy
+
 - JWT-based login and registration
 - Session management with automatic token refresh
 - Role-based access: Owner, Admin, Member, Viewer, Guest
 - Role-scoped settings panels (Owner / Admin / User)
 
 ### AI Chat
+
 - Real-time conversation with configurable AI models
 - Multiple display modes (text, flow, structured output)
 - Stack mode and single-model mode switching
 - Node-based flow display for multi-step reasoning
 
 ### Data Collections & File Ingestion
+
 - Create, browse, and delete data collections
 - Multi-step file import pipeline: upload → embedder config → preview → progress tracking
 - Collection analysis and metadata management
 - File record management with download support
 
 ### Model & Agent Configuration
+
 - Named configuration profiles with sidebar navigation
 - Per-collection embedder settings
 - Agent pipeline configuration
@@ -228,6 +232,7 @@ frontend/
 - Tree-based settings view for advanced config
 
 ### Administration (Owner / Admin only)
+
 - Admin dashboard with tenant overview
 - Model provider management
 - API key configuration
@@ -235,11 +240,13 @@ frontend/
 - Timeout and logging configuration
 
 ### Evaluation & Feedback
+
 - AI output evaluation workflows
 - Feedback submission and review
 - Evaluation history browsing
 
 ### Developer Tools
+
 - **Mock Mode** — full API interception with fixture data, zero backend dependency
 - Globe and 3D visualizations
 - Rate limit dialog with user guidance
@@ -268,15 +275,15 @@ bun run lint             # Run ESLint
 
 Create `frontend/.env.local` (never commit this file):
 
-| Variable | Required | Description |
-|---|---|---|
-| `NEXT_PUBLIC_BACKEND_URL` | Yes | Base URL of the Elysia backend (e.g. `http://localhost:3000`) |
-| `NEXT_PUBLIC_API_URL` | Yes | Same as above — used by `api-client.ts` and settings hooks |
-| `NEXT_PUBLIC_API_TIMEOUT` | No | API call timeout in ms (default: `10000`) |
-| `NEXT_PUBLIC_MOCK_MODE` | No | Set to `true` to enable the mock mode toggle in dev |
-| `NEXT_PUBLIC_IS_STATIC` | No | Set to `true` for static export / GitHub Pages builds |
-| `NEXT_PUBLIC_PROXY_MODE` | No | Set to `true` for proxy-mode builds |
-| `NEXT_PUBLIC_G_KEY` | No | Google Analytics 4 measurement ID (leave empty to disable) |
+| Variable                  | Required | Description                                                   |
+| ------------------------- | -------- | ------------------------------------------------------------- |
+| `NEXT_PUBLIC_BACKEND_URL` | Yes      | Base URL of the Elysia backend (e.g. `http://localhost:3000`) |
+| `NEXT_PUBLIC_API_URL`     | Yes      | Same as above — used by `api-client.ts` and settings hooks    |
+| `NEXT_PUBLIC_API_TIMEOUT` | No       | API call timeout in ms (default: `10000`)                     |
+| `NEXT_PUBLIC_MOCK_MODE`   | No       | Set to `true` to enable the mock mode toggle in dev           |
+| `NEXT_PUBLIC_IS_STATIC`   | No       | Set to `true` for static export / GitHub Pages builds         |
+| `NEXT_PUBLIC_PROXY_MODE`  | No       | Set to `true` for proxy-mode builds                           |
+| `NEXT_PUBLIC_G_KEY`       | No       | Google Analytics 4 measurement ID (leave empty to disable)    |
 
 ---
 

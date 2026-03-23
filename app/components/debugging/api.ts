@@ -26,7 +26,9 @@ export async function getDebug(user_id: string, conversation_id: string) {
   });
   if (!res.ok) {
     // Without this the caller saw `Unexpected token '<'` from parsing the 404 page.
-    throw new Error(`Debug API unavailable (HTTP ${res.status}) — /api/get_debug is not registered`);
+    throw new Error(
+      `Debug API unavailable (HTTP ${res.status}) — /api/get_debug is not registered`,
+    );
   }
   const data: DebugResponse = await res.json();
   if (typeof data.error === "string" && data.error) {

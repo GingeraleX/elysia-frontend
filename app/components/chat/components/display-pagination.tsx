@@ -35,10 +35,7 @@ const DisplayPagination: React.FC<DisplayPaginationProps> = ({
 
   // Get current page items
   const startIndex = currentPage * dynamicItemsPerPage;
-  const currentItems = childrenArray.slice(
-    startIndex,
-    startIndex + dynamicItemsPerPage
-  );
+  const currentItems = childrenArray.slice(startIndex, startIndex + dynamicItemsPerPage);
 
   const goToPage = useCallback(
     (pageIndex: number) => {
@@ -46,7 +43,7 @@ const DisplayPagination: React.FC<DisplayPaginationProps> = ({
         setCurrentPage(pageIndex);
       }
     },
-    [totalPages]
+    [totalPages],
   );
 
   const goToPrevious = () => {
@@ -233,10 +230,7 @@ const DisplayPagination: React.FC<DisplayPaginationProps> = ({
       <div className="flex justify-between items-center w-full">
         <div className="flex items-center gap-2">
           <span className="text-sm text-secondary">Items per page:</span>
-          <Select
-            value={dynamicItemsPerPage.toString()}
-            onValueChange={handleItemsPerPageChange}
-          >
+          <Select value={dynamicItemsPerPage.toString()} onValueChange={handleItemsPerPageChange}>
             <SelectTrigger className="w-24 h-8">
               <SelectValue />
             </SelectTrigger>
@@ -254,8 +248,7 @@ const DisplayPagination: React.FC<DisplayPaginationProps> = ({
         <div className="text-sm text-secondary">
           {totalItems > 0 && (
             <span>
-              {startIndex + 1}-
-              {Math.min(startIndex + dynamicItemsPerPage, totalItems)} of{" "}
+              {startIndex + 1}-{Math.min(startIndex + dynamicItemsPerPage, totalItems)} of{" "}
               {totalItems}
             </span>
           )}

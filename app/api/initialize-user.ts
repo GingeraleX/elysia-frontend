@@ -4,9 +4,7 @@ import { asApiError, isRecord } from "@/lib/queries/eden";
 import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
 import { rec } from "@/lib/queries/narrow";
 
-export async function initializeUser(
-  user_id: string
-): Promise<UserInitPayload> {
+export async function initializeUser(user_id: string): Promise<UserInitPayload> {
   const failed: UserInitPayload = {
     error: "Failed to initialize user",
     user_exists: false,

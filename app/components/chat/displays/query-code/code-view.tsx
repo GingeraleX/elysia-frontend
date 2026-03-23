@@ -12,18 +12,11 @@ import { RouterContext } from "@/app/components/contexts/router-context";
 import { FaCode } from "react-icons/fa6";
 
 interface CodeDisplayProps {
-   
   payload: ResultPayload[];
-  handleViewChange: (
-    view: "chat" | "code" | "result",
-    payload: ResultPayload[] | null
-  ) => void;
+  handleViewChange: (view: "chat" | "code" | "result", payload: ResultPayload[] | null) => void;
 }
 
-const CodeView: React.FC<CodeDisplayProps> = ({
-  payload,
-  handleViewChange,
-}) => {
+const CodeView: React.FC<CodeDisplayProps> = ({ payload, handleViewChange }) => {
   const { changePage } = useContext(RouterContext);
 
   if (!payload) return null;
@@ -52,52 +45,50 @@ const CodeView: React.FC<CodeDisplayProps> = ({
         if (!metadata || !code?.text) return null;
         const collectionName = metadata.collection_name ?? "";
         return (
-        <div key={index} className="w-full">
-          <div className="flex justify-start items-center w-full">
-            <div className="flex gap-2 items-center w-full">
-              {collectionName && (
-                <div className="flex flex-row justify-between items-center w-full">
-                  <div className="flex gap-2 justify-start items-center">
-                    <div className="text-highlight bg-highlight/10 h-9 w-9 rounded-md flex items-center justify-center">
-                      <FaCode size={14} className="text-highlight" />
+          <div key={index} className="w-full">
+            <div className="flex justify-start items-center w-full">
+              <div className="flex gap-2 items-center w-full">
+                {collectionName && (
+                  <div className="flex flex-row justify-between items-center w-full">
+                    <div className="flex gap-2 justify-start items-center">
+                      <div className="text-highlight bg-highlight/10 h-9 w-9 rounded-md flex items-center justify-center">
+                        <FaCode size={14} className="text-highlight" />
+                      </div>
+                      {collectionName}
                     </div>
-                    {collectionName}
                   </div>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="relative">
-            <div className="overflow-y-scroll">
-              <div className="absolute top-2 right-0 p-3 flex gap-1">
-                <Button
-                  className="bg-accent/10 hover:bg-accent/20 h-9 w-9"
-                  onClick={() =>
-                    routerChangeCollection(collectionName)
-                  }
-                >
-                  <FaTable size={14} className="text-accent" />
-                </Button>
-                <CopyToClipboardButton copyText={code.text} />
+                )}
               </div>
-              <SyntaxHighlighter
-                language={code.language ?? "text"}
-                wrapLongLines={true}
-                showLineNumbers={true}
-                style={oneDark}
-                customStyle={{
-                  backgroundColor: "#202020",
-                  color: "#f2f2f2",
-                  width: "100%",
-                  maxHeight: "calc(70vh - 2rem)",
-                }}
-                className="rounded-lg overflow-y-scroll"
-              >
-                {code.text}
-              </SyntaxHighlighter>
+            </div>
+            <div className="relative">
+              <div className="overflow-y-scroll">
+                <div className="absolute top-2 right-0 p-3 flex gap-1">
+                  <Button
+                    className="bg-accent/10 hover:bg-accent/20 h-9 w-9"
+                    onClick={() => routerChangeCollection(collectionName)}
+                  >
+                    <FaTable size={14} className="text-accent" />
+                  </Button>
+                  <CopyToClipboardButton copyText={code.text} />
+                </div>
+                <SyntaxHighlighter
+                  language={code.language ?? "text"}
+                  wrapLongLines={true}
+                  showLineNumbers={true}
+                  style={oneDark}
+                  customStyle={{
+                    backgroundColor: "#202020",
+                    color: "#f2f2f2",
+                    width: "100%",
+                    maxHeight: "calc(70vh - 2rem)",
+                  }}
+                  className="rounded-lg overflow-y-scroll"
+                >
+                  {code.text}
+                </SyntaxHighlighter>
+              </div>
             </div>
           </div>
-        </div>
         );
       })}
     </div>

@@ -1,4 +1,3 @@
- 
 export const BarChartResponse: any = {
   id: "12345",
   query: "What is Elysia?",
@@ -99,8 +98,7 @@ export const BarChartResponse: any = {
             cloud_Cover: 0,
             categorisation: "Partly Cloudy",
             wind_Speed_km_h: 13.7333,
-            daily_Summary:
-              "Partly cloudy starting in the morning continuing until night.",
+            daily_Summary: "Partly cloudy starting in the morning continuing until night.",
             uuid: "3b539abf-5da2-5e24-b533-d721f09d9526",
             _REF_ID: "query_Weather_0_1",
           },
@@ -132,8 +130,7 @@ export const BarChartResponse: any = {
             cloud_Cover: 0,
             categorisation: "Partly Cloudy",
             wind_Speed_km_h: 15.166200000000002,
-            daily_Summary:
-              "Partly cloudy starting in the morning continuing until night.",
+            daily_Summary: "Partly cloudy starting in the morning continuing until night.",
             uuid: "166d5332-18e5-56a1-bd67-2b2fd7544b1c",
             _REF_ID: "query_Weather_0_3",
           },
@@ -165,8 +162,7 @@ export const BarChartResponse: any = {
             cloud_Cover: 0,
             categorisation: "Clear",
             wind_Speed_km_h: 12.2038,
-            daily_Summary:
-              "Partly cloudy starting in the morning continuing until night.",
+            daily_Summary: "Partly cloudy starting in the morning continuing until night.",
             uuid: "bf09b864-77dd-5ac4-9393-1d76096183b8",
             _REF_ID: "query_Weather_0_5",
           },
@@ -325,8 +321,7 @@ export const BarChartResponse: any = {
         objects: [
           {
             title: "Top 10 Hottest Weather Records",
-            description:
-              "Bar chart showing the temperature of the 10 hottest weather records.",
+            description: "Bar chart showing the temperature of the 10 hottest weather records.",
             x_axis_label: "Date and Time",
             y_axis_label: "Temperature (°C)",
             data: {
@@ -344,10 +339,9 @@ export const BarChartResponse: any = {
               ],
               y_values: {
                 Temperature: [
-                  37.19444444444444, 37.19444444444444, 37.19444444444444,
-                  37.17222222222222, 37.10555555555556, 37.083333333333336,
-                  37.083333333333336, 36.95555555555555, 36.92222222222222,
-                  36.91111111111111,
+                  37.19444444444444, 37.19444444444444, 37.19444444444444, 37.17222222222222,
+                  37.10555555555556, 37.083333333333336, 37.083333333333336, 36.95555555555555,
+                  36.92222222222222, 36.91111111111111,
                 ],
               },
             },

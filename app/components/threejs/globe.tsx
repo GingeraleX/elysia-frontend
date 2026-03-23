@@ -42,7 +42,7 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
     const basePosition = new THREE.Vector3(
       Math.sin(phi) * Math.cos(theta),
       Math.cos(phi),
-      Math.sin(phi) * Math.sin(theta)
+      Math.sin(phi) * Math.sin(theta),
     );
 
     // Add cluster bias and some randomness for network-like distribution
@@ -96,9 +96,7 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
 
       // Avoid duplicate edges
       const existingEdge = edges.find(
-        (e) =>
-          (e.from === i && e.to === targetIndex) ||
-          (e.from === targetIndex && e.to === i)
+        (e) => (e.from === i && e.to === targetIndex) || (e.from === targetIndex && e.to === i),
       );
 
       if (!existingEdge) {
@@ -174,19 +172,8 @@ function createNetworkGeometry(nodes: NetworkNode[], edges: NetworkEdge[]) {
       edgePositions.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
 
       // Color based on edge strength and position along edge
-      const edgeColor = new THREE.Color().setHSL(
-        0.6,
-        0.7,
-        0.2 + edge.strength * 0.5
-      );
-      edgeColors.push(
-        edgeColor.r,
-        edgeColor.g,
-        edgeColor.b,
-        edgeColor.r,
-        edgeColor.g,
-        edgeColor.b
-      );
+      const edgeColor = new THREE.Color().setHSL(0.6, 0.7, 0.2 + edge.strength * 0.5);
+      edgeColors.push(edgeColor.r, edgeColor.g, edgeColor.b, edgeColor.r, edgeColor.g, edgeColor.b);
     }
   });
 
@@ -225,10 +212,7 @@ export default function Globe({
 
   const { geometryData } = useMemo(() => {
     const networkData = generateNetworkTopology(nodeCount, radius);
-    const geometryData = createNetworkGeometry(
-      networkData.nodes,
-      networkData.edges
-    );
+    const geometryData = createNetworkGeometry(networkData.nodes, networkData.edges);
     return { networkData, geometryData };
   }, [nodeCount, radius]);
 
@@ -257,20 +241,12 @@ export default function Globe({
       blending: THREE.NormalBlending,
       depthWrite: true,
     });
-  }, [
-    glowColor,
-    wireframeColor,
-    branchColor,
-    pixelSize,
-    retroMode,
-    size,
-  ]);
+  }, [glowColor, wireframeColor, branchColor, pixelSize, retroMode, size]);
 
   useFrame(({ clock }) => {
     if (groupRef.current) {
       groupRef.current.rotation.y = clock.getElapsedTime() * 0.08;
-      groupRef.current.rotation.x =
-        Math.sin(clock.getElapsedTime() * 0.2) * 0.05;
+      groupRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.2) * 0.05;
     }
 
     // Update shader uniforms
@@ -310,14 +286,8 @@ export default function Globe({
       {/* Network Edges - The Connection Lines */}
       <lineSegments ref={edgesRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[geometryData.edgePositions, 3]}
-          />
-          <bufferAttribute
-            attach="attributes-color"
-            args={[geometryData.edgeColors, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[geometryData.edgePositions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[geometryData.edgeColors, 3]} />
         </bufferGeometry>
         <lineBasicMaterial
           color={branchColor}
@@ -333,14 +303,8 @@ export default function Globe({
       {/* Network Nodes - The Data Points */}
       <points ref={nodesRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[geometryData.nodePositions, 3]}
-          />
-          <bufferAttribute
-            attach="attributes-color"
-            args={[geometryData.nodeColors, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={[geometryData.nodePositions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[geometryData.nodeColors, 3]} />
         </bufferGeometry>
         <pointsMaterial
           color={glowColor}

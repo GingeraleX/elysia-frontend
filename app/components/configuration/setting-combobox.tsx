@@ -12,11 +12,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export type ComboboxOption = string | { value: string; label: string };
 
@@ -54,14 +50,13 @@ const SettingCombobox: React.FC<SettingComboboxProps> = ({
 
   // Filter options — search matches on label (display text)
   const filteredValues = values.filter((opt) =>
-    optionLabel(opt).toLowerCase().includes(searchValue.toLowerCase())
+    optionLabel(opt).toLowerCase().includes(searchValue.toLowerCase()),
   );
 
   // Display label for the currently selected value
-  const selectedLabel =
-    values.find((opt) => optionValue(opt) === value)
-      ? optionLabel(values.find((opt) => optionValue(opt) === value)!)
-      : value;
+  const selectedLabel = values.find((opt) => optionValue(opt) === value)
+    ? optionLabel(values.find((opt) => optionValue(opt) === value)!)
+    : value;
 
   // Show custom option if search value doesn't exactly match any existing values
   const showCustomOption =
@@ -70,7 +65,7 @@ const SettingCombobox: React.FC<SettingComboboxProps> = ({
     !values.some(
       (opt) =>
         optionLabel(opt).toLowerCase() === searchValue.toLowerCase() ||
-        optionValue(opt).toLowerCase() === searchValue.toLowerCase()
+        optionValue(opt).toLowerCase() === searchValue.toLowerCase(),
     );
 
   useEffect(() => {
@@ -88,7 +83,7 @@ const SettingCombobox: React.FC<SettingComboboxProps> = ({
             aria-expanded={open}
             className={cn(
               "w-full justify-between text-left",
-              isInvalid && "border-warning ring-warning/20 border"
+              isInvalid && "border-warning ring-warning/20 border",
             )}
           >
             <span className="truncate">{selectedLabel || placeholder}</span>
@@ -128,7 +123,7 @@ const SettingCombobox: React.FC<SettingComboboxProps> = ({
                         <Check
                           className={cn(
                             "ml-auto h-4 w-4",
-                            value === val ? "opacity-100" : "opacity-0"
+                            value === val ? "opacity-100" : "opacity-0",
                           )}
                         />
                       </CommandItem>

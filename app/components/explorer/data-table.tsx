@@ -11,10 +11,9 @@ import DataCell from "./components/data-cell";
 import { FaBoxArchive } from "react-icons/fa6";
 
 interface DataTableProps {
-   
   data: Record<string, unknown>[] | null;
   header: { [key: string]: string };
-   
+
   setSortOn?: (sort_on: string) => void;
   ascending?: boolean;
   sortOn?: string;
@@ -89,18 +88,14 @@ const DataTable: React.FC<DataTableProps> = ({
           <table
             className={`table-auto w-full ${wrapCells ? "whitespace-normal break-words" : "whitespace-nowrap"}`}
           >
-            <thead
-              className={stickyHeaders ? "sticky top-0 bg-background z-10" : ""}
-            >
+            <thead className={stickyHeaders ? "sticky top-0 bg-background z-10" : ""}>
               <tr className="text-left text-secondary text-sm">
                 <th className="p-2">#</th>
                 {Object.keys(header).map((key) => (
                   <th
                     key={key}
                     className={`cursor-pointer p-2 items-center gap-2 ${wrapCells ? "break-words" : "min-w-[150px]"}`}
-                    onClick={() =>
-                      setSortOn && header[key] != "uuid" && setSortOn(key)
-                    }
+                    onClick={() => setSortOn && header[key] != "uuid" && setSortOn(key)}
                   >
                     <div className="flex flex-row items-center gap-2 text-secondary ">
                       {header[key] === "text" || header[key] === "text[]" ? (
@@ -111,8 +106,7 @@ const DataTable: React.FC<DataTableProps> = ({
                         <TbToggleLeft className="w-4 h-4" />
                       ) : header[key] === "uuid" ? (
                         <PiIdentificationBadge className="w-4 h-4" />
-                      ) : header[key] === "object" ||
-                        header[key] === "object[]" ? (
+                      ) : header[key] === "object" || header[key] === "object[]" ? (
                         <FaBoxArchive className="w-4 h-4" />
                       ) : null}
                       <p className="text-sm text-primary">{key}</p>
@@ -130,9 +124,7 @@ const DataTable: React.FC<DataTableProps> = ({
                     rowIndex % 2 === 1 ? "bg-background_alt" : ""
                   }`}
                 >
-                  <td className="px-2 py-2 text-sm text-secondary">
-                    {rowIndex + 1}
-                  </td>
+                  <td className="px-2 py-2 text-sm text-secondary">{rowIndex + 1}</td>
                   {Object.keys(header).map((key, colIndex) => {
                     const value = item[key];
                     const isBoolean = typeof value === "boolean";
@@ -145,9 +137,7 @@ const DataTable: React.FC<DataTableProps> = ({
                       >
                         {value !== undefined && value !== null ? (
                           typeof value === "object" ? (
-                            <span className="text-primary">
-                              {JSON.stringify(value, null, 0)}
-                            </span>
+                            <span className="text-primary">{JSON.stringify(value, null, 0)}</span>
                           ) : isBoolean ? (
                             <span
                               className={`font-mono text-xs ${
@@ -178,10 +168,7 @@ const DataTable: React.FC<DataTableProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <DataCell
-              selectedCell={data[selectedRow]}
-              onClose={() => setSelectedRow(null)}
-            />
+            <DataCell selectedCell={data[selectedRow]} onClose={() => setSelectedRow(null)} />
           </motion.div>
         )}
       </div>

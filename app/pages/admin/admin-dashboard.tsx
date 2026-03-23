@@ -79,7 +79,8 @@ const getConfigCards = (t: (key: string) => string): ConfigCard[] => [
 
 const colorMap = {
   blue: "bg-highlight/10 border-highlight/30 hover:bg-highlight/20 hover:border-highlight/50",
-  purple: "bg-alt_color_a/10 border-alt_color_a/30 hover:bg-alt_color_a/20 hover:border-alt_color_a/50",
+  purple:
+    "bg-alt_color_a/10 border-alt_color_a/30 hover:bg-alt_color_a/20 hover:border-alt_color_a/50",
   green: "bg-accent/10 border-accent/30 hover:bg-accent/20 hover:border-accent/50",
   orange: "bg-warning/10 border-warning/30 hover:bg-warning/20 hover:border-warning/50",
   red: "bg-error/10 border-error/30 hover:bg-error/20 hover:border-error/50",
@@ -152,7 +153,9 @@ export default function AdminDashboard() {
               whileHover={{ y: -8 }}
             >
               <Link href={card.href}>
-                <div className={`h-full p-6 rounded-lg border-2 cursor-pointer transition-all ${colorMap[card.color]}`}>
+                <div
+                  className={`h-full p-6 rounded-lg border-2 cursor-pointer transition-all ${colorMap[card.color]}`}
+                >
                   <div className="flex items-start justify-between mb-4">
                     <div className="text-3xl">{card.badge}</div>
                     <div className="text-2xl opacity-75">{card.icon}</div>
@@ -239,4 +242,3 @@ export default function AdminDashboard() {
     </motion.div>
   );
 }
-

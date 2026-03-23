@@ -180,9 +180,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             animate={{ height: BAR_HEIGHT, opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+              reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
             }
             className="pointer-events-auto overflow-hidden border-b border-border/60 bg-background/85 backdrop-blur-xl"
           >
@@ -212,7 +210,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                           active
                             ? "border-accent/50 bg-accent/15 text-accent"
                             : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary",
-                          "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
+                          "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary",
                         )}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
@@ -245,7 +243,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                     "grid h-8 w-8 shrink-0 place-items-center rounded-md border border-transparent text-secondary transition-colors",
                     "hover:bg-foreground/50 hover:text-primary",
                     "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60",
-                    "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
+                    "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary",
                   )}
                 >
                   <Settings2 className="h-4 w-4" strokeWidth={1.9} />
@@ -319,8 +317,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 18 || info.velocity.y > 350) setVisible(true);
-              else if (info.offset.y < -18 || info.velocity.y < -350)
-                setVisible(false);
+              else if (info.offset.y < -18 || info.velocity.y < -350) setVisible(false);
               window.setTimeout(() => {
                 draggedRef.current = false;
               }, 0);

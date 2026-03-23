@@ -5,7 +5,13 @@ import { asTenantThemePayload } from "@/lib/queries/theme";
  * Exports a theme as a portable JSON string (strips tenant-specific IDs).
  */
 export function exportThemeJson(theme: TenantTheme): string {
-  const { uuid: _uuid, tenant_id: _tenantId, created_at: _createdAt, updated_at: _updatedAt, ...portable } = theme;
+  const {
+    uuid: _uuid,
+    tenant_id: _tenantId,
+    created_at: _createdAt,
+    updated_at: _updatedAt,
+    ...portable
+  } = theme;
   return JSON.stringify(portable, null, 2);
 }
 
@@ -66,4 +72,3 @@ export function decodeThemeFromUrlParam(param: string): TenantThemePayload {
   }
   return importThemeJson(json);
 }
-

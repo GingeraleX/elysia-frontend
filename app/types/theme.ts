@@ -128,4 +128,7 @@ export interface TenantTheme {
 }
 
 /** Partial theme used for create/update payloads — omits server-managed fields */
-export type TenantThemePayload = Omit<TenantTheme, "uuid" | "tenant_id" | "created_at" | "updated_at">;
+export type TenantThemePayload = Omit<
+  TenantTheme,
+  "uuid" | "tenant_id" | "created_at" | "updated_at"
+>;

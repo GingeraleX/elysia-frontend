@@ -39,15 +39,12 @@ export function useLocale(): {
   const { prefs, setPrefs } = useLocalization();
   const locale = prefs.language;
 
-  const localeHref = useCallback(
-    (next: Locale, rest: string = "") => localePath(next, rest),
-    []
-  );
+  const localeHref = useCallback((next: Locale, rest: string = "") => localePath(next, rest), []);
 
   const hrefForApp = useCallback(
     (page?: string, params?: Record<string, string | number | undefined>) =>
       appUrl(locale, page, params),
-    [locale]
+    [locale],
   );
 
   const remember = useCallback((next: Locale) => {
@@ -71,7 +68,7 @@ export function useLocale(): {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`${base}${window.location.search}`);
     },
-    [remember]
+    [remember],
   );
 
   const setLocaleInPlace = useCallback(
@@ -86,10 +83,10 @@ export function useLocale(): {
       window.history.replaceState(
         null,
         "",
-        `${switchLocalePathname(window.location.pathname, next)}${window.location.search}`
+        `${switchLocalePathname(window.location.pathname, next)}${window.location.search}`,
       );
     },
-    [remember, setPrefs]
+    [remember, setPrefs],
   );
 
   return { locale, localeHref, hrefForApp, setLocale, setLocaleInPlace };

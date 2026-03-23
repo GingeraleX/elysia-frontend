@@ -12,13 +12,13 @@ import { rec } from "@/lib/queries/narrow";
  */
 export async function getTreeConfig(
   user_id: string | null | undefined,
-  conversation_id: string | null | undefined
+  conversation_id: string | null | undefined,
 ): Promise<TreeConfigPayload> {
   if (!user_id || !conversation_id) {
     return { error: "No user id or conversation id", config: null };
   }
-  const { data, error } = await api
-    .tree.config({ user_id })({ conversation_id })
+  const { data, error } = await api.tree
+    .config({ user_id })({ conversation_id })
     .get({ headers: { "Cache-Control": "no-cache, no-store, must-revalidate" } });
   if (error) return { error: asApiError(error).message, config: null };
   if (!isRecord(data)) return { error: "Malformed tree config", config: null };

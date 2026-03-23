@@ -11,10 +11,7 @@ interface TicketDisplayProps {
   handleResultPayloadChange: (type: string, payload: TicketPayload) => void;
 }
 
-const TicketDisplay: React.FC<TicketDisplayProps> = ({
-  tickets,
-  handleResultPayloadChange,
-}) => {
+const TicketDisplay: React.FC<TicketDisplayProps> = ({ tickets, handleResultPayloadChange }) => {
   if (tickets.length === 0) return null;
 
   return (

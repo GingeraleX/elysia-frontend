@@ -9,12 +9,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MdStorage } from "react-icons/md";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import {
-  configBool,
-  configText,
-  sectionOf,
-  useSystemConfig,
-} from "@/hooks/use-system-config";
+import { configBool, configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 /** The three cluster types the UI offers; anything else reads as "cloud". */
 function clusterTypeOf(section: Record<string, unknown>): "cloud" | "local" | "custom" {
@@ -25,7 +20,7 @@ function clusterTypeOf(section: Record<string, unknown>): "cloud" | "local" | "c
 export default function StorageConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();
   const [storageType, setStorageType] = useState<"cloud" | "local" | "custom">(
-    clusterTypeOf(sectionOf(sections, "storage"))
+    clusterTypeOf(sectionOf(sections, "storage")),
   );
 
   const storageConfig = sectionOf(sections, "storage");
@@ -200,7 +195,10 @@ export default function StorageConfigPage() {
           >
             <h4 className="font-semibold text-accent mb-2">💬 Conversations</h4>
             <p className="text-sm text-secondary">
-              {configBool(storageConfig, "saveConversationsToWeaviate") ? "✓ Saving" : "✗ Not saving"} chat history
+              {configBool(storageConfig, "saveConversationsToWeaviate")
+                ? "✓ Saving"
+                : "✗ Not saving"}{" "}
+              chat history
             </p>
           </motion.div>
 
@@ -210,7 +208,10 @@ export default function StorageConfigPage() {
           >
             <h4 className="font-semibold text-highlight mb-2">⚙️ Configurations</h4>
             <p className="text-sm text-secondary">
-              {configBool(storageConfig, "saveConfigurationsToWeaviate") ? "✓ Saving" : "✗ Not saving"} user configs
+              {configBool(storageConfig, "saveConfigurationsToWeaviate")
+                ? "✓ Saving"
+                : "✗ Not saving"}{" "}
+              user configs
             </p>
           </motion.div>
         </div>
@@ -244,13 +245,27 @@ export default function StorageConfigPage() {
         >
           <h4 className="font-semibold text-alt_color_a mb-3">📋 Active Configuration</h4>
           <div className="text-sm text-secondary space-y-2">
-            <p>Type: <span className="font-mono text-primary">{configText(storageConfig, "type") || "cloud"}</span></p>
-            <p>Conversations: <span className="font-mono text-primary">{configBool(storageConfig, "saveConversationsToWeaviate") ? "Enabled" : "Disabled"}</span></p>
-            <p>Configurations: <span className="font-mono text-primary">{configBool(storageConfig, "saveConfigurationsToWeaviate") ? "Enabled" : "Disabled"}</span></p>
+            <p>
+              Type:{" "}
+              <span className="font-mono text-primary">
+                {configText(storageConfig, "type") || "cloud"}
+              </span>
+            </p>
+            <p>
+              Conversations:{" "}
+              <span className="font-mono text-primary">
+                {configBool(storageConfig, "saveConversationsToWeaviate") ? "Enabled" : "Disabled"}
+              </span>
+            </p>
+            <p>
+              Configurations:{" "}
+              <span className="font-mono text-primary">
+                {configBool(storageConfig, "saveConfigurationsToWeaviate") ? "Enabled" : "Disabled"}
+              </span>
+            </p>
           </div>
         </motion.div>
       </div>
     </motion.div>
   );
 }
-

@@ -11,11 +11,7 @@ export const ProcessingContext = createContext<{
   triggerAnalysis: async () => {},
 });
 
-export const ProcessingProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+export const ProcessingProvider = ({ children }: { children: React.ReactNode }) => {
   const { showSuccessToast, showErrorToast } = useContext(ToastContext);
   const { fetchCollections } = useContext(CollectionContext);
 
@@ -29,23 +25,20 @@ export const ProcessingProvider = ({
       try {
         showSuccessToast(
           `Analysing ${collectionName}…`,
-          "Running LLM field analysis — this may take 30–60 s"
+          "Running LLM field analysis — this may take 30–60 s",
         );
 
         const result = await analyzeCollectionApi(userId, collectionName);
 
         if (result.success) {
           const fieldCount =
-            result.field_count ??
-            result.field_metadata?.length ??
-            result.fields?.length ??
-            0;
+            result.field_count ?? result.field_metadata?.length ?? result.fields?.length ?? 0;
 
           showSuccessToast(
             `✓ ${collectionName} analysed`,
             fieldCount
               ? `${fieldCount} fields mapped — metadata updated`
-              : "Collection metadata updated"
+              : "Collection metadata updated",
           );
 
           // Refresh the collection list so processed flag / metadata_json updates
@@ -56,30 +49,24 @@ export const ProcessingProvider = ({
             window.dispatchEvent(
               new CustomEvent("collection-analysis-complete", {
                 detail: { collectionName },
-              })
+              }),
             );
           }
         } else {
-          showErrorToast(
-            `Error analysing ${collectionName}`,
-            result.error || "Unknown error"
-          );
+          showErrorToast(`Error analysing ${collectionName}`, result.error || "Unknown error");
         }
       } catch (error) {
         console.error("[triggerAnalysis] Error:", error);
         showErrorToast(
           `Error analysing ${collectionName}`,
-          error instanceof Error ? error.message : "Unknown error"
+          error instanceof Error ? error.message : "Unknown error",
         );
       }
     },
-    [showSuccessToast, showErrorToast, fetchCollections]
+    [showSuccessToast, showErrorToast, fetchCollections],
   );
 
   return (
-    <ProcessingContext.Provider value={{ triggerAnalysis }}>
-      {children}
-    </ProcessingContext.Provider>
+    <ProcessingContext.Provider value={{ triggerAnalysis }}>{children}</ProcessingContext.Provider>
   );
 };
-

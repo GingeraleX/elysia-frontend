@@ -28,10 +28,19 @@ const EvalSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);
   const { t } = useLocalization();
   const { isMobile, setOpenMobile } = useSidebar();
-  const closeIfMobile = () => { if (isMobile) setOpenMobile(false); };
+  const closeIfMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
-  const toDashboard = () => { changePage("eval", {}, true); closeIfMobile(); };
-  const toDisplay = (display: string) => { changeEvalPage(null); changePage("display", { type: display }, true); closeIfMobile(); };
+  const toDashboard = () => {
+    changePage("eval", {}, true);
+    closeIfMobile();
+  };
+  const toDisplay = (display: string) => {
+    changeEvalPage(null);
+    changePage("display", { type: display }, true);
+    closeIfMobile();
+  };
 
   // Every sample DisplayPage knows how to render. Keep the two lists in step:
   // a type missing here is a display nobody can look at, and a type missing
@@ -77,7 +86,10 @@ const EvalSubMenu: React.FC = () => {
         <SidebarMenuItem className="list-none" key={"Feedback Button"}>
           <SidebarMenuButton
             variant={currentPage === "feedback" ? "active" : "default"}
-            onClick={() => { changePage("feedback", {}, true); closeIfMobile(); }}
+            onClick={() => {
+              changePage("feedback", {}, true);
+              closeIfMobile();
+            }}
           >
             <MdOutlineFeedback />
             <p>{t("evaluation.feedback")}</p>
@@ -93,9 +105,7 @@ const EvalSubMenu: React.FC = () => {
             {displays.map((display) => (
               <SidebarMenuItem className="list-none" key={display.path}>
                 <SidebarMenuButton
-                  variant={
-                    currentDisplay === display.path ? "active" : "default"
-                  }
+                  variant={currentDisplay === display.path ? "active" : "default"}
                   className="text-secondary text-sm"
                   onClick={() => toDisplay(display.path)}
                 >

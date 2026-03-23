@@ -35,25 +35,16 @@ const DebugView: React.FC<DebugViewProps> = ({
   return (
     <div className="w-full p-0 lg:p-8 flex flex-col gap-4 items-center justify-start lg:h-[90vh] overflow-y-auto lg:mt-0 mt-4">
       <div className="w-full lg:w-[60vw] flex flex-col gap-4">
-        <p className="text-xs text-secondary">
-          Conversation: {currentConversation}
-        </p>
+        <p className="text-xs text-secondary">Conversation: {currentConversation}</p>
         {Object.keys(debug).map((key) => (
-          <div
-            key={key}
-            className="flex gap-2 flex-col bg-background_alt p-4 rounded-md"
-          >
+          <div key={key} className="flex gap-2 flex-col bg-background_alt p-4 rounded-md">
             <div className="flex gap-2">
               <p className="text-primary">{debug[key].model}</p>
               <Badge>{key}</Badge>
             </div>
             {debug[key].chat &&
               debug[key].chat.map((chat: DebugMessage[], chatIndex: number) => (
-                <DebugChat
-                  key={key + "chat" + chatIndex}
-                  chat={chat}
-                  chatIndex={chatIndex}
-                />
+                <DebugChat key={key + "chat" + chatIndex} chat={chat} chatIndex={chatIndex} />
               ))}
           </div>
         ))}

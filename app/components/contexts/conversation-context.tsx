@@ -54,56 +54,25 @@ export const ConversationContext = createContext<{
   selectConversation: (id: string) => void;
   setConversationStatus: (status: string, conversationId: string) => void;
   handleConversationError: (conversationId: string) => void;
-  addMessageToConversation: (
-    messages: Message[],
-    conversationId: string,
-    queryId: string
-  ) => void;
+  addMessageToConversation: (messages: Message[], conversationId: string, queryId: string) => void;
   initializeEnabledCollections: (
     collections: { [key: string]: boolean },
-    collection_id: string
-  ) => void;
-  toggleCollectionEnabled: (
     collection_id: string,
-    conversationId: string
   ) => void;
-  setGraphForQuery: (
-    conversationId: string,
-    queryId: string,
-    graph: GraphPayload
-  ) => void;
-  addEdgeToQuery: (
-    conversationId: string,
-    queryId: string,
-    edge: EdgePayload
-  ) => void;
-  addQueryToConversation: (
-    conversationId: string,
-    query: string,
-    query_id: string
-  ) => void;
+  toggleCollectionEnabled: (collection_id: string, conversationId: string) => void;
+  setGraphForQuery: (conversationId: string, queryId: string, graph: GraphPayload) => void;
+  addEdgeToQuery: (conversationId: string, queryId: string, edge: EdgePayload) => void;
+  addQueryToConversation: (conversationId: string, query: string, query_id: string) => void;
   finishQuery: (conversationId: string, queryId: string) => void;
-  updateNERForQuery: (
-    conversationId: string,
-    queryId: string,
-    NER: NERPayload
-  ) => void;
-  updateFeedbackForQuery: (
-    conversationId: string,
-    queryId: string,
-    feedback: number
-  ) => void;
+  updateNERForQuery: (conversationId: string, queryId: string, NER: NERPayload) => void;
+  updateFeedbackForQuery: (conversationId: string, queryId: string, feedback: number) => void;
   setAllConversationStatuses: (status: string) => void;
   startNewConversation: () => void;
   getAllEnabledCollections: () => string[];
   triggerAllCollections: (conversationId: string, enable: boolean) => void;
   handleAllConversationsError: () => void;
   conversationPreviews: { [key: string]: SavedTreeData };
-  addSuggestionToConversation: (
-    conversationId: string,
-    queryId: string,
-    user_id: string
-  ) => void;
+  addSuggestionToConversation: (conversationId: string, queryId: string, user_id: string) => void;
   loadConversationsFromDB: () => void;
   handleWebsocketMessage: (message: Message) => void;
   loadingConversation: boolean;
@@ -147,11 +116,7 @@ export const ConversationContext = createContext<{
   renameConversation: () => Promise.resolve(),
 });
 
-export const ConversationProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+export const ConversationProvider = ({ children }: { children: React.ReactNode }) => {
   const { collections } = useContext(CollectionContext);
   // Conversation data goes through the shared query cache, so deleting or
   // renaming a conversation invalidates the same key a reader would prefetch.
@@ -183,9 +148,7 @@ export const ConversationProvider = ({
   const [conversationPreviews, setConversationPreviews] = useState<{
     [key: string]: SavedTreeData;
   }>({});
-  const [currentConversation, setCurrentConversation] = useState<string | null>(
-    null
-  );
+  const [currentConversation, setCurrentConversation] = useState<string | null>(null);
   const [loadingConversations, setLoadingConversations] = useState(false);
   const [creatingNewConversation, setCreatingNewConversation] = useState(false);
   const [loadingConversation, setLoadingConversation] = useState(false);
@@ -195,7 +158,7 @@ export const ConversationProvider = ({
     // Send the UI language so the graph's node names localize like the socket
     // statuses do; the backend falls back to the browser default.
     const data: GraphInitPayload = await queryClient.fetchQuery(
-      initializeGraphQuery(user_id, conversation_id, prefs.language)
+      initializeGraphQuery(user_id, conversation_id, prefs.language),
     );
     return data;
   };
@@ -208,14 +171,14 @@ export const ConversationProvider = ({
 
     setLoadingConversations(true);
     const data: SavedConversationPayload = await queryClient.fetchQuery(
-      savedConversationsQuery(id || "")
+      savedConversationsQuery(id || ""),
     );
 
     let hasConversations = false;
     const trees: Record<string, { title: string; last_update_time: string }> = {};
 
     // Safely check if data and data.trees exist before iterating
-    if (data && data.trees && typeof data.trees === 'object') {
+    if (data && data.trees && typeof data.trees === "object") {
       for (const [key, value] of Object.entries(data.trees)) {
         if (value && value.title && value.last_update_time) {
           trees[key] = value;
@@ -229,7 +192,10 @@ export const ConversationProvider = ({
     // auto-created a new conversation each time. Delete the older duplicates.
     const newConvEntries = Object.entries(trees)
       .filter(([, v]) => v.title === "New Conversation")
-      .sort(([, a], [, b]) => new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime());
+      .sort(
+        ([, a], [, b]) =>
+          new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime(),
+      );
 
     if (newConvEntries.length > 1) {
       // Keep the most recent, delete the rest
@@ -258,7 +224,7 @@ export const ConversationProvider = ({
   const retrieveConversation = async (
     conversationId: string,
     conversationName: string,
-    timestamp: Date
+    timestamp: Date,
   ) => {
     setLoadingConversation(true);
     try {
@@ -267,7 +233,7 @@ export const ConversationProvider = ({
         setCurrentConversation(conversationId);
       } else {
         const data: ConversationPayload = await queryClient.fetchQuery(
-          conversationQuery(id || "", conversationId)
+          conversationQuery(id || "", conversationId),
         );
         setCreatingNewConversation(true);
         try {
@@ -280,8 +246,7 @@ export const ConversationProvider = ({
           const rawRebuild: RebuildEntry[] = data.rebuild ?? [];
           let normalizedRebuild: Message[];
 
-          const isRoleFormat =
-            rawRebuild.length > 0 && rawRebuild[0]?.role != null;
+          const isRoleFormat = rawRebuild.length > 0 && rawRebuild[0]?.role != null;
 
           if (isRoleFormat) {
             normalizedRebuild = [];
@@ -330,7 +295,7 @@ export const ConversationProvider = ({
               m != null &&
               m.type === "user_prompt" &&
               m.payload != null &&
-              typeof (m.payload as UserPromptPayload).prompt === "string"
+              typeof (m.payload as UserPromptPayload).prompt === "string",
           );
 
           // Build queries unconditionally — the flow view is needed for
@@ -347,10 +312,7 @@ export const ConversationProvider = ({
           let lastGraph: GraphPayload | null = null;
           let lastPreset = "canonical";
           for (const entry of rawRebuild) {
-            if (
-              entry?.role === "assistant" &&
-              typeof entry.query_id === "string"
-            ) {
+            if (entry?.role === "assistant" && typeof entry.query_id === "string") {
               const g = entry.graph as GraphPayload | undefined;
               const e = entry.edges as EdgePayload[] | undefined;
               const p = entry.preset_id as string | undefined;
@@ -371,7 +333,7 @@ export const ConversationProvider = ({
               conversationId,
               (query.payload as UserPromptPayload).prompt,
               query.query_id,
-              conversations
+              conversations,
             );
             const flow = flowByQueryId.get(query.query_id);
             prebuiltQueries[query.query_id] = {
@@ -385,7 +347,7 @@ export const ConversationProvider = ({
           const newConversation: Conversation = {
             enabled_collections: (collections ?? []).reduce(
               (acc, c) => ({ ...acc, [c.name]: true }),
-              {}
+              {},
             ),
             id: conversationId,
             name: conversationName,
@@ -400,10 +362,7 @@ export const ConversationProvider = ({
             timestamp: timestamp,
           };
 
-          setConversations((prevConversations) => [
-            ...prevConversations,
-            newConversation,
-          ]);
+          setConversations((prevConversations) => [...prevConversations, newConversation]);
 
           // Always replay messages regardless of treeNode.
           // 'completed' → finishQuery only (skip suggestion API calls for history).
@@ -415,7 +374,9 @@ export const ConversationProvider = ({
               } else if (message.type !== "status") {
                 handleWebsocketMessage(message);
               }
-            } catch { /* malformed message — skip */ }
+            } catch {
+              /* malformed message — skip */
+            }
           }
         } finally {
           setCreatingNewConversation(false);
@@ -430,9 +391,7 @@ export const ConversationProvider = ({
     }
   };
 
-  const addConversation = async (
-    user_id: string
-  ): Promise<Conversation | null> => {
+  const addConversation = async (user_id: string): Promise<Conversation | null> => {
     if (!user_id?.trim()) {
       return null;
     }
@@ -441,9 +400,7 @@ export const ConversationProvider = ({
 
     const conversation_id = uuidv4();
     setCreatingNewConversation(true);
-    const [graphData] = await Promise.all([
-      getInitialGraph(user_id, conversation_id),
-    ]);
+    const [graphData] = await Promise.all([getInitialGraph(user_id, conversation_id)]);
 
     if (graphData === null || collections === null || graphData.graph === null) {
       setCreatingNewConversation(false);
@@ -456,10 +413,7 @@ export const ConversationProvider = ({
       timestamp: new Date(),
       graph: graphData.graph,
       preset_id: graphData.preset_id ?? "canonical",
-      enabled_collections: collections.reduce(
-        (acc, c) => ({ ...acc, [c.name]: true }),
-        {}
-      ),
+      enabled_collections: collections.reduce((acc, c) => ({ ...acc, [c.name]: true }), {}),
     };
     setConversations([...(conversations || []), newConversation]);
     setCurrentConversation(conversation_id);
@@ -502,7 +456,7 @@ export const ConversationProvider = ({
       retrieveConversation(
         conversationId,
         preview?.title ?? "Conversation",
-        new Date(preview?.last_update_time ?? Date.now())
+        new Date(preview?.last_update_time ?? Date.now()),
       );
     }
     setCurrentConversation(conversationId);
@@ -518,21 +472,18 @@ export const ConversationProvider = ({
           return { ...c, current: status };
         }
         return c;
-      })
+      }),
     );
   };
 
-  const setConversationTitle = async (
-    title: string,
-    conversationId: string
-  ) => {
+  const setConversationTitle = async (title: string, conversationId: string) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId) {
           return { ...c, name: title };
         }
         return c;
-      })
+      }),
     );
     setConversationPreviews((prev) => ({
       ...prev,
@@ -545,14 +496,14 @@ export const ConversationProvider = ({
 
   const setAllConversationStatuses = (status: string) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => ({ ...c, current: status }))
+      prevConversations.map((c) => ({ ...c, current: status })),
     );
   };
 
   const addSuggestionToConversation = async (
     conversationId: string,
     queryId: string,
-    user_id: string
+    user_id: string,
   ) => {
     // user_id may be empty (e.g. session not yet resolved) — the backend handles
     // empty user_id gracefully by generating generic suggestions without history.
@@ -569,7 +520,7 @@ export const ConversationProvider = ({
       conversationId,
       auth_key,
       collectionNames,
-      prefs.language
+      prefs.language,
     );
     if (data.error) {
       console.error("[addSuggestionToConversation] Backend error:", data.error);
@@ -591,7 +542,7 @@ export const ConversationProvider = ({
   const addMessageToConversation = (
     messages: Message[],
     conversationId: string,
-    queryId: string
+    queryId: string,
   ) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
@@ -599,8 +550,8 @@ export const ConversationProvider = ({
           if (!c.queries[queryId]) {
             console.warn(
               `Query ${queryId} not found in conversation ${conversationId} ${JSON.stringify(
-                Object.keys(c.queries)
-              )}`
+                Object.keys(c.queries),
+              )}`,
             );
             return c;
           }
@@ -617,7 +568,7 @@ export const ConversationProvider = ({
           };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -635,7 +586,7 @@ export const ConversationProvider = ({
 
   const initializeEnabledCollections = (
     collections: { [key: string]: boolean },
-    collection_id: string
+    collection_id: string,
   ) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
@@ -643,14 +594,11 @@ export const ConversationProvider = ({
           return { ...c, enabled_collections: collections };
         }
         return c;
-      })
+      }),
     );
   };
 
-  const toggleCollectionEnabled = (
-    collection_id: string,
-    conversationId: string
-  ) => {
+  const toggleCollectionEnabled = (collection_id: string, conversationId: string) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId) {
@@ -664,7 +612,7 @@ export const ConversationProvider = ({
           };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -682,13 +630,11 @@ export const ConversationProvider = ({
           ]);
           return {
             ...c,
-            enabled_collections: Object.fromEntries(
-              [...names].map((name) => [name, enable])
-            ),
+            enabled_collections: Object.fromEntries([...names].map((name) => [name, enable])),
           };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -696,11 +642,7 @@ export const ConversationProvider = ({
   // emits the available `graph` once per turn and one `edge` per hop; both are
   // routed here and stored on the query so the canvas can rebuild the traversal
   // (and a reloaded conversation replays the same picture from persistence).
-  const setGraphForQuery = (
-    conversationId: string,
-    queryId: string,
-    graph: GraphPayload
-  ) => {
+  const setGraphForQuery = (conversationId: string, queryId: string, graph: GraphPayload) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId && c.queries[queryId]) {
@@ -713,15 +655,11 @@ export const ConversationProvider = ({
           };
         }
         return c;
-      })
+      }),
     );
   };
 
-  const addEdgeToQuery = (
-    conversationId: string,
-    queryId: string,
-    edge: EdgePayload
-  ) => {
+  const addEdgeToQuery = (conversationId: string, queryId: string, edge: EdgePayload) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId && c.queries[queryId]) {
@@ -735,7 +673,7 @@ export const ConversationProvider = ({
           };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -744,7 +682,7 @@ export const ConversationProvider = ({
     query: string,
     query_id: string,
     prevConversations: Conversation[],
-    messages: Message[] = []
+    messages: Message[] = [],
   ) => {
     const newMessage: Message = {
       type: "User",
@@ -772,36 +710,23 @@ export const ConversationProvider = ({
       feedback: null,
       NER: null,
       index:
-        prevConversations.find((c) => c.id === conversationId)?.queries[
-          query_id
-        ]?.index ??
-        Object.keys(
-          prevConversations.find((c) => c.id === conversationId)?.queries ?? {}
-        ).length,
+        prevConversations.find((c) => c.id === conversationId)?.queries[query_id]?.index ??
+        Object.keys(prevConversations.find((c) => c.id === conversationId)?.queries ?? {}).length,
       messages: [newMessage, ...messages],
     };
 
     return newQuery;
   };
 
-  const addQueryToConversation = (
-    conversationId: string,
-    query: string,
-    query_id: string
-  ) => {
+  const addQueryToConversation = (conversationId: string, query: string, query_id: string) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
-        const newQuery = createNewQuery(
-          conversationId,
-          query,
-          query_id,
-          prevConversations
-        );
+        const newQuery = createNewQuery(conversationId, query, query_id, prevConversations);
         if (c.id === conversationId) {
           return { ...c, queries: { ...c.queries, [query_id]: newQuery } };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -821,14 +746,14 @@ export const ConversationProvider = ({
                 // being written. Mapping over the whole list also clears a
                 // stale flag on messages adopted from a persisted transcript.
                 messages: c.queries[queryId].messages.map((m) =>
-                  m.streamed ? { ...m, streamed: false } : m
+                  m.streamed ? { ...m, streamed: false } : m,
                 ),
               },
             },
           };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -854,22 +779,18 @@ export const ConversationProvider = ({
                 ...c.queries[queryId],
                 query_end: new Date(),
                 messages: c.queries[queryId].messages.map((m) =>
-                  m.streamed ? { ...m, streamed: false } : m
+                  m.streamed ? { ...m, streamed: false } : m,
                 ),
               },
             },
           };
         }
         return c;
-      })
+      }),
     );
   };
 
-  const updateNERForQuery = (
-    conversationId: string,
-    queryId: string,
-    NER: NERPayload
-  ) => {
+  const updateNERForQuery = (conversationId: string, queryId: string, NER: NERPayload) => {
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
         if (c.id === conversationId && c.queries[queryId]) {
@@ -882,14 +803,14 @@ export const ConversationProvider = ({
           };
         }
         return c;
-      })
+      }),
     );
   };
 
   const updateFeedbackForQuery = async (
     conversationId: string,
     queryId: string,
-    feedback: number
+    feedback: number,
   ) => {
     const conversation = conversations.find((c) => c.id === conversationId);
     if (!conversation || conversation.error) return;
@@ -939,7 +860,7 @@ export const ConversationProvider = ({
     user_id: string,
     conversation_id: string,
     query_id: string,
-    feedback: number
+    feedback: number,
   ) => {
     return addFeedback.mutateAsync({
       userId: user_id,
@@ -950,9 +871,7 @@ export const ConversationProvider = ({
   };
 
   const handleAllConversationsError = () => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => ({ ...c, error: true }))
-    );
+    setConversations((prevConversations) => prevConversations.map((c) => ({ ...c, error: true })));
   };
 
   const handleConversationError = (conversationId: string) => {
@@ -962,7 +881,7 @@ export const ConversationProvider = ({
           return { ...c, error: true };
         }
         return c;
-      })
+      }),
     );
   };
 
@@ -983,36 +902,21 @@ export const ConversationProvider = ({
     } else if (message.type === "completed") {
       setConversationStatus("", message.conversation_id);
       finishQuery(message.conversation_id, message.query_id);
-      addSuggestionToConversation(
-        message.conversation_id,
-        message.query_id,
-        message.user_id
-      );
+      addSuggestionToConversation(message.conversation_id, message.query_id, message.user_id);
     } else if (message.type === "graph") {
       // Store on the query, then stop: graph/edge never enter the transcript.
-      setGraphForQuery(
-        message.conversation_id,
-        message.query_id,
-        message.payload as GraphPayload
-      );
+      setGraphForQuery(message.conversation_id, message.query_id, message.payload as GraphPayload);
     } else if (message.type === "edge") {
-      addEdgeToQuery(
-        message.conversation_id,
-        message.query_id,
-        message.payload as EdgePayload
-      );
+      addEdgeToQuery(message.conversation_id, message.query_id, message.payload as EdgePayload);
     } else if (message.stream_end) {
       // End-of-stream marker: it carries no text, so it must not become a
       // transcript entry — it only closes the stream it terminates.
       endAnswerStream(message.conversation_id, message.query_id);
     } else {
       if (
-        [
-          "error",
-          "tree_timeout_error",
-          "rate_limit_error",
-          "authentication_error",
-        ].includes(message.type)
+        ["error", "tree_timeout_error", "rate_limit_error", "authentication_error"].includes(
+          message.type,
+        )
       ) {
         handleConversationError(message.conversation_id);
         finishQuery(message.conversation_id, message.query_id);
@@ -1027,12 +931,11 @@ export const ConversationProvider = ({
       // `streamed` used to be declared on Message and never written, so the one
       // reader of it (the reasoning pulse) could never fire.
       const liveChunk =
-        message.type === "text" &&
-        (message.payload as { type?: string })?.type === "response";
+        message.type === "text" && (message.payload as { type?: string })?.type === "response";
       addMessageToConversation(
         [liveChunk ? { ...message, streamed: true } : message],
         message.conversation_id,
-        message.query_id
+        message.query_id,
       );
     }
   };
@@ -1080,20 +983,14 @@ export const ConversationProvider = ({
     if (!collections) return;
     setConversations((prevConversations) =>
       prevConversations.map((c) => {
-        if (
-          !c.enabled_collections ||
-          Object.keys(c.enabled_collections).length === 0
-        ) {
+        if (!c.enabled_collections || Object.keys(c.enabled_collections).length === 0) {
           return {
             ...c,
-            enabled_collections: collections.reduce(
-              (acc, c) => ({ ...acc, [c.name]: true }),
-              {}
-            ),
+            enabled_collections: collections.reduce((acc, c) => ({ ...acc, [c.name]: true }), {}),
           };
         }
         return c;
-      })
+      }),
     );
   }, [collections]);
 
@@ -1163,12 +1060,9 @@ export const ConversationProvider = ({
         }
         if (!conversationPreviews[conversationId]) {
           // Conversation not found - select latest existing one
-          const latestConversationId = Object.entries(
-            conversationPreviews
-          ).sort(
+          const latestConversationId = Object.entries(conversationPreviews).sort(
             ([, a], [, b]) =>
-              new Date(b.last_update_time).getTime() -
-              new Date(a.last_update_time).getTime()
+              new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime(),
           )[0][0];
           changePage("chat", { conversation: latestConversationId }, true);
           return;
@@ -1180,7 +1074,7 @@ export const ConversationProvider = ({
           retrieveConversation(
             conversationId,
             conversationName,
-            new Date(conversationPreviews[conversationId].last_update_time)
+            new Date(conversationPreviews[conversationId].last_update_time),
           );
         }
         setCurrentConversation(conversationId);
@@ -1191,21 +1085,18 @@ export const ConversationProvider = ({
         // otherwise currentConversation stays null and sendQuery silently bails.
         const latestConversationId = Object.entries(conversationPreviews).sort(
           ([, a], [, b]) =>
-            new Date(b.last_update_time).getTime() -
-            new Date(a.last_update_time).getTime()
+            new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime(),
         )[0][0];
 
         if (latestConversationId !== currentConversation) {
           // Load conversation data into memory if it hasn't been fetched yet
-          const alreadyLoaded = conversations.find(
-            (c) => c.id === latestConversationId
-          );
+          const alreadyLoaded = conversations.find((c) => c.id === latestConversationId);
           if (!alreadyLoaded) {
             const preview = conversationPreviews[latestConversationId];
             retrieveConversation(
               latestConversationId,
               preview?.title ?? "New Conversation",
-              new Date(preview?.last_update_time ?? Date.now())
+              new Date(preview?.last_update_time ?? Date.now()),
             );
           }
           setCurrentConversation(latestConversationId);

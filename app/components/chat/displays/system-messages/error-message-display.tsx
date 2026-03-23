@@ -17,18 +17,18 @@ const ErrorMessageDisplay: React.FC<ErrorMessageDisplayProps> = ({ error }) => {
   const Icon = isRateLimit
     ? IoTimeOutline
     : isAuthError
-    ? IoKeyOutline
-    : isUnavailable
-    ? MdOutlineCloudOff
-    : IoWarningOutline;
+      ? IoKeyOutline
+      : isUnavailable
+        ? MdOutlineCloudOff
+        : IoWarningOutline;
 
   const title = isRateLimit
     ? "Rate Limited"
     : isAuthError
-    ? "API Key Error"
-    : isUnavailable
-    ? "Service Unavailable"
-    : "Error";
+      ? "API Key Error"
+      : isUnavailable
+        ? "Service Unavailable"
+        : "Error";
 
   return (
     <div className="w-full flex flex-col justify-start items-start ">

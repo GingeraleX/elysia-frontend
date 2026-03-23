@@ -3,12 +3,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { GoDatabase } from "react-icons/go";
 import { Button } from "@/components/ui/button";
-import {
-  SettingCard,
-  SettingGroup,
-  SettingHeader,
-  SettingSwitch,
-} from "../setting-components";
+import { SettingCard, SettingGroup, SettingHeader, SettingSwitch } from "../setting-components";
 import { ConversationContext } from "../../contexts/conversation-context";
 import { CollectionContext } from "../../contexts/collection-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";
@@ -27,11 +22,7 @@ import { useLocalization } from "@/app/components/contexts/localization-context"
  * silently vanishing from the list, because "my collection is missing" is worse
  * than "my collection is not ready".
  */
-export default function DataSourceSection({
-  conversation_id,
-}: {
-  conversation_id: string;
-}) {
+export default function DataSourceSection({ conversation_id }: { conversation_id: string }) {
   const { conversations, toggleCollectionEnabled, triggerAllCollections } =
     useContext(ConversationContext);
   const { collections } = useContext(CollectionContext);
@@ -43,17 +34,11 @@ export default function DataSourceSection({
   const [selections, setSelections] = useState<{ [key: string]: boolean }>({});
 
   useEffect(() => {
-    const enabled =
-      conversations.find((c) => c.id === conversation_id)
-        ?.enabled_collections || {};
-    const processed = new Set(
-      collections.filter((col) => col.processed).map((col) => col.name)
-    );
+    const enabled = conversations.find((c) => c.id === conversation_id)?.enabled_collections || {};
+    const processed = new Set(collections.filter((col) => col.processed).map((col) => col.name));
 
     setSelections(
-      Object.fromEntries(
-        Object.entries(enabled).filter(([name]) => processed.has(name))
-      )
+      Object.fromEntries(Object.entries(enabled).filter(([name]) => processed.has(name))),
     );
   }, [conversations, conversation_id, collections]);
 
@@ -106,9 +91,7 @@ export default function DataSourceSection({
                 <div key={col.name} className="flex items-center gap-3 px-3 py-2.5">
                   <SettingSwitch
                     checked={checked}
-                    onChange={() =>
-                      toggleCollectionEnabled(col.name, conversation_id)
-                    }
+                    onChange={() => toggleCollectionEnabled(col.name, conversation_id)}
                   />
                   <span
                     className={`flex-1 truncate text-sm ${
@@ -150,9 +133,7 @@ export default function DataSourceSection({
               not: the selection lives in the browser, and reopening the
               conversation restores every source. Persisting it is a backend
               change (conversations are stored without it), not a label. */}
-          <p className="text-xs text-secondary/70">
-            {t("chat.dataSourcesSession")}
-          </p>
+          <p className="text-xs text-secondary/70">{t("chat.dataSourcesSession")}</p>
         </SettingGroup>
       )}
     </SettingCard>

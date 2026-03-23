@@ -44,9 +44,8 @@ void mock.module("@/lib/eden", () => ({
   },
 }));
 
-const { getCollectionsResult, getGuestCollectionsResult } = await import(
-  "@/app/api/get-collections"
-);
+const { getCollectionsResult, getGuestCollectionsResult } =
+  await import("@/app/api/get-collections");
 
 const row = {
   name: "Invoices",
@@ -76,7 +75,10 @@ describe("getCollectionsResult", () => {
   });
 
   it("surfaces the backend's refusal code instead of an empty list", async () => {
-    listReply = { data: null, error: edenRefusal({ error: "tenant_mismatch", message: "Not allowed" }) };
+    listReply = {
+      data: null,
+      error: edenRefusal({ error: "tenant_mismatch", message: "Not allowed" }),
+    };
 
     const result = await getCollectionsResult("user-a");
 

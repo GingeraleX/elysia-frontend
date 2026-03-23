@@ -66,4 +66,3 @@ export function clearAuth() {
     // localStorage might not be available
   }
 }
-

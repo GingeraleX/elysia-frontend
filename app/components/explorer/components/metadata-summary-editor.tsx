@@ -16,7 +16,8 @@ function stripThinkingFromSummary(text: string): string {
     .trim();
 
   // Plain-text reasoning headings (Qwen3 / DeepSeek chain-of-thought)
-  const THINK_HEADING_RE = /^(Thinking(?: Process)?:|Analyze the Request:|Analyze the Input(?: Data)?:|Chain of Thought:|Reasoning:|Observations?:|Step \d+:|Now,? let'?s|Let me (?:analyze|think|break)|Consider(?:ing)?:|Given the above|Based on the|Summary of [Tt]hinking:|Final [Aa]nswer:)/im;
+  const THINK_HEADING_RE =
+    /^(Thinking(?: Process)?:|Analyze the Request:|Analyze the Input(?: Data)?:|Chain of Thought:|Reasoning:|Observations?:|Step \d+:|Now,? let'?s|Let me (?:analyze|think|break)|Consider(?:ing)?:|Given the above|Based on the|Summary of [Tt]hinking:|Final [Aa]nswer:)/im;
 
   let iterations = 0;
   let m = THINK_HEADING_RE.exec(out);
@@ -69,7 +70,11 @@ const MetadataSummaryEditor: React.FC<MetadataSummaryEditorProps> = ({
       </div>
 
       {!editing && (
-        <Button variant="outline" onClick={onEdit} className="border-foreground bg-transparent hover:bg-foreground/10">
+        <Button
+          variant="outline"
+          onClick={onEdit}
+          className="border-foreground bg-transparent hover:bg-foreground/10"
+        >
           <FaEdit className="text-secondary" />
           <p className="text-primary">Edit</p>
         </Button>

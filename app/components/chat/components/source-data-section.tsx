@@ -4,11 +4,7 @@ import React, { useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoChevronDown } from "react-icons/io5";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import { getDisplayConfig } from "@/app/types/display-icons";
 
@@ -43,9 +39,7 @@ const SourceDataSection: React.FC<SourceDataSectionProps> = ({
   const contentId = useId();
   const { icon: Icon, bgColor, textColor } = getDisplayConfig(displayType);
 
-  const provenance = (collectionNames || [])
-    .filter((name): name is string => !!name)
-    .join(" · ");
+  const provenance = (collectionNames || []).filter((name): name is string => !!name).join(" · ");
 
   return (
     <div className="w-full flex flex-col min-w-0">
@@ -67,9 +61,7 @@ const SourceDataSection: React.FC<SourceDataSectionProps> = ({
               onClick={() => setIsOpen((previous) => !previous)}
               aria-expanded={isOpen}
               aria-controls={contentId}
-              aria-label={
-                isOpen ? t("chat.hideSourceData") : t("chat.showSourceData")
-              }
+              aria-label={isOpen ? t("chat.hideSourceData") : t("chat.showSourceData")}
               className={`group flex flex-row items-center gap-2 h-8 pl-1 pr-2.5 rounded-md flex-shrink-0 ${bgColor} hover:bg-foreground transition-colors cursor-pointer`}
             >
               <span className="flex h-6 w-6 items-center justify-center">

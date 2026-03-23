@@ -64,9 +64,7 @@ export async function getAdminUsers(): Promise<{
 }> {
   try {
     const { data, error } = await api.admin.users.get({ headers: authHeaders() });
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     if (error || body.success !== true) {
       return {
         success: false,
@@ -101,9 +99,7 @@ export async function updateUserRole(
     const { data } = await api.admin
       .users({ user_id })
       .role.patch({ role }, { headers: authHeaders() });
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,
@@ -127,9 +123,7 @@ export async function updateUserStatus(
     const { data } = await api.admin
       .users({ user_id })
       .status.patch({ status }, { headers: authHeaders() });
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,

@@ -6,11 +6,7 @@ interface CitationBubbleProps {
   citationPreview: CitationPreview;
 }
 
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { getDisplayIcon } from "@/app/types/display-icons";
 import { useContext } from "react";
 import { ChatContext } from "../../contexts/chat-context";
@@ -41,7 +37,7 @@ const CitationBubble: React.FC<CitationBubbleProps> = ({ citationPreview }) => {
                   handleResultPayloadChange(
                     citationPreview.type,
                     citationPreview.object,
-                    currentCollectionName
+                    currentCollectionName,
                   );
                 }
               }}

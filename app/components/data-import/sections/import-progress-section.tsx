@@ -38,8 +38,8 @@ export default function ImportProgressSection({
           progress.status === "error"
             ? "bg-background_error/10"
             : progress.status === "complete"
-            ? "bg-accent/10"
-            : "bg-accent/10"
+              ? "bg-accent/10"
+              : "bg-accent/10"
         }`}
       >
         {progress.status === "processing" ? (
@@ -59,10 +59,10 @@ export default function ImportProgressSection({
           {progress.status === "complete"
             ? "Import Complete"
             : progress.status === "error"
-            ? "Import Failed"
-            : progress.status === "processing"
-            ? "Importing Data"
-            : "Ready to Import"}
+              ? "Import Failed"
+              : progress.status === "processing"
+                ? "Importing Data"
+                : "Ready to Import"}
         </h3>
         <p className="text-sm text-secondary">{collectionName}</p>
       </div>
@@ -112,7 +112,10 @@ export default function ImportProgressSection({
             <Button variant="outline" onClick={onReset}>
               Cancel
             </Button>
-            <Button onClick={onStartImport} className="bg-accent hover:bg-highlight text-background">
+            <Button
+              onClick={onStartImport}
+              className="bg-accent hover:bg-highlight text-background"
+            >
               Start Import
             </Button>
           </>
@@ -127,7 +130,11 @@ export default function ImportProgressSection({
         )}
         {(progress.status === "complete" || progress.status === "error") && (
           <>
-            <Button variant="outline" onClick={onReset} className="border-border text-primary hover:bg-foreground_alt">
+            <Button
+              variant="outline"
+              onClick={onReset}
+              className="border-border text-primary hover:bg-foreground_alt"
+            >
               Import Another
             </Button>
           </>
@@ -136,4 +143,3 @@ export default function ImportProgressSection({
     </div>
   );
 }
-

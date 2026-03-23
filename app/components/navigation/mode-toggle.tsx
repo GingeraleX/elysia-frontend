@@ -29,25 +29,28 @@ export default function ModeToggle() {
   const { mode, switching, switchMode } = useMode();
   const { showWarningToast } = useContext(ToastContext);
 
-  const handleSelect = useCallback(async (targetMode: SystemMode) => {
-    if (targetMode === mode || switching) return;
+  const handleSelect = useCallback(
+    async (targetMode: SystemMode) => {
+      if (targetMode === mode || switching) return;
 
-    const ok = await switchMode(targetMode);
-    if (ok && targetMode === "cloud") {
-      // Check if any cloud API key is configured — warn if not.
-      try {
-        const status = await getModeStatus();
-        if (!(status).has_cloud_api_keys) {
-          showWarningToast(
-            "⚠️ Nessuna API key configurata",
-            "Hai attivato la modalità cloud ma non è impostata nessuna API key. Vai in Impostazioni → API Keys per aggiungerne una."
-          );
+      const ok = await switchMode(targetMode);
+      if (ok && targetMode === "cloud") {
+        // Check if any cloud API key is configured — warn if not.
+        try {
+          const status = await getModeStatus();
+          if (!status.has_cloud_api_keys) {
+            showWarningToast(
+              "⚠️ Nessuna API key configurata",
+              "Hai attivato la modalità cloud ma non è impostata nessuna API key. Vai in Impostazioni → API Keys per aggiungerne una.",
+            );
+          }
+        } catch {
+          // Non-fatal — key check failed, skip reminder
         }
-      } catch {
-        // Non-fatal — key check failed, skip reminder
       }
-    }
-  }, [mode, switching, switchMode, showWarningToast]);
+    },
+    [mode, switching, switchMode, showWarningToast],
+  );
 
   const isLocal = mode === "local";
 
@@ -74,7 +77,7 @@ export default function ModeToggle() {
           "disabled:cursor-not-allowed disabled:opacity-60",
           isLocal
             ? "border-accent/50 bg-accent/15 text-accent"
-            : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary"
+            : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary",
         )}
         whileTap={{ scale: switching ? 1 : 0.9 }}
       >
@@ -93,7 +96,7 @@ export default function ModeToggle() {
           "disabled:cursor-not-allowed disabled:opacity-60",
           !isLocal
             ? "border-highlight/50 bg-highlight/15 text-highlight"
-            : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary"
+            : "border-transparent text-secondary hover:bg-foreground/50 hover:text-primary",
         )}
         whileTap={{ scale: switching ? 1 : 0.9 }}
       >

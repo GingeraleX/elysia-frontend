@@ -15,9 +15,7 @@ import { useConfigValidation } from "../components/configuration/hooks/use-confi
 import { useApiKeyManagement } from "../components/configuration/hooks/use-api-key-management";
 
 // Components
-import ConfigSidebar, {
-  DesktopConfigSidebar,
-} from "../components/configuration/config-sidebar";
+import ConfigSidebar, { DesktopConfigSidebar } from "../components/configuration/config-sidebar";
 import ConfigNameEditor from "../components/configuration/config-name-editor";
 import ConfigActions from "../components/configuration/config-actions";
 import GeneralSection from "../components/configuration/sections/general-section";
@@ -109,18 +107,13 @@ export default function Home() {
   } = useConfigValidation(currentUserConfig, currentFrontendConfig, modelsData);
 
   // API key management
-  const {
-    addAPIKey,
-    addAllMissingAPIKeys,
-    removeAPIKey,
-    updateAPIKeys,
-    parseEnvContent,
-  } = useApiKeyManagement(
-    currentUserConfig,
-    setCurrentUserConfig,
-    setChangedConfig,
-    getMissingApiKeys
-  );
+  const { addAPIKey, addAllMissingAPIKeys, removeAPIKey, updateAPIKeys, parseEnvContent } =
+    useApiKeyManagement(
+      currentUserConfig,
+      setCurrentUserConfig,
+      setChangedConfig,
+      getMissingApiKeys,
+    );
 
   // Modal and UI state
   const [saveAsDefault, setSaveAsDefault] = useState<boolean>(true);
@@ -164,7 +157,7 @@ export default function Home() {
     if (id && configIDs && configIDs.length > 0 && hasLoadedDefaultConfig) {
       // Find the config marked as default
       const defaultConfig = configIDs.find((config) => config.default);
-      
+
       if (defaultConfig) {
         // Load the default config
         handleLoadConfig(id, defaultConfig.config_id);
@@ -184,7 +177,7 @@ export default function Home() {
           backend: currentUserConfig,
           frontend: currentFrontendConfig,
         },
-        setDefault
+        setDefault,
       );
       if (success) {
         setChangedConfig(false);
@@ -201,7 +194,7 @@ export default function Home() {
         showConfirmModal(
           "Unsaved Changes",
           "You have unsaved changes. Are you sure you want to load a new config?",
-          () => selectConfigFunction(configId)
+          () => selectConfigFunction(configId),
         );
       } else {
         selectConfigFunction(configId);
@@ -218,10 +211,7 @@ export default function Home() {
 
   // Helper function to handle storage cluster copying
   const copyWeaviateValuesToConfigStorage = () => {
-    const updatedConfig = copyWeaviateValuesToStorage(
-      currentUserConfig,
-      currentFrontendConfig
-    );
+    const updatedConfig = copyWeaviateValuesToStorage(currentUserConfig, currentFrontendConfig);
     if (updatedConfig) {
       setCurrentFrontendConfig(updatedConfig);
       setChangedConfig(true);
@@ -234,7 +224,7 @@ export default function Home() {
       showConfirmModal(
         "Unsaved Changes",
         "You have unsaved changes. Are you sure you want to create a new config?",
-        () => handleCreateConfigFunction()
+        () => handleCreateConfigFunction(),
       );
     } else {
       handleCreateConfigFunction();
@@ -258,10 +248,7 @@ export default function Home() {
   };
 
   // Calculate helper values
-  const shouldHighlight = shouldHighlightUseSameCluster(
-    currentUserConfig,
-    currentFrontendConfig
-  );
+  const shouldHighlight = shouldHighlightUseSameCluster(currentUserConfig, currentFrontendConfig);
 
   useEffect(() => {
     updateUnsavedChanges(changedConfig);
@@ -278,20 +265,17 @@ export default function Home() {
           curtain, rather than blurred text floating over a blurred page. */}
       {isGuest && (
         <>
-          <div
-            aria-hidden
-            className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl"
-          />
+          <div aria-hidden className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl" />
           <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
             <MdLock className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-sm font-medium text-accent">
-              {t("settings.guestReadOnly")}
-            </p>
+            <p className="text-sm font-medium text-accent">{t("settings.guestReadOnly")}</p>
           </div>
         </>
       )}
 
-      <div className={`flex flex-col w-full gap-4 min-h-0 items-start justify-start h-full fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}>
+      <div
+        className={`flex flex-col w-full gap-4 min-h-0 items-start justify-start h-full fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}
+      >
         {/* Mobile Config Selector - Only visible on small screens */}
         <ConfigSidebar
           currentUserConfig={currentUserConfig}
@@ -398,12 +382,8 @@ export default function Home() {
                     weaviateIssues={getWeaviateIssues()}
                     wcdUrlValid={currentValidation.wcd_url}
                     wcdApiKeyValid={currentValidation.wcd_api_key}
-                    customWeaviateHttpHostValid={
-                      currentValidation.custom_weaviate_http_host
-                    }
-                    customWeaviateGrpcHostValid={
-                      currentValidation.custom_weaviate_grpc_host
-                    }
+                    customWeaviateHttpHostValid={currentValidation.custom_weaviate_http_host}
+                    customWeaviateGrpcHostValid={currentValidation.custom_weaviate_grpc_host}
                     onUpdateSettings={updateSettingsFields}
                     onUpdateFrontend={updateFrontendFields}
                   />
@@ -415,12 +395,8 @@ export default function Home() {
                     shouldHighlightUseSameCluster={shouldHighlight}
                     onUpdateFrontend={updateFrontendFields}
                     onCopyWeaviateValues={copyWeaviateValuesToConfigStorage}
-                    customStorageHttpHostValid={
-                      currentValidation.custom_storage_http_host
-                    }
-                    customStorageGrpcHostValid={
-                      currentValidation.custom_storage_grpc_host
-                    }
+                    customStorageHttpHostValid={currentValidation.custom_storage_http_host}
+                    customStorageGrpcHostValid={currentValidation.custom_storage_grpc_host}
                   />
 
                   {/* Agent Configuration */}

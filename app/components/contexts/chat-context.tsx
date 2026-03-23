@@ -9,12 +9,12 @@ export const ChatContext = createContext<{
   buildRefMap: (messages: Message[]) => void;
   currentView: "chat" | "code" | "result";
   currentPayload: ResultPayload[] | ResultViewPayload | null;
-   
+
   currentResultPayload: ResultViewPayload | null;
   currentResultType: string;
   handleViewChange: (
     view: "chat" | "code" | "result",
-    payload: ResultPayload[] | ResultViewPayload | null
+    payload: ResultPayload[] | ResultViewPayload | null,
   ) => void;
   /**
    * Displays hand their own payload shape to the result view. The parameter is
@@ -22,11 +22,7 @@ export const ChatContext = createContext<{
    * narrows once (see `asResultViewPayload`) instead of every display having to
    * declare a shared type it does not own.
    */
-  handleResultPayloadChange: (
-    type: string,
-    payload: unknown,
-    collection_name: string
-  ) => void;
+  handleResultPayloadChange: (type: string, payload: unknown, collection_name: string) => void;
   currentCollectionName: string;
 }>({
   getCitationPreview: () => null,
@@ -64,11 +60,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         const result = message.payload as ResultPayload;
         for (const [index, object] of result.objects.entries()) {
           if (object && typeof object === "object" && "_REF_ID" in object) {
-            const citationPreview = _createCitationPreview(
-              result.type,
-              object,
-              index
-            );
+            const citationPreview = _createCitationPreview(result.type, object, index);
             if (citationPreview) {
               new_ref_map[object._REF_ID!] = citationPreview;
             }
@@ -79,47 +71,39 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     setRefMap(new_ref_map);
   };
 
-  const [currentView, setCurrentView] = useState<"chat" | "code" | "result">(
-    "chat"
+  const [currentView, setCurrentView] = useState<"chat" | "code" | "result">("chat");
+  const [currentPayload, setCurrentPayload] = useState<ResultPayload[] | ResultViewPayload | null>(
+    null,
   );
-  const [currentPayload, setCurrentPayload] = useState<
-    ResultPayload[] | ResultViewPayload | null
-  >(null);
-  const [currentResultPayload, setCurrentResultPayload] =
-    useState<ResultViewPayload | null>(null);
+  const [currentResultPayload, setCurrentResultPayload] = useState<ResultViewPayload | null>(null);
   const [currentResultType, setCurrentResultType] = useState<string>("");
-  const [currentCollectionName, setCurrentCollectionName] =
-    useState<string>("");
+  const [currentCollectionName, setCurrentCollectionName] = useState<string>("");
   const handleViewChange = (
     view: "chat" | "code" | "result",
-    payload: ResultPayload[] | ResultViewPayload | null
+    payload: ResultPayload[] | ResultViewPayload | null,
   ) => {
     setCurrentView(view);
     setCurrentPayload(payload);
   };
 
-  const handleResultPayloadChange = (
-    type: string,
-    payload: unknown,
-    collection_name: string
-  ) => {
+  const handleResultPayloadChange = (type: string, payload: unknown, collection_name: string) => {
     setCurrentResultType(type);
     setCurrentResultPayload(asResultViewPayload(payload));
     setCurrentView("result");
     setCurrentCollectionName(collection_name);
   };
 
-/** Citation fields are rendered as text, so coerce the display payload's unknowns. */
-function asText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (typeof value === "number") return String(value);
-  return "";
-}
+  /** Citation fields are rendered as text, so coerce the display payload's unknowns. */
+  function asText(value: unknown): string {
+    if (typeof value === "string") return value;
+    if (typeof value === "number") return String(value);
+    return "";
+  }
 
   const _createCitationPreview = (
     type: string,
     object: Record<string, unknown>,
-    index: number
+    index: number,
   ): CitationPreview | null => {
     switch (type) {
       case "ticket":

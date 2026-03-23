@@ -8,7 +8,7 @@ export function useApiKeyManagement(
   currentUserConfig: BackendConfig | null,
   setCurrentUserConfig: (config: BackendConfig) => void,
   setChangedConfig: (changed: boolean) => void,
-  getMissingApiKeys: string[]
+  getMissingApiKeys: string[],
 ) {
   // Add a new empty API key entry
   const addAPIKey = () => {
@@ -68,7 +68,7 @@ export function useApiKeyManagement(
   };
 
   // Update an API key (both key name and value)
-   
+
   const updateAPIKeys = (key: string, newKey: string, value: string) => {
     if (currentUserConfig) {
       const updatedAPIKeys = { ...currentUserConfig.settings.API_KEYS };
@@ -90,9 +90,7 @@ export function useApiKeyManagement(
   const parseEnvContent = (content: string) => {
     if (!currentUserConfig) return;
 
-    const lines = content
-      .split("\n")
-      .filter((line) => line.trim() && !line.trim().startsWith("#"));
+    const lines = content.split("\n").filter((line) => line.trim() && !line.trim().startsWith("#"));
     const newAPIKeys = { ...currentUserConfig.settings.API_KEYS };
 
     lines.forEach((line) => {

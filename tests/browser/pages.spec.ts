@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
 
-
 /**
  * What the browser actually renders, against the real backend.
  *

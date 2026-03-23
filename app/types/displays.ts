@@ -160,6 +160,6 @@ export type CitationPreview = {
   title: string;
   text: string;
   index: number;
-   
+
   object: Record<string, unknown> | null;
 };

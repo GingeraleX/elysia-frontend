@@ -114,9 +114,7 @@ export async function getCollectionsResult(
   user_id: string | null | undefined,
 ): Promise<CollectionsResult> {
   if (!user_id) return { collections: [], error: null };
-  const { data, error } = await api
-    .collections({ user_id })
-    .list.get({ headers: authHeaders() });
+  const { data, error } = await api.collections({ user_id }).list.get({ headers: authHeaders() });
   if (error) return { collections: [], error: refusalOf(error) };
   if (!isRecord(data)) return { collections: [], error: null };
   return {
@@ -125,9 +123,7 @@ export async function getCollectionsResult(
   };
 }
 
-export async function getCollections(
-  user_id: string | null | undefined,
-): Promise<Collection[]> {
+export async function getCollections(user_id: string | null | undefined): Promise<Collection[]> {
   return (await getCollectionsResult(user_id)).collections;
 }
 

@@ -5,9 +5,8 @@ import { motion } from "framer-motion";
 import type { NodeData } from "../node-details-sidebar";
 
 interface DecisionNodeProps {
-   
   data: NodeData;
-   
+
   onNodeClick?: (nodeData: NodeData) => void;
   selected?: boolean;
 }
@@ -74,9 +73,7 @@ function DecisionNode({ data, onNodeClick, selected }: DecisionNodeProps) {
         pointerEvents: "none",
       }}
     >
-      <p className="text-sm text-primary whitespace-nowrap">
-        Click for more details
-      </p>
+      <p className="text-sm text-primary whitespace-nowrap">Click for more details</p>
       {/* Arrow pointing down */}
       <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-transparent border-t-foreground/50" />
     </div>
@@ -154,19 +151,13 @@ function DecisionNode({ data, onNodeClick, selected }: DecisionNodeProps) {
             type="target"
             position={Position.Top}
             className={
-              data.choosen
-                ? "!bg-accent !border-accent"
-                : "!bg-secondary/40 !border-secondary/40"
+              data.choosen ? "!bg-accent !border-accent" : "!bg-secondary/40 !border-secondary/40"
             }
           />
 
           <motion.p
             className={`font-bold text-lg truncate z-10 relative transition-all duration-300 ${
-              data.choosen
-                ? "text-accent"
-                : isHovered
-                  ? "text-secondary/90"
-                  : "text-secondary/60"
+              data.choosen ? "text-accent" : isHovered ? "text-secondary/90" : "text-secondary/60"
             }`}
             animate={
               data.choosen
@@ -197,9 +188,7 @@ function DecisionNode({ data, onNodeClick, selected }: DecisionNodeProps) {
             position={Position.Bottom}
             id="a"
             className={
-              data.choosen
-                ? "!bg-accent !border-accent"
-                : "!bg-secondary/40 !border-secondary/40"
+              data.choosen ? "!bg-accent !border-accent" : "!bg-secondary/40 !border-secondary/40"
             }
           />
         </motion.div>

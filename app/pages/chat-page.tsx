@@ -28,12 +28,9 @@ import { useLocalization } from "@/app/components/contexts/localization-context"
 import { getStarters } from "@/app/api/get-starters";
 import dynamic from "next/dynamic";
 
-const AbstractSphereScene = dynamic(
-  () => import("@/app/components/threejs/abstract-sphere"),
-  {
-    ssr: false,
-  }
-);
+const AbstractSphereScene = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
+  ssr: false,
+});
 
 export default function ChatPage() {
   const { sendQuery, socketOnline } = useContext(SocketContext);
@@ -81,18 +78,12 @@ export default function ChatPage() {
   const startersRequestRef = useRef(0);
   const startersKeyRef = useRef("");
 
-  const handleSendQuery = async (
-    query: string,
-    route: string = "",
-    mimick: boolean = false
-  ) => {
+  const handleSendQuery = async (query: string, route: string = "", mimick: boolean = false) => {
     if (query.trim() === "" || currentStatus !== "") return;
     const trimmedQuery = query.trim();
     const query_id = uuidv4();
 
-    const _conversation = conversations.find(
-      (c) => c.id === currentConversation
-    );
+    const _conversation = conversations.find((c) => c.id === currentConversation);
 
     if (_conversation === null || _conversation === undefined) {
       // No conversation in memory yet — auto-create one and send into it.
@@ -111,7 +102,7 @@ export default function ChatPage() {
         query_id,
         route,
         mimick,
-        treeIndex
+        treeIndex,
       );
       if (sent) {
         addQueryToConversation(newConv.id, trimmedQuery, query_id);
@@ -128,7 +119,7 @@ export default function ChatPage() {
         query_id,
         route,
         mimick,
-        treeIndex
+        treeIndex,
       );
       // Only mutate conversation state if the message was actually sent.
       // Skipping these when sendQuery returns false prevents dangling ghost
@@ -149,27 +140,17 @@ export default function ChatPage() {
   const activeConversation = useMemo(
     () =>
       currentConversation && conversations.length > 0
-        ? conversations.find((c) => c.id === currentConversation) ?? null
+        ? (conversations.find((c) => c.id === currentConversation) ?? null)
         : null,
-    [currentConversation, conversations]
+    [currentConversation, conversations],
   );
-  const currentQuery = useMemo(
-    () => activeConversation?.queries ?? {},
-    [activeConversation]
+  const currentQuery = useMemo(() => activeConversation?.queries ?? {}, [activeConversation]);
+  const currentTitle = useMemo(() => activeConversation?.name ?? "", [activeConversation]);
+  const currentStatus = useMemo(() => activeConversation?.current ?? "", [activeConversation]);
+  const flowTurns = useMemo<FlowTurn[]>(
+    () => buildFlowTurns(activeConversation?.queries ?? {}, activeConversation?.graph ?? null),
+    [activeConversation],
   );
-  const currentTitle = useMemo(
-    () => activeConversation?.name ?? "",
-    [activeConversation]
-  );
-  const currentStatus = useMemo(
-    () => activeConversation?.current ?? "",
-    [activeConversation]
-  );
-  const flowTurns = useMemo<FlowTurn[]>(() =>
-    buildFlowTurns(
-      activeConversation?.queries ?? {},
-      activeConversation?.graph ?? null
-    ), [activeConversation]);
 
   /**
    * Keep the view pinned to the newest text, but never drag a reader who has
@@ -222,9 +203,9 @@ export default function ChatPage() {
   const conversationHasReasoning = useMemo(
     () =>
       Object.values(activeConversation?.queries ?? {}).some((query) =>
-        query.messages.some(isReasoningEntry)
+        query.messages.some(isReasoningEntry),
       ),
-    [activeConversation]
+    [activeConversation],
   );
 
   // The trace keeps arriving while another view is on screen. Counting entries
@@ -235,9 +216,9 @@ export default function ChatPage() {
     () =>
       Object.values(activeConversation?.queries ?? {}).reduce(
         (total, query) => total + query.messages.filter(isReasoningEntry).length,
-        0
+        0,
       ),
-    [activeConversation]
+    [activeConversation],
   );
   const [seenReasoningCount, setSeenReasoningCount] = useState(0);
   useEffect(() => {
@@ -245,8 +226,7 @@ export default function ChatPage() {
       setSeenReasoningCount(reasoningCount);
     }
   }, [mode, reasoningCount, seenReasoningCount]);
-  const hasNewReasoning =
-    mode !== "reasoning" && reasoningCount > seenReasoningCount;
+  const hasNewReasoning = mode !== "reasoning" && reasoningCount > seenReasoningCount;
 
   // Auto-selection is handled by ConversationContext's URL-sync effect.
   // Do NOT duplicate it here — it races with programmatic selectConversation().
@@ -290,13 +270,11 @@ export default function ChatPage() {
       } else {
         // Nothing usable came back: keep what is on screen, or fall back to the
         // localized templates on first paint.
-        setRandomPrompts((prev) =>
-          prev.length > 0 ? prev : getRandomPromptsRef.current(4)
-        );
+        setRandomPrompts((prev) => (prev.length > 0 ? prev : getRandomPromptsRef.current(4)));
       }
       setStartersLoading(false);
     },
-    [collectionNamesKey, id, prefs.language]
+    [collectionNamesKey, id, prefs.language],
   );
 
   useEffect(() => {
@@ -319,9 +297,7 @@ export default function ChatPage() {
         <div
           className={`absolute flex pointer-events-none -z-30 items-center justify-center lg:w-fit lg:h-fit w-full h-full fade-in`}
         >
-          <div
-            className={`cursor-pointer lg:w-[35vw] lg:h-[35vw] w-[90vw] h-[90vw]  `}
-          >
+          <div className={`cursor-pointer lg:w-[35vw] lg:h-[35vw] w-[90vw] h-[90vw]  `}>
             <AbstractSphereScene
               debug={false}
               displacementStrength={displacementStrength}
@@ -351,13 +327,14 @@ export default function ChatPage() {
       />
       {loadingConversation && (
         <div className="flex w-full h-screen justify-center items-center">
-          <p className="text-[13px] text-primary shine">
-            {t("chat.loadingConversation")}
-          </p>
+          <p className="text-[13px] text-primary shine">{t("chat.loadingConversation")}</p>
         </div>
       )}
       {mode === "chat" && !loadingConversation ? (
-        <div ref={chatScrollRef} className="flex flex-col w-full max-h-[calc(100dvh-8rem)] lg:max-h-[calc(100dvh-5rem)] overflow-y-auto overflow-x-hidden justify-center items-center">
+        <div
+          ref={chatScrollRef}
+          className="flex flex-col w-full max-h-[calc(100dvh-8rem)] lg:max-h-[calc(100dvh-5rem)] overflow-y-auto overflow-x-hidden justify-center items-center"
+        >
           <div className="flex flex-col w-full min-w-0 max-w-full md:w-[60vw] lg:w-[40vw] h-[80vh] ">
             {currentQuery &&
               Object.entries(currentQuery)
@@ -417,9 +394,7 @@ export default function ChatPage() {
           {Object.keys(currentQuery).length === 0 && (
             <div className="absolute inset-0 flex flex-col justify-center items-center px-6 pb-40 fade-in">
               <div className="w-full md:w-[60vw] lg:w-[44vw] max-w-2xl flex flex-col items-center text-center">
-                <p className="text-[14px] text-primary font-medium">
-                  {t("chat.askElysia")}
-                </p>
+                <p className="text-[14px] text-primary font-medium">{t("chat.askElysia")}</p>
                 <p className="mt-1 text-[12.5px] text-secondary/80 max-w-sm">
                   {t("chat.askElysiaSubtitle") || "Domanda in linguaggio naturale sui tuoi dati."}
                 </p>

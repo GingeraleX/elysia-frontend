@@ -1,4 +1,3 @@
- 
 export const scatterOrLineResponse: any = {
   id: "12345",
   query: "Plot temperature vs apparent temperature as a scatter chart",
@@ -137,4 +136,3 @@ export const scatterOrLineResponse: any = {
   feedback: 0,
   index: 0,
 };
-

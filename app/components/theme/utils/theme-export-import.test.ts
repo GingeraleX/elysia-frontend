@@ -1,5 +1,10 @@
 import { describe, it, expect } from "bun:test";
-import { exportThemeJson, importThemeJson, encodeThemeToUrlParam, decodeThemeFromUrlParam } from "./theme-export-import";
+import {
+  exportThemeJson,
+  importThemeJson,
+  encodeThemeToUrlParam,
+  decodeThemeFromUrlParam,
+} from "./theme-export-import";
 import { DEFAULT_THEME } from "./theme-defaults";
 
 describe("themeExportImport", () => {
@@ -41,4 +46,3 @@ describe("themeExportImport", () => {
     });
   });
 });
-

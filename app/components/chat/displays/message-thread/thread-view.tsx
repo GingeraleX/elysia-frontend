@@ -14,9 +14,7 @@ const ThreadView: React.FC<ThreadViewProps> = ({ thread }) => {
   const authors = thread.messages.map((message) => message.author);
   const uniqueAuthors = [...new Set(authors)];
   const authorsTitle =
-    uniqueAuthors.length > 4
-      ? `${uniqueAuthors[0]} & others`
-      : uniqueAuthors.join(", ");
+    uniqueAuthors.length > 4 ? `${uniqueAuthors[0]} & others` : uniqueAuthors.join(", ");
   const chunks = thread.messages.filter((message) => message.relevant === true);
 
   const [showChunksOnly, setShowChunksOnly] = useState(false);
@@ -79,9 +77,7 @@ const ThreadView: React.FC<ThreadViewProps> = ({ thread }) => {
               <MessageCard key={chunk.message_id || index} message={chunk} />
             ))
           : thread.messages.map((message, index) => {
-              const chunkIndex = message.relevant
-                ? chunks.indexOf(message)
-                : null;
+              const chunkIndex = message.relevant ? chunks.indexOf(message) : null;
               return (
                 <div
                   key={message.message_id || index}

@@ -1,10 +1,4 @@
-import {
-  DEFAULT_LOCALE,
-  LOCALES,
-  isLocale,
-  normalizeLocaleTag,
-  type Locale,
-} from "./locales";
+import { DEFAULT_LOCALE, LOCALES, isLocale, normalizeLocaleTag, type Locale } from "./locales";
 
 /**
  * Path helpers shared by middleware, server components and client components.
@@ -28,9 +22,7 @@ export const APP_SEGMENT = "app";
 export const RESERVED_SEGMENTS = ["dashboard"] as const;
 
 export function isReservedPath(pathname: string): boolean {
-  return RESERVED_SEGMENTS.some(
-    (seg) => pathname === `/${seg}` || pathname.startsWith(`/${seg}/`)
-  );
+  return RESERVED_SEGMENTS.some((seg) => pathname === `/${seg}` || pathname.startsWith(`/${seg}/`));
 }
 
 /** "it/app" → { locale: "it", rest: "app" } · "/app" → { locale: "en", rest: "app" } */
@@ -63,7 +55,7 @@ export function canonicalUrl(siteUrl: string, locale: Locale, rest: string | "" 
 export function appUrl(
   locale: Locale,
   page?: string,
-  params?: Record<string, string | number | undefined>
+  params?: Record<string, string | number | undefined>,
 ): string {
   const search = new URLSearchParams();
   if (page) search.set("page", page);

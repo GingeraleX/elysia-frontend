@@ -11,9 +11,7 @@ export const SettingCard: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   return (
-    <div className="flex flex-col gap-6 border border-foreground rounded-md p-4">
-      {children}
-    </div>
+    <div className="flex flex-col gap-6 border border-foreground rounded-md p-4">{children}</div>
   );
 };
 
@@ -28,9 +26,7 @@ export const SettingHeader: React.FC<{
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center w-full justify-between gap-3">
       <div className="flex items-center gap-2">
-        <div
-          className={`h-7 w-7 ${className} rounded-md flex items-center justify-center`}
-        >
+        <div className={`h-7 w-7 ${className} rounded-md flex items-center justify-center`}>
           {icon}
         </div>
         <p className="text-primary text-lg">{header}</p>
@@ -43,9 +39,7 @@ export const SettingHeader: React.FC<{
             className="flex items-center gap-2 w-full sm:w-[10rem]"
           >
             {buttonIcon || <IoAdd />}
-            {buttonText && (
-              <span className="text-sm font-base">{buttonText}</span>
-            )}
+            {buttonText && <span className="text-sm font-base">{buttonText}</span>}
           </Button>
         </div>
       )}
@@ -62,11 +56,7 @@ export const SettingGroup: React.FC<{
 export const SettingItem: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-      {children}
-    </div>
-  );
+  return <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">{children}</div>;
 };
 
 interface SettingTitleProps {
@@ -74,10 +64,7 @@ interface SettingTitleProps {
   description: string;
 }
 
-export const SettingTitle: React.FC<SettingTitleProps> = ({
-  title,
-  description,
-}) => {
+export const SettingTitle: React.FC<SettingTitleProps> = ({ title, description }) => {
   return (
     <div className="flex flex-col w-full sm:w-1/3 sm:flex-0">
       <div className="flex items-center justify-start gap-2">
@@ -131,10 +118,7 @@ export const SettingToggle: React.FC<{
         <motion.div
           className={`absolute top-1 bottom-1 rounded-md transition-all duration-300`}
           animate={{
-            left:
-              selectedIndex >= 0
-                ? `calc(${(selectedIndex / numOptions) * 100}% + 4px)`
-                : "4px",
+            left: selectedIndex >= 0 ? `calc(${(selectedIndex / numOptions) * 100}% + 4px)` : "4px",
             right:
               selectedIndex >= 0
                 ? `calc(${((numOptions - selectedIndex - 1) / numOptions) * 100}% + 4px)`

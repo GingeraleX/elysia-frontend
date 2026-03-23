@@ -46,7 +46,7 @@ export type MetadataPayload = BasePayload & {
 
 export type CollectionDataPayload = BasePayload & {
   properties: { [key: string]: string };
-   
+
   items: Record<string, unknown>[];
 };
 

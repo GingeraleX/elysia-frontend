@@ -72,16 +72,23 @@ export function useGlobeSettingsBridge() {
     return normalizeGlobeSettings(resolved);
   }, [theme.blob, resolvedPalette]);
 
-  const updateSetting = useCallback(<K extends keyof GlobeSettings>(key: K, value: GlobeSettings[K]) => {
-    // If the user manually edits a palette-controlled color while sync is active,
-    // automatically switch colorSource to "custom" so the change isn't overwritten.
-    const paletteControlledKeys: (keyof GlobeSettings)[] = ["baseColor", "lightAColor", "lightBColor"];
-    if (paletteControlledKeys.includes(key) && theme.blob.colorSource === "palette") {
-      updateSection("blob", { ...theme.blob, [key]: value, colorSource: "custom" });
-    } else {
-      updateSection("blob", { ...theme.blob, [key]: value });
-    }
-  }, [theme.blob, updateSection]);
+  const updateSetting = useCallback(
+    <K extends keyof GlobeSettings>(key: K, value: GlobeSettings[K]) => {
+      // If the user manually edits a palette-controlled color while sync is active,
+      // automatically switch colorSource to "custom" so the change isn't overwritten.
+      const paletteControlledKeys: (keyof GlobeSettings)[] = [
+        "baseColor",
+        "lightAColor",
+        "lightBColor",
+      ];
+      if (paletteControlledKeys.includes(key) && theme.blob.colorSource === "palette") {
+        updateSection("blob", { ...theme.blob, [key]: value, colorSource: "custom" });
+      } else {
+        updateSection("blob", { ...theme.blob, [key]: value });
+      }
+    },
+    [theme.blob, updateSection],
+  );
 
   const saveSettings = useCallback(() => {
     saveUserOverride();

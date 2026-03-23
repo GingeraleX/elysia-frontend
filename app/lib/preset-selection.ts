@@ -34,7 +34,7 @@ export function getSelectedPreset(conversationId?: string | null): string | null
 
 export function setSelectedPreset(
   conversationId: string | null | undefined,
-  presetId: string
+  presetId: string,
 ): void {
   const store = storage();
   if (!store) return;

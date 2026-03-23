@@ -10,7 +10,10 @@ import instanceFragment from "./instance-fragment.glsl";
 import coreVertex from "./core-vertex.glsl";
 import coreFragment from "./core-fragment.glsl";
 
-function CoreSphere({ debug, ...props }: { debug?: boolean } & Omit<ThreeElements["mesh"], "args">) {
+function CoreSphere({
+  debug,
+  ...props
+}: { debug?: boolean } & Omit<ThreeElements["mesh"], "args">) {
   const coreRef = useRef<THREE.Mesh>(null);
   const coreMaterialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -50,7 +53,10 @@ function CoreSphere({ debug, ...props }: { debug?: boolean } & Omit<ThreeElement
   );
 }
 
-function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & Omit<ThreeElements["instancedMesh"], "args">) {
+function SphereOfSpheres({
+  debug,
+  ...props
+}: { debug?: boolean } & Omit<ThreeElements["instancedMesh"], "args">) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -130,11 +136,7 @@ function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & Omit<ThreeEl
   });
 
   return (
-    <instancedMesh
-      {...props}
-      ref={meshRef}
-      args={[undefined, undefined, spherePositions.length]}
-    >
+    <instancedMesh {...props} ref={meshRef} args={[undefined, undefined, spherePositions.length]}>
       <sphereGeometry args={[0.02, 8, 8]}>
         {/* react-three-fiber 9 requires constructor `args` for buffer
             attributes instead of spreading a pre-built attribute instance. */}
@@ -142,14 +144,8 @@ function SphereOfSpheres({ debug, ...props }: { debug?: boolean } & Omit<ThreeEl
           attach="attributes-instancePosition"
           args={[instancePositions, 3]}
         />
-        <instancedBufferAttribute
-          attach="attributes-instanceIndex"
-          args={[instanceIndices, 1]}
-        />
-        <instancedBufferAttribute
-          attach="attributes-instanceSize"
-          args={[instanceSizes, 1]}
-        />
+        <instancedBufferAttribute attach="attributes-instanceIndex" args={[instanceIndices, 1]} />
+        <instancedBufferAttribute attach="attributes-instanceSize" args={[instanceSizes, 1]} />
       </sphereGeometry>
       <shaderMaterial
         ref={materialRef}

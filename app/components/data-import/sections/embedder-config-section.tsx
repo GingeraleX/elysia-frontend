@@ -58,8 +58,12 @@ export default function EmbedderConfigSection({
         if (error || !isRecord(data)) return;
         if (isRecord(data.embed_models)) {
           const models = data.embed_models;
-          setLocalEmbedModels(Array.isArray(models.local) ? (models.local as EmbedModelEntry[]) : []);
-          setCloudEmbedModels(Array.isArray(models.cloud) ? (models.cloud as EmbedModelEntry[]) : []);
+          setLocalEmbedModels(
+            Array.isArray(models.local) ? (models.local as EmbedModelEntry[]) : [],
+          );
+          setCloudEmbedModels(
+            Array.isArray(models.cloud) ? (models.cloud as EmbedModelEntry[]) : [],
+          );
         }
       } catch (err) {
         console.warn("[EmbedderConfigSection] Failed to fetch embed models:", err);
@@ -76,10 +80,10 @@ export default function EmbedderConfigSection({
     const userLocalEmbed = settings?.LOCAL_EMBED_MODEL;
     const userCloudEmbed = settings?.CLOUD_EMBED_MODEL;
 
-    if (userLocalEmbed && localEmbedModels.some(m => m.value === userLocalEmbed)) {
+    if (userLocalEmbed && localEmbedModels.some((m) => m.value === userLocalEmbed)) {
       setSelectedProvider("local");
       setSelectedModel(userLocalEmbed);
-    } else if (userCloudEmbed && cloudEmbedModels.some(m => m.value === userCloudEmbed)) {
+    } else if (userCloudEmbed && cloudEmbedModels.some((m) => m.value === userCloudEmbed)) {
       setSelectedProvider("cloud");
       setSelectedModel(userCloudEmbed);
     } else if (localEmbedModels.length > 0) {
@@ -89,19 +93,37 @@ export default function EmbedderConfigSection({
   }, [modelsLoaded, userConfig, localEmbedModels, cloudEmbedModels]);
 
   const availableEmbedders = useMemo(() => {
-    const embedders: { provider: string; model: string; label: string; dims: number; type: string }[] = [];
+    const embedders: {
+      provider: string;
+      model: string;
+      label: string;
+      dims: number;
+      type: string;
+    }[] = [];
     for (const m of localEmbedModels) {
-      embedders.push({ provider: "local", model: m.value, label: m.label, dims: m.dims, type: "local" });
+      embedders.push({
+        provider: "local",
+        model: m.value,
+        label: m.label,
+        dims: m.dims,
+        type: "local",
+      });
     }
     for (const m of cloudEmbedModels) {
-      embedders.push({ provider: m.provider ?? "cloud", model: m.value, label: m.label, dims: m.dims, type: "cloud" });
+      embedders.push({
+        provider: m.provider ?? "cloud",
+        model: m.value,
+        label: m.label,
+        dims: m.dims,
+        type: "cloud",
+      });
     }
     return embedders;
   }, [localEmbedModels, cloudEmbedModels]);
 
   const providers = useMemo(
     () => [...new Set(availableEmbedders.map((e) => e.provider))],
-    [availableEmbedders]
+    [availableEmbedders],
   );
 
   const models = useMemo(
@@ -111,7 +133,7 @@ export default function EmbedderConfigSection({
             .filter((e) => e.provider === selectedProvider)
             .map((e) => ({ value: e.model, label: e.label }))
         : [],
-    [selectedProvider, availableEmbedders]
+    [selectedProvider, availableEmbedders],
   );
 
   const availableFields = useMemo(() => {
@@ -145,7 +167,15 @@ export default function EmbedderConfigSection({
         },
       });
     }
-  }, [isValid, editingName, selectedProvider, selectedModel, vectorField, onCollectionNameChange, onConfig]);
+  }, [
+    isValid,
+    editingName,
+    selectedProvider,
+    selectedModel,
+    vectorField,
+    onCollectionNameChange,
+    onConfig,
+  ]);
 
   return (
     <div className="flex flex-col gap-6 h-full">
@@ -157,9 +187,7 @@ export default function EmbedderConfigSection({
           onChange={(e) => setEditingName(e.target.value)}
           placeholder="my_collection"
           className={
-            editingName && !/^[a-zA-Z0-9_-]+$/.test(editingName)
-              ? "border-destructive"
-              : ""
+            editingName && !/^[a-zA-Z0-9_-]+$/.test(editingName) ? "border-destructive" : ""
           }
         />
         {editingName && !/^[a-zA-Z0-9_-]+$/.test(editingName) && (
@@ -208,7 +236,9 @@ export default function EmbedderConfigSection({
       {/* Vector Field Selection */}
       {availableFields.length > 0 && (
         <div className="p-4 rounded-lg border border-border">
-          <Label className="text-base font-semibold mb-2 block text-white">Field to Vectorize</Label>
+          <Label className="text-base font-semibold mb-2 block text-white">
+            Field to Vectorize
+          </Label>
           <Select value={vectorField} onValueChange={setVectorField}>
             <SelectTrigger>
               <SelectValue placeholder="Select field" />
@@ -236,23 +266,28 @@ export default function EmbedderConfigSection({
         >
           <h4 className="font-semibold text-base text-white mb-3">Configuration Summary</h4>
           <ul className="space-y-2 text-xs text-muted-foreground">
-            <li><span className="text-foreground font-medium">Provider:</span> {selectedProvider}</li>
-            <li><span className="text-foreground font-medium">Model:</span> {models.find(m => m.value === selectedModel)?.label ?? selectedModel}</li>
-            <li><span className="text-foreground font-medium">Vector Field:</span> {vectorField}</li>
-            <li><span className="text-foreground font-medium">Records:</span> {filePreviewData?.length || 0}</li>
+            <li>
+              <span className="text-foreground font-medium">Provider:</span> {selectedProvider}
+            </li>
+            <li>
+              <span className="text-foreground font-medium">Model:</span>{" "}
+              {models.find((m) => m.value === selectedModel)?.label ?? selectedModel}
+            </li>
+            <li>
+              <span className="text-foreground font-medium">Vector Field:</span> {vectorField}
+            </li>
+            <li>
+              <span className="text-foreground font-medium">Records:</span>{" "}
+              {filePreviewData?.length || 0}
+            </li>
           </ul>
         </motion.div>
       )}
 
       {/* Button */}
-      <Button
-        onClick={handleApplyConfig}
-        disabled={!isValid}
-        className="w-full mt-auto"
-      >
+      <Button onClick={handleApplyConfig} disabled={!isValid} className="w-full mt-auto">
         Continue to Preview
       </Button>
     </div>
   );
 }
-

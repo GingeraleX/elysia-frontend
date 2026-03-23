@@ -25,11 +25,7 @@ interface RenderDisplayProps {
   payload: ResultPayload;
   index: number;
   messageId: string;
-  handleResultPayloadChange: (
-    type: string,
-    payload: unknown,
-    collection_name: string
-  ) => void;
+  handleResultPayloadChange: (type: string, payload: unknown, collection_name: string) => void;
 }
 
 /** The pre-discriminated "chart" payload: one entry per series. Kept because old
@@ -57,10 +53,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
   const keyBase = `${index}-${messageId}`;
   const { currentCollectionName } = useContext(DisplayContext);
 
-  const handleResultPayloadChangeWithCollectionName = (
-    type: string,
-    payload: unknown
-  ) => {
+  const handleResultPayloadChangeWithCollectionName = (type: string, payload: unknown) => {
     handleResultPayloadChange(type, payload, currentCollectionName);
   };
 
@@ -70,9 +63,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
         <TicketsDisplay
           key={`${keyBase}-tickets`}
           tickets={payload.objects as TicketPayload[]}
-          handleResultPayloadChange={
-            handleResultPayloadChangeWithCollectionName
-          }
+          handleResultPayloadChange={handleResultPayloadChangeWithCollectionName}
         />
       );
     case "product":
@@ -81,9 +72,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
         <ProductDisplay
           key={`${keyBase}-product`}
           products={payload.objects as ProductPayload[]}
-          handleResultPayloadChange={
-            handleResultPayloadChangeWithCollectionName
-          }
+          handleResultPayloadChange={handleResultPayloadChangeWithCollectionName}
         />
       );
     case "conversation":
@@ -91,9 +80,7 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
         <ThreadDisplay
           key={`${keyBase}-conversation`}
           payload={payload.objects as ThreadPayload[]}
-          handleResultPayloadChange={
-            handleResultPayloadChangeWithCollectionName
-          }
+          handleResultPayloadChange={handleResultPayloadChangeWithCollectionName}
         />
       );
     case "message":
@@ -123,15 +110,13 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
         <DocumentDisplay
           key={`${keyBase}-document`}
           payload={payload.objects as DocumentPayload[]}
-          handleResultPayloadChange={
-            handleResultPayloadChangeWithCollectionName
-          }
+          handleResultPayloadChange={handleResultPayloadChangeWithCollectionName}
         />
       );
     case "chart": {
       // Legacy "chart" format: objects[].type, objects[].values.x/y
       // Transform to ScatterOrLinePayload format expected by ScatterOrLineDisplay
-       
+
       const legacyObjects = Array.isArray(payload.objects)
         ? payload.objects.filter(isLegacyChartObject)
         : [];
@@ -145,18 +130,18 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
           x_axis_label: obj.values?.x?.label || "X",
           y_axis_label: obj.values?.y?.label || "Y",
           data: {
-            x_axis: (obj.values?.x?.data || []).map(
-              (v: string | number) => ({ value: v, label: null })
-            ),
+            x_axis: (obj.values?.x?.data || []).map((v: string | number) => ({
+              value: v,
+              label: null,
+            })),
             y_axis: [
               {
                 label: obj.values?.y?.label || "Value",
-                kind: (obj.type === "scatter" ? "scatter" : "line") as
-                  | "scatter"
-                  | "line",
-                data_points: (obj.values?.y?.data || []).map(
-                  (v: number) => ({ value: v, label: null })
-                ),
+                kind: (obj.type === "scatter" ? "scatter" : "line") as "scatter" | "line",
+                data_points: (obj.values?.y?.data || []).map((v: number) => ({
+                  value: v,
+                  label: null,
+                })),
               },
             ],
             normalize_y_axis: false,

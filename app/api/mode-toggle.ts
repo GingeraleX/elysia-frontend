@@ -32,9 +32,7 @@ export async function getModeStatus(): Promise<ModeStatusResponse> {
   try {
     const { data, error } = await api.api.custom["mode-status"].get();
     if (error) return { mode: "cloud" };
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       ...body,
       mode: normaliseMode(typeof body.mode === "string" ? body.mode : "cloud"),
@@ -48,15 +46,11 @@ export async function getModeStatus(): Promise<ModeStatusResponse> {
 /**
  * Switch the system mode between cloud and local.
  */
-export async function toggleMode(
-  mode: SystemMode
-): Promise<ModeToggleResponse> {
+export async function toggleMode(mode: SystemMode): Promise<ModeToggleResponse> {
   try {
     const { data, error } = await api.api.custom["toggle-mode"].post({ mode });
     if (error) return { success: false, mode: "cloud" };
-    const body: Record<string, unknown> = isRecord(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       ...body,
       mode: normaliseMode(typeof body.mode === "string" ? body.mode : "cloud"),
@@ -70,16 +64,17 @@ export async function toggleMode(
 // ── GPU Stack Mode (conversation | ingestion | big_brain) ─────────────────────
 // Controls which models are loaded on the local GPU.
 
-export type StackMode = "conversation" | "ingestion" | "ingestion-full" | "ocr-solo" | "big_brain" | "flash";
+export type StackMode =
+  "conversation" | "ingestion" | "ingestion-full" | "ocr-solo" | "big_brain" | "flash";
 
 /**
  * Optional model override aliases to pass to start_agents.sh env vars.
  * Each alias is translated server-side to a GGUF filename via MODEL_SWAP_CATALOG.
  */
 export interface ModelOverrides {
-  base_model?: string;    // e.g. "gemini-1.5-flash" → FLASH_MODEL env
+  base_model?: string; // e.g. "gemini-1.5-flash" → FLASH_MODEL env
   complex_model?: string; // e.g. "gemini-2.5-pro"   → BRAIN_MODEL env
-  ocr_model?: string;     // e.g. "gemini-1.5-pro-vision" → OCR_MODEL env
+  ocr_model?: string; // e.g. "gemini-1.5-pro-vision" → OCR_MODEL env
   // Inference tuning — forwarded as FLASH_TEMP / BRAIN_TEMP / OCR_TEMP
   flash_temperature?: number;
   brain_temperature?: number;
@@ -137,12 +132,12 @@ export async function getStackMode(): Promise<StackModeResponse> {
       router_control_configured?: boolean;
     };
     return {
-      stack_mode:                data.stack_mode ?? "conversation",
-      label:                     data.label ?? "",
-      big_brain_active:          data.big_brain_active ?? false,
-      scripts_configured:        data.scripts_configured ?? false,
-      ssh_mode:                  data.ssh_mode ?? false,
-      swap_configured:           data.swap_configured ?? false,
+      stack_mode: data.stack_mode ?? "conversation",
+      label: data.label ?? "",
+      big_brain_active: data.big_brain_active ?? false,
+      scripts_configured: data.scripts_configured ?? false,
+      ssh_mode: data.ssh_mode ?? false,
+      swap_configured: data.swap_configured ?? false,
       router_control_configured: data.router_control_configured ?? false,
     };
   } catch {
@@ -159,8 +154,12 @@ function asStackModeSetResponse(value: unknown, requested: StackMode): StackMode
   return {
     success: row.success === true,
     stack_mode:
-      mode === "conversation" || mode === "ingestion" || mode === "ingestion-full" ||
-      mode === "ocr-solo" || mode === "big_brain" || mode === "flash"
+      mode === "conversation" ||
+      mode === "ingestion" ||
+      mode === "ingestion-full" ||
+      mode === "ocr-solo" ||
+      mode === "big_brain" ||
+      mode === "flash"
         ? mode
         : requested,
     spawned: typeof row.spawned === "boolean" ? row.spawned : undefined,
@@ -196,7 +195,10 @@ function asApplyModelConfigResponse(value: unknown): ApplyModelConfigResponse {
   return { success: row.success === true, spawned: row.spawned === true, swaps };
 }
 
-export async function setStackMode(mode: StackMode, overrides?: ModelOverrides): Promise<StackModeSetResponse> {
+export async function setStackMode(
+  mode: StackMode,
+  overrides?: ModelOverrides,
+): Promise<StackModeSetResponse> {
   try {
     const { force, ...modelFields } = overrides ?? {};
     const { data, error } = await api.api.custom["stack-mode"].post({
@@ -216,15 +218,15 @@ export async function setStackMode(mode: StackMode, overrides?: ModelOverrides):
 // Only changed slots are restarted; env.local is updated for persistence.
 
 export interface SlotSwapResult {
-  slot:    "flash" | "brain" | "ocr";
+  slot: "flash" | "brain" | "ocr";
   spawned: boolean;
   message: string;
 }
 
 export interface ApplyModelConfigResponse {
   success: boolean;
-  spawned: boolean;  // true if at least one slot was restarted
-  swaps:   SlotSwapResult[];
+  spawned: boolean; // true if at least one slot was restarted
+  swaps: SlotSwapResult[];
 }
 
 /**
@@ -234,18 +236,20 @@ export interface ApplyModelConfigResponse {
  *
  * Returns immediately — poll /api/custom/model-status to track readiness.
  */
-export async function applyModelConfig(overrides: ModelOverrides): Promise<ApplyModelConfigResponse> {
+export async function applyModelConfig(
+  overrides: ModelOverrides,
+): Promise<ApplyModelConfigResponse> {
   try {
     const { data, error } = await api.api.custom["apply-model-config"].post({
-        flash: overrides.base_model,
-        brain: overrides.complex_model,
-        ocr:   overrides.ocr_model,
-        flash_temperature: overrides.flash_temperature,
-        brain_temperature: overrides.brain_temperature,
-        ocr_temperature:   overrides.ocr_temperature,
-        flash_ctx:         overrides.flash_ctx,
-        brain_ctx:         overrides.brain_ctx,
-        ocr_ctx:           overrides.ocr_ctx,
+      flash: overrides.base_model,
+      brain: overrides.complex_model,
+      ocr: overrides.ocr_model,
+      flash_temperature: overrides.flash_temperature,
+      brain_temperature: overrides.brain_temperature,
+      ocr_temperature: overrides.ocr_temperature,
+      flash_ctx: overrides.flash_ctx,
+      brain_ctx: overrides.brain_ctx,
+      ocr_ctx: overrides.ocr_ctx,
     });
     if (error) return { success: false, spawned: false, swaps: [] };
     return asApplyModelConfigResponse(data);

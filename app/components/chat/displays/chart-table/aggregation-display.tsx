@@ -10,7 +10,7 @@ interface AggregationDisplayProps {
 
 interface TableData {
   header: { [key: string]: string };
-   
+
   data: Record<string, unknown>[];
 }
 
@@ -22,28 +22,20 @@ interface CollectionData {
   [collectionName: string]: TableDataPerField;
 }
 
-const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
-  aggregation,
-}) => {
+const AggregationDisplay: React.FC<AggregationDisplayProps> = ({ aggregation }) => {
   const [collectionData, setCollectionData] = useState<CollectionData>({});
 
-  const isColumnEmpty = (
-     
-    data: Record<string, unknown>[],
-    columnKey: string
-  ): boolean => {
+  const isColumnEmpty = (data: Record<string, unknown>[], columnKey: string): boolean => {
     return data.every((row) => {
       const value = row[columnKey];
-      return (
-        value === null || value === undefined || value === 0 || value === ""
-      );
+      return value === null || value === undefined || value === 0 || value === "";
     });
   };
 
   const reorderColumnsWithZerosLast = (
     header: Record<string, string>,
-     
-    data: Record<string, unknown>[]
+
+    data: Record<string, unknown>[],
   ): { [key: string]: string } => {
     const nonZeroColumns: { [key: string]: string } = {};
     const zeroColumns: { [key: string]: string } = {};
@@ -65,9 +57,7 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
 
     for (const payload of aggregation) {
       for (const _collection of payload.collections) {
-        for (const [collectionName, collection] of Object.entries(
-          _collection
-        )) {
+        for (const [collectionName, collection] of Object.entries(_collection)) {
           // Initialize collection data if it doesn't exist
           if (!collectionData[collectionName]) {
             collectionData[collectionName] = {};
@@ -110,16 +100,10 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
               }
 
               // Process groups if they exist for this field value
-              if (
-                field.groups &&
-                aggValue.field &&
-                field.groups[aggValue.field]
-              ) {
+              if (field.groups && aggValue.field && field.groups[aggValue.field]) {
                 const groupData = field.groups[aggValue.field];
 
-                for (const [groupFieldName, groupField] of Object.entries(
-                  groupData
-                )) {
+                for (const [groupFieldName, groupField] of Object.entries(groupData)) {
                   for (const groupValue of groupField.values) {
                     const columnName = `${groupFieldName}_${groupValue.aggregation}`;
                     row[columnName] = groupValue.value;
@@ -171,10 +155,7 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
             }
 
             // Reorder columns so zero-value columns appear last
-            const reorderedHeader = reorderColumnsWithZerosLast(
-              orderedHeader,
-              dataArray
-            );
+            const reorderedHeader = reorderColumnsWithZerosLast(orderedHeader, dataArray);
 
             collectionData[collectionName][fieldName] = {
               header: reorderedHeader,
@@ -202,15 +183,10 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
           {/* Tables for each field in this collection */}
           <div className="w-full flex flex-col gap-2">
             {Object.entries(fields).map(([fieldName, tableData], index) => (
-              <div
-                key={`${collectionName}-${fieldName}-${index}`}
-                className="w-full"
-              >
+              <div key={`${collectionName}-${fieldName}-${index}`} className="w-full">
                 {/* Field subheading */}
                 <div className="mb-2">
-                  <h4 className="text-sm font-medium text-secondary">
-                    {fieldName}
-                  </h4>
+                  <h4 className="text-sm font-medium text-secondary">{fieldName}</h4>
                 </div>
 
                 {/* Data table */}
@@ -224,9 +200,7 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({
                       maxHeight="25vh"
                     />
                   ) : (
-                    <div className="p-4 text-secondary">
-                      No data available for {fieldName}
-                    </div>
+                    <div className="p-4 text-secondary">No data available for {fieldName}</div>
                   )}
                 </div>
               </div>

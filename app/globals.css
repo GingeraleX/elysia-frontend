@@ -48,14 +48,22 @@ body {
 }
 
 /* Force dark scrollbars on elements that might override */
-div, section, main, aside, article {
+div,
+section,
+main,
+aside,
+article {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--secondary) / 0.35) hsl(var(--background));
 }
 
 /* Additional targeting for problematic elements */
-.overflow-auto, .overflow-x-auto, .overflow-y-auto, 
-.overflow-scroll, .overflow-x-scroll, .overflow-y-scroll {
+.overflow-auto,
+.overflow-x-auto,
+.overflow-y-auto,
+.overflow-scroll,
+.overflow-x-scroll,
+.overflow-y-scroll {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--secondary) / 0.35) hsl(var(--background));
 }
@@ -90,15 +98,34 @@ body {
 }
 
 /* Stagger animation for child elements */
-.stagger > * { opacity: 0; animation: fadeIn 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-.stagger > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger > *:nth-child(2) { animation-delay: 0.13s; }
-.stagger > *:nth-child(3) { animation-delay: 0.21s; }
-.stagger > *:nth-child(4) { animation-delay: 0.29s; }
-.stagger > *:nth-child(5) { animation-delay: 0.37s; }
-.stagger > *:nth-child(6) { animation-delay: 0.45s; }
-.stagger > *:nth-child(7) { animation-delay: 0.53s; }
-.stagger > *:nth-child(8) { animation-delay: 0.61s; }
+.stagger > * {
+  opacity: 0;
+  animation: fadeIn 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.stagger > *:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 0.21s;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 0.29s;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 0.37s;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 0.45s;
+}
+.stagger > *:nth-child(7) {
+  animation-delay: 0.53s;
+}
+.stagger > *:nth-child(8) {
+  animation-delay: 0.61s;
+}
 
 .btn {
   @apply flex items-center cursor-pointer gap-2 hover:bg-foreground_alt hover:text-primary hover:scale-105 active:scale-95 transition-all duration-300 p-3 rounded-lg;
@@ -128,7 +155,12 @@ body {
 }
 
 .shine {
-  background: linear-gradient(90deg, hsl(var(--secondary) / 0.35) 35%, hsl(var(--primary)) 50%, hsl(var(--secondary) / 0.35) 65%);
+  background: linear-gradient(
+    90deg,
+    hsl(var(--secondary) / 0.35) 35%,
+    hsl(var(--primary)) 50%,
+    hsl(var(--secondary) / 0.35) 65%
+  );
   background-size: 200% 200%;
   background-clip: text;
   -webkit-background-clip: text;
@@ -305,41 +337,84 @@ body {
 }
 
 /* ── Heading scale (set by cssVarInjector via --h1-size … --h6-size) ──────── */
-h1 { font-size: var(--h1-size, 1.802em); }
-h2 { font-size: var(--h2-size, 1.602em); }
-h3 { font-size: var(--h3-size, 1.424em); }
-h4 { font-size: var(--h4-size, 1.266em); }
-h5 { font-size: var(--h5-size, 1.125em); }
-h6 { font-size: var(--h6-size, 1em); }
+h1 {
+  font-size: var(--h1-size, 1.802em);
+}
+h2 {
+  font-size: var(--h2-size, 1.602em);
+}
+h3 {
+  font-size: var(--h3-size, 1.424em);
+}
+h4 {
+  font-size: var(--h4-size, 1.266em);
+}
+h5 {
+  font-size: var(--h5-size, 1.125em);
+}
+h6 {
+  font-size: var(--h6-size, 1em);
+}
 
 /* ── Mono font (set by cssVarInjector via --font-mono) ─────────────────────── */
-code, kbd, samp, pre { font-family: var(--font-mono, ui-monospace, monospace); }
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
 
 /* ── Button roundness (set by cssVarInjector via --btn-radius) ─────────────── */
-:root { --btn-radius: var(--radius); }
+:root {
+  --btn-radius: var(--radius);
+}
 
 /* ── Spacing density ─────────────────────────────────────────────────────── */
-:root { --spacing-scale: 1; }
-[data-spacing="compact"]     { --spacing-scale: 0.75; }
-[data-spacing="comfortable"] { --spacing-scale: 1.33; }
+:root {
+  --spacing-scale: 1;
+}
+[data-spacing="compact"] {
+  --spacing-scale: 0.75;
+}
+[data-spacing="comfortable"] {
+  --spacing-scale: 1.33;
+}
 
 /* The page padding is published as a variable rather than written into main's
    own class list: full-bleed children (the chat mode bar) cancel it with a
    negative margin, and they must cancel exactly what is applied — including
    when a density preset rewrites it. */
-main { --page-pad: 0.5rem; }
-@media (min-width: 768px)  { main { --page-pad: 1rem; } }
-@media (min-width: 1024px) { main { --page-pad: 1.5rem; } }
-[data-spacing="compact"] main     { --page-pad: calc(0.5rem * var(--spacing-scale)); }
-[data-spacing="comfortable"] main { --page-pad: calc(1.5rem * var(--spacing-scale)); }
+main {
+  --page-pad: 0.5rem;
+}
+@media (min-width: 768px) {
+  main {
+    --page-pad: 1rem;
+  }
+}
+@media (min-width: 1024px) {
+  main {
+    --page-pad: 1.5rem;
+  }
+}
+[data-spacing="compact"] main {
+  --page-pad: calc(0.5rem * var(--spacing-scale));
+}
+[data-spacing="comfortable"] main {
+  --page-pad: calc(1.5rem * var(--spacing-scale));
+}
 
 /* ── Card styles ──────────────────────────────────────────────────────────── */
-:root { --card-elevation: 1; }
+:root {
+  --card-elevation: 1;
+}
 [data-card-style="elevated"] .rounded-xl,
 [data-card-style="elevated"] .rounded-lg {
   box-shadow:
-    0 calc(4px * var(--card-elevation)) calc(24px * var(--card-elevation)) 0 rgba(0,0,0,calc(0.32 * var(--card-elevation))),
-    0 calc(1.5px * var(--card-elevation)) calc(6px * var(--card-elevation)) 0 rgba(0,0,0,calc(0.18 * var(--card-elevation)));
+    0 calc(4px * var(--card-elevation)) calc(24px * var(--card-elevation)) 0
+      rgba(0, 0, 0, calc(0.32 * var(--card-elevation))),
+    0 calc(1.5px * var(--card-elevation)) calc(6px * var(--card-elevation)) 0
+      rgba(0, 0, 0, calc(0.18 * var(--card-elevation)));
 }
 [data-card-style="outlined"] .rounded-xl,
 [data-card-style="outlined"] .rounded-lg {
@@ -395,8 +470,11 @@ main { --page-pad: 0.5rem; }
    ============================================================ */
 
 .surface-glass {
-  background:
-    linear-gradient(180deg, hsl(var(--background_alt) / 0.55), hsl(var(--background) / 0.65));
+  background: linear-gradient(
+    180deg,
+    hsl(var(--background_alt) / 0.55),
+    hsl(var(--background) / 0.65)
+  );
   border: 1px solid hsl(var(--border) / 0.55);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -447,23 +525,46 @@ main { --page-pad: 0.5rem; }
    ============================================================ */
 
 @keyframes enviriaDrift {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50%  { transform: translate3d(-5%, 3%, 0) rotate(180deg); }
-  100% { transform: translate3d(0, 0, 0) rotate(360deg); }
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-5%, 3%, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(360deg);
+  }
 }
-.enviria-drift { animation: enviriaDrift 28s linear infinite; }
+.enviria-drift {
+  animation: enviriaDrift 28s linear infinite;
+}
 
 @keyframes marqueeX {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
-.marquee { display: flex; width: max-content; animation: marqueeX 38s linear infinite; }
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeX 38s linear infinite;
+}
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
-.cursor-blink { animation: blink 1.05s steps(2) infinite; }
+.cursor-blink {
+  animation: blink 1.05s steps(2) infinite;
+}
 
 /* ============================================================
    Type utilities — global (mirrors reference_frontend design system)
@@ -599,7 +700,11 @@ main { --page-pad: 0.5rem; }
 
 /* Enviria surface classes */
 [data-layout-preset="enviria"] .surface-glass {
-  background: linear-gradient(180deg, hsl(var(--background_alt) / 0.55), hsl(var(--background) / 0.65));
+  background: linear-gradient(
+    180deg,
+    hsl(var(--background_alt) / 0.55),
+    hsl(var(--background) / 0.65)
+  );
   border: 1px solid hsl(var(--border) / 0.55);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -610,7 +715,11 @@ main { --page-pad: 0.5rem; }
 
 [data-layout-preset="enviria"] .surface-iridescent {
   position: relative;
-  background: linear-gradient(180deg, hsl(var(--background_alt) / 0.7), hsl(var(--background) / 0.85));
+  background: linear-gradient(
+    180deg,
+    hsl(var(--background_alt) / 0.7),
+    hsl(var(--background) / 0.85)
+  );
   border: 1px solid hsl(var(--border) / 0.5);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -629,7 +738,13 @@ main { --page-pad: 0.5rem; }
 
 /* Enviria hairline divider */
 [data-layout-preset="enviria"] .hairline {
-  background: linear-gradient(to right, transparent, hsl(var(--border)) 20%, hsl(var(--border)) 80%, transparent);
+  background: linear-gradient(
+    to right,
+    transparent,
+    hsl(var(--border)) 20%,
+    hsl(var(--border)) 80%,
+    transparent
+  );
   height: 1px;
 }
 
@@ -762,8 +877,12 @@ main { --page-pad: 0.5rem; }
 
 /* Diverging bars grow outward from the zero axis */
 @keyframes chartBar {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .chart-bar {
@@ -773,7 +892,9 @@ main { --page-pad: 0.5rem; }
 /* Strokes draw themselves along the path.
    Drawn paths carry pathLength="1", so this is length-independent. */
 @keyframes chartDraw {
-  to { stroke-dashoffset: 0; }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .chart-draw {
@@ -784,8 +905,12 @@ main { --page-pad: 0.5rem; }
 
 /* Area fills settle in behind their stroke */
 @keyframes chartFade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .chart-fade {
@@ -795,9 +920,18 @@ main { --page-pad: 0.5rem; }
 /* Markers pop into place. Uses the standalone `scale` property so it
    composes with any positioning transform already on the element. */
 @keyframes chartPop {
-  0%   { opacity: 0; scale: 0.2; }
-  65%  { opacity: 1; scale: 1.3; }
-  100% { opacity: 1; scale: 1; }
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  65% {
+    opacity: 1;
+    scale: 1.3;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 .chart-pop {
@@ -812,8 +946,14 @@ svg .chart-pop {
 
 /* Reasoning-path steps arrive one after another */
 @keyframes traceStep {
-  from { opacity: 0; transform: translateX(-5px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .trace-step {
@@ -823,8 +963,12 @@ svg .chart-pop {
 /* Rows of the aggregation table can't slide — transform doesn't apply to
    table rows — so they arrive on opacity alone, still one after another. */
 @keyframes traceRow {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .trace-row {
@@ -833,9 +977,18 @@ svg .chart-pop {
 
 /* The winning quadrant dot keeps breathing */
 @keyframes pulseRing {
-  0%   { opacity: 0.75; scale: 0.55; }
-  70%  { opacity: 0;    scale: 1.6; }
-  100% { opacity: 0;    scale: 1.6; }
+  0% {
+    opacity: 0.75;
+    scale: 0.55;
+  }
+  70% {
+    opacity: 0;
+    scale: 1.6;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
 }
 
 .pulse-ring {
@@ -845,8 +998,12 @@ svg .chart-pop {
 /* Vertical bars grow up off the axis — SVG rects need fill-box so the
    origin is the bar itself rather than the viewBox corner. */
 @keyframes chartRise {
-  from { transform: scaleY(0); }
-  to   { transform: scaleY(1); }
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 .chart-rise {
@@ -858,12 +1015,16 @@ svg .chart-pop {
 /* Every block of the Oracle thread arrives the same way: it settles in
    under a short rise, so nothing ever pops onto the screen. */
 @keyframes oracleIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .oracle-in {
   animation: oracleIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-
-

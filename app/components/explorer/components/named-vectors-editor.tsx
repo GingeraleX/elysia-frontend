@@ -5,11 +5,10 @@ import SaveCancelButtons from "./save-cancel-buttons";
 import type { MetadataNamedVector } from "@/app/types/objects";
 
 interface NamedVectorsEditorProps {
-   
   /** Keyed by vector name. Not rendered today; kept aligned with the metadata model. */
   namedVectors: Record<string, MetadataNamedVector>;
   editing: boolean;
-   
+
   namedVectorsDraft: Record<string, MetadataNamedVector>;
   saving: boolean;
   hasChanges: boolean;
@@ -86,12 +85,9 @@ const NamedVectorsEditor: React.FC<NamedVectorsEditorProps> = ({
                 )}
               </div>
               <div className="flex flex-row gap-2">
-                <p className="text-primary text-sm font-bold">
-                  Source Properties:
-                </p>
+                <p className="text-primary text-sm font-bold">Source Properties:</p>
                 <p className="text-secondary text-sm font-light text-wrap">
-                  {namedVector?.source_properties?.join(", ") ||
-                    "No source properties"}
+                  {namedVector?.source_properties?.join(", ") || "No source properties"}
                 </p>
               </div>
             </div>

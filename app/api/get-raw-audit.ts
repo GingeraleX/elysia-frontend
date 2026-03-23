@@ -37,8 +37,7 @@ export type RawAuditState =
   | { status: "unavailable"; reason: string; message: string };
 
 export async function getRawAudit(queryId: string): Promise<RawAuditState> {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
 
   const { data, error } = await api.audit.raw({ query_id: queryId }).get({
     headers: {
@@ -50,9 +49,7 @@ export async function getRawAudit(queryId: string): Promise<RawAuditState> {
     fetch: { cache: "no-store" },
   });
 
-  const body: Record<string, unknown> = isRecord(data)
-    ? (data as Record<string, unknown>)
-    : {};
+  const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
 
   if (!error && body.success === true && isRecord(body.audit)) {
     const audit = rec(body.audit);

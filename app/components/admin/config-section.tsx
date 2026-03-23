@@ -92,7 +92,10 @@ export default function ConfigSection({
     if (!isEditing) {
       // Display mode
       return (
-        <div key={field.name} className="flex items-center justify-between p-3 bg-foreground/30 rounded border border-border/50">
+        <div
+          key={field.name}
+          className="flex items-center justify-between p-3 bg-foreground/30 rounded border border-border/50"
+        >
           <div className="flex-1">
             <p className="text-sm font-medium text-primary">{field.label}</p>
             {field.description && (
@@ -101,9 +104,11 @@ export default function ConfigSection({
           </div>
           <div className="text-right">
             {field.type === "boolean" ? (
-              <div className={`px-3 py-1 rounded text-sm font-medium ${
-                value ? "bg-accent/20 text-accent" : "bg-error/20 text-error"
-              }`}>
+              <div
+                className={`px-3 py-1 rounded text-sm font-medium ${
+                  value ? "bg-accent/20 text-accent" : "bg-error/20 text-error"
+                }`}
+              >
                 {value ? "Enabled" : "Disabled"}
               </div>
             ) : field.masked && value ? (
@@ -119,7 +124,8 @@ export default function ConfigSection({
     }
 
     // Edit mode
-    const inputCls = "mt-2 w-full px-3 py-2 rounded border border-border bg-background_alt text-primary focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent/50";
+    const inputCls =
+      "mt-2 w-full px-3 py-2 rounded border border-border bg-background_alt text-primary focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent/50";
 
     switch (field.type) {
       case "boolean":
@@ -129,20 +135,12 @@ export default function ConfigSection({
               <input
                 type="checkbox"
                 checked={Boolean(value)}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.name]: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, [field.name]: e.target.checked })}
                 className="w-5 h-5 rounded accent-accent"
               />
               <div>
-                <p className="text-sm font-medium text-primary">
-                  {field.label}
-                </p>
-                {field.description && (
-                  <p className="text-xs text-secondary">
-                    {field.description}
-                  </p>
-                )}
+                <p className="text-sm font-medium text-primary">{field.label}</p>
+                {field.description && <p className="text-xs text-secondary">{field.description}</p>}
               </div>
             </label>
           </div>
@@ -152,19 +150,13 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-primary">
-                {field.label}
-              </span>
+              <span className="text-sm font-medium text-primary">{field.label}</span>
               {field.description && (
-                <p className="text-xs text-secondary mb-2">
-                  {field.description}
-                </p>
+                <p className="text-xs text-secondary mb-2">{field.description}</p>
               )}
               <select
                 value={toInputValue(value)}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.name]: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, [field.name]: e.target.value })}
                 className={inputCls}
               >
                 <option value="">Select an option</option>
@@ -182,19 +174,13 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-primary">
-                {field.label}
-              </span>
+              <span className="text-sm font-medium text-primary">{field.label}</span>
               {field.description && (
-                <p className="text-xs text-secondary mb-2">
-                  {field.description}
-                </p>
+                <p className="text-xs text-secondary mb-2">{field.description}</p>
               )}
               <textarea
                 value={toInputValue(value)}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.name]: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, [field.name]: e.target.value })}
                 placeholder={field.placeholder}
                 className={`${inputCls} resize-none h-24`}
               />
@@ -206,20 +192,14 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-primary">
-                {field.label}
-              </span>
+              <span className="text-sm font-medium text-primary">{field.label}</span>
               {field.description && (
-                <p className="text-xs text-secondary mb-2">
-                  {field.description}
-                </p>
+                <p className="text-xs text-secondary mb-2">{field.description}</p>
               )}
               <input
                 type="password"
                 value={toInputValue(value)}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.name]: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, [field.name]: e.target.value })}
                 placeholder={field.placeholder}
                 className={inputCls}
               />
@@ -231,13 +211,9 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-primary">
-                {field.label}
-              </span>
+              <span className="text-sm font-medium text-primary">{field.label}</span>
               {field.description && (
-                <p className="text-xs text-secondary mb-2">
-                  {field.description}
-                </p>
+                <p className="text-xs text-secondary mb-2">{field.description}</p>
               )}
               <input
                 type="number"
@@ -257,20 +233,14 @@ export default function ConfigSection({
         return (
           <div key={field.name} className="mb-4">
             <label className="block">
-              <span className="text-sm font-medium text-primary">
-                {field.label}
-              </span>
+              <span className="text-sm font-medium text-primary">{field.label}</span>
               {field.description && (
-                <p className="text-xs text-secondary mb-2">
-                  {field.description}
-                </p>
+                <p className="text-xs text-secondary mb-2">{field.description}</p>
               )}
               <input
                 type="text"
                 value={toInputValue(value)}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.name]: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, [field.name]: e.target.value })}
                 placeholder={field.placeholder}
                 className={inputCls}
               />
@@ -292,20 +262,14 @@ export default function ConfigSection({
           {icon && <div className="w-8 h-8 text-accent">{icon}</div>}
           <div>
             <h3 className="text-lg font-semibold text-primary">{title}</h3>
-            {description && (
-              <p className="text-sm text-secondary">{description}</p>
-            )}
+            {description && <p className="text-sm text-secondary">{description}</p>}
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
           {success && (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              className="text-accent"
-            >
+            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-accent">
               <MdCheckCircle size={24} />
             </motion.div>
           )}
@@ -360,4 +324,3 @@ export default function ConfigSection({
     </motion.div>
   );
 }
-

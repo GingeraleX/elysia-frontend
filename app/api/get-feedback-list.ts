@@ -4,11 +4,7 @@ import type { Action, FeedbackItem, TaskCompleted } from "@/app/components/types
 import type { DebugMessage } from "@/app/components/debugging/types";
 import { list, mapOf } from "@/lib/queries/narrow";
 
-export type FeedbackFilterValue =
-  | "all"
-  | "positive"
-  | "negative"
-  | "very_positive";
+export type FeedbackFilterValue = "all" | "positive" | "negative" | "very_positive";
 
 export type FeedbackListPayload = {
   properties: { [key: string]: string };
@@ -80,7 +76,7 @@ export async function getFeedbackList(
   sort_on: string,
   ascending: boolean,
   filter: FeedbackFilterValue,
-  scope: "tenant" | "all" = "tenant"
+  scope: "tenant" | "all" = "tenant",
 ): Promise<FeedbackListPayload> {
   const startTime = performance.now();
   try {
@@ -98,9 +94,7 @@ export async function getFeedbackList(
     if (!isRecord(payload)) return emptyPayload("Malformed feedback list");
 
     return {
-      properties: mapOf(payload.properties, (value) =>
-        typeof value === "string" ? value : null
-      ),
+      properties: mapOf(payload.properties, (value) => (typeof value === "string" ? value : null)),
       items: list(payload.items, (item) => (isRecord(item) ? normalizeItem(item) : null)),
       total_feedback: typeof payload.total_feedback === "number" ? payload.total_feedback : 0,
       error: typeof payload.error === "string" ? payload.error : "",
@@ -108,14 +102,12 @@ export async function getFeedbackList(
   } catch (error) {
     console.error(
       "Get Feedback list error:",
-      error instanceof Error ? error.message : String(error)
+      error instanceof Error ? error.message : String(error),
     );
     return emptyPayload("Failed to load feedback");
   } finally {
     if (process.env.NODE_ENV === "development") {
-      console.log(
-        `get feedback list took ${(performance.now() - startTime).toFixed(2)}ms`
-      );
+      console.log(`get feedback list took ${(performance.now() - startTime).toFixed(2)}ms`);
     }
   }
 }

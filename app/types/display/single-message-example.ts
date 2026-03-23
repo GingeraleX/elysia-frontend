@@ -1,4 +1,3 @@
- 
 export const singleMessageResponse: any = {
   id: "12345",
   query: "Are there any messages in Slack about Verba?",
@@ -1039,8 +1038,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 9,
-            content:
-              "Maybe we should sacrifice a rubber duck to the programming gods? 🦆😂",
+            content: "Maybe we should sacrifice a rubber duck to the programming gods? 🦆😂",
             author: "Kaladin",
             timestamp: "2023-10-05T09:16:22Z",
             uuid: "b0605dac-7512-5e13-b8bb-43e39b0ce037",
@@ -1074,8 +1072,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 20,
-            content:
-              "I haven't set it manually yet. What's the best way to do that?",
+            content: "I haven't set it manually yet. What's the best way to do that?",
             author: "Kaladin",
             timestamp: "2023-10-03T11:05:37Z",
             uuid: "63e35723-543a-5720-9b9b-a052d3c7ffdb",
@@ -1173,8 +1170,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 37,
-            content:
-              "For sure! A little presentation might go a long way. Let's make it engaging!",
+            content: "For sure! A little presentation might go a long way. Let's make it engaging!",
             author: "Kaladin",
             timestamp: "2023-10-01T10:54:20Z",
             uuid: "26868cb7-1300-55b8-9506-143e1b5fea42",
@@ -1416,8 +1412,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 101,
-            content:
-              "Good luck! Looking forward to hearing if that resolves your issue.",
+            content: "Good luck! Looking forward to hearing if that resolves your issue.",
             author: "Kaladin",
             timestamp: "2024-06-27T10:30:55Z",
             uuid: "f95f7ba0-910f-5c2c-a2fc-5c9b64a6e5bb",
@@ -1740,8 +1735,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 171,
-            content:
-              "Yes, let's do that. It will keep us on track with these enhancements!",
+            content: "Yes, let's do that. It will keep us on track with these enhancements!",
             author: "Kaladin",
             timestamp: "2023-10-10T11:20:10Z",
             uuid: "ce628b65-1919-5510-ba53-3c781be7866e",
@@ -1749,8 +1743,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 172,
-            content:
-              "Hey team, quick question: Is that last change a bug or a feature? 🤔",
+            content: "Hey team, quick question: Is that last change a bug or a feature? 🤔",
             author: "Kaladin",
             timestamp: "2023-10-01T09:00:12Z",
             uuid: "68fd81ec-53fd-5285-ac98-07c5b4284127",
@@ -1830,8 +1823,7 @@ export const singleMessageResponse: any = {
           },
           {
             conversation_id: 225,
-            content:
-              "Hey team, quick question – is this behavior a bug or a feature? 🤔",
+            content: "Hey team, quick question – is this behavior a bug or a feature? 🤔",
             author: "Kaladin",
             timestamp: "2023-10-01T10:15:30Z",
             uuid: "2747667b-6cbc-57e6-a94d-d7c1b3bacea7",

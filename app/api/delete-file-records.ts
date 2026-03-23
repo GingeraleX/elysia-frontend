@@ -18,9 +18,7 @@ export async function deleteFileRecords(
   const { data, error } = await api.api.files.records.delete({
     query: { collection_name: collectionName, source_filename: sourceFilename },
   });
-  const body: Record<string, unknown> = isRecord(data)
-    ? (data as Record<string, unknown>)
-    : {};
+  const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
   if (error) {
     return {
       success: false,
@@ -33,4 +31,3 @@ export async function deleteFileRecords(
     deleted_count: typeof body.deleted_count === "number" ? body.deleted_count : 0,
   };
 }
-

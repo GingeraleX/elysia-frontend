@@ -9,10 +9,7 @@ interface DebugMessageProps {
   messageIndex: number;
 }
 
-const DebugMessageDisplay: React.FC<DebugMessageProps> = ({
-  message,
-  messageIndex,
-}) => {
+const DebugMessageDisplay: React.FC<DebugMessageProps> = ({ message, messageIndex }) => {
   return (
     <div key={"message" + messageIndex} className={`flex flex-col w-full`}>
       <div className="flex flex-col">

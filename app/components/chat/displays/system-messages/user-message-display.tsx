@@ -30,8 +30,7 @@ const UserMessageDisplay: React.FC<UserMessageDisplayProps> = ({
   }, [NER, payload]);
 
   const renderTextWithHighlights = (text: string) => {
-    if (!text || (nounSpans.length === 0 && entitySpans.length === 0))
-      return text;
+    if (!text || (nounSpans.length === 0 && entitySpans.length === 0)) return text;
 
     // Combine and sort spans
     const spans = [
@@ -65,10 +64,7 @@ const UserMessageDisplay: React.FC<UserMessageDisplayProps> = ({
         }
 
         segments.push(
-          <span
-            key={`segment-${lastIndex}-${event.index}`}
-            className={className}
-          >
+          <span key={`segment-${lastIndex}-${event.index}`} className={className}>
             {segmentText}
           </span>,
         );

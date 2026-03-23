@@ -20,8 +20,7 @@ export const DisplayProvider = ({
   children: React.ReactNode;
   _payload: ResultPayload | null;
 }) => {
-  const [currentCollectionName, setCurrentCollectionName] =
-    useState<string>("");
+  const [currentCollectionName, setCurrentCollectionName] = useState<string>("");
 
   const [payload, setPayload] = useState<ResultPayload | null>(_payload);
 

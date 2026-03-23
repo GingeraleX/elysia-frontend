@@ -4,12 +4,7 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { IoClose } from "react-icons/io5";
 import { TbEye } from "react-icons/tb";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import DataTable from "@/app/components/explorer/data-table";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import type { ViewEnvironmentPayload } from "@/app/types/chat";
@@ -36,9 +31,7 @@ import type { ViewEnvironmentPayload } from "@/app/types/chat";
  * labelled `boolean` — labelled `text`, it would be stringified back into an
  * opaque `true`/`false` and lose the colouring the boolean renderer applies.
  */
-function inferHeader(
-  rows: Record<string, unknown>[]
-): { [key: string]: string } {
+function inferHeader(rows: Record<string, unknown>[]): { [key: string]: string } {
   const header: { [key: string]: string } = {};
   const keys = new Set<string>();
   rows.forEach((row) => Object.keys(row).forEach((key) => keys.add(key)));
@@ -64,9 +57,7 @@ function inferHeader(
 function joinList(values: unknown[], max = 3): string {
   if (!values || values.length === 0) return "";
   const shown = values.slice(0, max).map((v) => String(v));
-  return values.length > max
-    ? `${shown.join(", ")} +${values.length - max}`
-    : shown.join(", ");
+  return values.length > max ? `${shown.join(", ")} +${values.length - max}` : shown.join(", ");
 }
 
 interface ViewEnvironmentEntryProps {
@@ -81,10 +72,7 @@ const pulseVariants = {
   },
 };
 
-const ViewEnvironmentEntry = ({
-  payload,
-  isLast = false,
-}: ViewEnvironmentEntryProps) => {
+const ViewEnvironmentEntry = ({ payload, isLast = false }: ViewEnvironmentEntryProps) => {
   const { t } = useLocalization();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -115,10 +103,7 @@ const ViewEnvironmentEntry = ({
           <TbEye className="text-xs text-accent" />
           <span className="text-[11px] font-bold text-accent">
             {itemCount > 0
-              ? t("chat.viewEnvironmentViewed").replace(
-                  "{count}",
-                  String(itemCount)
-                )
+              ? t("chat.viewEnvironmentViewed").replace("{count}", String(itemCount))
               : t("chat.viewEnvironmentOpening")}
           </span>
         </motion.button>
@@ -138,17 +123,12 @@ const ViewEnvironmentEntry = ({
                   </DialogTitle>
                   <p className="mt-0.5 text-xs text-secondary">
                     {t("chat.viewEnvironmentTool")}:{" "}
-                    <span className="text-accent">
-                      {joinList(payload.tool_names)}
-                    </span>
+                    <span className="text-accent">{joinList(payload.tool_names)}</span>
                     {manifest.length > 0 && (
                       <>
                         {" · "}
                         {manifest
-                          .map(
-                            (entry) =>
-                              `${entry.key}: ${joinList([entry.value], 1)}`
-                          )
+                          .map((entry) => `${entry.key}: ${joinList([entry.value], 1)}`)
                           .join(" · ")}
                       </>
                     )}
@@ -177,29 +157,16 @@ const ViewEnvironmentEntry = ({
               </div>
             ) : (
               <div className="overflow-hidden rounded-lg border border-foreground/10">
-                <DataTable
-                  data={rows} 
-                  header={header}
-                  stickyHeaders={false}
-                  wrapCells
-                />
+                <DataTable data={rows} header={header} stickyHeaders={false} wrapCells />
               </div>
             )}
           </motion.div>
 
           {itemCount > 0 && (
             <div className="flex flex-shrink-0 items-center justify-between border-t border-foreground/10 px-6 py-3 text-xs text-secondary">
+              <span>{t("chat.viewEnvironmentItems").replace("{count}", String(itemCount))}</span>
               <span>
-                {t("chat.viewEnvironmentItems").replace(
-                  "{count}",
-                  String(itemCount)
-                )}
-              </span>
-              <span>
-                {t("chat.viewEnvironmentColumns").replace(
-                  "{count}",
-                  String(columnCount)
-                )}
+                {t("chat.viewEnvironmentColumns").replace("{count}", String(columnCount))}
               </span>
             </div>
           )}

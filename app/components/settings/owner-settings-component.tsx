@@ -48,8 +48,7 @@ export default function OwnerSettingsComponent({
     "system" | "infrastructure" | "features" | "scaling" | "monitoring" | "users" | "models"
   >("system");
   const { t } = useLocalization();
-  const { showErrorToast, showSuccessToast, showConfirmModal } =
-    useContext(ToastContext);
+  const { showErrorToast, showSuccessToast, showConfirmModal } = useContext(ToastContext);
   const { user: authUser } = useContext(AuthContext) ?? {};
 
   // ── Users & Roles tab — OWNER-only, backed by /admin/users* ──
@@ -83,9 +82,7 @@ export default function OwnerSettingsComponent({
       setSavingRoleId(u.id);
       const res = await updateUserRole(u.id, role);
       if (res.success && res.user) {
-        setUsers((prev) =>
-          prev.map((x) => (x.id === u.id ? { ...x, role: res.user!.role } : x))
-        );
+        setUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, role: res.user!.role } : x)));
         showSuccessToast(t("settings.owner.users.roleUpdated", { email: u.email }));
       } else {
         showErrorToast(res.message ?? t("settings.owner.users.failedSave"));
@@ -93,7 +90,7 @@ export default function OwnerSettingsComponent({
       }
       setSavingRoleId(null);
     },
-    [loadUsers, showErrorToast, showSuccessToast, t]
+    [loadUsers, showErrorToast, showSuccessToast, t],
   );
 
   const changeUserStatus = useCallback(
@@ -105,8 +102,8 @@ export default function OwnerSettingsComponent({
           prev.map((x) =>
             x.id === u.id
               ? { ...x, status: res.user!.status, approvedAt: res.user!.approvedAt }
-              : x
-          )
+              : x,
+          ),
         );
         showSuccessToast(t("settings.owner.users.statusUpdated", { email: u.email }));
       } else {
@@ -115,7 +112,7 @@ export default function OwnerSettingsComponent({
       }
       setSavingStatusId(null);
     },
-    [loadUsers, showErrorToast, showSuccessToast, t]
+    [loadUsers, showErrorToast, showSuccessToast, t],
   );
 
   useEffect(() => {
@@ -151,7 +148,7 @@ export default function OwnerSettingsComponent({
       setLibraryBusy(null);
       loadLibrary();
     },
-    [loadLibrary, showErrorToast, showSuccessToast, t]
+    [loadLibrary, showErrorToast, showSuccessToast, t],
   );
 
   const confirmEvict = useCallback(
@@ -169,10 +166,10 @@ export default function OwnerSettingsComponent({
           }
           setLibraryBusy(null);
           loadLibrary();
-        }
+        },
       );
     },
-    [loadLibrary, showConfirmModal, showErrorToast, showSuccessToast, t]
+    [loadLibrary, showConfirmModal, showErrorToast, showSuccessToast, t],
   );
 
   // One fetch on open, then a poll while the tab stays open: a download runs as
@@ -195,9 +192,7 @@ export default function OwnerSettingsComponent({
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
           {t("settings.owner.accessRequired")}
         </h3>
-        <p className="text-gray-600 dark:text-gray-400">
-          {t("settings.owner.accessRequiredDesc")}
-        </p>
+        <p className="text-gray-600 dark:text-gray-400">{t("settings.owner.accessRequiredDesc")}</p>
       </div>
     );
   }
@@ -304,11 +299,7 @@ export default function OwnerSettingsComponent({
                 disabled={saving}
                 className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-800 transition-colors text-red-600 dark:text-red-400 disabled:opacity-50"
               >
-                {editingSystem ? (
-                  <MdSave size={24} />
-                ) : (
-                  <MdEdit size={24} />
-                )}
+                {editingSystem ? <MdSave size={24} /> : <MdEdit size={24} />}
               </button>
               {editingSystem && (
                 <button
@@ -325,17 +316,13 @@ export default function OwnerSettingsComponent({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-xs text-red-600 dark:text-red-400">
-                  System Name
-                </p>
+                <p className="text-xs text-red-600 dark:text-red-400">System Name</p>
                 <p className="text-lg font-semibold text-red-900 dark:text-red-200">
                   {settings.systemName}
                 </p>
               </div>
               <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-xs text-red-600 dark:text-red-400">
-                  Version
-                </p>
+                <p className="text-xs text-red-600 dark:text-red-400">Version</p>
                 <p className="text-lg font-semibold text-red-900 dark:text-red-200">
                   {settings.systemVersion}
                 </p>
@@ -351,9 +338,7 @@ export default function OwnerSettingsComponent({
                   <input
                     type="text"
                     value={formData.systemName || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, systemName: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, systemName: e.target.value })}
                     className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                   />
                 </label>
@@ -382,7 +367,10 @@ export default function OwnerSettingsComponent({
                   <select
                     value={formData.environment || "production"}
                     onChange={(e) =>
-                      setFormData({ ...formData, environment: e.target.value as OwnerSettings["environment"] })
+                      setFormData({
+                        ...formData,
+                        environment: e.target.value as OwnerSettings["environment"],
+                      })
                     }
                     className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                   >
@@ -448,9 +436,7 @@ export default function OwnerSettingsComponent({
                 <input
                   type="text"
                   value={formData.apiEndpoint || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, apiEndpoint: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, apiEndpoint: e.target.value })}
                   className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
               </label>
@@ -464,9 +450,7 @@ export default function OwnerSettingsComponent({
                 <input
                   type="text"
                   value={formData.wsEndpoint || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, wsEndpoint: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, wsEndpoint: e.target.value })}
                   className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
               </label>
@@ -707,9 +691,7 @@ export default function OwnerSettingsComponent({
                 <input
                   type="email"
                   value={formData.alertEmail || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, alertEmail: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, alertEmail: e.target.value })}
                   placeholder="alerts@example.com"
                   className="mt-4 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
@@ -755,10 +737,7 @@ export default function OwnerSettingsComponent({
                   const isSelf = u.id === authUser?.id;
                   const readOnly = u.locked || isSelf;
                   return (
-                    <div
-                      key={u.id}
-                      className="p-4 flex items-center gap-4 flex-wrap"
-                    >
+                    <div key={u.id} className="p-4 flex items-center gap-4 flex-wrap">
                       <div className="flex-1 min-w-[200px]">
                         <p className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-2 flex-wrap">
                           {u.email}
@@ -819,17 +798,11 @@ export default function OwnerSettingsComponent({
                         <select
                           value={u.role}
                           disabled={savingRoleId === u.id}
-                          onChange={(e) =>
-                            changeUserRole(u, e.target.value as AdminRole)
-                          }
+                          onChange={(e) => changeUserRole(u, e.target.value as AdminRole)}
                           className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
                         >
-                          <option value="USER">
-                            {t("settings.owner.users.roleUser")}
-                          </option>
-                          <option value="ADMIN">
-                            {t("settings.owner.users.roleAdmin")}
-                          </option>
+                          <option value="USER">{t("settings.owner.users.roleUser")}</option>
+                          <option value="ADMIN">{t("settings.owner.users.roleAdmin")}</option>
                           {/* OWNER is intentionally not offered — it belongs to the
                               OWNER_EMAILS allowlist and the backend refuses it */}
                         </select>
@@ -885,8 +858,7 @@ export default function OwnerSettingsComponent({
             ) : (
               <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
                 {library!.models.map((m) => {
-                  const running =
-                    m.state === "running" || library?.downloading === m.key;
+                  const running = m.state === "running" || library?.downloading === m.key;
                   const busy = libraryBusy === m.key;
                   return (
                     <div key={m.key} className="p-4">
@@ -982,4 +954,3 @@ export default function OwnerSettingsComponent({
     </div>
   );
 }
-

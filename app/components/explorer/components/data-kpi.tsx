@@ -18,14 +18,7 @@ const formatNumber = (num: number): string => {
   return new Intl.NumberFormat("de-DE").format(num);
 };
 
-const DataKPI: React.FC<DataKPIProps> = ({
-  loading,
-  value,
-  label,
-  icon,
-  color,
-  lines,
-}) => {
+const DataKPI: React.FC<DataKPIProps> = ({ loading, value, label, icon, color, lines }) => {
   const [hasAnimated, setHasAnimated] = useState(false);
   const [displayNumber, setDisplayNumber] = useState(0);
 

@@ -9,11 +9,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { FaDatabase } from "react-icons/fa";
 import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
-import {
-  configText,
-  sectionOf,
-  useSystemConfig,
-} from "@/hooks/use-system-config";
+import { configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 /** The three cluster types the UI offers; anything else reads as "cloud". */
 function clusterTypeOf(section: Record<string, unknown>): "cloud" | "local" | "custom" {
@@ -24,7 +20,7 @@ function clusterTypeOf(section: Record<string, unknown>): "cloud" | "local" | "c
 export default function WeaviateConfigPage() {
   const { sections, updateSection, validate, saving, error, loading } = useSystemConfig();
   const [clusterType, setClusterType] = useState<"cloud" | "local" | "custom">(
-    clusterTypeOf(sectionOf(sections, "weaviate"))
+    clusterTypeOf(sectionOf(sections, "weaviate")),
   );
 
   const weaviateConfig = sectionOf(sections, "weaviate");
@@ -158,9 +154,7 @@ export default function WeaviateConfigPage() {
             <FaDatabase className="text-highlight" />
             Weaviate Configuration
           </h1>
-          <p className="text-secondary mt-2">
-            Configure your Weaviate vector database cluster
-          </p>
+          <p className="text-secondary mt-2">Configure your Weaviate vector database cluster</p>
         </div>
 
         <ConfigSection
@@ -191,9 +185,7 @@ export default function WeaviateConfigPage() {
             }`}
           >
             <h4 className="font-semibold mb-2">☁️ Cloud</h4>
-            <p className="text-xs text-secondary">
-              Weaviate Cloud Service hosted solution
-            </p>
+            <p className="text-xs text-secondary">Weaviate Cloud Service hosted solution</p>
           </motion.div>
 
           <motion.div
@@ -205,9 +197,7 @@ export default function WeaviateConfigPage() {
             }`}
           >
             <h4 className="font-semibold mb-2">🐳 Local</h4>
-            <p className="text-xs text-secondary">
-              Docker instance on localhost
-            </p>
+            <p className="text-xs text-secondary">Docker instance on localhost</p>
           </motion.div>
 
           <motion.div
@@ -219,9 +209,7 @@ export default function WeaviateConfigPage() {
             }`}
           >
             <h4 className="font-semibold mb-2">🔧 Custom</h4>
-            <p className="text-xs text-secondary">
-              Self-hosted or enterprise deployment
-            </p>
+            <p className="text-xs text-secondary">Self-hosted or enterprise deployment</p>
           </motion.div>
         </div>
 
@@ -242,13 +230,27 @@ export default function WeaviateConfigPage() {
         >
           <h4 className="font-semibold text-highlight mb-3">📋 Current Configuration</h4>
           <div className="text-sm text-secondary space-y-2">
-            <p>Type: <span className="font-mono text-primary">{configText(weaviateConfig, "type") || "cloud"}</span></p>
-            {configText(weaviateConfig, "url") && (<p>URL: <span className="font-mono text-primary">{configText(weaviateConfig, "url")}</span></p>)}
-            <p>gRPC Port: <span className="font-mono text-primary">{configText(weaviateConfig, "grpcPort") || "50051"}</span></p>
+            <p>
+              Type:{" "}
+              <span className="font-mono text-primary">
+                {configText(weaviateConfig, "type") || "cloud"}
+              </span>
+            </p>
+            {configText(weaviateConfig, "url") && (
+              <p>
+                URL:{" "}
+                <span className="font-mono text-primary">{configText(weaviateConfig, "url")}</span>
+              </p>
+            )}
+            <p>
+              gRPC Port:{" "}
+              <span className="font-mono text-primary">
+                {configText(weaviateConfig, "grpcPort") || "50051"}
+              </span>
+            </p>
           </div>
         </motion.div>
       </div>
     </motion.div>
   );
 }
-

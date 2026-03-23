@@ -1,4 +1,3 @@
- 
 export const threadResponse: any = {
   id: "12345",
   query: "Are there any conversations about Python packages?",

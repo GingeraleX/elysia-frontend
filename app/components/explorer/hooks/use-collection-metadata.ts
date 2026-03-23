@@ -8,15 +8,11 @@ interface UseCollectionMetadataProps {
   id: string | null;
 }
 
-export function useCollectionMetadata({
-  collection,
-  id,
-}: UseCollectionMetadataProps) {
-  const [collectionMetadata, setCollectionMetadata] =
-    useState<MetadataPayload | null>(null);
+export function useCollectionMetadata({ collection, id }: UseCollectionMetadataProps) {
+  const [collectionMetadata, setCollectionMetadata] = useState<MetadataPayload | null>(null);
   const [metadataRows, setMetadataRows] = useState<{
     properties: { [key: string]: string };
-     
+
     items: Record<string, unknown>[];
   }>({ properties: {}, items: [] });
 
@@ -39,9 +35,7 @@ export function useCollectionMetadata({
           "Max: " + field.range[1].toString(),
         ];
       } else {
-        columns[fieldKey] = [
-          ...Object.values(field.groups).map((group) => group.value),
-        ];
+        columns[fieldKey] = [...Object.values(field.groups).map((group) => group.value)];
       }
       maxLength = Math.max(maxLength, columns[fieldKey].length);
     }
@@ -51,8 +45,8 @@ export function useCollectionMetadata({
           obj[fieldKey] = columns[fieldKey][i] || "";
           return obj;
         },
-        {} as Record<string, string>
-      )
+        {} as Record<string, string>,
+      ),
     );
     setMetadataRows({ properties, items });
   };

@@ -4,7 +4,10 @@ import { DEFAULT_GLOBE_SETTINGS } from "@/app/components/threejs/globe-config";
 import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
 
 /** Built-in read-only presets. Each preset now carries both a dark palette (main tokens) and a light palette. */
-export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created_at" | "updated_at">[] = [
+export const BUILT_IN_PRESETS: Omit<
+  TenantTheme,
+  "uuid" | "tenant_id" | "created_at" | "updated_at"
+>[] = [
   {
     // Derived from the packaged default so there is exactly one Enviria palette:
     // whatever DEFAULT_THEME says is what a fresh install renders AND what this
@@ -386,17 +389,17 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
     colors: {
       // Dark palette — deep midnight ink, neutral-cool (matches reference_frontend globals.css)
       mode: "dark",
-      brand: "#a855f7",          // hsl(268 86% 70%) — vibrant violet
+      brand: "#a855f7", // hsl(268 86% 70%) — vibrant violet
       brandForeground: "#0a0a0a",
-      surface: "#0b0a10",        // hsl(240 18% 5%) — deep midnight
-      surfaceMuted: "#110f1c",   // hsl(240 14% 8%) — slightly lighter
-      accent: "#c084fc",         // hsl(268 90% 78%) — lighter violet for text on brand
+      surface: "#0b0a10", // hsl(240 18% 5%) — deep midnight
+      surfaceMuted: "#110f1c", // hsl(240 14% 8%) — slightly lighter
+      accent: "#c084fc", // hsl(268 90% 78%) — lighter violet for text on brand
       accentForeground: "#ffffff",
-      destructive: "#c0392b",    // hsl(4 70% 62%)
-      warning: "#f0a030",       // hsl(32 95% 64%) — warm amber, matches reference
-      border: "#2a2740",         // hsl(240 10% 22%) — subtle border
-      textPrimary: null,         // auto → #f2f2f2
-      textSecondary: null,       // auto → #808080
+      destructive: "#c0392b", // hsl(4 70% 62%)
+      warning: "#f0a030", // hsl(32 95% 64%) — warm amber, matches reference
+      border: "#2a2740", // hsl(240 10% 22%) — subtle border
+      textPrimary: null, // auto → #f2f2f2
+      textSecondary: null, // auto → #808080
       blobSyncFromPalette: true,
       // Light palette — soft lavender
       lightPalette: {
@@ -420,7 +423,7 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
     },
     layout: {
       ...DEFAULT_THEME.layout,
-      borderRadiusBase: 12,      // 0.75rem — matches reference --radius
+      borderRadiusBase: 12, // 0.75rem — matches reference --radius
       spacingDensity: "comfortable",
       sidebarVariant: "default",
       layoutPreset: "enviria",
@@ -432,8 +435,8 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
       cardElevationIntensity: 50,
       showBlobInSidebar: false,
       showBlobOnLogin: true,
-      showBlobInBackground: false,  // reference has NO background blob
-      showBlobInChat: true,         // reference shows blob behind welcome text
+      showBlobInBackground: false, // reference has NO background blob
+      showBlobInChat: true, // reference shows blob behind welcome text
     },
     blob: {
       ...DEFAULT_GLOBE_SETTINGS,
@@ -449,4 +452,3 @@ export const BUILT_IN_PRESETS: Omit<TenantTheme, "uuid" | "tenant_id" | "created
 
 export const BUILT_IN_PRESET_NAMES = BUILT_IN_PRESETS.map((p) => p.name);
 export default BUILT_IN_PRESETS;
-

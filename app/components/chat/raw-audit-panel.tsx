@@ -55,9 +55,7 @@ const RawAuditPanel = ({ queryId }: { queryId: string }) => {
 
       {open && (
         <div className="border-t border-foreground/5 px-3 py-2.5 text-[11.5px] leading-relaxed">
-          {loading && (
-            <p className="text-secondary/60">{t("chat.rawAuditLoading")}</p>
-          )}
+          {loading && <p className="text-secondary/60">{t("chat.rawAuditLoading")}</p>}
 
           {!loading && state?.status === "unavailable" && (
             <p className="flex items-start gap-2 text-secondary/70">
@@ -77,7 +75,7 @@ const RawAuditPanel = ({ queryId }: { queryId: string }) => {
                 {state.audit.provider} · {state.audit.model} ·{" "}
                 {t("chat.rawAuditExpires").replace(
                   "{seconds}",
-                  String(state.audit.expires_in_seconds)
+                  String(state.audit.expires_in_seconds),
                 )}
               </p>
 
@@ -88,7 +86,7 @@ const RawAuditPanel = ({ queryId }: { queryId: string }) => {
                 <pre
                   className={cn(
                     "max-h-56 overflow-auto rounded border border-foreground/10 bg-background/60 p-2",
-                    "whitespace-pre-wrap break-words font-mono text-[11px] text-primary/90"
+                    "whitespace-pre-wrap break-words font-mono text-[11px] text-primary/90",
                   )}
                 >
                   {state.audit.prompt}
@@ -102,7 +100,7 @@ const RawAuditPanel = ({ queryId }: { queryId: string }) => {
                 <pre
                   className={cn(
                     "max-h-56 overflow-auto rounded border border-foreground/10 bg-background/60 p-2",
-                    "whitespace-pre-wrap break-words font-mono text-[11px] text-primary/90"
+                    "whitespace-pre-wrap break-words font-mono text-[11px] text-primary/90",
                   )}
                 >
                   {state.audit.response}

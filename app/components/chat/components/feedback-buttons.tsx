@@ -17,19 +17,10 @@ interface FeedbackButtonsProps {
   query_start: Date;
   query_end: Date | null;
   feedback: number | null;
-  updateFeedback: (
-    conversationId: string,
-    queryId: string,
-    feedback: number
-  ) => void;
+  updateFeedback: (conversationId: string, queryId: string, feedback: number) => void;
 }
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
@@ -46,8 +37,7 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
   const [disliked, setDisliked] = useState(false);
   const [superLiked, setSuperLiked] = useState(false);
 
-  const { showFeedbackNotification, disableFeedbackNotification } =
-    useContext(EvaluationContext);
+  const { showFeedbackNotification, disableFeedbackNotification } = useContext(EvaluationContext);
   const { t } = useLocalization();
 
   // Active votes reuse the tokens the Evaluation dashboard paints each bucket
@@ -129,12 +119,8 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
         {t("chat.finishedIn")}{" "}
         {query_end
           ? query_end.getTime() - query_start.getTime() > 60000
-            ? `${Math.round(
-                (query_end.getTime() - query_start.getTime()) / 60000
-              )}m`
-            : `${Math.round(
-                (query_end.getTime() - query_start.getTime()) / 1000
-              )}s`
+            ? `${Math.round((query_end.getTime() - query_start.getTime()) / 60000)}m`
+            : `${Math.round((query_end.getTime() - query_start.getTime()) / 1000)}s`
           : "0s"}
       </p>
       <div className="flex ">

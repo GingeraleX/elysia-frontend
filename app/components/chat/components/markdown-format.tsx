@@ -27,9 +27,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   const { getCitationPreview } = useContext(ChatContext);
 
   // Filter ref_ids to only include those with valid citation previews
-  const validRefIds = ref_ids.filter(
-    (ref_id) => getCitationPreview(ref_id) !== null
-  );
+  const validRefIds = ref_ids.filter((ref_id) => getCitationPreview(ref_id) !== null);
 
   // Create citation markers map for quick lookup (only for valid citations)
   const citationMap = new Map<number, string>();
@@ -113,10 +111,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   };
 
   // Add citation markers to the text (only for valid citations)
-  const processTextWithCitations = (
-    originalText: string,
-    validRefIds: string[]
-  ): string => {
+  const processTextWithCitations = (originalText: string, validRefIds: string[]): string => {
     if (!validRefIds || validRefIds.length === 0) {
       return originalText;
     }
@@ -185,25 +180,16 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
     // width stable no matter what the model emits.
     table: ({ node: _node, ...props }: MarkdownElementProps<"table">) => (
       <div className="my-3 w-full max-w-full overflow-x-auto rounded-md border border-foreground/10">
-        <table
-          className="w-full table-auto border-collapse text-left text-sm"
-          {...props}
-        />
+        <table className="w-full table-auto border-collapse text-left text-sm" {...props} />
       </div>
     ),
 
     th: ({ node: _node, ...props }: TableCellProps) => (
-      <th
-        className="whitespace-normal break-words px-3 py-2 align-top font-semibold"
-        {...props}
-      />
+      <th className="whitespace-normal break-words px-3 py-2 align-top font-semibold" {...props} />
     ),
 
     td: ({ node: _node, ...props }: TableCellProps) => (
-      <td
-        className="whitespace-normal break-words px-3 py-2 align-top"
-        {...props}
-      />
+      <td className="whitespace-normal break-words px-3 py-2 align-top" {...props} />
     ),
   };
 
@@ -219,14 +205,10 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   const a_class = "prose-a:text-primary";
   const heading_class =
     "prose-headings:text-primary prose-headings:text-xl prose-headings:font-heading prose-headings:font-bold";
-  const ol_class =
-    "prose-ol:text-primary prose-ol:text-base prose-ol:font-light";
-  const ul_class =
-    "prose-ul:text-primary prose-ul:text-base prose-ul:font-normal";
+  const ol_class = "prose-ol:text-primary prose-ol:text-base prose-ol:font-light";
+  const ul_class = "prose-ul:text-primary prose-ul:text-base prose-ul:font-normal";
   const code_class = `${
-    variant === "primary"
-      ? "prose-code:text-accent"
-      : "prose-code:text-secondary"
+    variant === "primary" ? "prose-code:text-accent" : "prose-code:text-secondary"
   } prose-code:font-mono prose-code:text-sm prose-code:font-normal`;
   const pre_class =
     "prose-pre:bg-background_alt prose-pre:p-4 prose-pre:text-sm prose-pre:font-light prose-pre:w-full prose-pre:overflow-x-auto prose-pre:my-2";
@@ -235,10 +217,7 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   const table_class =
     "prose-table:text-primary prose-th:text-primary prose-td:text-primary prose-table:border-0";
 
-  const processedText = processTextWithCitations(
-    text?.trim() || "",
-    validRefIds
-  );
+  const processedText = processTextWithCitations(text?.trim() || "", validRefIds);
 
   if (!text) {
     return null;

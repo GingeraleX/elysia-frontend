@@ -4,9 +4,7 @@ import { FeedbackMetadata } from "@/app/components/types";
 import { authHeaders } from "@/app/lib/auth-headers";
 import { mapOf, num, rec } from "@/lib/queries/narrow";
 
-export async function getFeedback(
-  user_id: string | null | undefined
-): Promise<FeedbackMetadata> {
+export async function getFeedback(user_id: string | null | undefined): Promise<FeedbackMetadata> {
   const empty: FeedbackMetadata = {
     total_feedback: 0,
     feedback_by_value: { positive: 0, negative: 0, superpositive: 0 },
@@ -38,7 +36,7 @@ export async function getFeedback(
             negative: num(bucket.negative),
             superpositive: num(bucket.superpositive),
           }
-        : null
+        : null,
     ),
   };
 }

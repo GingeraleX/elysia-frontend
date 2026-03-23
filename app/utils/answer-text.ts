@@ -56,10 +56,7 @@ export function buildAnswerText(messages: Message[]): string {
   }
   flush();
 
-  return blocks
-    .map(toPlainText)
-    .filter(Boolean)
-    .join("\n\n");
+  return blocks.map(toPlainText).filter(Boolean).join("\n\n");
 }
 
 /** Machine payloads the model embeds for the chart/table renderers. */
@@ -70,7 +67,10 @@ function toPlainText(raw: string): string {
 
   // Fenced code: keep the code, drop the fence line (the language hint is not
   // part of what the user reads as content).
-  text = text.replace(/```[^\n]*\n?([\s\S]*?)```/g, (_, code: string) => `\n${code.replace(/\n$/, "")}\n`);
+  text = text.replace(
+    /```[^\n]*\n?([\s\S]*?)```/g,
+    (_, code: string) => `\n${code.replace(/\n$/, "")}\n`,
+  );
 
   text = convertTables(text);
 

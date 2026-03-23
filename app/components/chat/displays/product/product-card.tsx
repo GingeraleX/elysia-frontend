@@ -13,11 +13,7 @@ interface ProductCardProps {
   index?: number;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  handleOpen,
-  index = 0,
-}) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, handleOpen, index = 0 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -88,9 +84,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       >
         {/* Image Container - responsive sizing and layout */}
         <div className="relative w-16 h-16 sm:w-full sm:h-auto sm:aspect-square overflow-hidden bg-secondary/5 rounded-lg flex-shrink-0 m-2 sm:m-0">
-          {!imageLoaded && !imageError && (
-            <Skeleton className="absolute inset-0 w-full h-full" />
-          )}
+          {!imageLoaded && !imageError && <Skeleton className="absolute inset-0 w-full h-full" />}
 
           {!imageError && (
             <motion.img
@@ -172,37 +166,31 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 <div className="flex">
                   {/* Show only 1 star + rating number on mobile, full stars on larger screens */}
                   <span className="text-xs sm:hidden text-alt_color_b">★</span>
-                  <span className="hidden sm:flex">
-                    {renderStars(product.rating)}
-                  </span>
+                  <span className="hidden sm:flex">{renderStars(product.rating)}</span>
                 </div>
-                <span className="text-xs text-secondary/70 ml-1">
-                  {product.rating.toFixed(1)}
-                </span>
+                <span className="text-xs text-secondary/70 ml-1">{product.rating.toFixed(1)}</span>
               </motion.div>
             )}
           </div>
 
           {/* Tags - Hidden on mobile and small screens */}
-          {product.tags &&
-            Array.isArray(product.tags) &&
-            product.tags.length > 0 && (
-              <motion.div
-                className="hidden lg:flex flex-wrap gap-1 mt-2"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-              >
-                {product.tags.slice(0, 2).map((tag, i) => (
-                  <span
-                    key={i}
-                    className="text-xs px-2 py-1 bg-secondary/10 text-secondary rounded-full"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </motion.div>
-            )}
+          {product.tags && Array.isArray(product.tags) && product.tags.length > 0 && (
+            <motion.div
+              className="hidden lg:flex flex-wrap gap-1 mt-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              {product.tags.slice(0, 2).map((tag, i) => (
+                <span
+                  key={i}
+                  className="text-xs px-2 py-1 bg-secondary/10 text-secondary rounded-full"
+                >
+                  {tag}
+                </span>
+              ))}
+            </motion.div>
+          )}
         </div>
       </div>
     </motion.div>

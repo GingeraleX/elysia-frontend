@@ -19,16 +19,14 @@ import { SystemMode } from "@/app/api/mode-toggle";
 import { useMode } from "@/app/components/contexts/mode-context";
 import { BackendConfig, ModelProvider } from "@/app/types/objects";
 
-
 interface ProcessingModeSectionProps {
   currentUserConfig: BackendConfig | null;
   modelsData: { [key: string]: ModelProvider } | null;
   loadingModels: boolean;
   onUpdateSettings: (
-     
     keyOrUpdates: string | Record<string, unknown>,
-     
-    value?: unknown
+
+    value?: unknown,
   ) => void;
   onUpdateConfig: (config: BackendConfig) => void;
   setChangedConfig: (changed: boolean) => void;
@@ -59,7 +57,9 @@ export default function ProcessingModeSection({
   const [viewTab, setViewTab] = useState<SystemMode>(activeMode);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => { setViewTab(activeMode); }, [activeMode]);
+  useEffect(() => {
+    setViewTab(activeMode);
+  }, [activeMode]);
 
   async function handleSwitch(to: SystemMode) {
     if (to === activeMode || switching) return;
@@ -89,7 +89,8 @@ export default function ProcessingModeSection({
 
   const providers = modelsData ? Object.keys(modelsData) : [];
   const baseModels = modelsData && baseProvider ? Object.keys(modelsData[baseProvider] || {}) : [];
-  const complexModels = modelsData && complexProvider ? Object.keys(modelsData[complexProvider] || {}) : [];
+  const complexModels =
+    modelsData && complexProvider ? Object.keys(modelsData[complexProvider] || {}) : [];
 
   const borderCls = isCloud ? "border-highlight/60" : "border-accent/60";
   const accentText = isCloud ? "text-highlight" : "text-accent";
@@ -115,19 +116,22 @@ export default function ProcessingModeSection({
                 onClick={() => setViewTab(tab)}
                 className={`
                   flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
-                  ${isSelected
-                    ? tab === "cloud"
-                      ? "bg-highlight/15 text-highlight border border-highlight/40"
-                      : "bg-accent/15 text-accent border border-accent/40"
-                    : "text-secondary hover:text-primary hover:bg-foreground/10"
+                  ${
+                    isSelected
+                      ? tab === "cloud"
+                        ? "bg-highlight/15 text-highlight border border-highlight/40"
+                        : "bg-accent/15 text-accent border border-accent/40"
+                      : "text-secondary hover:text-primary hover:bg-foreground/10"
                   }
                 `}
               >
                 {tab === "cloud" ? <MdCloudQueue size={14} /> : <FaServer size={12} />}
                 {tab === "cloud" ? "Online (Cloud)" : "Offline (Local)"}
                 {isActive && (
-                  <span className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
-                    ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
+                    ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}
+                  >
                     ACTIVE
                   </span>
                 )}
@@ -138,166 +142,171 @@ export default function ProcessingModeSection({
 
         {/* Mode detail panel */}
         <div className={`rounded-lg border ${borderCls} ${accentBg} p-4 flex flex-col gap-5`}>
-            {/* Mode label + active hint */}
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className={`font-semibold text-sm ${accentText}`}>
-                {isCloud ? "☁️ Online — Cloud providers" : "🔒 Offline — Local GPU inference"}
-              </p>
-              {isViewingActive ? (
-                <span className={`text-xs font-medium ${accentText}`}>✓ Currently active</span>
-              ) : (
-                <Button
-                  disabled={switching}
-                  onClick={() => handleSwitch(viewTab)}
-                  className={`text-xs flex items-center gap-1.5 h-7 px-3
-                    ${isCloud
-                      ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
-                      : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
+          {/* Mode label + active hint */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className={`font-semibold text-sm ${accentText}`}>
+              {isCloud ? "☁️ Online — Cloud providers" : "🔒 Offline — Local GPU inference"}
+            </p>
+            {isViewingActive ? (
+              <span className={`text-xs font-medium ${accentText}`}>✓ Currently active</span>
+            ) : (
+              <Button
+                disabled={switching}
+                onClick={() => handleSwitch(viewTab)}
+                className={`text-xs flex items-center gap-1.5 h-7 px-3
+                    ${
+                      isCloud
+                        ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
+                        : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
                     }`}
-                >
-                  {switching ? <FaSpinner className="animate-spin" size={11} /> : isCloud ? <MdCloudQueue size={12} /> : <FaServer size={11} />}
-                  {switching ? "Switching..." : `Switch to ${isCloud ? "Online" : "Offline"}`}
-                </Button>
-              )}
-            </div>
-
-            {/* ── Base Model ── */}
-            <div className="flex flex-col gap-3">
-              <div>
-                <p className="text-primary font-bold text-sm">Base Model</p>
-                <p className="text-secondary text-xs mt-0.5">
-                  Used for fast tasks, decision routing and simple tool calls.
-                </p>
-              </div>
-
-              <SettingItem>
-                <SettingTitle title="Provider" description="" />
-                <SettingCombobox
-                  value={baseProvider}
-                  values={providers}
-                  onChange={(value) => {
-                    if (currentUserConfig) {
-                      onUpdateConfig({
-                        ...currentUserConfig,
-                        settings: {
-                          ...currentUserConfig.settings,
-                          [providerBaseKey]: value,
-                          [modelBaseKey]: "",
-                        },
-                      });
-                      setChangedConfig(true);
-                    }
-                  }}
-                  placeholder={loadingModels ? "Loading..." : "Select provider..."}
-                  searchPlaceholder="Search providers..."
-                />
-              </SettingItem>
-
-              {baseProvider && (
-                <SettingItem>
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <SettingTitle title="Model" description="" />
-                    <ModelBadges
-                      modelsData={modelsData}
-                      provider={baseProvider}
-                      model={baseModel}
-                    />
-                  </div>
-                  <SettingCombobox
-                    value={baseModel}
-                    values={baseModels}
-                    onChange={(value) => onUpdateSettings(modelBaseKey, value)}
-                    placeholder={loadingModels ? "Loading..." : "Select model..."}
-                    searchPlaceholder="Search models..."
-                  />
-                </SettingItem>
-              )}
-            </div>
-
-            {/* Divider */}
-            <div className="border-t border-foreground/10" />
-
-            {/* ── Complex Model ── */}
-            <div className="flex flex-col gap-3">
-              <div>
-                <p className="text-primary font-bold text-sm">Complex Model</p>
-                <p className="text-secondary text-xs mt-0.5">
-                  Used for reasoning-heavy tasks, aggregation and deep analysis.
-                </p>
-              </div>
-
-              <SettingItem>
-                <SettingTitle title="Provider" description="" />
-                <SettingCombobox
-                  value={complexProvider}
-                  values={providers}
-                  onChange={(value) => {
-                    if (currentUserConfig) {
-                      onUpdateConfig({
-                        ...currentUserConfig,
-                        settings: {
-                          ...currentUserConfig.settings,
-                          [providerComplexKey]: value,
-                          [modelComplexKey]: "",
-                        },
-                      });
-                      setChangedConfig(true);
-                    }
-                  }}
-                  placeholder={loadingModels ? "Loading..." : "Select provider..."}
-                  searchPlaceholder="Search providers..."
-                />
-              </SettingItem>
-
-              {complexProvider && (
-                <SettingItem>
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <SettingTitle title="Model" description="" />
-                    <ModelBadges
-                      modelsData={modelsData}
-                      provider={complexProvider}
-                      model={complexModel}
-                    />
-                  </div>
-                  <SettingCombobox
-                    value={complexModel}
-                    values={complexModels}
-                    onChange={(value) => onUpdateSettings(modelComplexKey, value)}
-                    placeholder={loadingModels ? "Loading..." : "Select model..."}
-                    searchPlaceholder="Search models..."
-                  />
-                </SettingItem>
-              )}
-            </div>
-
-            {/* Local-only: API base override */}
-            {!isCloud && (
-              <>
-                <div className="border-t border-foreground/10" />
-                <SettingItem>
-                  <SettingTitle
-                    title="Local API Base URL"
-                    description="Endpoint for your local inference server (e.g. temp_router on :8090)."
-                  />
-                  <SettingInput
-                    isProtected={false}
-                    value={currentUserConfig?.settings?.LOCAL_MODEL_API_BASE || ""}
-                    onChange={(value) => onUpdateSettings("LOCAL_MODEL_API_BASE", value)}
-                  />
-                </SettingItem>
-              </>
+              >
+                {switching ? (
+                  <FaSpinner className="animate-spin" size={11} />
+                ) : isCloud ? (
+                  <MdCloudQueue size={12} />
+                ) : (
+                  <FaServer size={11} />
+                )}
+                {switching ? "Switching..." : `Switch to ${isCloud ? "Online" : "Offline"}`}
+              </Button>
             )}
-
-            {/* Required API key hint */}
-            <div className={`flex items-start gap-2 text-xs ${accentText} rounded-md border ${borderCls} px-3 py-2`}>
-              <IoInformationCircle className="mt-0.5 flex-shrink-0" size={14} />
-              <span>
-                {isCloud
-                  ? "Cloud providers require API keys — configure them in the API Keys section below."
-                  : "Local inference requires no API keys. GPU inference server must be running on the configured ports."}
-              </span>
-            </div>
           </div>
+
+          {/* ── Base Model ── */}
+          <div className="flex flex-col gap-3">
+            <div>
+              <p className="text-primary font-bold text-sm">Base Model</p>
+              <p className="text-secondary text-xs mt-0.5">
+                Used for fast tasks, decision routing and simple tool calls.
+              </p>
+            </div>
+
+            <SettingItem>
+              <SettingTitle title="Provider" description="" />
+              <SettingCombobox
+                value={baseProvider}
+                values={providers}
+                onChange={(value) => {
+                  if (currentUserConfig) {
+                    onUpdateConfig({
+                      ...currentUserConfig,
+                      settings: {
+                        ...currentUserConfig.settings,
+                        [providerBaseKey]: value,
+                        [modelBaseKey]: "",
+                      },
+                    });
+                    setChangedConfig(true);
+                  }
+                }}
+                placeholder={loadingModels ? "Loading..." : "Select provider..."}
+                searchPlaceholder="Search providers..."
+              />
+            </SettingItem>
+
+            {baseProvider && (
+              <SettingItem>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <SettingTitle title="Model" description="" />
+                  <ModelBadges modelsData={modelsData} provider={baseProvider} model={baseModel} />
+                </div>
+                <SettingCombobox
+                  value={baseModel}
+                  values={baseModels}
+                  onChange={(value) => onUpdateSettings(modelBaseKey, value)}
+                  placeholder={loadingModels ? "Loading..." : "Select model..."}
+                  searchPlaceholder="Search models..."
+                />
+              </SettingItem>
+            )}
+          </div>
+
+          {/* Divider */}
+          <div className="border-t border-foreground/10" />
+
+          {/* ── Complex Model ── */}
+          <div className="flex flex-col gap-3">
+            <div>
+              <p className="text-primary font-bold text-sm">Complex Model</p>
+              <p className="text-secondary text-xs mt-0.5">
+                Used for reasoning-heavy tasks, aggregation and deep analysis.
+              </p>
+            </div>
+
+            <SettingItem>
+              <SettingTitle title="Provider" description="" />
+              <SettingCombobox
+                value={complexProvider}
+                values={providers}
+                onChange={(value) => {
+                  if (currentUserConfig) {
+                    onUpdateConfig({
+                      ...currentUserConfig,
+                      settings: {
+                        ...currentUserConfig.settings,
+                        [providerComplexKey]: value,
+                        [modelComplexKey]: "",
+                      },
+                    });
+                    setChangedConfig(true);
+                  }
+                }}
+                placeholder={loadingModels ? "Loading..." : "Select provider..."}
+                searchPlaceholder="Search providers..."
+              />
+            </SettingItem>
+
+            {complexProvider && (
+              <SettingItem>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <SettingTitle title="Model" description="" />
+                  <ModelBadges
+                    modelsData={modelsData}
+                    provider={complexProvider}
+                    model={complexModel}
+                  />
+                </div>
+                <SettingCombobox
+                  value={complexModel}
+                  values={complexModels}
+                  onChange={(value) => onUpdateSettings(modelComplexKey, value)}
+                  placeholder={loadingModels ? "Loading..." : "Select model..."}
+                  searchPlaceholder="Search models..."
+                />
+              </SettingItem>
+            )}
+          </div>
+
+          {/* Local-only: API base override */}
+          {!isCloud && (
+            <>
+              <div className="border-t border-foreground/10" />
+              <SettingItem>
+                <SettingTitle
+                  title="Local API Base URL"
+                  description="Endpoint for your local inference server (e.g. temp_router on :8090)."
+                />
+                <SettingInput
+                  isProtected={false}
+                  value={currentUserConfig?.settings?.LOCAL_MODEL_API_BASE || ""}
+                  onChange={(value) => onUpdateSettings("LOCAL_MODEL_API_BASE", value)}
+                />
+              </SettingItem>
+            </>
+          )}
+
+          {/* Required API key hint */}
+          <div
+            className={`flex items-start gap-2 text-xs ${accentText} rounded-md border ${borderCls} px-3 py-2`}
+          >
+            <IoInformationCircle className="mt-0.5 flex-shrink-0" size={14} />
+            <span>
+              {isCloud
+                ? "Cloud providers require API keys — configure them in the API Keys section below."
+                : "Local inference requires no API keys. GPU inference server must be running on the configured ports."}
+            </span>
+          </div>
+        </div>
 
         {error && <p className="text-error text-sm">⚠️ {error}</p>}
       </SettingGroup>

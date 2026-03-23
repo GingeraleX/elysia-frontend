@@ -20,7 +20,7 @@ export const SocketContext = createContext<{
     query_id: string,
     route?: string,
     mimick?: boolean,
-    tree_index?: number
+    tree_index?: number,
   ) => Promise<boolean>;
 }>({
   socketOnline: false,
@@ -143,7 +143,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     query_id: string,
     route: string = "",
     mimick: boolean = false,
-    tree_index: number = 0
+    tree_index: number = 0,
   ) => {
     // Guard: only send if the socket is actually open.
     // If we optimistically set status then fail to send, the status gets
@@ -170,7 +170,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     if (process.env.NODE_ENV === "development") {
       console.log(
-        `Sending query with enabled collections: ${enabled_collections} to conversation ${conversation_id}`
+        `Sending query with enabled collections: ${enabled_collections} to conversation ${conversation_id}`,
       );
     }
 
@@ -193,7 +193,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
           ...(presetId ? { preset_id: presetId } : {}),
           // Backend /ws/query resolves its statuses/errors from this
           locale: prefs.language,
-        })
+        }),
       );
     } catch (err) {
       // send() threw (socket closed between the readyState check and the send call)
@@ -208,8 +208,6 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <SocketContext.Provider value={{ socketOnline, sendQuery }}>
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={{ socketOnline, sendQuery }}>{children}</SocketContext.Provider>
   );
 };

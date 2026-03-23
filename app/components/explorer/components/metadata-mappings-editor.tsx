@@ -22,15 +22,12 @@ interface MetadataMappingsEditorProps {
   onEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
-  onAddGroup: (
-    type: string,
-    mappingTypes: Record<string, Record<string, string>>
-  ) => void;
+  onAddGroup: (type: string, mappingTypes: Record<string, Record<string, string>>) => void;
   onRemoveGroup: (group: string) => void;
   onMappingChange: (group: string, subkey: string, value: string) => void;
   saving: boolean;
   hasChanges: boolean;
-   
+
   /** collection field -> { source field -> display type } */
   currentMappings: Record<string, Record<string, string>>;
 }
@@ -60,7 +57,11 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
         <p className="font-bold text-primary">Display Mappings</p>
       </div>
       {!editing && (
-        <Button variant="outline" onClick={onEdit} className="border-foreground bg-transparent hover:bg-foreground/10">
+        <Button
+          variant="outline"
+          onClick={onEdit}
+          className="border-foreground bg-transparent hover:bg-foreground/10"
+        >
           <FaEdit className="text-secondary" />
           <p className="text-primary">Edit</p>
         </Button>
@@ -85,9 +86,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                 <div className="flex flex-row items-center gap-2">
                   <div className="flex flex-row items-center gap-3 flex-1">
                     {getDisplayIcon(group || "")}
-                    <p className="font-bold text-primary text-lg">
-                      {group.replace(/_/g, " ")}
-                    </p>
+                    <p className="font-bold text-primary text-lg">{group.replace(/_/g, " ")}</p>
                   </div>
                   <Button
                     variant="ghost"
@@ -109,55 +108,41 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                     </p>
                   </div>
 
-                  {(Object.keys(mappingTypes[group] || {}) as string[]).map(
-                    (subkey: string) => (
-                      <div
-                        key={subkey}
-                        className="flex flex-row gap-2 items-center"
+                  {(Object.keys(mappingTypes[group] || {}) as string[]).map((subkey: string) => (
+                    <div key={subkey} className="flex flex-row gap-2 items-center">
+                      <Select
+                        value={mappingsDraft[group][subkey] || "none"}
+                        onValueChange={(value) =>
+                          onMappingChange(group, subkey, value === "none" ? "" : value)
+                        }
                       >
-                        <Select
-                          value={mappingsDraft[group][subkey] || "none"}
-                          onValueChange={(value) =>
-                            onMappingChange(
-                              group,
-                              subkey,
-                              value === "none" ? "" : value
-                            )
-                          }
-                        >
-                          <SelectTrigger className="w-[120px] md:w-[150px] h-8 border-background_alt bg-background_alt">
-                            <SelectValue
-                              placeholder="Select field"
-                              className="text-primary"
-                            />
-                          </SelectTrigger>
-                          <SelectContent className="bg-background_alt border-background_alt">
+                        <SelectTrigger className="w-[120px] md:w-[150px] h-8 border-background_alt bg-background_alt">
+                          <SelectValue placeholder="Select field" className="text-primary" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-background_alt border-background_alt">
+                          <SelectItem
+                            value="none"
+                            className="text-primary focus:bg-primary/20 focus:text-primary data-[highlighted]:bg-primary/20 data-[highlighted]:text-primary"
+                          >
+                            (empty)
+                          </SelectItem>
+                          {Object.keys(collectionDataProperties).map((field) => (
                             <SelectItem
-                              value="none"
+                              key={field}
+                              value={field}
                               className="text-primary focus:bg-primary/20 focus:text-primary data-[highlighted]:bg-primary/20 data-[highlighted]:text-primary"
                             >
-                              (empty)
+                              {field}
                             </SelectItem>
-                            {Object.keys(collectionDataProperties).map(
-                              (field) => (
-                                <SelectItem
-                                  key={field}
-                                  value={field}
-                                  className="text-primary focus:bg-primary/20 focus:text-primary data-[highlighted]:bg-primary/20 data-[highlighted]:text-primary"
-                                >
-                                  {field}
-                                </SelectItem>
-                              )
-                            )}
-                          </SelectContent>
-                        </Select>
-                        <FaLongArrowAltRight className="w-[24px] flex justify-center" />
-                        <p className="w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium text-primary">
-                          {subkey}
-                        </p>
-                      </div>
-                    )
-                  )}
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FaLongArrowAltRight className="w-[24px] flex justify-center" />
+                      <p className="w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium text-primary">
+                        {subkey}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
@@ -175,8 +160,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
             const mappings = currentMappings[key] || {};
             const totalMappings = Object.keys(mappings).length;
             const matchingMappings = Object.values(mappings).filter(
-               
-              (value: string) => value.length > 0
+              (value: string) => value.length > 0,
             ).length;
             const displayLabel = key;
             return (
@@ -210,10 +194,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                   </div>
 
                   {Object.keys(mappings).map((subkey) => (
-                    <div
-                      key={subkey}
-                      className="flex flex-row gap-2 items-center"
-                    >
+                    <div key={subkey} className="flex flex-row gap-2 items-center">
                       <p
                         className={`w-[120px] md:w-[150px] truncate text-sm md:text-base ${!mappings[subkey] ? "text-secondary" : "text-primary"}`}
                       >
@@ -223,8 +204,8 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                         className={`w-[24px] flex justify-center ${!mappings[subkey] ? "text-secondary" : "text-primary"}`}
                       />
                       <p className="w-[120px] md:w-[150px] truncate text-sm md:text-base font-medium text-primary">
-                          {subkey}
-                        </p>
+                        {subkey}
+                      </p>
                     </div>
                   ))}
                 </div>

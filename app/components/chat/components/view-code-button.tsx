@@ -9,16 +9,10 @@ import { useLocalization } from "@/app/components/contexts/localization-context"
 
 interface CodeDisplayProps {
   payload: ResultPayload[];
-  handleViewChange: (
-    view: "chat" | "code" | "result",
-    payload: ResultPayload[] | null
-  ) => void;
+  handleViewChange: (view: "chat" | "code" | "result", payload: ResultPayload[] | null) => void;
 }
 
-const CodeDisplay: React.FC<CodeDisplayProps> = ({
-  payload,
-  handleViewChange,
-}) => {
+const CodeDisplay: React.FC<CodeDisplayProps> = ({ payload, handleViewChange }) => {
   const [isHovered, setIsHovered] = useState(false);
   const { t } = useLocalization();
 

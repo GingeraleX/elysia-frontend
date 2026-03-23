@@ -27,7 +27,10 @@ export interface AuthError {
 /**
  * Parse backend error responses and map to user-friendly messages
  */
-export function parseAuthError(error: unknown, _defaultMessage: string = "Authentication failed"): AuthError {
+export function parseAuthError(
+  error: unknown,
+  _defaultMessage: string = "Authentication failed",
+): AuthError {
   let message = "";
   let statusCode: number | undefined;
 
@@ -165,5 +168,3 @@ export function parseAuthError(error: unknown, _defaultMessage: string = "Authen
     statusCode: statusCode || 0,
   };
 }
-
-
