@@ -80,8 +80,11 @@ COPY frontend ./frontend
 # (`Prisma.UserUpdateInput` and friends), so it has to be generated here too.
 COPY backend/src ./backend/src
 COPY backend/prisma ./backend/prisma
+COPY backend/prisma.config.ts ./backend/prisma.config.ts
 COPY backend/tsconfig.json ./backend/
 ARG DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build"
+# Prisma 7 generates plain TypeScript into backend/generated and takes the
+# datasource URL from prisma.config.ts, so both have to be present here.
 RUN cd /app/backend && DATABASE_URL=$DATABASE_URL bunx prisma generate
 
 WORKDIR /app/frontend
