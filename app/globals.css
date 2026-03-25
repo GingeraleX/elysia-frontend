@@ -1,6 +1,100 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+/* Tailwind 4 is CSS-first: this block replaces tailwind.config.ts. Every token
+   below is the v4 equivalent of a theme.extend entry — the colour names are
+   unchanged, so no component class had to move. Values stay references to the
+   runtime custom properties (--background, --primary, …) that the theme
+   injector rewrites per tenant, so white-labelling keeps working. */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-text: var(--font-text), system-ui, sans-serif;
+  --font-heading: var(--font-heading), Georgia, serif;
+  --font-display: var(--font-heading), Georgia, serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 1;
+  --text-9xl: 8rem;
+  --text-9xl--line-height: 1;
+
+  --color-background: hsl(var(--background));
+  --color-background_alt: hsl(var(--background_alt));
+  --color-foreground: hsl(var(--foreground));
+  --color-foreground_alt: hsl(var(--foreground_alt));
+  --color-primary: hsl(var(--primary));
+  --color-secondary: hsl(var(--secondary));
+  --color-accent: hsl(var(--accent));
+  --color-background_accent: hsl(var(--background_accent));
+  --color-highlight: hsl(var(--highlight));
+  --color-error: hsl(var(--error));
+  --color-background_error: hsl(var(--background_error));
+  --color-warning: hsl(var(--warning));
+  --color-alt_color_a: hsl(var(--alt_color_a));
+  --color-alt_color_b: hsl(var(--alt_color_b));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--background_alt));
+  --color-sidebar-foreground: hsl(var(--foreground));
+  --color-sidebar-primary: hsl(var(--primary));
+  --color-sidebar-primary-foreground: hsl(var(--primary-foreground));
+  --color-sidebar-accent: hsl(var(--accent));
+  --color-sidebar-accent-foreground: hsl(var(--accent-foreground));
+  --color-sidebar-border: hsl(var(--background));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* The v3 config suppressed the decorative quotes typography adds around
+   inline code; the plugin is unchanged in v4, so the rule moves into CSS. */
+.prose :where(code):not(:where([class~="not-prose"] *))::before,
+.prose :where(code):not(:where([class~="not-prose"] *))::after {
+  content: none;
+}
 
 /* Cross-browser scrollbar styling */
 /* Webkit browsers (Chrome, Safari, newer versions of Opera) */

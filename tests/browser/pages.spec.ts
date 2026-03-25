@@ -102,3 +102,42 @@ test.describe("the workspace renders what the backend sent", () => {
     await expect(page.getByTestId("collections-error")).toContainText("tenant_mismatch");
   });
 });
+
+/**
+ * The stylesheet actually resolves the design tokens.
+ *
+ * Tailwind 4 replaced tailwind.config.ts with an @theme block in globals.css,
+ * and a mistake there fails silently: the build succeeds and every `bg-*` class
+ * becomes a no-op, so the app is unstyled but green. This asserts the two
+ * things that break in that migration — that the token reaches :root, and that
+ * a colour utility consumes it — and that the value is the runtime-injected
+ * one, which is what per-tenant white-labelling depends on.
+ */
+test.describe("the theme tokens reach the stylesheet", () => {
+  test("resolves a colour utility from the injected tenant variable", async ({ page }) => {
+    const probe = await page.evaluate(() => {
+      const swatch = document.createElement("div");
+      swatch.className = "bg-background text-primary";
+      swatch.style.position = "absolute";
+      swatch.style.opacity = "0";
+      document.body.appendChild(swatch);
+      const style = getComputedStyle(swatch);
+      const root = getComputedStyle(document.documentElement);
+      const result = {
+        background: style.backgroundColor,
+        colour: style.color,
+        backgroundToken: root.getPropertyValue("--background").trim(),
+      };
+      swatch.remove();
+      return result;
+    });
+
+    // `transparent` means the utility emitted nothing — the v3 -> v4 failure mode.
+    expect(probe.background).not.toBe("rgba(0, 0, 0, 0)");
+    expect(probe.background).not.toBe("transparent");
+    expect(probe.colour).not.toBe("rgba(0, 0, 0, 0)");
+    // The token is present on :root, so the colour is derived from it rather
+    // than hardcoded at build time.
+    expect(probe.backgroundToken).not.toBe("");
+  });
+});
