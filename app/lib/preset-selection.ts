@@ -10,7 +10,7 @@
  * whose conversation id does not exist yet at the moment the user picks.
  */
 
-import { CANONICAL_PRESET_ID } from "@/app/api/presets";
+import { CANONICAL_PRESET_ID } from "@/lib/api/presets";
 
 const PREFIX = "enviria.preset.";
 const FALLBACK_KEY = `${PREFIX}new`;

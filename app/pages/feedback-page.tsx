@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { MdFeedback } from "react-icons/md";
 
 import { Feedback, FeedbackItem } from "../components/types";
-import { getFeedbackList, type FeedbackFilterValue } from "@/app/api/get-feedback-list";
+import { getFeedbackList, type FeedbackFilterValue } from "@/lib/api/get-feedback-list";
 
 // Type for feedback collection data that matches the Feedback structure
 type FeedbackCollectionData = {

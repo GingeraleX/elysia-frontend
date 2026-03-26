@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import type { PresetNode } from "@/app/api/presets";
+import type { PresetNode } from "@/lib/api/presets";
 import {
   commit as commitHistory,
   initialHistory,

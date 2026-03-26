@@ -17,7 +17,7 @@ import WarningCard from "../warning-card";
 import ModelBadges from "../model-badge";
 import { Button } from "@/components/ui/button";
 import { BackendConfig, ModelProvider } from "@/app/types/objects";
-import { SystemMode, ModelOverrides } from "@/app/api/mode-toggle";
+import { SystemMode, ModelOverrides } from "@/lib/api/mode-toggle";
 import { useMode } from "@/app/components/contexts/mode-context";
 import { useStackMode } from "@/app/components/contexts/stack-mode-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";

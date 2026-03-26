@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Collection } from "@/app/types/objects";
-import { getCollectionsResult, getGuestCollectionsResult } from "@/app/api/get-collections";
+import { getCollectionsResult, getGuestCollectionsResult } from "@/lib/api/get-collections";
 import { SessionContext } from "./session-context";
 import { AuthContext } from "./auth-context";
-import { deleteCollectionMetadata } from "@/app/api/delete-collection-metadata";
+import { deleteCollectionMetadata } from "@/lib/api/delete-collection-metadata";
 import { ToastContext } from "./toast-context";
 import { useLocalization } from "./localization-context";
 // example_prompts removed — replaced by context-aware generation in getRandomPrompts

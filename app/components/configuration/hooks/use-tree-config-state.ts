@@ -1,9 +1,9 @@
 import { useState, useEffect, useContext, useCallback } from "react";
 import { BackendConfig } from "@/app/types/objects";
 import { isEqual } from "lodash";
-import { getTreeConfig } from "@/app/api/get-tree-config";
-import { saveTreeConfig } from "@/app/api/save-tree-config";
-import { newTreeConfig } from "@/app/api/new-tree-config";
+import { getTreeConfig } from "@/lib/api/get-tree-config";
+import { saveTreeConfig } from "@/lib/api/save-tree-config";
+import { newTreeConfig } from "@/lib/api/new-tree-config";
 import { ToastContext } from "@/app/components/contexts/toast-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 

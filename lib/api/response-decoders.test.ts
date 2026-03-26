@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { asAdminSettings, asUserSettings } from "@/lib/queries/settings";
-import { asPresetDetail, asPresetSummary } from "@/app/api/presets";
+import { asPresetDetail, asPresetSummary } from "@/lib/api/presets";
 import { asTenantTheme } from "@/lib/queries/theme";
 import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
 import { DEFAULT_THEME } from "@/app/components/theme/utils/theme-defaults";

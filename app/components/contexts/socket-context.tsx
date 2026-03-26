@@ -8,7 +8,7 @@ import { ConversationContext } from "./conversation-context";
 import { ToastContext } from "./toast-context";
 import { useAuth } from "./auth-context";
 import { useLocalization } from "./localization-context";
-import { getModeStatus } from "@/app/api/mode-toggle";
+import { getModeStatus } from "@/lib/api/mode-toggle";
 import { getSelectedPreset } from "@/app/lib/preset-selection";
 
 export const SocketContext = createContext<{

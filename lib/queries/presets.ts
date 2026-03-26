@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { listPresets, type PresetListResult } from "@/app/api/presets";
+import { listPresets, type PresetListResult } from "@/lib/api/presets";
 
 export const presetKeys = {
   list: (tenantId?: string) => ["presets", tenantId ?? ""] as const,

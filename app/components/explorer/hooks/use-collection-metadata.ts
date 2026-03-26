@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getCollectionMetadata } from "@/app/api/get-collection-metadata";
+import { getCollectionMetadata } from "@/lib/api/get-collection-metadata";
 import { Collection } from "@/app/types/objects";
 import { MetadataPayload } from "@/app/types/payloads";
 

@@ -1,4 +1,4 @@
-import { MappingTypesPayload } from "../types/payloads";
+import { MappingTypesPayload } from "@/app/types/payloads";
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { list, mapOf, rec, str } from "@/lib/queries/narrow";

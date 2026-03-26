@@ -24,8 +24,8 @@ import {
   SettingGroup,
 } from "../components/configuration/setting-components";
 import { MdOutlineFolder } from "react-icons/md";
-import { downloadFileRecords } from "@/app/api/download-file-records";
-import { deleteFileRecords } from "@/app/api/delete-file-records";
+import { downloadFileRecords } from "@/lib/api/download-file-records";
+import { deleteFileRecords } from "@/lib/api/delete-file-records";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 interface FileEntry {

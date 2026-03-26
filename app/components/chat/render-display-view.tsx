@@ -12,7 +12,7 @@ import TicketView from "./displays/ticket/ticket-view";
 
 import { MdOutlineDataArray } from "react-icons/md";
 import { motion, AnimatePresence } from "framer-motion";
-import { getObject } from "@/app/api/get-object";
+import { getObject } from "@/lib/api/get-object";
 import { SessionContext } from "../contexts/session-context";
 import { CollectionDataPayload } from "@/app/types/payloads";
 import type { ResultPayload, ResultViewPayload } from "@/app/types/chat";

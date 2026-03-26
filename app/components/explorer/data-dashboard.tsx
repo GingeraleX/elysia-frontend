@@ -23,7 +23,7 @@ import { IoIosRefresh } from "react-icons/io";
 import { IoChevronDown, IoChevronUp } from "react-icons/io5";
 import { RouterContext } from "../contexts/router-context";
 import { ProcessingContext } from "../contexts/processing-context";
-import { deleteAllCollectionMetadata } from "@/app/api/delete-all-collection-metadata";
+import { deleteAllCollectionMetadata } from "@/lib/api/delete-all-collection-metadata";
 import DeleteButton from "../navigation/delete-button";
 import { motion } from "framer-motion";
 import { useLocalization } from "@/app/components/contexts/localization-context";

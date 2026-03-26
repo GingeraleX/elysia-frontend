@@ -45,7 +45,7 @@ void mock.module("@/lib/eden", () => ({
 }));
 
 const { getCollectionsResult, getGuestCollectionsResult } =
-  await import("@/app/api/get-collections");
+  await import("@/lib/api/get-collections");
 
 const row = {
   name: "Invoices",

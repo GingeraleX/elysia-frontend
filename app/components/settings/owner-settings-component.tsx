@@ -19,7 +19,7 @@ import {
   getAdminUsers,
   updateUserRole,
   updateUserStatus,
-} from "@/app/api/admin-users";
+} from "@/lib/api/admin-users";
 import {
   evictModel,
   formatBytes,
@@ -27,7 +27,7 @@ import {
   startModelDownload,
   type LibraryModel,
   type LibraryPayload,
-} from "@/app/api/model-library";
+} from "@/lib/api/model-library";
 
 interface OwnerSettingsProps {
   settings: OwnerSettings | null;

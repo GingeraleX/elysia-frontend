@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { StackMode, ModelOverrides } from "@/app/api/mode-toggle";
+import { StackMode, ModelOverrides } from "@/lib/api/mode-toggle";
 import { useStackMode } from "@/app/components/contexts/stack-mode-context";
 import LoadingDots from "./loading-dots";
 import { useLocalization } from "@/app/components/contexts/localization-context";

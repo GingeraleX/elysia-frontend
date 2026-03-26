@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { patchCollectionMetadata } from "@/app/api/patch-collection-metadata";
+import { patchCollectionMetadata } from "@/lib/api/patch-collection-metadata";
 import { Collection, MetadataNamedVector } from "@/app/types/objects";
 import { MetadataPayload } from "@/app/types/payloads";
 

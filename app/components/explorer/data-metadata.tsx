@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 
-import { getMappingTypes } from "@/app/api/get-mapping-types";
+import { getMappingTypes } from "@/lib/api/get-mapping-types";
 import { UseCollectionMetadataEditorReturn } from "./hooks/use-collection-metadata-editor";
 import MetadataSummaryEditor from "./components/metadata-summary-editor";
 import MetadataMappingsEditor from "./components/metadata-mappings-editor";

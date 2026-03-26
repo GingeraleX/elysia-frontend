@@ -12,7 +12,7 @@
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getModeStatus, toggleMode as apiToggleMode, SystemMode } from "@/app/api/mode-toggle";
+import { getModeStatus, toggleMode as apiToggleMode, SystemMode } from "@/lib/api/mode-toggle";
 
 interface ModeContextValue {
   /** Current backend processing mode. */

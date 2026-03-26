@@ -16,7 +16,7 @@ import {
   applyModelConfig as apiApplyModelConfig,
   StackMode,
   ModelOverrides,
-} from "@/app/api/mode-toggle";
+} from "@/lib/api/mode-toggle";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 

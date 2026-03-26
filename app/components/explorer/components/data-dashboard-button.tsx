@@ -18,7 +18,7 @@ import { PiMagicWandFill } from "react-icons/pi";
 import { SlOptionsVertical } from "react-icons/sl";
 
 import { Collection, Toast } from "@/app/types/objects";
-import { deleteCollection as deleteWeaviateCollection } from "@/app/api/delete-collection";
+import { deleteCollection as deleteWeaviateCollection } from "@/lib/api/delete-collection";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
 // Utility function to format numbers with dots for thousands

@@ -34,7 +34,7 @@ import {
   useDeleteConversation,
   useSaveConversation,
 } from "@/lib/queries/conversations";
-import { getSuggestions } from "@/app/api/get-suggestions";
+import { getSuggestions } from "@/lib/api/get-suggestions";
 import { RouterContext } from "./router-context";
 import { useLocalization } from "./localization-context";
 import { usePathname, useSearchParams } from "next/navigation";

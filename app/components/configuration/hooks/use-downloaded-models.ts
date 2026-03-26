@@ -11,7 +11,7 @@
  * than going empty.
  */
 import { useEffect, useRef, useState } from "react";
-import { getModelLibrary } from "@/app/api/model-library";
+import { getModelLibrary } from "@/lib/api/model-library";
 
 export function useDownloadedModels(enabled: boolean): {
   /** Present model aliases AND catalog keys. Empty when unknown. */

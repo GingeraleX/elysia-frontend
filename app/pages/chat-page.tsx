@@ -25,7 +25,7 @@ import RateLimitDialog from "../components/navigation/rate-limit-dialog";
 import { CollectionContext } from "../components/contexts/collection-context";
 import TreeSettingsView from "../components/configuration/tree-settings-view";
 import { useLocalization } from "@/app/components/contexts/localization-context";
-import { getStarters } from "@/app/api/get-starters";
+import { getStarters } from "@/lib/api/get-starters";
 import dynamic from "next/dynamic";
 
 const AbstractSphereScene = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {

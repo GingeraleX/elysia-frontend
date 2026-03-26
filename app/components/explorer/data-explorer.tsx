@@ -31,8 +31,8 @@ import { LuFile, LuDownload, LuTrash2 } from "react-icons/lu";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ToastContext } from "../contexts/toast-context";
-import { downloadFileRecords } from "@/app/api/download-file-records";
-import { deleteFileRecords } from "@/app/api/delete-file-records";
+import { downloadFileRecords } from "@/lib/api/download-file-records";
+import { deleteFileRecords } from "@/lib/api/delete-file-records";
 
 const DataExplorer = () => {
   const searchParams = useSearchParams();

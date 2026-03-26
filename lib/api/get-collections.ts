@@ -1,7 +1,7 @@
 import { api } from "@/lib/eden";
 import { edenMessage, isRecord } from "@/lib/queries/eden";
 import { list, str } from "@/lib/queries/narrow";
-import { Collection } from "../types/objects";
+import { Collection } from "@/app/types/objects";
 import { authHeaders } from "@/app/lib/auth-headers";
 
 /** Raw collection shape returned by the backend list endpoints — richer than the

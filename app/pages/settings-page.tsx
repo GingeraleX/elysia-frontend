@@ -2,7 +2,7 @@
 
 import React, { useContext, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { getModels } from "../api/get-models";
+import { getModels } from "@/lib/api/get-models";
 import { SessionContext } from "../components/contexts/session-context";
 import { ModelProvider } from "../types/objects";
 import { useAuth } from "../components/contexts/auth-context";

@@ -11,7 +11,7 @@ import { SessionContext } from "../components/contexts/session-context";
 import { ChartConfig, ChartContainer } from "@/components/ui/chart";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getFeedback } from "../api/get-feedback";
+import { getFeedback } from "@/lib/api/get-feedback";
 import { RouterContext } from "../components/contexts/router-context";
 
 const chartConfig = {
