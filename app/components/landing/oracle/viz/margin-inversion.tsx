@@ -1,20 +1,15 @@
 "use client";
 
+import { MARGIN_ROWS } from "./datasets";
+
 /** 01 · Cost-to-serve inversion. The bar that goes left is the point. */
 export function MarginInversionChart() {
   // net contribution €/mo, in thousands. Nordwind is the only negative.
-  const rows = [
-    { name: "Meridian", v: 8.4, from: 1, to: 1 },
-    { name: "Kestrel", v: 6.1, from: 2, to: 4 },
-    { name: "Nordwind", v: -2.1, from: 3, to: 31 },
-    { name: "Aventine", v: 4.9, from: 4, to: 6 },
-    { name: "Solstice", v: 3.7, from: 5, to: 9 },
-  ];
-  const max = 8.4;
+  const max = Math.max(...MARGIN_ROWS.map((r) => Math.abs(r.v)));
 
   return (
     <div className="w-full space-y-[6px] self-start pt-1">
-      {rows.map((r, i) => {
+      {MARGIN_ROWS.map((r, i) => {
         const negative = r.v < 0;
         const width = (Math.abs(r.v) / max) * 46; // half-width, % of the track
         const inverted = r.to > r.from * 3;

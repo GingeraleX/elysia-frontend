@@ -1,21 +1,20 @@
 "use client";
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { PRICE_HISTOGRAM_COUNTS, PRICE_HISTOGRAM_WIN_RATE } from "./datasets";
 
 /** 06 · histogram_chart — ten bins, and the cliff no price book ever saw. */
 export function PricePositionHistogram() {
   const { t } = useLocalization();
   // deals per 10% price band, and the win rate inside each band
-  const counts = [7, 13, 22, 37, 52, 61, 48, 31, 17, 9];
-  const winRate = [93, 89, 85, 80, 75, 71, 67, 62, 57, 49];
-  const max = 61;
+  const max = Math.max(...PRICE_HISTOGRAM_COUNTS);
   const BIN = 30;
   const FLOOR = 70;
   const CLIFF = 6; // the band where winning starts to break
 
-  const curve = winRate
-    .map((w, i) => `${i === 0 ? "M" : "L"}${i * BIN + BIN / 2},${FLOOR - (w / 100) * 64}`)
-    .join(" ");
+  const curve = PRICE_HISTOGRAM_WIN_RATE.map(
+    (w, i) => `${i === 0 ? "M" : "L"}${i * BIN + BIN / 2},${FLOOR - (w / 100) * 64}`,
+  ).join(" ");
 
   return (
     <div className="relative w-full">
@@ -31,7 +30,7 @@ export function PricePositionHistogram() {
           opacity="0.7"
         />
         {/* the distribution: contiguous, the way HistogramDisplay bins it */}
-        {counts.map((c, i) => {
+        {PRICE_HISTOGRAM_COUNTS.map((c, i) => {
           const h = (c / max) * 48;
           return (
             <rect
@@ -78,7 +77,7 @@ export function PricePositionHistogram() {
         className="chart-pop absolute h-[7px] w-[7px] rounded-full border-[1.5px] border-error bg-background"
         style={{
           left: `${(((CLIFF + 0.5) * BIN) / 300) * 100}%`,
-          top: `${FLOOR - (winRate[CLIFF] / 100) * 64}px`,
+          top: `${FLOOR - (PRICE_HISTOGRAM_WIN_RATE[CLIFF] / 100) * 64}px`,
           transform: "translate(-50%, -50%)",
           animationDelay: "1.45s",
         }}

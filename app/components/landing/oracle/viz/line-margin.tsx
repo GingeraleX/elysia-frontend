@@ -1,16 +1,9 @@
 "use client";
 
+import { LINE_MARGIN_ROWS } from "./datasets";
+
 /** 05 · bar_chart — two series, six lines, one honest zero axis. */
 export function LineMarginChart() {
-  // both series are percentages, so they can share a scale
-  const rows = [
-    { name: "Atlas", margin: 34, growth: 6 },
-    { name: "Vireo", margin: 29, growth: 11 },
-    { name: "Onyx", margin: 12, growth: -3 },
-    { name: "Halden", margin: 41, growth: 4 },
-    { name: "Pyxis", margin: -6, growth: -14 },
-    { name: "Corvid", margin: 22, growth: 2 },
-  ];
   const AXIS_Y = 58;
   const PER_UNIT = 1.3;
   const GROUP = 50;
@@ -42,7 +35,7 @@ export function LineMarginChart() {
           vectorEffect="non-scaling-stroke"
           opacity="0.7"
         />
-        {rows.map((r, i) => {
+        {LINE_MARGIN_ROWS.map((r, i) => {
           const cx = i * GROUP + GROUP / 2;
           const m = geo(r.margin);
           const g = geo(r.growth);
@@ -85,7 +78,7 @@ export function LineMarginChart() {
       </svg>
 
       <div className="mt-1 grid grid-cols-6">
-        {rows.map((r, i) => (
+        {LINE_MARGIN_ROWS.map((r, i) => (
           <span
             key={r.name}
             className={`text-center font-mono-soft text-[7px] uppercase tracking-[0.06em] ${

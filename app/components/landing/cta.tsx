@@ -3,6 +3,7 @@
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import { CTA_STATS } from "./content";
 import { contactLink } from "./contact";
 
 /* ────────────────────────────────────────────────────────────
@@ -12,12 +13,11 @@ import { contactLink } from "./contact";
 export function Cta({ onLogin, brandName }: { onLogin: () => void; brandName: string }) {
   const { t } = useLocalization();
 
-  const stats = [
-    { k: t("landing.statPrivacy"), v: "100%", note: t("landing.statPrivacyNote") },
-    { k: t("landing.statScale"), v: "∞", note: t("landing.statScaleNote") },
-    { k: t("landing.statAudit"), v: "Full", note: t("landing.statAuditNote") },
-    { k: t("landing.statEgress"), v: "0", note: t("landing.statEgressNote") },
-  ];
+  const stats = CTA_STATS.map((stat) => ({
+    k: t(stat.labelKey),
+    v: stat.value,
+    note: t(stat.noteKey),
+  }));
 
   // z-50: DEFINITIVELY above the static blob stage (z-20), same as platform —
   // while the blob hands the case-studies section over to the CTA it slides

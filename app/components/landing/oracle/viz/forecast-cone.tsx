@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { FORECAST_SPLIT } from "./datasets";
 
 /** 12 · the forecast cone — and the wall where the evidence stops.
     The solid line is measured history; everything to the right of the dashed
@@ -8,7 +9,6 @@ import { useLocalization } from "@/app/components/contexts/localization-context"
     precision than that is the failure this case exists to show. */
 export function ForecastCone() {
   const { t } = useLocalization();
-  const SPLIT = 188; // x, in viewBox units, where the data runs out
 
   return (
     <div className="relative w-full">
@@ -33,7 +33,7 @@ export function ForecastCone() {
 
         {/* the cone: every outcome the model can still defend */}
         <path
-          d={`M${SPLIT},44 L300,18 L300,66 Z`}
+          d={`M${FORECAST_SPLIT},44 L300,18 L300,66 Z`}
           fill="url(#coneFill)"
           className="chart-fade"
           style={{ animationDelay: "0.75s" }}
@@ -50,7 +50,7 @@ export function ForecastCone() {
         />
         {/* the projection — dashed, because it is a claim and not a measurement */}
         <path
-          d={`M${SPLIT},44 C226,40 262,34 300,28`}
+          d={`M${FORECAST_SPLIT},44 C226,40 262,34 300,28`}
           fill="none"
           stroke="hsl(var(--secondary))"
           strokeWidth="1.4"
@@ -62,9 +62,9 @@ export function ForecastCone() {
         />
         {/* the wall */}
         <line
-          x1={SPLIT}
+          x1={FORECAST_SPLIT}
           y1="6"
-          x2={SPLIT}
+          x2={FORECAST_SPLIT}
           y2="78"
           stroke="hsl(var(--error))"
           strokeWidth="1"

@@ -1,30 +1,15 @@
 "use client";
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { parseList } from "./oracle/copy";
+import { MARQUEE_FALLBACK } from "./content";
 
 export function Marquee() {
   const { t } = useLocalization();
 
-  // Try to read array from i18n; fall back to hardcoded Italian
-  let items: string[];
-  try {
-    const raw = t("landing.marqueeItems");
-    items = JSON.parse(raw) as string[];
-  } catch {
-    items = [
-      "Local-first",
-      "RBAC granulare",
-      "Multi-tenant",
-      "Open source core",
-      "EU sovereignty",
-      "On-prem · cloud privato · ibrido",
-      "API REST estendibili",
-      "Zero data egress",
-      "Audit trail completo",
-      "RAG agentico",
-      "Self-hosted models",
-    ];
-  }
+  // Arrays travel as JSON strings through the locale files; the fallback is the
+  // list every locale starts from.
+  const items = parseList(t("landing.marqueeItems"), MARQUEE_FALLBACK);
   const doubled = [...items, ...items];
 
   return (

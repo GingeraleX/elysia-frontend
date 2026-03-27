@@ -1,17 +1,11 @@
 "use client";
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { LEVERAGE_DOTS } from "./datasets";
 
 /** 04 · Every candidate fix, ranked by leverage. One of them is not close. */
 export function LeverageQuadrantChart() {
   const { t } = useLocalization();
-  // x = effort (0 left → 1 right), y = impact (0 bottom → 1 top)
-  const dots = [
-    { x: 0.2, y: 0.86, winner: true },
-    { x: 0.62, y: 0.62, winner: false },
-    { x: 0.78, y: 0.34, winner: false },
-    { x: 0.36, y: 0.24, winner: false },
-  ];
 
   return (
     <div className="w-full">
@@ -20,7 +14,7 @@ export function LeverageQuadrantChart() {
         <span className="absolute left-1/2 top-0 bottom-0 w-px bg-border/60" />
         <span className="absolute top-1/2 left-0 right-0 h-px bg-border/60" />
 
-        {dots.map((d, i) => (
+        {LEVERAGE_DOTS.map((d, i) => (
           <span
             key={i}
             className="chart-pop absolute"

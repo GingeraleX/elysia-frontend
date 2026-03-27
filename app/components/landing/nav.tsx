@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { NAV_LINKS } from "./content";
 
 /* ────────────────────────────────────────────────────────────
    NAV
@@ -69,14 +70,10 @@ export function Nav({
   const { setLocale } = useLocale();
 
   /* One list, two renderings: the desktop pill and the mobile drawer read the
-     same four anchors — numbered here so the drawer can show them editorially
-     the way the rest of the page numbers its sections — so they never drift. */
-  const links = [
-    { href: "#manifesto", label: t("landing.navManifesto"), n: "01" },
-    { href: "#platform", label: t("landing.navPlatform"), n: "02" },
-    { href: "#use-cases", label: t("landing.navUseCases"), n: "03" },
-    { href: "#cta", label: t("landing.navContacts"), n: "04" },
-  ];
+     same four anchors from NAV_LINKS — numbered there so the drawer can show
+     them editorially the way the rest of the page numbers its sections — so
+     they never drift. */
+  const links = NAV_LINKS.map((l) => ({ ...l, label: t(l.labelKey) }));
 
   /* Below md the section pill and the two CTAs don't fit beside the brand, so
      they collapse into a drawer hung off the hamburger. It's local state, not a

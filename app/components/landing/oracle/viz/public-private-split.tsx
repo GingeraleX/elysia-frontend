@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import { Globe, Lock } from "lucide-react";
+import { OUR_PRICE, PUBLISHED_PRICES } from "./datasets";
 
 /** 11 · public against private — the one case that leaves the building, and
     exactly what it goes out for. Four published price lists come back in; the
@@ -10,15 +11,7 @@ import { Globe, Lock } from "lucide-react";
     own bar, so the room to move is a shape rather than a claim. */
 export function PublicPrivateSplit() {
   const { t, prefs } = useLocalization();
-  // published list prices for the same specification, €/unit
-  const published = [
-    { name: "Aster", price: 1480 },
-    { name: "Boreal", price: 1520 },
-    { name: "Cobalt", price: 1390 },
-    { name: "Dune", price: 1610 },
-  ];
-  const ours = { price: 1150, cogs: 940 };
-  const max = 1610;
+  const max = Math.max(OUR_PRICE.price, ...PUBLISHED_PRICES.map((p) => p.price));
 
   const money = new Intl.NumberFormat(prefs.language, {
     style: "currency",
@@ -98,11 +91,17 @@ export function PublicPrivateSplit() {
         icon={<Globe className="h-2.5 w-2.5" />}
         label={t("landing.oracle11Public")}
       />
-      {published.map((r, i) => (
+      {PUBLISHED_PRICES.map((r, i) => (
         <Row key={r.name} name={r.name} price={r.price} accent={false} delay={i * 0.09} />
       ))}
       <Legend accent icon={<Lock className="h-2.5 w-2.5" />} label={t("landing.oracle11Private")} />
-      <Row name={t("landing.oracle11Us")} price={ours.price} cogs={ours.cogs} accent delay={0.4} />
+      <Row
+        name={t("landing.oracle11Us")}
+        price={OUR_PRICE.price}
+        cogs={OUR_PRICE.cogs}
+        accent
+        delay={0.4}
+      />
     </div>
   );
 }

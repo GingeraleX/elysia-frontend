@@ -1,16 +1,11 @@
 "use client";
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { CHURN_CURVES, CHURN_RISK, CHURN_TERMINALS } from "./datasets";
 
 /** 02 · Three accounts decaying on the same curve, toward the same cliff. */
 export function ChurnPrecursorChart() {
   const { t } = useLocalization();
-  const lines = [
-    "M0,12 C42,14 74,20 110,32 C146,44 180,58 214,68",
-    "M0,20 C46,21 78,28 114,40 C150,52 182,62 214,72",
-    "M0,7 C36,11 66,22 102,36 C140,50 176,60 214,64",
-  ];
-  const risk = [94, 88, 81];
 
   return (
     <div className="relative w-full">
@@ -31,7 +26,7 @@ export function ChurnPrecursorChart() {
           opacity="0.6"
         />
         {/* decay curves */}
-        {lines.map((d, i) => (
+        {CHURN_CURVES.map((d, i) => (
           <path
             key={i}
             d={d}
@@ -66,7 +61,7 @@ export function ChurnPrecursorChart() {
         {t("landing.oracleChurnMarker")}
       </span>
       {/* terminal markers */}
-      {[68, 72, 64].map((cy, i) => (
+      {CHURN_TERMINALS.map((cy, i) => (
         <span
           key={i}
           className="chart-pop absolute h-[5px] w-[5px] rounded-full bg-accent"
@@ -80,7 +75,7 @@ export function ChurnPrecursorChart() {
       ))}
 
       <div className="mt-1 flex items-center justify-end gap-2">
-        {risk.map((r, i) => (
+        {CHURN_RISK.map((r, i) => (
           <span
             key={i}
             className="font-mono-soft rounded-full border border-error/30 bg-error/10 px-1.5 py-[1px] text-[8px] text-error"

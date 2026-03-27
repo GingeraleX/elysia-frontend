@@ -2,6 +2,7 @@
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import { ArrowUpRight } from "lucide-react";
+import { USE_CASE_SLOTS } from "./content";
 
 /* ────────────────────────────────────────────────────────────
    USE CASES — editorial spread with massive numbers
@@ -10,32 +11,12 @@ import { ArrowUpRight } from "lucide-react";
 export function UseCases() {
   const { t } = useLocalization();
 
-  const cases = [
-    {
-      n: "01",
-      tag: t("landing.useCase01Tag"),
-      title: t("landing.useCase01Title"),
-      body: t("landing.useCase01Desc"),
-    },
-    {
-      n: "02",
-      tag: t("landing.useCase02Tag"),
-      title: t("landing.useCase02Title"),
-      body: t("landing.useCase02Desc"),
-    },
-    {
-      n: "03",
-      tag: t("landing.useCase03Tag"),
-      title: t("landing.useCase03Title"),
-      body: t("landing.useCase03Desc"),
-    },
-    {
-      n: "04",
-      tag: t("landing.useCase04Tag"),
-      title: t("landing.useCase04Title"),
-      body: t("landing.useCase04Desc"),
-    },
-  ];
+  const cases = USE_CASE_SLOTS.map((slot) => ({
+    n: slot.n,
+    tag: t(slot.tagKey),
+    title: t(slot.titleKey),
+    body: t(slot.bodyKey),
+  }));
 
   // The section itself carries NO z-index: its blocks split around the static
   // blob stage (z-20). The heading block ("— Casi d'uso · 03 / Perfetto per

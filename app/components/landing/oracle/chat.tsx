@@ -1,13 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import { FileText, Globe, Lock } from "lucide-react";
 import { AgentTrace } from "./agent-trace";
+import { nextOracleIdx, ORACLE_COUNT, ORACLE_SCOPES, ORACLE_UNVERIFIED } from "./case-bank";
 import { ChartCard } from "./chart-card";
 import { parseList } from "./copy";
 import { EvalChip } from "./eval-chip";
+import { atLeast, type OraclePhase } from "./phases";
+import { QUESTION_CPS, typedSegments } from "./typed";
+import { TypedText, useTyped } from "./typed-text";
 import { OracleViz } from "./viz";
 
 /* ────────────────────────────────────────────────────────────
@@ -43,173 +46,6 @@ import { OracleViz } from "./viz";
    The agentic trace stays deliberately small: it is provenance,
    not decoration. The visualisation carries the punch.
    ──────────────────────────────────────────────────────────── */
-
-export const ORACLE_COUNT = 12;
-
-/** Which side of the wall each case's data lives on. Drives the scope marker's
-    icon and colour; the wording itself is translated (oracle{N}Scope). */
-export type OracleScope = "private" | "public" | "hybrid";
-
-export const ORACLE_SCOPES: OracleScope[] = [
-  "private", // 01 CEO       — CRM × ERP × tickets
-  "private", // 02 Sales     — product telemetry × support
-  "private", // 03 CFO       — finance actuals
-  "private", // 04 COO       — operations
-  "private", // 05 Product   — ERP × returns
-  "private", // 06 RevOps    — CRM deals
-  "private", // 07 CEO       — finance
-  "private", // 08 Product   — catalogue
-  "private", // 09 HR        — the most sensitive documents there are
-  "private", // 10 Support   — ticket queue × logs
-  "hybrid", // 11 Marketing — public price lists × private COGS
-  "private", // 12 PM        — pricing history
-];
-
-/** Cases whose answer CANNOT be verified from data yet, so the only evidence
-    available is a human vote — which is what raises the eval score. */
-export const ORACLE_UNVERIFIED = new Set([11]);
-
-/**
- * Rotation is random, and never repeats the case just shown: a shuffle that can
- * land back on itself reads as a stutter, and with twelve cases the reader
- * should meet a different seat every time they look up.
- */
-export function nextOracleIdx(from: number): number {
-  if (ORACLE_COUNT < 2) return from;
-  return (from + 1 + Math.floor(Math.random() * (ORACLE_COUNT - 1))) % ORACLE_COUNT;
-}
-
-export type OraclePhase = "question" | "trace" | "evidence" | "answer" | "hold" | "exit";
-
-/**
- * The beat sheet. One beat arrives at a time, and each beat only schedules its
- * successor once the previous one is genuinely finished — so the thread always
- * reads in order, nothing snaps in ahead of its turn, and the next question can
- * never be glimpsed while the current answer is still on screen.
- */
-export const ORACLE_FLOW: OraclePhase[] = [
-  "question",
-  "trace",
-  "evidence",
-  "answer",
-  "hold",
-  "exit",
-];
-
-/** has the thread reached — or already moved past — this beat? */
-export const atLeast = (phase: OraclePhase, goal: OraclePhase) =>
-  ORACLE_FLOW.indexOf(phase) >= ORACLE_FLOW.indexOf(goal);
-
-/**
- * Characters per second. Comfortable reading is roughly four words a second,
- * and a reply you cannot skim until it is finished is a reply you skip — so the
- * answer is paced to be read while it lands. The question is only ever scanned,
- * so it is allowed to snap in.
- */
-export const QUESTION_CPS = 40;
-export const ANSWER_CPS = 27;
-
-/**
- * Typewriter. Types while `run` is on, freezes while it is off: a reply that is
- * fading out must stay fully written instead of un-typing itself. Timing is
- * dt-based, so it runs identically at 60Hz, 144Hz or under load.
- */
-export function useTyped(full: string, run: boolean, cps = ANSWER_CPS) {
-  const [count, setCount] = useState(0);
-
-  // A new string is a new take. Reset during render — React's documented
-  // "adjust state when a prop changes" pattern — so no stale frame is painted.
-  const [prev, setPrev] = useState(full);
-  if (prev !== full) {
-    setPrev(full);
-    setCount(0);
-  }
-
-  const progress = useRef(0);
-  useEffect(() => {
-    progress.current = 0;
-  }, [full]);
-
-  useEffect(() => {
-    if (!run) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      progress.current += ((now - last) / 1000) * cps;
-      last = now;
-      const next = Math.min(Math.floor(progress.current), full.length);
-      setCount((c) => (c === next ? c : next));
-      if (next < full.length) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run, full, cps]);
-
-  return { text: full.slice(0, count), count, done: count >= full.length };
-}
-
-/**
- * Continuous typing across styled segments, so the answer keeps its accented
- * money phrase without the caret ever hopping a style boundary.
- */
-export function typedSegments(count: number, parts: string[]): string[] {
-  const out: string[] = [];
-  let left = count;
-  for (const part of parts) {
-    out.push(part.slice(0, Math.max(0, left)));
-    left -= part.length;
-  }
-  return out;
-}
-
-/**
- * A typed line that holds perfectly still while it is being written.
- *
- * A reply bubble is a shrink-to-fit box, so typing directly inside it grows the
- * box: right-aligned, the words already on screen slide left as new ones
- * arrive, and every extra line drags the rest of the page down with it. Both
- * read as "the text is jittering", and neither is fixable by slowing down.
- *
- * So the finished message is laid out first, invisibly, and the typed prefix is
- * stacked in the same grid cell on top of it. The box is its final width and
- * height from the first character, and the two copies wrap identically because
- * they are the same markup at the same weight. The caret gets a zero layout
- * footprint for the same reason — an 8px inline block can re-wrap a line the
- * moment it lands on it.
- */
-export function TypedText({
-  sizer,
-  typed,
-  done,
-  className,
-  caretClassName,
-}: {
-  /** the complete message, styled exactly as it will finally read */
-  sizer: ReactNode;
-  /** the prefix written so far */
-  typed: ReactNode;
-  done: boolean;
-  className: string;
-  caretClassName: string;
-}) {
-  return (
-    <div className="grid">
-      <p aria-hidden className={`invisible col-start-1 row-start-1 select-none ${className}`}>
-        {sizer}
-      </p>
-      <p className={`col-start-1 row-start-1 ${className}`}>
-        {typed}
-        {!done && (
-          <span
-            aria-hidden
-            className={`cursor-blink ml-[2px] inline-block h-[11px] w-[5px] align-middle ${caretClassName}`}
-            style={{ marginRight: -7 }}
-          />
-        )}
-      </p>
-    </div>
-  );
-}
 
 /** The hero mockup. Its header wears the tenant's identity, so that comes in as props. */
 export function OracleChat({ brandName, logoUrl }: { brandName: string; logoUrl: string }) {
