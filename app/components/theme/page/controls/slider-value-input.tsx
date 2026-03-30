@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { commitSliderValue } from "./slider-value";
 
 // ─── SliderValueInput — editable number display, visually identical to <span> ─
 
@@ -29,8 +30,8 @@ export function SliderValueInput({
     setEditing(true);
   };
   const commit = () => {
-    const n = parseFloat(raw);
-    if (!isNaN(n)) onChange(Math.min(max, Math.max(min, n)));
+    const next = commitSliderValue(raw, min, max);
+    if (next !== null) onChange(next);
     setEditing(false);
   };
 

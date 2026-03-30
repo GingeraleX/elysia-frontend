@@ -20,6 +20,12 @@ import {
 import { AdvancedOverridesSection } from "../controls/advanced-overrides";
 import { ColorPickerRow } from "../controls/color-picker-row";
 import { Toggle } from "../controls/toggle";
+import {
+  COLOR_MODES,
+  DARK_TOKEN_FIELDS,
+  LIGHT_TOKEN_FIELDS,
+  TEXT_TOKEN_FIELDS,
+} from "../data/color-tokens";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
@@ -52,71 +58,7 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
     updateSection("colors", { ...colors, lightPalette: { ...base, [k]: v } });
   };
 
-  const darkTokens: [keyof typeof colors, string, string, string, string][] = [
-    [
-      "brand",
-      "settings.theme.col.brand",
-      "Brand",
-      "settings.theme.col.brandDesc",
-      "Primary brand color → --accent (buttons, highlights)",
-    ],
-    [
-      "brandForeground",
-      "settings.theme.col.brandForeground",
-      "Brand Foreground",
-      "settings.theme.col.brandForegroundDesc",
-      "Text/icon color ON brand surfaces → --accent-foreground",
-    ],
-    [
-      "accent",
-      "settings.theme.col.accent",
-      "Accent",
-      "settings.theme.col.accentDesc",
-      "Secondary highlight → --highlight",
-    ],
-    [
-      "accentForeground",
-      "settings.theme.col.accentForeground",
-      "Accent Foreground",
-      "settings.theme.col.accentForegroundDesc",
-      "Text/icon color ON accent surfaces → --highlight-foreground",
-    ],
-    [
-      "surface",
-      "settings.theme.col.surface",
-      "Surface",
-      "settings.theme.col.surfaceDesc",
-      "Page background → --background  (panels auto-derive --foreground from this)",
-    ],
-    [
-      "surfaceMuted",
-      "settings.theme.col.surfaceMuted",
-      "Surface Muted",
-      "settings.theme.col.surfaceMutedDesc",
-      "Sidebar / panel background → --background_alt",
-    ],
-    [
-      "destructive",
-      "settings.theme.col.destructive",
-      "Destructive",
-      "settings.theme.col.destructiveDesc",
-      "Error / delete actions → --error, --destructive",
-    ],
-    [
-      "warning",
-      "settings.theme.col.warning",
-      "Warning",
-      "settings.theme.col.warningDesc",
-      "Caution / warning indicators → --warning",
-    ],
-    [
-      "border",
-      "settings.theme.col.border",
-      "Border",
-      "settings.theme.col.borderDesc",
-      "Default border color → --border",
-    ],
-  ];
+  const darkTokens = DARK_TOKEN_FIELDS;
 
   const resolvedMode = colors.mode;
   const isLight = resolvedMode === "light";
@@ -128,71 +70,7 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
 
   // Resolved light palette (with dark fallbacks)
   const lp = colors.lightPalette;
-  const lightTokens: [keyof PaletteTokens, string, string, string, string][] = [
-    [
-      "brand",
-      "settings.theme.col.brand",
-      "Brand",
-      "settings.theme.col.light.brandDesc",
-      "Primary brand color in light mode",
-    ],
-    [
-      "brandForeground",
-      "settings.theme.col.brandForeground",
-      "Brand Foreground",
-      "settings.theme.col.light.brandForegroundDesc",
-      "Text/icon color ON brand surfaces (light mode)",
-    ],
-    [
-      "accent",
-      "settings.theme.col.accent",
-      "Accent",
-      "settings.theme.col.light.accentDesc",
-      "Secondary highlight in light mode",
-    ],
-    [
-      "accentForeground",
-      "settings.theme.col.accentForeground",
-      "Accent Foreground",
-      "settings.theme.col.light.accentForegroundDesc",
-      "Text/icon color ON accent surfaces (light mode)",
-    ],
-    [
-      "surface",
-      "settings.theme.col.surface",
-      "Surface",
-      "settings.theme.col.light.surfaceDesc",
-      "Page background in light mode",
-    ],
-    [
-      "surfaceMuted",
-      "settings.theme.col.surfaceMuted",
-      "Surface Muted",
-      "settings.theme.col.light.surfaceMutedDesc",
-      "Panel/sidebar bg in light mode",
-    ],
-    [
-      "destructive",
-      "settings.theme.col.destructive",
-      "Destructive",
-      "settings.theme.col.light.destructiveDesc",
-      "Error/delete in light mode",
-    ],
-    [
-      "warning",
-      "settings.theme.col.warning",
-      "Warning",
-      "settings.theme.col.light.warningDesc",
-      "Warning indicators in light mode",
-    ],
-    [
-      "border",
-      "settings.theme.col.border",
-      "Border",
-      "settings.theme.col.light.borderDesc",
-      "Default border in light mode",
-    ],
-  ];
+  const lightTokens = LIGHT_TOKEN_FIELDS;
 
   return (
     <SettingCard>
@@ -217,7 +95,7 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {(["dark", "light"] as const).map((m) => (
+                {COLOR_MODES.map((m) => (
                   <SelectItem
                     key={m}
                     value={m}
@@ -233,7 +111,7 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
 
         {/* Dark / Light palette tabs */}
         <div className="flex gap-1 border-b border-foreground_alt pb-2 mb-1">
-          {(["dark", "light"] as const).map((tab) => (
+          {COLOR_MODES.map((tab) => (
             <button
               key={tab}
               type="button"
@@ -263,41 +141,27 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
         {/* Dark palette */}
         {modeTab === "dark" && (
           <>
-            {darkTokens.map(([key, titleKey, titleFb, descKey, descFb]) => (
+            {darkTokens.map(({ key, titleKey, titleFallback, descKey, descFallback }) => (
               <ColorPickerRow
                 key={key}
-                label={tr(titleKey, titleFb)}
-                description={tr(descKey, descFb)}
+                label={tr(titleKey, titleFallback)}
+                description={tr(descKey, descFallback)}
                 value={colors[key] as string}
                 onChange={set(key)}
               />
             ))}
             {/* Text color overrides */}
-            {(["textPrimary", "textSecondary"] as const).map((key) => {
-              const autoValue = isLight
-                ? key === "textPrimary"
-                  ? "#141414"
-                  : "#5c5c5c"
-                : key === "textPrimary"
-                  ? "#f2f2f2"
-                  : "#808080";
-              const label = key === "textPrimary" ? "Text Primary" : "Text Secondary";
-              const desc =
-                key === "textPrimary"
-                  ? "Main body text → --primary"
-                  : "Muted/hint text → --secondary";
-              return (
-                <ColorPickerRow
-                  key={key}
-                  label={tr(`settings.theme.col.${key}`, label)}
-                  description={tr(`settings.theme.col.${key}Desc`, desc)}
-                  value={(colors[key] as string | null) ?? ""}
-                  autoValue={autoValue}
-                  onChange={set(key)}
-                  inputWidth="w-36"
-                />
-              );
-            })}
+            {TEXT_TOKEN_FIELDS.map(({ key, labelFallback, descKey, descFallback, auto }) => (
+              <ColorPickerRow
+                key={key}
+                label={tr(`settings.theme.col.${key}`, labelFallback)}
+                description={tr(descKey, descFallback)}
+                value={colors[key] ?? ""}
+                autoValue={auto[isLight ? "light" : "dark"]}
+                onChange={set(key)}
+                inputWidth="w-36"
+              />
+            ))}
             {/* Advanced derived overrides — dark palette */}
             <AdvancedOverridesSection
               overrides={colors.advancedOverrides}
@@ -322,15 +186,15 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
                   "Currently inheriting from Dark Palette — edit any color below to create an independent light palette.",
                 )}
             </p>
-            {lightTokens.map(([key, _titleKey, titleFb, descKey, descFb]) => {
+            {lightTokens.map(({ key, titleKey, titleFallback, descKey, descFallback }) => {
               const darkFallback = colors[key] as string;
               const lightVal = lp ? (lp[key] as string) : darkFallback;
               return (
                 <ColorPickerRow
                   key={key}
-                  label={tr(_titleKey, titleFb)}
+                  label={tr(titleKey, titleFallback)}
                   description={
-                    tr(descKey, descFb) +
+                    tr(descKey, descFallback) +
                     (!lp
                       ? ` (${tr("settings.theme.col.light.inherited", "inherited from dark")})`
                       : "")
@@ -341,28 +205,17 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
               );
             })}
             {/* Light text overrides */}
-            {(["textPrimary", "textSecondary"] as const).map((key) => {
-              const autoVal = key === "textPrimary" ? "#141414" : "#5c5c5c";
-              const label = key === "textPrimary" ? "Text Primary" : "Text Secondary";
-              const desc =
-                key === "textPrimary"
-                  ? "Main body text (light mode)"
-                  : "Muted/hint text (light mode)";
-              const lightVal = lp
-                ? ((lp[key] as string | null) ?? "")
-                : ((colors[key] as string | null) ?? "");
-              return (
-                <ColorPickerRow
-                  key={key}
-                  label={label}
-                  description={desc}
-                  value={lightVal}
-                  autoValue={autoVal}
-                  onChange={setLight(key)}
-                  inputWidth="w-36"
-                />
-              );
-            })}
+            {TEXT_TOKEN_FIELDS.map(({ key, labelFallback, descFallbackLight, auto }) => (
+              <ColorPickerRow
+                key={key}
+                label={tr(`settings.theme.col.${key}`, labelFallback)}
+                description={descFallbackLight}
+                value={lp ? (lp[key] ?? "") : (colors[key] ?? "")}
+                autoValue={auto.light}
+                onChange={setLight(key)}
+                inputWidth="w-36"
+              />
+            ))}
             {/* Advanced derived overrides — light palette */}
             <AdvancedOverridesSection
               overrides={lp?.advancedOverrides}

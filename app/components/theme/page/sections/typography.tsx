@@ -16,6 +16,12 @@ import {
   SettingTitle,
 } from "@/app/components/configuration/setting-components";
 import { SliderValueInput } from "../controls/slider-value-input";
+import {
+  BASE_FONT_SIZE_RANGE,
+  FONT_OPTIONS,
+  HEADING_SCALE_RANGE,
+  MONO_FONT_OPTIONS,
+} from "../data/typography";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
@@ -49,13 +55,13 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {(["system", "inter", "geist", "custom"] as const).map((f) => (
+                {FONT_OPTIONS.map(({ value, labelKey, labelFallback }) => (
                   <SelectItem
-                    key={f}
-                    value={f}
+                    key={value}
+                    value={value}
                     className="text-primary hover:bg-accent cursor-pointer capitalize"
                   >
-                    {tr(`settings.theme.typo.opt.${f}`, f.charAt(0).toUpperCase() + f.slice(1))}
+                    {tr(labelKey, labelFallback)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -110,18 +116,18 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
           <div className="flex flex-1 items-center gap-3">
             <input
               type="range"
-              min={12}
-              max={20}
-              step={1}
+              min={BASE_FONT_SIZE_RANGE.min}
+              max={BASE_FONT_SIZE_RANGE.max}
+              step={BASE_FONT_SIZE_RANGE.step}
               value={typo.baseFontSizePx}
               onChange={(e) => set("baseFontSizePx", Number(e.target.value))}
               className="flex-1 max-w-xs accent-highlight"
             />
             <SliderValueInput
               value={typo.baseFontSizePx}
-              min={12}
-              max={20}
-              step={1}
+              min={BASE_FONT_SIZE_RANGE.min}
+              max={BASE_FONT_SIZE_RANGE.max}
+              step={BASE_FONT_SIZE_RANGE.step}
               onChange={(v) => set("baseFontSizePx", v)}
               format={(v) => `${v}px`}
               className="text-sm text-secondary w-10 text-right"
@@ -140,18 +146,18 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
           <div className="flex flex-1 items-center gap-3">
             <input
               type="range"
-              min={1.1}
-              max={1.5}
-              step={0.05}
+              min={HEADING_SCALE_RANGE.min}
+              max={HEADING_SCALE_RANGE.max}
+              step={HEADING_SCALE_RANGE.step}
               value={typo.headingScaleRatio}
               onChange={(e) => set("headingScaleRatio", Number(e.target.value))}
               className="flex-1 max-w-xs accent-highlight"
             />
             <SliderValueInput
               value={typo.headingScaleRatio}
-              min={1.1}
-              max={1.5}
-              step={0.05}
+              min={HEADING_SCALE_RANGE.min}
+              max={HEADING_SCALE_RANGE.max}
+              step={HEADING_SCALE_RANGE.step}
               onChange={(v) => set("headingScaleRatio", v)}
               format={(v) => `${v.toFixed(2)}×`}
               className="text-sm text-secondary w-10 text-right"
@@ -173,20 +179,13 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {(["system", "geist-mono", "fira-code", "custom"] as const).map((f) => (
+                {MONO_FONT_OPTIONS.map(({ value, labelKey, labelFallback }) => (
                   <SelectItem
-                    key={f}
-                    value={f}
+                    key={value}
+                    value={value}
                     className="text-primary hover:bg-accent cursor-pointer"
                   >
-                    {f === "geist-mono"
-                      ? tr("settings.theme.typo.opt.geistMono", "Geist Mono")
-                      : f === "fira-code"
-                        ? tr("settings.theme.typo.opt.firaCode", "Fira Code")
-                        : tr(
-                            `settings.theme.typo.opt.${f}`,
-                            f.charAt(0).toUpperCase() + f.slice(1),
-                          )}
+                    {tr(labelKey, labelFallback)}
                   </SelectItem>
                 ))}
               </SelectContent>

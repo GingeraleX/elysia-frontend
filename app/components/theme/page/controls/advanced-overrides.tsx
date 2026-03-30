@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PaletteAdvancedOverrides } from "@/app/types/theme";
 import { ColorPickerRow } from "./color-picker-row";
+import { ADVANCED_OVERRIDE_FIELDS } from "../data/color-tokens";
 import { type useTr } from "../use-tr";
 
 /** Collapsible advanced overrides editor (foreground, foreground_alt, background_accent, background_error) */
@@ -32,45 +33,13 @@ export function AdvancedOverridesSection({
     onChange(allNull ? null : next);
   };
 
-  // [key, title, description, auto-derived preview value]
-  const fields: [keyof PaletteAdvancedOverrides, string, string, string][] = [
-    [
-      "foreground",
-      tr("settings.theme.col.adv.foreground", "Card / Panel Background"),
-      tr(
-        "settings.theme.col.adv.foregroundDesc",
-        `--foreground — elevated surface bg; auto: surface lightness ${isLight ? "-6%" : "+8%"}`,
-      ),
-      isLight ? "#e8ece9" : "#262626",
-    ],
-    [
-      "foregroundAlt",
-      tr("settings.theme.col.adv.foregroundAlt", "Input / Deep Panel Background"),
-      tr(
-        "settings.theme.col.adv.foregroundAltDesc",
-        `--foreground_alt — deeper elevated bg (inputs); auto: surface lightness ${isLight ? "-4%" : "+10%"}`,
-      ),
-      isLight ? "#e0e4e1" : "#2e2e2e",
-    ],
-    [
-      "backgroundAccent",
-      tr("settings.theme.col.adv.backgroundAccent", "Accent Hover Background"),
-      tr(
-        "settings.theme.col.adv.backgroundAccentDesc",
-        "--background_accent — tinted hover bg derived from Brand",
-      ),
-      isLight ? "#d4f0e0" : "#1a3a28",
-    ],
-    [
-      "backgroundError",
-      tr("settings.theme.col.adv.backgroundError", "Error Hover Background"),
-      tr(
-        "settings.theme.col.adv.backgroundErrorDesc",
-        "--background_error — tinted hover bg derived from Destructive",
-      ),
-      isLight ? "#f5d5d7" : "#3a1a1c",
-    ],
-  ];
+  const mode = isLight ? "light" : "dark";
+  const fields = ADVANCED_OVERRIDE_FIELDS.map((field) => ({
+    key: field.key,
+    label: tr(field.titleKey, field.titleFallback),
+    description: tr(field.descKey, field.descFallback[mode]),
+    autoPreview: field.auto[mode],
+  }));
 
   const hasAny = !!overrides && Object.values(overrides).some(Boolean);
 
@@ -102,11 +71,11 @@ export function AdvancedOverridesSection({
               "These variables are normally computed automatically from the base palette. Override them here for fine-grained control. Leave empty to restore automatic derivation.",
             )}
           </p>
-          {fields.map(([key, label, desc, autoPreview]) => (
+          {fields.map(({ key, label, description, autoPreview }) => (
             <ColorPickerRow
               key={key}
               label={label}
-              description={desc}
+              description={description}
               value={get(key)}
               autoValue={autoPreview}
               onChange={set(key)}

@@ -17,10 +17,11 @@ import { PresetStrip } from "@/app/components/theme/page/controls/preset-strip";
 import { BlobSection } from "@/app/components/theme/page/sections/blob";
 import { ColorsSection } from "@/app/components/theme/page/sections/colors";
 import { ComponentsSection } from "@/app/components/theme/page/sections/components";
-import { LayoutSection } from "@/app/components/theme/page/sections/layout";
+import { LayoutSection } from "@/app/components/theme/page/sections/layout-section";
 import { TypographySection } from "@/app/components/theme/page/sections/typography";
 import { WhiteLabelSection } from "@/app/components/theme/page/sections/white-label";
 import type { CustomPreset } from "@/app/components/theme/page/presets";
+import { applyPresetSections } from "@/app/components/theme/page/presets";
 import {
   SECTION_I18N_KEY,
   SECTIONS_META,
@@ -47,13 +48,7 @@ export default function ThemePage() {
   function applyPreset(preset: CustomPreset) {
     // All built-in presets now carry their own white label identity.
     // Always apply the preset's white label (each preset IS a brand identity).
-    updateSection("name", preset.name);
-    updateSection("whiteLabel", preset.whiteLabel);
-    updateSection("colors", preset.colors);
-    updateSection("typography", preset.typography);
-    updateSection("layout", preset.layout);
-    updateSection("components", preset.components);
-    updateSection("blob", preset.blob);
+    applyPresetSections(updateSection, preset);
   }
 
   const sections = SECTIONS_META.map(({ key, fallback, icon }) => ({

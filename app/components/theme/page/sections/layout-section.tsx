@@ -17,48 +17,31 @@ import {
 } from "@/app/components/configuration/setting-components";
 import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
+import { BORDER_RADIUS_RANGE, LAYOUT_PRESETS, SPACING_DENSITIES } from "../data/layout-options";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 
+/**
+ * Named `layout-section` on purpose: Next reads any `layout.tsx` under `app/` as
+ * a route layout and fails the production build when it exports a component
+ * instead. Same reason as `data/layout-options.ts`.
+ */
 export function LayoutSection({ theme, updateSection }: SectionProps) {
   const layout = theme.layout;
   const tr = useTr();
   const set = <K extends keyof typeof layout>(k: K, v: (typeof layout)[K]) =>
     updateSection("layout", { ...layout, [k]: v });
 
-  const densityLabels: Record<string, string> = {
-    compact: tr("settings.theme.lay.opt.compact", "Compact"),
-    default: tr("settings.theme.lay.opt.default", "Default"),
-    comfortable: tr("settings.theme.lay.opt.comfortable", "Comfortable"),
-  };
-
-  const layoutPresets: {
-    value: "default" | "enviria";
-    label: string;
-    desc: string;
-    icon: string;
-  }[] = [
-    {
-      value: "default",
-      label: tr("settings.theme.lay.opt.layoutDefault", "Classic"),
-      desc: tr(
-        "settings.theme.lay.opt.layoutDefaultDesc",
-        "Clean minimal layout with blob backdrop",
-      ),
-      icon: "\u25A1",
-    },
-    {
-      value: "enviria",
-      label: tr("settings.theme.lay.opt.layoutEnviria", "Enviria"),
-      desc: tr(
-        "settings.theme.lay.opt.layoutEnviriaDesc",
-        "Cinematic violet gradients, glass sidebar, atmospheric grid",
-      ),
-      icon: "\u2728",
-    },
-  ];
+  const layoutPresets = LAYOUT_PRESETS.map(
+    ({ value, labelKey, labelFallback, descKey, descFallback, icon }) => ({
+      value,
+      label: tr(labelKey, labelFallback),
+      desc: tr(descKey, descFallback),
+      icon,
+    }),
+  );
 
   return (
     <SettingCard>
@@ -120,18 +103,18 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
           <div className="flex flex-1 items-center gap-3">
             <input
               type="range"
-              min={0}
-              max={16}
-              step={1}
+              min={BORDER_RADIUS_RANGE.min}
+              max={BORDER_RADIUS_RANGE.max}
+              step={BORDER_RADIUS_RANGE.step}
               value={layout.borderRadiusBase}
               onChange={(e) => set("borderRadiusBase", Number(e.target.value))}
               className="flex-1 max-w-xs accent-highlight"
             />
             <SliderValueInput
               value={layout.borderRadiusBase}
-              min={0}
-              max={16}
-              step={1}
+              min={BORDER_RADIUS_RANGE.min}
+              max={BORDER_RADIUS_RANGE.max}
+              step={BORDER_RADIUS_RANGE.step}
               onChange={(v) => set("borderRadiusBase", v)}
               format={(v) => `${v}px`}
               className="text-sm text-secondary w-10 text-right"
@@ -156,13 +139,13 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {["compact", "default", "comfortable"].map((d) => (
+                {SPACING_DENSITIES.map(({ value, labelKey, labelFallback }) => (
                   <SelectItem
-                    key={d}
-                    value={d}
+                    key={value}
+                    value={value}
                     className="text-primary hover:bg-accent cursor-pointer capitalize"
                   >
-                    {densityLabels[d]}
+                    {tr(labelKey, labelFallback)}
                   </SelectItem>
                 ))}
               </SelectContent>

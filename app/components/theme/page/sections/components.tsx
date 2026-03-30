@@ -17,6 +17,13 @@ import {
 } from "@/app/components/configuration/setting-components";
 import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
+import {
+  BUTTON_ROUNDNESS_OPTIONS,
+  CARD_ELEVATION_DEFAULT,
+  CARD_ELEVATION_RANGE,
+  CARD_STYLE_OPTIONS,
+  COMPONENT_TOGGLE_FIELDS,
+} from "../data/components";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
@@ -28,50 +35,7 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
   const set = <K extends keyof typeof comp>(k: K, v: (typeof comp)[K]) =>
     updateSection("components", { ...comp, [k]: v });
 
-  const toggleItems: [keyof typeof comp, string, string, string, string][] = [
-    [
-      "animationsEnabled",
-      "settings.theme.comp.animations",
-      "Animations",
-      "settings.theme.comp.animationsDesc",
-      "Enable UI motion and transitions",
-    ],
-    [
-      "reducedMotion",
-      "settings.theme.comp.reduceMotion",
-      "Reduce Motion",
-      "settings.theme.comp.reduceMotionDesc",
-      "Accessibility override — minimize movement",
-    ],
-    [
-      "showBlobInSidebar",
-      "settings.theme.comp.blobSidebar",
-      "Blob in Sidebar",
-      "settings.theme.comp.blobSidebarDesc",
-      "3D sphere widget in the sidebar footer",
-    ],
-    [
-      "showBlobOnLogin",
-      "settings.theme.comp.blobLogin",
-      "Blob on Login page",
-      "settings.theme.comp.blobLoginDesc",
-      "Full-screen blob backdrop on the login/landing page",
-    ],
-    [
-      "showBlobInBackground",
-      "settings.theme.comp.blobBackground",
-      "App-wide Ambient Blob",
-      "settings.theme.comp.blobBackgroundDesc",
-      "Very subtle blob at 20% opacity layered behind every page of the app shell",
-    ],
-    [
-      "showBlobInChat",
-      "settings.theme.comp.blobChat",
-      "Chat Empty-State Blob",
-      "settings.theme.comp.blobChatDesc",
-      "Large centred blob shown in the chat area before the first message is sent",
-    ],
-  ];
+  const toggleItems = COMPONENT_TOGGLE_FIELDS;
 
   return (
     <SettingCard>
@@ -98,13 +62,13 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {["sharp", "rounded", "pill"].map((v) => (
+                {BUTTON_ROUNDNESS_OPTIONS.map(({ value, labelKey, labelFallback }) => (
                   <SelectItem
-                    key={v}
-                    value={v}
+                    key={value}
+                    value={value}
                     className="text-primary hover:bg-accent cursor-pointer capitalize"
                   >
-                    {v}
+                    {tr(labelKey, labelFallback)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -129,13 +93,13 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
-                {(["flat", "elevated", "outlined"] as const).map((v) => (
+                {CARD_STYLE_OPTIONS.map(({ value, labelKey, labelFallback }) => (
                   <SelectItem
-                    key={v}
-                    value={v}
+                    key={value}
+                    value={value}
                     className="text-primary hover:bg-accent cursor-pointer capitalize"
                   >
-                    {tr(`settings.theme.comp.opt.${v}`, v.charAt(0).toUpperCase() + v.slice(1))}
+                    {tr(labelKey, labelFallback)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -155,18 +119,18 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
             <div className="flex flex-1 items-center gap-3">
               <input
                 type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={comp.cardElevationIntensity ?? 50}
+                min={CARD_ELEVATION_RANGE.min}
+                max={CARD_ELEVATION_RANGE.max}
+                step={CARD_ELEVATION_RANGE.step}
+                value={comp.cardElevationIntensity ?? CARD_ELEVATION_DEFAULT}
                 onChange={(e) => set("cardElevationIntensity", Number(e.target.value))}
                 className="flex-1 max-w-xs accent-highlight"
               />
               <SliderValueInput
-                value={comp.cardElevationIntensity ?? 50}
-                min={0}
-                max={100}
-                step={5}
+                value={comp.cardElevationIntensity ?? CARD_ELEVATION_DEFAULT}
+                min={CARD_ELEVATION_RANGE.min}
+                max={CARD_ELEVATION_RANGE.max}
+                step={CARD_ELEVATION_RANGE.step}
                 onChange={(v) => set("cardElevationIntensity", v)}
                 format={(v) => `${v}`}
                 className="text-sm text-secondary w-8 text-right"
@@ -175,14 +139,14 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
           </SettingItem>
         )}
 
-        {toggleItems.map(([key, titleKey, titleFb, descKey, descFb]) => (
+        {toggleItems.map(({ key, titleKey, titleFallback, descKey, descFallback }) => (
           <SettingItem key={key}>
-            <SettingTitle title={tr(titleKey, titleFb)} description={tr(descKey, descFb)} />
+            <SettingTitle
+              title={tr(titleKey, titleFallback)}
+              description={tr(descKey, descFallback)}
+            />
             <div className="flex flex-1 items-center">
-              <Toggle
-                value={comp[key] as boolean}
-                onChange={(v) => set(key, v as (typeof comp)[typeof key])}
-              />
+              <Toggle value={comp[key]} onChange={(v) => set(key, v)} />
             </div>
           </SettingItem>
         ))}

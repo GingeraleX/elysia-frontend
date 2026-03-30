@@ -2,7 +2,6 @@
 
 import { useCallback, useRef } from "react";
 import { MdOutlineBrandingWatermark } from "react-icons/md";
-import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
 import {
   SettingCard,
   SettingHeader,
@@ -10,6 +9,7 @@ import {
   SettingItem,
   SettingTitle,
 } from "@/app/components/configuration/setting-components";
+import { WHITE_LABEL_TEXT_FIELDS, WHITE_LABEL_TOGGLE_FIELDS } from "../data/white-label";
 import { Toggle } from "../controls/toggle";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
@@ -25,57 +25,7 @@ export function WhiteLabelSection({ theme, updateSection }: SectionProps) {
     [wl, updateSection],
   );
 
-  const textFields: [keyof typeof wl, string, string, string, string][] = [
-    [
-      "brandName",
-      "settings.theme.wl.brandName",
-      "Brand Name",
-      "settings.theme.wl.brandNameDesc",
-      `Replaces '${DEFAULT_BRAND_NAME}' throughout the UI`,
-    ],
-    [
-      "loginTagline",
-      "settings.theme.wl.loginTagline",
-      "Login Tagline",
-      "settings.theme.wl.loginTaglineDesc",
-      "Hero subtitle on the login page",
-    ],
-    [
-      "supportEmail",
-      "settings.theme.wl.supportEmail",
-      "Support Email",
-      "settings.theme.wl.supportEmailDesc",
-      "Shown in error dialogs and footer",
-    ],
-    [
-      "primaryDomain",
-      "settings.theme.wl.primaryDomain",
-      "Primary Domain",
-      "settings.theme.wl.primaryDomainDesc",
-      "Shown in 'sign in to …' text",
-    ],
-    [
-      "githubUrl",
-      "settings.theme.wl.githubUrl",
-      "GitHub URL",
-      "settings.theme.wl.githubUrlDesc",
-      "Target of the GitHub entry (null = upstream Elysia repository)",
-    ],
-    [
-      "docsUrl",
-      "settings.theme.wl.docsUrl",
-      "Docs URL",
-      "settings.theme.wl.docsUrlDesc",
-      "Custom documentation link",
-    ],
-    [
-      "poweredByText",
-      "settings.theme.wl.poweredByText",
-      "Powered By Text",
-      "settings.theme.wl.poweredByTextDesc",
-      "Sidebar attribution text (null = 'Powered by' + the brand name)",
-    ],
-  ];
+  const textFields = WHITE_LABEL_TEXT_FIELDS;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
@@ -238,62 +188,37 @@ export function WhiteLabelSection({ theme, updateSection }: SectionProps) {
         </SettingItem>
 
         {/* Text fields */}
-        {textFields.map(([key, titleKey, titleFb, descKey, descFb]) => (
+        {textFields.map(({ key, titleKey, titleFallback, descKey, descFallback }) => (
           <SettingItem key={key}>
-            <SettingTitle title={tr(titleKey, titleFb)} description={tr(descKey, descFb)} />
+            <SettingTitle
+              title={tr(titleKey, titleFallback)}
+              description={tr(descKey, descFallback)}
+            />
             <div className="flex flex-1 items-center">
               <input
-                value={(wl[key] as string | null) ?? ""}
+                value={wl[key] ?? ""}
                 onChange={(e) => set(key)(e.target.value)}
-                placeholder={tr(titleKey, titleFb)}
+                placeholder={tr(titleKey, titleFallback)}
                 className="w-full max-w-sm border-2 border-foreground rounded-md px-3 py-2 text-sm bg-background text-primary placeholder:text-secondary focus:border-highlight focus:outline-none transition-colors"
               />
             </div>
           </SettingItem>
         ))}
 
-        {/* Sidebar toggles */}
-        <SettingItem>
-          <SettingTitle
-            title={tr("settings.theme.wl.showDocumentation", "Show Documentation Link")}
-            description={tr(
-              "settings.theme.wl.showDocumentationDesc",
-              "Display the Documentation link in the sidebar footer",
-            )}
-          />
-          <div className="flex flex-1 items-center">
-            <Toggle
-              value={wl.showDocumentation ?? true}
-              onChange={(v) => set("showDocumentation")(v)}
-            />
-          </div>
-        </SettingItem>
-
-        <SettingItem>
-          <SettingTitle
-            title={tr("settings.theme.wl.showGithub", "Show GitHub Link")}
-            description={tr(
-              "settings.theme.wl.showGithubDesc",
-              "Display GitHub link in sidebar footer",
-            )}
-          />
-          <div className="flex flex-1 items-center">
-            <Toggle value={wl.showGithubLink ?? true} onChange={(v) => set("showGithubLink")(v)} />
-          </div>
-        </SettingItem>
-
-        <SettingItem>
-          <SettingTitle
-            title={tr("settings.theme.wl.showPoweredBy", "Show 'Powered by' Attribution")}
-            description={tr(
-              "settings.theme.wl.showPoweredByDesc",
-              "Display the 'Powered by' attribution in the sidebar footer",
-            )}
-          />
-          <div className="flex flex-1 items-center">
-            <Toggle value={wl.showPoweredBy ?? true} onChange={(v) => set("showPoweredBy")(v)} />
-          </div>
-        </SettingItem>
+        {/* Sidebar toggles — on unless a tenant turned them off */}
+        {WHITE_LABEL_TOGGLE_FIELDS.map(
+          ({ key, titleKey, titleFallback, descKey, descFallback }) => (
+            <SettingItem key={key}>
+              <SettingTitle
+                title={tr(titleKey, titleFallback)}
+                description={tr(descKey, descFallback)}
+              />
+              <div className="flex flex-1 items-center">
+                <Toggle value={wl[key] ?? true} onChange={(v) => set(key)(v)} />
+              </div>
+            </SettingItem>
+          ),
+        )}
       </SettingGroup>
     </SettingCard>
   );

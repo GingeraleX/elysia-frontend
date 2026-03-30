@@ -6,7 +6,14 @@ import { MdAutoAwesome } from "react-icons/md";
 import { Button } from "@/components/ui/button";
 import { BUILT_IN_PRESETS } from "@/app/components/theme/utils/theme-presets";
 import type { TenantTheme } from "@/app/types/theme";
-import { loadCustomPresets, saveCustomPresets, type CustomPreset } from "../presets";
+import {
+  loadCustomPresets,
+  removePreset,
+  resolveActivePresetName,
+  saveCustomPresets,
+  upsertPreset,
+  type CustomPreset,
+} from "../presets";
 import { useTr } from "../use-tr";
 
 /**
@@ -26,15 +33,11 @@ export function PresetStrip({
   onApply: (preset: CustomPreset) => void;
 }) {
   const tr = useTr();
-  // Derive the active preset from the live theme name so the highlighted preset
-  // is correct on first render (not always "Default").
-  const [activePresetName, setActivePresetName] = useState<string>(() => {
-    const allNames = [
-      ...BUILT_IN_PRESETS.map((p) => p.name),
-      ...loadCustomPresets().map((p) => p.name),
-    ];
-    return allNames.includes(theme.name) ? theme.name : "Default";
-  });
+  // Which chip is lit on first render: the live theme's name, if it is one of
+  // the presets the gallery knows about.
+  const [activePresetName, setActivePresetName] = useState<string>(() =>
+    resolveActivePresetName(theme.name, loadCustomPresets()),
+  );
   const [customPresets, setCustomPresets] = useState<CustomPreset[]>(loadCustomPresets);
   const [savePresetName, setSavePresetName] = useState("");
   const [showSaveInput, setShowSaveInput] = useState(false);
@@ -47,8 +50,7 @@ export function PresetStrip({
   function handleSavePreset() {
     const name = savePresetName.trim();
     if (!name) return;
-    const newPreset: CustomPreset = { ...theme, name };
-    const updated = [...customPresets.filter((p) => p.name !== name), newPreset];
+    const updated = upsertPreset(customPresets, name, theme);
     saveCustomPresets(updated);
     setCustomPresets(updated);
     setActivePresetName(name);
@@ -57,7 +59,7 @@ export function PresetStrip({
   }
 
   function handleDeletePreset(name: string) {
-    const updated = customPresets.filter((p) => p.name !== name);
+    const updated = removePreset(customPresets, name);
     saveCustomPresets(updated);
     setCustomPresets(updated);
     if (activePresetName === name) setActivePresetName("");
