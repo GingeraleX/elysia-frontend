@@ -1,35 +1,33 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { TbManualGearboxFilled, TbArrowBackUp } from "react-icons/tb";
-import { DeleteButton } from "@/app/components/navigation/delete-button";
-import { FaRobot, FaServer, FaSpinner } from "react-icons/fa";
-import { IoInformationCircle, IoWarningOutline } from "react-icons/io5";
-import { MdCloudQueue } from "react-icons/md";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "../setting-components";
-import SettingCombobox, { ComboboxOption } from "../setting-combobox";
-import SettingInput from "../setting-input";
+import { TbManualGearboxFilled } from "react-icons/tb";
+import { FaRobot } from "react-icons/fa";
+import { SettingCard, SettingHeader, SettingGroup } from "../setting-components";
 import WarningCard from "../warning-card";
-import ModelBadges from "../model-badge";
-import { Button } from "@/components/ui/button";
+import { type ComboboxOption } from "../setting-combobox";
 import { BackendConfig, ModelProvider } from "@/app/types/objects";
 import { SystemMode, ModelOverrides } from "@/lib/api/mode-toggle";
 import { useMode } from "@/app/components/contexts/mode-context";
 import { useStackMode } from "@/app/components/contexts/stack-mode-context";
 import { useLocalization } from "@/app/components/contexts/localization-context";
-import StackModeSlider from "../stack-mode-slider";
 import { useModelStatus } from "@/app/components/configuration/hooks/use-model-status";
 import { useModelCatalog } from "@/app/components/configuration/hooks/use-model-catalog";
 import { useDownloadedModels } from "@/app/components/configuration/hooks/use-downloaded-models";
 import { AuthContext } from "@/app/components/contexts/auth-context";
-import ModelMemoryBar, { type PlanResult, type Remediation } from "../model-memory-bar";
+import { type PlanResult, type Remediation } from "../model-memory-bar";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
-import SlotStatusRow from "../slot-status-row";
+import { ApiBaseRow } from "./models/api-base-row";
+import { ApplyBar } from "./models/apply-bar";
+import { BaseModelCard } from "./models/base-model-card";
+import { Callouts } from "./models/callouts";
+import { CloudExtractionRow } from "./models/cloud-extraction-row";
+import { ComplexModelCard } from "./models/complex-model-card";
+import { EmbeddingRow } from "./models/embedding-row";
+import { GpuStatusCard } from "./models/gpu-status-card";
+import { LocalExtractionCard } from "./models/local-extraction-card";
+import { MemoryCard } from "./models/memory-card";
+import { ModeTabs } from "./models/mode-tabs";
+import { StackModeCard } from "./models/stack-mode-card";
 
 // ── Default temp/ctx tables — previously from ModelMemoryBar, now local ──────
 // These provide instant UI defaults when a model dropdown changes, without
@@ -169,124 +167,6 @@ const ALIAS_KV_PER_KTOKEN: Record<string, number> = {
   "gemma-4-26b": 0.046,
   "gemma-4-31b": 0.11,
 };
-
-// ── Temperature slider ──────────────────────────────────────────────────────
-function TempSlider({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-}) {
-  const presets = [0.0, 0.6, 0.7, 1.0, 1.5];
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-secondary">{label}</span>
-        <span className="text-xs font-mono text-primary w-8 text-right">{value.toFixed(2)}</span>
-      </div>
-      <input
-        type="range"
-        min={0}
-        max={200}
-        step={5}
-        value={Math.round(value * 100)}
-        onChange={(e) => onChange(parseInt(e.target.value, 10) / 100)}
-        className="w-full h-[3px] rounded-full appearance-none cursor-pointer bg-foreground/20
-          [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3
-          [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary
-          [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer
-          [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3
-          [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary"
-      />
-      <div className="flex gap-1">
-        {presets.map((p) => (
-          <button
-            key={p}
-            type="button"
-            onClick={() => onChange(p)}
-            className={`text-[10px] px-1.5 py-0.5 rounded border transition-all ${
-              Math.abs(value - p) < 0.03
-                ? "border-primary/50 bg-foreground/15 text-primary"
-                : "border-foreground/25 text-secondary/60 hover:text-primary hover:border-foreground/50"
-            }`}
-          >
-            {p.toFixed(1)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ── Context length selector ─────────────────────────────────────────────────
-const CTX_OPTIONS = [
-  { v: 2048, l: "2k" },
-  { v: 4096, l: "4k" },
-  { v: 8192, l: "8k" },
-  { v: 16384, l: "16k" },
-  { v: 32768, l: "32k" },
-  { v: 65536, l: "64k" },
-  { v: 131072, l: "128k" },
-  { v: 262144, l: "256k" },
-];
-
-function CtxSelector({
-  label,
-  value,
-  maxCtx,
-  defaultCtx,
-  kvPerKToken,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  maxCtx: number;
-  defaultCtx?: number;
-  kvPerKToken?: number;
-  onChange: (v: number) => void;
-}) {
-  const kvGb = kvPerKToken ? kvPerKToken * (value / 1000) : 0;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-secondary">{label}</span>
-        <span className="text-xs font-mono text-primary">
-          {value >= 1024 ? `${(value / 1024).toFixed(0)}k` : value}
-          {kvGb > 0.05 && (
-            <span className="text-secondary opacity-50 ml-1.5">
-              +{kvGb < 1 ? `${Math.round(kvGb * 1024)} MB` : `${kvGb.toFixed(1)} GB`} KV
-            </span>
-          )}
-        </span>
-      </div>
-      <div className="flex gap-1 flex-wrap">
-        {CTX_OPTIONS.filter((o) => o.v <= maxCtx * 1.05).map(({ v, l }) => {
-          const isDefault = defaultCtx !== undefined && v === defaultCtx;
-          return (
-            <button
-              key={v}
-              type="button"
-              onClick={() => onChange(v)}
-              className={`text-[10px] px-2 py-0.5 rounded border transition-all ${
-                value === v
-                  ? "border-primary/50 bg-foreground/15 text-primary"
-                  : isDefault
-                    ? "border-foreground/35 text-secondary/80 hover:text-primary hover:border-foreground/50"
-                    : "border-foreground/25 text-secondary/60 hover:text-primary hover:border-foreground/50"
-              }`}
-            >
-              {l}
-              {isDefault && " ★"}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 interface ModelsSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -582,6 +462,23 @@ export default function ModelsSection({
     await handleApply();
   }
 
+  /** Force-restart the stack from the status card's ▶ button. */
+  async function handleForceStart() {
+    const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
+    await switchStack(stackMode, {
+      force: true,
+      base_model: (curS.LOCAL_BASE_MODEL as string) || undefined,
+      complex_model: (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
+      ocr_model: (curS.LOCAL_OCR_MODEL as string) || undefined,
+      flash_temperature: flashTemp,
+      brain_temperature: brainTemp,
+      ocr_temperature: ocrTemp,
+      flash_ctx: flashCtx,
+      brain_ctx: brainCtx,
+      ocr_ctx: ocrCtx,
+    });
+  }
+
   // Big brain locks local model fields — everything routes to the 32B model
   const isCloud = viewTab === "cloud";
   const isBigBrain = !isCloud && stackMode === "big_brain";
@@ -687,770 +584,161 @@ export default function ModelsSection({
       )}
 
       <SettingGroup>
-        {/* ── Mode tab switcher ── */}
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex gap-1 p-1 bg-background rounded-lg border border-foreground/20 w-fit">
-              {(["cloud", "local"] as SystemMode[]).map((tab) => {
-                const isSelected = tab === viewTab;
-                const isActive = tab === activeMode;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => setViewTab(tab)}
-                    className={`
-                      flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
-                      ${
-                        isSelected
-                          ? tab === "cloud"
-                            ? "bg-highlight/15 text-highlight border border-highlight/40"
-                            : "bg-accent/15 text-accent border border-accent/40"
-                          : "text-secondary hover:text-primary hover:bg-foreground/10"
-                      }
-                    `}
-                  >
-                    {tab === "cloud" ? <MdCloudQueue size={14} /> : <FaServer size={12} />}
-                    {tab === "cloud" ? t("settings.models.online") : t("settings.models.offline")}
-                    {isActive && (
-                      <span
-                        className={`text-xs px-1.5 py-0.5 rounded font-bold ml-1
-                        ${tab === "cloud" ? "bg-highlight/20 text-highlight" : "bg-accent/20 text-accent"}`}
-                      >
-                        ACTIVE
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Switch button — only on inactive tab */}
-            {isViewingActive ? (
-              <span className={`text-xs font-medium ${accentText}`}>
-                {t("general.currentlyActive")}
-              </span>
-            ) : (
-              <Button
-                disabled={switching}
-                onClick={() => handleSwitch(viewTab)}
-                className={`text-xs flex items-center gap-1.5 h-7 px-3
-                    ${
-                      isCloud
-                        ? "bg-highlight/10 text-highlight hover:bg-highlight/20 border border-highlight/40"
-                        : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
-                    }`}
-              >
-                {switching ? (
-                  <FaSpinner className="animate-spin" size={11} />
-                ) : isCloud ? (
-                  <MdCloudQueue size={12} />
-                ) : (
-                  <FaServer size={11} />
-                )}
-                {switching
-                  ? t("general.switchingLabel")
-                  : `${t("general.switchTo", { mode: isCloud ? t("settings.models.online") : t("settings.models.offline") })}`}
-              </Button>
-            )}
-          </div>
-
-          {modeError && <p className="text-error text-xs">⚠️ {modeError}</p>}
-        </div>
-
-        {/* ── Cloud API key warning ── */}
-        {isCloud && missingApiKeys.length > 0 && (
-          <div className="flex items-start gap-2 text-xs text-warning rounded-md border border-warning/40 bg-warning/10 px-3 py-2">
-            <IoWarningOutline className="mt-0.5 flex-shrink-0" size={14} />
-            <span>
-              {missingApiKeys.length === 1
-                ? t("settings.models.missingApiKey")
-                : t("settings.models.missingApiKeys")}
-              : <strong>{missingApiKeys.join(", ")}</strong>.{" "}
-              {t("settings.models.addInApiKeys", {
-                item:
-                  missingApiKeys.length === 1
-                    ? missingApiKeys[0]
-                    : t("settings.models.missingApiKeys").toLowerCase(),
-              })}
-            </span>
-          </div>
-        )}
+        <ModeTabs
+          viewTab={viewTab}
+          activeMode={activeMode}
+          isViewingActive={isViewingActive}
+          switching={switching}
+          modeError={modeError}
+          missingApiKeys={missingApiKeys}
+          onSelectTab={setViewTab}
+          onSwitch={handleSwitch}
+        />
 
         {/* ── GPU stack mode (local tab only) ── */}
         {!isCloud && (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-              {t("settings.models.stackMode")}
-            </span>
-            <StackModeSlider overrides={stackOverrides} />
-            {/* Model file warnings from the last stack switch (e.g. OCR model not downloaded) */}
-            {modelWarnings.length > 0 && (
-              <div className="flex flex-col gap-1 mt-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2">
-                <p className="text-xs font-semibold text-warning">
-                  {t("settings.models.modelFileWarnings")}
-                </p>
-                {modelWarnings.map((w, i) => (
-                  <p key={i} className="text-xs text-warning/80 font-mono break-all">
-                    {w}
-                  </p>
-                ))}
-              </div>
-            )}
-          </div>
+          <StackModeCard stackOverrides={stackOverrides} modelWarnings={modelWarnings} />
         )}
 
         {/* ── VRAM / RAM estimate chart (local tab only) ── */}
         {!isCloud && (
-          <div className="flex flex-col gap-2 rounded-md border border-foreground/20 px-3 py-2.5 bg-background_alt">
-            {/* GPU total input inline with chart header */}
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-                {t("settings.models.memoryEstimate")}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs text-secondary opacity-50">
-                  {t("settings.models.gpuRam")}
-                </span>
-                <input
-                  type="number"
-                  min={4}
-                  max={128}
-                  step={2}
-                  value={gpuMemGb}
-                  onChange={(e) => {
-                    const v = parseFloat(e.target.value);
-                    if (v > 0) {
-                      setGpuMemGb(v);
-                      onUpdateSettings("LOCAL_GPU_MEM_GB", v);
-                    }
-                  }}
-                  className="w-12 px-1.5 py-0.5 text-xs font-mono bg-background border border-foreground/30 rounded text-primary text-right focus:outline-none focus:border-secondary"
-                />
-                <span className="text-xs text-secondary opacity-50">GB</span>
-              </div>
-            </div>
-            <ModelMemoryBar
-              planResult={planResult}
-              loading={planLoading}
-              error={planError}
-              onApplyRemediation={handleApplyRemediation}
-            />
-          </div>
+          <MemoryCard
+            gpuMemGb={gpuMemGb}
+            setGpuMemGb={setGpuMemGb}
+            onUpdateSettings={onUpdateSettings}
+            planResult={planResult}
+            planLoading={planLoading}
+            planError={planError}
+            onApplyRemediation={handleApplyRemediation}
+          />
         )}
 
         {/* ── Apply button (local tab only) ─────────────────────────────── */}
         {!isCloud && (
-          <button
-            type="button"
-            disabled={
-              stackBooting ||
-              stackSwitching ||
-              slotApplying ||
-              (planResult !== null && !planResult.fits)
-            }
-            onClick={handleApply}
-            title={
-              planResult !== null && !planResult.fits
-                ? t("settings.models.stackExceedsVram")
-                : !scriptsConfigured
-                  ? t("settings.models.noScriptsConfiguredHint")
-                  : undefined
-            }
-            className={[
-              "w-full py-2 text-sm font-semibold rounded-md border transition-all flex items-center justify-center gap-2",
-              planResult !== null && !planResult.fits
-                ? "border-error/50 text-error/80 bg-error/5 cursor-not-allowed"
-                : pendingChanges && !stackBooting && !stackSwitching && !slotApplying
-                  ? scriptsConfigured
-                    ? "border-accent/60 text-accent bg-accent/8 hover:bg-accent/12"
-                    : "border-warning/50 text-warning/80 bg-warning/5 hover:bg-warning/10"
-                  : "border-foreground/30 text-secondary hover:text-primary hover:border-foreground/50",
-              stackBooting || stackSwitching || slotApplying ? "opacity-50 cursor-not-allowed" : "",
-            ].join(" ")}
-          >
-            {stackBooting || slotApplying ? (
-              <>
-                <FaSpinner className="animate-spin" size={12} /> {t("general.applyingLabel")}
-              </>
-            ) : pendingChanges && !scriptsConfigured ? (
-              t("settings.models.saveSettings")
-            ) : pendingChanges ? (
-              t("settings.models.applyToStack")
-            ) : (
-              t("settings.models.restartSettings")
-            )}
-          </button>
+          <ApplyBar
+            pendingChanges={pendingChanges}
+            scriptsConfigured={scriptsConfigured}
+            planResult={planResult}
+            stackBooting={stackBooting}
+            stackSwitching={stackSwitching}
+            slotApplying={slotApplying}
+            onApply={handleApply}
+          />
         )}
 
         {/* ── GPU slot status (local tab only) ── */}
         {!isCloud && (
-          <div className="flex flex-col gap-1.5 rounded-md border border-foreground/20 px-3 py-2.5 bg-background_alt">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-secondary uppercase tracking-wider">
-                {t("settings.models.gpuStackStatus")}
-              </p>
-              {scriptsConfigured && sshMode && (
-                <span className="text-[10px] text-secondary/40 font-mono">SSH</span>
-              )}
-            </div>
-
-            {/* Not configured warning */}
-            {!scriptsConfigured && (
-              <p className="text-xs text-warning/70 leading-relaxed">
-                {t("settings.models.gpuNotConfigured")}
-              </p>
-            )}
-
-            {/* Router unreachable hint (only in local mode when router probe failed) */}
-            {modelStatus?.mode === "local" &&
-              modelStatus.router_reachable === false &&
-              scriptsConfigured && (
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <p className="text-xs text-warning/70 leading-relaxed">
-                    {sshMode ? (
-                      <>
-                        {t("settings.models.stackNotRunningSsh")}{" "}
-                        <code className="font-mono text-warning/70">
-                          ssh -N -L 8090:localhost:8090 c01-ts
-                        </code>
-                      </>
-                    ) : (
-                      <>{t("settings.models.stackNotRunningLocal")}</>
-                    )}
-                  </p>
-                  <button
-                    type="button"
-                    disabled={stackBooting || stackSwitching || slotApplying}
-                    onClick={async () => {
-                      const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
-                      await switchStack(stackMode, {
-                        force: true,
-                        base_model: (curS.LOCAL_BASE_MODEL as string) || undefined,
-                        complex_model: (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
-                        ocr_model: (curS.LOCAL_OCR_MODEL as string) || undefined,
-                        flash_temperature: flashTemp,
-                        brain_temperature: brainTemp,
-                        ocr_temperature: ocrTemp,
-                        flash_ctx: flashCtx,
-                        brain_ctx: brainCtx,
-                        ocr_ctx: ocrCtx,
-                      });
-                    }}
-                    className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded border border-accent/50
-                    text-accent bg-accent/8 hover:bg-accent/15 transition-all
-                    disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                  >
-                    {stackBooting || stackSwitching ? (
-                      <>
-                        <FaSpinner className="animate-spin" size={10} />{" "}
-                        {t("general.startingLabel")}
-                      </>
-                    ) : (
-                      <>▶ {t("general.start")}</>
-                    )}
-                  </button>
-                </div>
-              )}
-
-            {/* Router unreachable — no control mechanism configured at all */}
-            {modelStatus?.mode === "local" &&
-              modelStatus.router_reachable === false &&
-              !scriptsConfigured && (
-                <p className="text-xs text-warning/60 leading-relaxed">
-                  {t("settings.models.routerUnreachableNoControl")}
-                </p>
-              )}
-
-            {!modelStatus && (
-              <p className="text-xs text-secondary/50 animate-pulse">
-                {t("general.checkingServer")}
-              </p>
-            )}
-            {modelStatus && (
-              <div className="flex flex-col gap-1 mt-0.5">
-                {(
-                  [
-                    { key: "router", label: t("settings.models.portRouter") },
-                    { key: "flash", label: t("settings.models.portFlash") },
-                    { key: "brain", label: t("settings.models.portBrain") },
-                    { key: "ocr", label: t("settings.models.portOcr") },
-                  ] as { key: keyof typeof modelStatus.slots; label: string }[]
-                ).map(({ key, label }) => {
-                  const slot = modelStatus?.slots?.[key];
-                  if (!slot) return null;
-                  // Brain is not loaded in ingestion/ocr-solo modes
-                  const notApplicable =
-                    // Brain not started in ingestion, ocr-solo, or flash-only modes
-                    (key === "brain" &&
-                      (stackMode === "ingestion" ||
-                        stackMode === "ocr-solo" ||
-                        stackMode === "flash")) ||
-                    // OCR not started in conversation, flash-only, or big_brain modes
-                    // In big_brain mode the brain slot absorbs all OCR aliases — no separate :8083
-                    (key === "ocr" &&
-                      (stackMode === "conversation" ||
-                        stackMode === "flash" ||
-                        stackMode === "big_brain")) ||
-                    // Flash not started in big_brain or ocr-solo modes
-                    (key === "flash" && (stackMode === "big_brain" || stackMode === "ocr-solo"));
-                  return (
-                    <SlotStatusRow
-                      key={key}
-                      label={label}
-                      ready={slot.ready}
-                      model={slot.model}
-                      loading={(stackBooting || stackSwitching || slotApplying) && !slot.ready}
-                      notApplicable={notApplicable}
-                      variant="dev"
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <GpuStatusCard
+            scriptsConfigured={scriptsConfigured}
+            sshMode={sshMode}
+            modelStatus={modelStatus}
+            stackMode={stackMode}
+            stackBooting={stackBooting}
+            stackSwitching={stackSwitching}
+            slotApplying={slotApplying}
+            onForceStart={handleForceStart}
+          />
         )}
 
-        {/* ── Base Model ── */}
-        <div
-          className={`flex flex-col gap-3 ${isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}`}
-        >
-          <div className="flex flex-col w-full">
-            <p className="text-primary font-bold">{t("settings.models.baseModel")}</p>
-            <p className="text-sm text-secondary">{t("settings.models.baseModelDescription")}</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:gap-4 w-full">
-            <div className="w-full">
-              <p className="text-sm text-secondary mb-2">{t("settings.models.provider")}</p>
-              <SettingCombobox
-                value={baseProvider}
-                values={providers}
-                onChange={(value) => {
-                  if (currentUserConfig) {
-                    onUpdateConfig({
-                      ...currentUserConfig,
-                      settings: {
-                        ...currentUserConfig.settings,
-                        [providerBaseKey]: value,
-                        [modelBaseKey]: "",
-                      },
-                    });
-                    setChangedConfig(true);
-                  }
-                }}
-                placeholder={
-                  loadingModels
-                    ? t("settings.models.loadingModels")
-                    : t("settings.models.selectModel")
-                }
-                searchPlaceholder={t("settings.models.searchModels")}
-                isInvalid={!tabBaseProviderValid}
-              />
-            </div>
-            {baseProvider && (
-              <div className="w-full">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
-                  <p className="text-sm text-secondary">{t("settings.models.model")}</p>
-                  <ModelBadges modelsData={modelsData} provider={baseProvider} model={baseModel} />
-                </div>
-                <SettingCombobox
-                  value={baseModel}
-                  values={baseModels}
-                  onChange={(value) => {
-                    if (!isCloud) {
-                      handleLocalModelChange(modelBaseKey, value);
-                    } else {
-                      onUpdateSettings(modelBaseKey, value);
-                    }
-                  }}
-                  placeholder={
-                    loadingModels
-                      ? t("settings.models.loadingModels")
-                      : t("settings.models.selectModel")
-                  }
-                  searchPlaceholder={t("settings.models.searchModels")}
-                  isInvalid={!tabBaseModelValid}
-                />
-              </div>
-            )}
-            {/* ── Flash slot tuning ── */}
-            {!isCloud && baseModel && (
-              <div className="flex flex-col gap-3 pl-1 pt-0.5 border-l border-foreground/15 ml-1">
-                <TempSlider
-                  label={t("settings.models.temperature")}
-                  value={flashTemp}
-                  onChange={(v) => {
-                    setFlashTemp(v);
-                    onUpdateSettings("LOCAL_FLASH_TEMPERATURE", v);
-                    markPending();
-                  }}
-                />
-                <CtxSelector
-                  label={t("settings.models.contextWindow")}
-                  value={flashCtx}
-                  maxCtx={maxCtxFor(baseModel)}
-                  defaultCtx={defaultCtxFor(baseModel)}
-                  kvPerKToken={kvPerKTokenFor(baseModel)}
-                  onChange={(v) => {
-                    setFlashCtx(v);
-                    onUpdateSettings("LOCAL_FLASH_CTX", v);
-                    markPending();
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+        <BaseModelCard
+          isBigBrain={isBigBrain}
+          isCloud={isCloud}
+          loadingModels={loadingModels}
+          currentUserConfig={currentUserConfig}
+          modelsData={modelsData}
+          providers={providers}
+          providerBaseKey={providerBaseKey}
+          modelBaseKey={modelBaseKey}
+          baseProvider={baseProvider}
+          baseModels={baseModels}
+          baseModel={baseModel}
+          tabBaseProviderValid={tabBaseProviderValid}
+          tabBaseModelValid={tabBaseModelValid}
+          flashTemp={flashTemp}
+          setFlashTemp={setFlashTemp}
+          flashCtx={flashCtx}
+          setFlashCtx={setFlashCtx}
+          onUpdateConfig={onUpdateConfig}
+          onUpdateSettings={onUpdateSettings}
+          setChangedConfig={setChangedConfig}
+          handleLocalModelChange={handleLocalModelChange}
+          markPending={markPending}
+          maxCtxFor={maxCtxFor}
+          defaultCtxFor={defaultCtxFor}
+          kvPerKTokenFor={kvPerKTokenFor}
+        />
 
-        {/* ── Complex Model ── */}
-        <div className="flex flex-col gap-3">
-          {isBigBrain && (
-            <div className="flex items-start gap-2 text-xs text-alt_color_a rounded-md border border-alt_color_a/40 bg-alt_color_a/10 px-3 py-2">
-              <span className="mt-0.5 shrink-0">🧠</span>
-              <span>
-                <strong>{t("settings.models.brainModeActive")}</strong> —{" "}
-                {t("settings.models.brainModeDescription")}
-              </span>
-            </div>
-          )}
-          <div className="flex flex-col w-full">
-            <p className="text-primary font-bold">
-              {isBigBrain ? t("settings.models.brainModel") : t("settings.models.complexModel")}
-            </p>
-            <p className="text-sm text-secondary">
-              {isBigBrain
-                ? t("settings.models.brainModelDescription")
-                : t("settings.models.complexModelDescription")}
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:gap-4 w-full">
-            <div className="w-full">
-              <p className="text-sm text-secondary mb-2">{t("settings.models.provider")}</p>
-              <SettingCombobox
-                value={complexProvider}
-                values={providers}
-                onChange={(value) => {
-                  if (currentUserConfig) {
-                    onUpdateConfig({
-                      ...currentUserConfig,
-                      settings: {
-                        ...currentUserConfig.settings,
-                        [providerCmplxKey]: value,
-                        [modelCmplxKey]: "",
-                      },
-                    });
-                    setChangedConfig(true);
-                  }
-                }}
-                placeholder={
-                  loadingModels
-                    ? t("settings.models.loadingProviders")
-                    : t("settings.models.selectProvider")
-                }
-                searchPlaceholder={t("settings.models.searchProviders")}
-              />
-            </div>
-            {complexProvider && (
-              <div className="w-full">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
-                  <p className="text-sm text-secondary">{t("settings.models.model")}</p>
-                  <ModelBadges
-                    modelsData={modelsData}
-                    provider={complexProvider}
-                    model={complexModel}
-                  />
-                </div>
-                <SettingCombobox
-                  value={complexModel}
-                  values={complexModels}
-                  onChange={(value) => {
-                    if (!isCloud) {
-                      handleLocalModelChange(modelCmplxKey, value);
-                    } else {
-                      onUpdateSettings(modelCmplxKey, value);
-                    }
-                  }}
-                  placeholder={
-                    loadingModels
-                      ? t("settings.models.loadingModels")
-                      : t("settings.models.selectModel")
-                  }
-                  searchPlaceholder={t("settings.models.searchModels")}
-                  isInvalid={!tabComplexModelValid}
-                />
-              </div>
-            )}
-            {/* ── Brain slot tuning ── */}
-            {!isCloud && complexModel && (
-              <div className="flex flex-col gap-3 pl-1 pt-0.5 border-l border-foreground/15 ml-1">
-                <TempSlider
-                  label={t("settings.models.temperature")}
-                  value={brainTemp}
-                  onChange={(v) => {
-                    setBrainTemp(v);
-                    onUpdateSettings("LOCAL_BRAIN_TEMPERATURE", v);
-                    markPending();
-                  }}
-                />
-                <CtxSelector
-                  label={t("settings.models.contextWindow")}
-                  value={brainCtx}
-                  maxCtx={maxCtxFor(complexModel)}
-                  defaultCtx={defaultCtxFor(complexModel)}
-                  kvPerKToken={kvPerKTokenFor(complexModel)}
-                  onChange={(v) => {
-                    setBrainCtx(v);
-                    onUpdateSettings("LOCAL_BRAIN_CTX", v);
-                    markPending();
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+        <ComplexModelCard
+          isBigBrain={isBigBrain}
+          isCloud={isCloud}
+          loadingModels={loadingModels}
+          currentUserConfig={currentUserConfig}
+          modelsData={modelsData}
+          providers={providers}
+          providerCmplxKey={providerCmplxKey}
+          modelCmplxKey={modelCmplxKey}
+          complexProvider={complexProvider}
+          complexModels={complexModels}
+          complexModel={complexModel}
+          tabComplexModelValid={tabComplexModelValid}
+          brainTemp={brainTemp}
+          setBrainTemp={setBrainTemp}
+          brainCtx={brainCtx}
+          setBrainCtx={setBrainCtx}
+          onUpdateConfig={onUpdateConfig}
+          onUpdateSettings={onUpdateSettings}
+          setChangedConfig={setChangedConfig}
+          handleLocalModelChange={handleLocalModelChange}
+          markPending={markPending}
+          maxCtxFor={maxCtxFor}
+          defaultCtxFor={defaultCtxFor}
+          kvPerKTokenFor={kvPerKTokenFor}
+        />
 
-        {/* ── Embedding Model ── */}
-        <SettingItem>
-          <SettingTitle
-            title={t("settings.models.embeddingModel")}
-            description={
-              isCloud
-                ? t("settings.models.embeddingModelCloud")
-                : t("settings.models.embeddingModelLocal")
-            }
-          />
-          <SettingCombobox
-            value={
-              isCloud
-                ? (currentUserConfig?.settings?.CLOUD_EMBED_MODEL as string) ||
-                  "gemini-embedding-001"
-                : (currentUserConfig?.settings?.LOCAL_EMBED_MODEL as string) ||
-                  "Xenova/all-MiniLM-L6-v2"
-            }
-            values={
-              isCloud
-                ? [
-                    { value: "gemini-embedding-001", label: "Gemini Embedding 001  (3072-dim)" },
-                    { value: "text-embedding-3-small", label: "OpenAI Embed 3 Small  (1536-dim)" },
-                    { value: "text-embedding-3-large", label: "OpenAI Embed 3 Large  (3072-dim)" },
-                  ]
-                : [
-                    { value: "Xenova/all-MiniLM-L6-v2", label: "MiniLM-L6 v2  (Fast · 384-dim)" },
-                    {
-                      value: "Xenova/all-mpnet-base-v2",
-                      label: "MPNet Base v2  (Best quality · 768-dim)",
-                    },
-                    { value: "Xenova/gte-small", label: "GTE Small  (Structured data · 384-dim)" },
-                    {
-                      value: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
-                      label: "Multilingual MiniLM  (96 langs · 384-dim)",
-                    },
-                  ]
-            }
-            onChange={(value) =>
-              onUpdateSettings(isCloud ? "CLOUD_EMBED_MODEL" : "LOCAL_EMBED_MODEL", value)
-            }
-            placeholder="Select embedding model…"
-            searchPlaceholder="Search models…"
-            allowCustom={true}
-          />
-        </SettingItem>
+        <EmbeddingRow
+          isCloud={isCloud}
+          currentUserConfig={currentUserConfig}
+          onUpdateSettings={onUpdateSettings}
+        />
 
         {!isCloud && (
-          <div className={isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}>
-            <SettingItem>
-              <SettingTitle
-                title={t("settings.models.extractionModel")}
-                description={
-                  isBigBrain
-                    ? t("settings.models.extractionModelBigBrain")
-                    : t("settings.models.extractionModelLocal")
-                }
-              />
-              {isBigBrain && (
-                <p className="text-xs text-secondary italic mt-1">
-                  {t("settings.models.brainModeExtractionNote")}
-                </p>
-              )}
-              <SettingCombobox
-                value={(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || ""}
-                values={[
-                  { value: "", label: t("settings.models.ocrAutoSameAsComplex") },
-                  // ── With full stack (Flash + Brain + OCR, ~14 GB total) ───────
-                  {
-                    value: "gemini-1.5-pro-vision",
-                    label: "★ Qwen3-VL-8B Thinking  (OCR · vision · 32k ctx)",
-                  },
-                  { value: "gemini-vl-8b", label: "Qwen3-VL-8B Instruct  (~5.5 GB · with stack)" },
-                  {
-                    value: "gemini-vl-4b-think",
-                    label: "Qwen3-VL-4B Thinking  (~3.5 GB · with stack)",
-                  },
-                  { value: "gemini-vl-4b", label: "Qwen3-VL-4B Instruct  (~3.5 GB · with stack)" },
-                  {
-                    value: "gemini-vl-2b-think",
-                    label: "Qwen3-VL-2B Thinking  (~2.2 GB · with stack)",
-                  },
-                  { value: "gemini-vl-2b", label: "Qwen3-VL-2B Instruct  (~2.2 GB · with stack)" },
-                  // ── Gemma 4 multimodal (port :8084) ──────────────────────────
-                  { value: "gemma-4-e2b", label: "Gemma 4 E2B  (~4 GB · 128k ctx · vision)" },
-                  { value: "gemma-4-e4b", label: "Gemma 4 E4B  (~6 GB · 128k ctx · vision)" },
-                  // ── Heavy (needs most VRAM) ──────────────────────────────────
-                  { value: "gemini-vl-30b", label: "Qwen3-VL-30B-A3B Thinking  (~18 GB)" },
-                  { value: "gemma-4-26b", label: "Gemma 4 26B MoE  (~18 GB · 256k ctx · vision)" },
-                  { value: "gemma-4-31b", label: "Gemma 4 31B  (~20 GB · 256k ctx · vision)" },
-                  // gemini-vl-32b removed — use Big Brain mode instead (stack mode slider)
-                  // ── Text-only (no vision, no mmproj) ─────────────────────────
-                  { value: "gemini-2.5-pro", label: "Qwen3.5 9B  (Thinking · text only)" },
-                  { value: "gemini-1.5-pro", label: "DeepSeek R1 14B  (Expert · text only)" },
-                  { value: "gemini-1.5-flash", label: "Qwen3.5 4B  (Balanced · text only)" },
-                  { value: "gemini-1.5-flash-8b", label: "Qwen3.5 2B  (Fast · text only)" },
-                  {
-                    value: "gemini-2.5-flash-lite",
-                    label: "Qwen3.5 0.8B  (Ultra-fast · text only)",
-                  },
-                  // ── Dedicated OCR ─────────────────────────────────────────────
-                  {
-                    value: "gemini-ocr-2",
-                    label: "DeepSeek OCR 2  (Document OCR · manual GGUF load)",
-                  },
-                ]}
-                onChange={(value) => handleLocalModelChange("LOCAL_OCR_MODEL", value || "")}
-                placeholder="Auto (Complex model)"
-                searchPlaceholder="Search…"
-                allowCustom={false}
-              />
-            </SettingItem>
-            {/* OCR slot tuning */}
-            {(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) && (
-              <div className="flex flex-col gap-3 pl-1 pt-2 border-l border-foreground/15 ml-1 mt-2">
-                <TempSlider
-                  label={t("settings.models.ocrTemperature")}
-                  value={ocrTemp}
-                  onChange={(v) => {
-                    setOcrTemp(v);
-                    onUpdateSettings("LOCAL_OCR_TEMPERATURE", v);
-                    markPending();
-                  }}
-                />
-                <CtxSelector
-                  label={t("settings.models.ocrContext")}
-                  value={ocrCtx}
-                  maxCtx={maxCtxFor(
-                    (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) ||
-                      "gemini-1.5-pro-vision",
-                  )}
-                  defaultCtx={defaultCtxFor(
-                    (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) ||
-                      "gemini-1.5-pro-vision",
-                  )}
-                  kvPerKToken={kvPerKTokenFor(
-                    (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) ||
-                      "gemini-1.5-pro-vision",
-                  )}
-                  onChange={(v) => {
-                    setOcrCtx(v);
-                    onUpdateSettings("LOCAL_OCR_CTX", v);
-                    markPending();
-                  }}
-                />
-              </div>
-            )}
-          </div>
+          <LocalExtractionCard
+            isBigBrain={isBigBrain}
+            currentUserConfig={currentUserConfig}
+            onUpdateSettings={onUpdateSettings}
+            handleLocalModelChange={handleLocalModelChange}
+            ocrTemp={ocrTemp}
+            setOcrTemp={setOcrTemp}
+            ocrCtx={ocrCtx}
+            setOcrCtx={setOcrCtx}
+            markPending={markPending}
+            maxCtxFor={maxCtxFor}
+            defaultCtxFor={defaultCtxFor}
+            kvPerKTokenFor={kvPerKTokenFor}
+          />
         )}
 
         {isCloud && (
-          <SettingItem>
-            <SettingTitle
-              title={t("settings.models.extractionModel")}
-              description={t("settings.models.extractionModelCloud")}
-            />
-            <SettingCombobox
-              value={(currentUserConfig?.settings?.CLOUD_OCR_MODEL as string) || ""}
-              values={[
-                { value: "", label: t("settings.models.ocrAutoSameAsComplex") },
-                // The default cloud provider (Arcanode) exposes a single routing alias.
-                { value: "auto", label: "Auto" },
-                { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro  (Best quality)" },
-                { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash  (Fast · recommended)" },
-                { value: "gemini-2.0-flash-001", label: "Gemini 2.0 Flash  (Lightweight)" },
-                { value: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite  (Cheapest)" },
-              ]}
-              onChange={(value) => onUpdateSettings("CLOUD_OCR_MODEL", value || null)}
-              placeholder={t("settings.models.ocrAutoPlaceholder")}
-              searchPlaceholder={t("settings.models.searchModels")}
-              allowCustom={true}
-            />
-          </SettingItem>
+          <CloudExtractionRow
+            currentUserConfig={currentUserConfig}
+            onUpdateSettings={onUpdateSettings}
+          />
         )}
 
-        {/* ── API Base URL ── */}
-        {isCloud ? (
-          <SettingItem>
-            <SettingTitle
-              title={t("settings.models.apiBaseUrl")}
-              description={t("settings.models.apiBaseUrlDescription")}
-            />
-            <SettingInput
-              isProtected={false}
-              value={currentUserConfig?.settings.MODEL_API_BASE || ""}
-              onChange={(value) => onUpdateSettings("MODEL_API_BASE", value)}
-            />
-          </SettingItem>
-        ) : (
-          <div className={isBigBrain ? "opacity-40 pointer-events-none select-none" : ""}>
-            <SettingItem>
-              <SettingTitle
-                title={t("settings.models.localApiBaseUrl")}
-                description={t("settings.models.localApiBaseUrlDescription")}
-              />
-              <SettingInput
-                isProtected={false}
-                value={(currentUserConfig?.settings?.LOCAL_MODEL_API_BASE as string) || ""}
-                onChange={(value) => onUpdateSettings("LOCAL_MODEL_API_BASE", value)}
-              />
-            </SettingItem>
-          </div>
-        )}
+        <ApiBaseRow
+          isCloud={isCloud}
+          isBigBrain={isBigBrain}
+          currentUserConfig={currentUserConfig}
+          onUpdateSettings={onUpdateSettings}
+        />
 
-        {/* ── API key hint ── */}
-        <div
-          className={`flex items-start gap-2 text-xs ${accentText} rounded-md border ${borderCls} ${accentBg} px-3 py-2`}
-        >
-          <IoInformationCircle className="mt-0.5 flex-shrink-0" size={14} />
-          <span>
-            {isCloud ? t("settings.models.cloudApiKeyWarning") : t("settings.models.localNoApiKey")}
-          </span>
-        </div>
-
-        {/* ── Note ── */}
-        <div className="flex flex-col gap-2 bg-highlight/10 rounded-lg p-3 text-sm text-highlight">
-          <div className="flex flex-row gap-1 items-center">
-            <IoInformationCircle className="text-highlight" />
-            <p className="font-bold text-highlight">{t("general.note")}</p>
-          </div>
-          <p>{t("settings.models.note")}</p>
-        </div>
-
-        {/* ── Recommendation ── */}
-        <div className="flex flex-col gap-2 bg-alt_color_b/10 rounded-lg p-3 text-sm text-alt_color_b">
-          <div className="flex flex-row gap-1 items-center">
-            <IoInformationCircle className="text-alt_color_b" />
-            <p className="font-bold text-alt_color_b">{t("general.recommendation")}</p>
-          </div>
-          <p>{t("settings.models.recommendation")}</p>
-        </div>
-
-        {/* ── Reset (tree settings) ── */}
-        {onResetConfig && (
-          <div className="flex w-full items-center justify-center pt-4">
-            <DeleteButton
-              onClick={onResetConfig}
-              text={t("settings.models.resetConfig")}
-              icon={<TbArrowBackUp />}
-              confirmText={t("general.areYouSure")}
-            />
-          </div>
-        )}
+        <Callouts
+          isCloud={isCloud}
+          accentText={accentText}
+          borderCls={borderCls}
+          accentBg={accentBg}
+          onResetConfig={onResetConfig}
+        />
       </SettingGroup>
     </SettingCard>
   );
