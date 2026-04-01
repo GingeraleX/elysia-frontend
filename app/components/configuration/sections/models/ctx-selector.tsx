@@ -1,16 +1,10 @@
 "use client";
 
+"use client";
+
+import { CTX_OPTIONS } from "./data/model-defaults";
+
 // ── Context length selector ─────────────────────────────────────────────────
-const CTX_OPTIONS = [
-  { v: 2048, l: "2k" },
-  { v: 4096, l: "4k" },
-  { v: 8192, l: "8k" },
-  { v: 16384, l: "16k" },
-  { v: 32768, l: "32k" },
-  { v: 65536, l: "64k" },
-  { v: 131072, l: "128k" },
-  { v: 262144, l: "256k" },
-];
 
 export function CtxSelector({
   label,

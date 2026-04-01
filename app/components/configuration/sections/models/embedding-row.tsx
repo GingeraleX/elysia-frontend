@@ -3,6 +3,7 @@
 import SettingCombobox from "../../setting-combobox";
 import { SettingItem, SettingTitle } from "../../setting-components";
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { CLOUD_EMBEDDING_MODELS, LOCAL_EMBEDDING_MODELS } from "./data/option-lists";
 import { BackendConfig } from "@/app/types/objects";
 
 /**
@@ -39,26 +40,7 @@ export function EmbeddingRow({
               : (currentUserConfig?.settings?.LOCAL_EMBED_MODEL as string) ||
                 "Xenova/all-MiniLM-L6-v2"
           }
-          values={
-            isCloud
-              ? [
-                  { value: "gemini-embedding-001", label: "Gemini Embedding 001  (3072-dim)" },
-                  { value: "text-embedding-3-small", label: "OpenAI Embed 3 Small  (1536-dim)" },
-                  { value: "text-embedding-3-large", label: "OpenAI Embed 3 Large  (3072-dim)" },
-                ]
-              : [
-                  { value: "Xenova/all-MiniLM-L6-v2", label: "MiniLM-L6 v2  (Fast · 384-dim)" },
-                  {
-                    value: "Xenova/all-mpnet-base-v2",
-                    label: "MPNet Base v2  (Best quality · 768-dim)",
-                  },
-                  { value: "Xenova/gte-small", label: "GTE Small  (Structured data · 384-dim)" },
-                  {
-                    value: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
-                    label: "Multilingual MiniLM  (96 langs · 384-dim)",
-                  },
-                ]
-          }
+          values={isCloud ? CLOUD_EMBEDDING_MODELS : LOCAL_EMBEDDING_MODELS}
           onChange={(value) =>
             onUpdateSettings(isCloud ? "CLOUD_EMBED_MODEL" : "LOCAL_EMBED_MODEL", value)
           }

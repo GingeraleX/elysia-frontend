@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import type { ModeTone } from "./data/mode-tone";
 import { DeleteButton } from "@/app/components/navigation/delete-button";
 import { IoInformationCircle } from "react-icons/io5";
 import { TbArrowBackUp } from "react-icons/tb";
@@ -12,15 +13,11 @@ import { TbArrowBackUp } from "react-icons/tb";
  */
 export function Callouts({
   isCloud,
-  accentText,
-  borderCls,
-  accentBg,
+  tone,
   onResetConfig,
 }: {
   isCloud: boolean;
-  accentText: string;
-  borderCls: string;
-  accentBg: string;
+  tone: ModeTone;
   onResetConfig: (() => void) | undefined;
 }) {
   const { t } = useLocalization();
@@ -29,7 +26,7 @@ export function Callouts({
     <>
       {/* ── API key hint ── */}
       <div
-        className={`flex items-start gap-2 text-xs ${accentText} rounded-md border ${borderCls} ${accentBg} px-3 py-2`}
+        className={`flex items-start gap-2 text-xs ${tone.text} rounded-md border ${tone.border} ${tone.background} px-3 py-2`}
       >
         <IoInformationCircle className="mt-0.5 flex-shrink-0" size={14} />
         <span>

@@ -3,6 +3,7 @@
 import SlotStatusRow from "../../slot-status-row";
 import { type ModelStatusData } from "@/app/components/configuration/hooks/use-model-status";
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { slotNotApplicable, type SlotRow } from "./data/slot-presence";
 import { type StackMode } from "@/lib/api/mode-toggle";
 import { FaSpinner } from "react-icons/fa";
 
@@ -106,25 +107,12 @@ export function GpuStatusCard({
                 { key: "flash", label: t("settings.models.portFlash") },
                 { key: "brain", label: t("settings.models.portBrain") },
                 { key: "ocr", label: t("settings.models.portOcr") },
-              ] as { key: keyof typeof modelStatus.slots; label: string }[]
+              ] as { key: SlotRow; label: string }[]
             ).map(({ key, label }) => {
               const slot = modelStatus?.slots?.[key];
               if (!slot) return null;
-              // Brain is not loaded in ingestion/ocr-solo modes
-              const notApplicable =
-                // Brain not started in ingestion, ocr-solo, or flash-only modes
-                (key === "brain" &&
-                  (stackMode === "ingestion" ||
-                    stackMode === "ocr-solo" ||
-                    stackMode === "flash")) ||
-                // OCR not started in conversation, flash-only, or big_brain modes
-                // In big_brain mode the brain slot absorbs all OCR aliases — no separate :8083
-                (key === "ocr" &&
-                  (stackMode === "conversation" ||
-                    stackMode === "flash" ||
-                    stackMode === "big_brain")) ||
-                // Flash not started in big_brain or ocr-solo modes
-                (key === "flash" && (stackMode === "big_brain" || stackMode === "ocr-solo"));
+              // Whether this mode starts the slot at all — see data/slot-presence.
+              const notApplicable = slotNotApplicable(key, stackMode);
               return (
                 <SlotStatusRow
                   key={key}

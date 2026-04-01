@@ -28,145 +28,9 @@ import { LocalExtractionCard } from "./models/local-extraction-card";
 import { MemoryCard } from "./models/memory-card";
 import { ModeTabs } from "./models/mode-tabs";
 import { StackModeCard } from "./models/stack-mode-card";
-
-// ── Default temp/ctx tables — previously from ModelMemoryBar, now local ──────
-// These provide instant UI defaults when a model dropdown changes, without
-// waiting for the plan-stack API round-trip.
-const ALIAS_DEFAULT_TEMP: Record<string, number> = {
-  "gemini-2.5-flash-lite": 0.7,
-  "gemini-1.5-flash-8b": 0.7,
-  "gemini-1.5-flash": 0.7,
-  "gemini-2.0-flash": 0.7,
-  "gemini-2.5-flash": 0.7,
-  "deepseek-r1-1.5b": 0.6,
-  "gemini-2.5-pro": 0.7,
-  "gemini-2.5-pro-preview": 0.7,
-  "deepseek-r1-7b": 0.6,
-  "deepseek-r1-8b": 0.6,
-  "deepseek-r1-llama-8b": 0.6,
-  "deepseek-r1-14b": 0.6,
-  "gemini-1.5-pro-vision": 1.0,
-  "gemini-vl-2b": 0.7,
-  "gemini-vl-2b-think": 1.0,
-  "gemini-vl-4b": 0.7,
-  "gemini-vl-4b-think": 1.0,
-  "gemini-vl-8b": 0.7,
-  "gemini-vl-8b-think": 1.0,
-  "gemini-ocr-2": 0.0,
-  "gemini-vl-30b": 1.0,
-  "gemini-vl-30b-instruct": 0.7,
-  "gemini-big-brain": 1.0,
-  // Gemma 4 slot (port 8084) — Google-recommended defaults: temp=1.0, top_p=0.95, top_k=64
-  "gemma-4-e2b": 1.0,
-  "gemma-4-e4b": 1.0,
-  "gemma-4-26b": 1.0,
-  "gemma-4-31b": 1.0,
-};
-
-/**
- * Architecture maximum context window (modelMaxCtx) — upper bound for the context slider.
- * Qwen3.5 / Qwen3-VL = 262144 (256K), DeepSeek-R1 = 131072 (128K), OCR-2 = 8192 (8K).
- */
-const ALIAS_MAX_CTX: Record<string, number> = {
-  "gemini-2.5-flash-lite": 262144,
-  "gemini-1.5-flash-8b": 262144,
-  "gemini-1.5-flash": 262144,
-  "gemini-2.0-flash": 262144,
-  "gemini-2.5-flash": 262144,
-  "deepseek-r1-1.5b": 131072,
-  "gemini-2.5-pro": 262144,
-  "gemini-2.5-pro-preview": 262144,
-  "deepseek-r1-7b": 131072,
-  "deepseek-r1-8b": 131072,
-  "deepseek-r1-llama-8b": 131072,
-  "deepseek-r1-14b": 131072,
-  "gemini-1.5-pro-vision": 262144,
-  "gemini-vl-2b": 262144,
-  "gemini-vl-2b-think": 262144,
-  "gemini-vl-4b": 262144,
-  "gemini-vl-4b-think": 262144,
-  "gemini-vl-8b": 262144,
-  "gemini-vl-8b-think": 262144,
-  "gemini-ocr-2": 8192,
-  "gemini-vl-30b": 262144,
-  "gemini-vl-30b-instruct": 262144,
-  "gemini-big-brain": 262144,
-  // Gemma 4 — E2B/E4B: 128K; 26B/31B: 256K
-  "gemma-4-e2b": 131072,
-  "gemma-4-e4b": 131072,
-  "gemma-4-26b": 262144,
-  "gemma-4-31b": 262144,
-};
-
-/**
- * Default runtime context size (ctxSize) — initial slider position and VRAM-safe default.
- * These match the ctxSize values in MODEL_SWAP_CATALOG.
- */
-const ALIAS_DEFAULT_CTX: Record<string, number> = {
-  "gemini-2.5-flash-lite": 32768,
-  "gemini-1.5-flash-8b": 32768,
-  "gemini-1.5-flash": 32768,
-  "gemini-2.0-flash": 32768,
-  "gemini-2.5-flash": 32768,
-  "deepseek-r1-1.5b": 32768,
-  "gemini-2.5-pro": 131072,
-  "gemini-2.5-pro-preview": 131072,
-  "deepseek-r1-7b": 65536,
-  "deepseek-r1-8b": 65536,
-  "deepseek-r1-llama-8b": 65536,
-  "deepseek-r1-14b": 65536,
-  "gemini-1.5-pro-vision": 32768,
-  "gemini-vl-2b": 32768,
-  "gemini-vl-2b-think": 32768,
-  "gemini-vl-4b": 32768,
-  "gemini-vl-4b-think": 32768,
-  "gemini-vl-8b": 32768,
-  "gemini-vl-8b-think": 32768,
-  "gemini-ocr-2": 8192,
-  "gemini-vl-30b": 32768,
-  "gemini-vl-30b-instruct": 32768,
-  "gemini-big-brain": 131072,
-  // Gemma 4 — default 32K ctx (safe for most VRAM configs); E4B-brain uses 64K (has more VRAM headroom)
-  "gemma-4-e2b": 32768,
-  "gemma-4-e4b": 32768,
-  "gemma-4-26b": 32768,
-  "gemma-4-31b": 32768,
-  // Gemma 4 Flash/Brain slot variants
-  "gemma-4-e2b-flash": 32768,
-  "gemma-4-e4b-brain": 65536,
-};
-
-/** KV cache cost in GB per 1000 context tokens — used for inline cost display */
-const ALIAS_KV_PER_KTOKEN: Record<string, number> = {
-  "gemini-2.5-flash-lite": 0.014,
-  "gemini-1.5-flash-8b": 0.028,
-  "gemini-1.5-flash": 0.046,
-  "gemini-2.0-flash": 0.046,
-  "gemini-2.5-flash": 0.046,
-  "deepseek-r1-1.5b": 0.018,
-  "gemini-2.5-pro": 0.115,
-  "gemini-2.5-pro-preview": 0.115,
-  "deepseek-r1-7b": 0.079,
-  "deepseek-r1-8b": 0.09,
-  "deepseek-r1-llama-8b": 0.09,
-  "deepseek-r1-14b": 0.14,
-  "gemini-1.5-pro-vision": 0.09,
-  "gemini-vl-2b": 0.028,
-  "gemini-vl-2b-think": 0.028,
-  "gemini-vl-4b": 0.046,
-  "gemini-vl-4b-think": 0.046,
-  "gemini-vl-8b": 0.09,
-  "gemini-vl-8b-think": 0.09,
-  "gemini-ocr-2": 0.04,
-  "gemini-vl-30b": 0.034,
-  "gemini-vl-30b-instruct": 0.034,
-  "gemini-big-brain": 0.25,
-  // Gemma 4 — approximate GQA KV cost (per Google architecture)
-  "gemma-4-e2b": 0.032,
-  "gemma-4-e4b": 0.064,
-  "gemma-4-26b": 0.046,
-  "gemma-4-31b": 0.11,
-};
+import { modelOptionsFor } from "./models/data/catalog";
+import { modeTone } from "./models/data/mode-tone";
+import { retuneForModel, seedCtx, seedGpuMemGb, seedTemp } from "./models/data/slot-tuning";
 
 interface ModelsSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -251,55 +115,24 @@ export default function ModelsSection({
     viewTab === "local" && !isOwnerRole && !!authUser,
   );
 
-  // Merged lookup helpers — dynamic catalog wins, static tables are the fallback
-  const maxCtxFor = (alias: string): number =>
-    catalogMaps.maxCtx[alias] ?? ALIAS_MAX_CTX[alias] ?? 32768;
-  const defaultCtxFor = (alias: string): number =>
-    catalogMaps.defaultCtx[alias] ?? ALIAS_DEFAULT_CTX[alias] ?? 32768;
-  const defaultTempFor = (alias: string): number =>
-    catalogMaps.defaultTemp[alias] ?? ALIAS_DEFAULT_TEMP[alias] ?? 0.7;
-  const kvPerKTokenFor = (alias: string): number | undefined =>
-    catalogMaps.kvPerKToken[alias] ?? ALIAS_KV_PER_KTOKEN[alias];
+  // Merged lookup helpers live in models/data/catalog — they take the catalog as
+  // an argument so the precedence is testable. The slot cards do their own
+  // lookups; they receive `catalogMaps` below.
 
   // ── Local inference param state ────────────────────────────────────────
   const s = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
 
   // GPU memory for chart (persisted to settings)
-  const [gpuMemGb, setGpuMemGb] = useState<number>((s.LOCAL_GPU_MEM_GB as number) || 16);
+  const [gpuMemGb, setGpuMemGb] = useState<number>(() => seedGpuMemGb(s));
 
-  // Temperature per slot — seeded from settings or catalog defaults
-  const [flashTemp, setFlashTemp] = useState<number>(
-    (s.LOCAL_FLASH_TEMPERATURE as number) ??
-      ALIAS_DEFAULT_TEMP[(s.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ??
-      0.7,
-  );
-  const [brainTemp, setBrainTemp] = useState<number>(
-    (s.LOCAL_BRAIN_TEMPERATURE as number) ??
-      ALIAS_DEFAULT_TEMP[(s.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"] ??
-      0.7,
-  );
-  const [ocrTemp, setOcrTemp] = useState<number>(
-    (s.LOCAL_OCR_TEMPERATURE as number) ??
-      ALIAS_DEFAULT_TEMP[(s.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"] ??
-      1.0,
-  );
-
-  // Context window per slot — seeded from settings or catalog defaults
-  const [flashCtx, setFlashCtx] = useState<number>(
-    (s.LOCAL_FLASH_CTX as number) ||
-      ALIAS_DEFAULT_CTX[(s.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ||
-      32768,
-  );
-  const [brainCtx, setBrainCtx] = useState<number>(
-    (s.LOCAL_BRAIN_CTX as number) ||
-      ALIAS_DEFAULT_CTX[(s.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"] ||
-      131072,
-  );
-  const [ocrCtx, setOcrCtx] = useState<number>(
-    (s.LOCAL_OCR_CTX as number) ||
-      ALIAS_DEFAULT_CTX[(s.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"] ||
-      32768,
-  );
+  // Temperature and context window per slot — seeded from the settings, or from
+  // the alias's own defaults when the tenant has never touched them.
+  const [flashTemp, setFlashTemp] = useState<number>(() => seedTemp("flash", s, catalogMaps));
+  const [brainTemp, setBrainTemp] = useState<number>(() => seedTemp("brain", s, catalogMaps));
+  const [ocrTemp, setOcrTemp] = useState<number>(() => seedTemp("ocr", s, catalogMaps));
+  const [flashCtx, setFlashCtx] = useState<number>(() => seedCtx("flash", s, catalogMaps));
+  const [brainCtx, setBrainCtx] = useState<number>(() => seedCtx("brain", s, catalogMaps));
+  const [ocrCtx, setOcrCtx] = useState<number>(() => seedCtx("ocr", s, catalogMaps));
 
   // Pending changes flag — set whenever any local model/param changes, cleared on Apply
   const [pendingChanges, setPendingChanges] = useState(false);
@@ -320,11 +153,11 @@ export default function ModelsSection({
       setPlanLoading(true);
       setPlanError(null);
       try {
-        const ns = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
+        const settings = currentUserConfig?.settings;
         const { data, error } = await api.api.custom["plan-stack"].post({
-          flash: (ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash",
-          brain: (ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro",
-          ocr: (ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision",
+          flash: settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash",
+          brain: settings?.LOCAL_COMPLEX_MODEL || "gemini-2.5-pro",
+          ocr: settings?.LOCAL_OCR_MODEL || "gemini-1.5-pro-vision",
           flash_ctx: flashCtx,
           brain_ctx: brainCtx,
           ocr_ctx: ocrCtx,
@@ -363,31 +196,13 @@ export default function ModelsSection({
   // Reseed temp/ctx state when config loads (e.g. user switches config)
   useEffect(() => {
     const ns = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
-    setGpuMemGb((ns.LOCAL_GPU_MEM_GB as number) || 16);
-    setFlashTemp(
-      (ns.LOCAL_FLASH_TEMPERATURE as number) ??
-        defaultTempFor((ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"),
-    );
-    setBrainTemp(
-      (ns.LOCAL_BRAIN_TEMPERATURE as number) ??
-        defaultTempFor((ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"),
-    );
-    setOcrTemp(
-      (ns.LOCAL_OCR_TEMPERATURE as number) ??
-        defaultTempFor((ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"),
-    );
-    setFlashCtx(
-      (ns.LOCAL_FLASH_CTX as number) ||
-        defaultCtxFor((ns.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"),
-    );
-    setBrainCtx(
-      (ns.LOCAL_BRAIN_CTX as number) ||
-        defaultCtxFor((ns.LOCAL_COMPLEX_MODEL as string) || "gemini-2.5-pro"),
-    );
-    setOcrCtx(
-      (ns.LOCAL_OCR_CTX as number) ||
-        defaultCtxFor((ns.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision"),
-    );
+    setGpuMemGb(seedGpuMemGb(ns));
+    setFlashTemp(seedTemp("flash", ns, catalogMaps));
+    setBrainTemp(seedTemp("brain", ns, catalogMaps));
+    setOcrTemp(seedTemp("ocr", ns, catalogMaps));
+    setFlashCtx(seedCtx("flash", ns, catalogMaps));
+    setBrainCtx(seedCtx("brain", ns, catalogMaps));
+    setOcrCtx(seedCtx("ocr", ns, catalogMaps));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserConfig?.id]);
 
@@ -410,11 +225,11 @@ export default function ModelsSection({
   // Full stack restart is only triggered by the mode slider (StackModeSlider).
   async function handleApply() {
     if (stackBooting || stackSwitching || slotApplying) return;
-    const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
+    const settings = currentUserConfig?.settings;
     const overrides: ModelOverrides = {
-      base_model: (curS.LOCAL_BASE_MODEL as string) || undefined,
-      complex_model: (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
-      ocr_model: (curS.LOCAL_OCR_MODEL as string) || undefined,
+      base_model: settings?.LOCAL_BASE_MODEL || undefined,
+      complex_model: settings?.LOCAL_COMPLEX_MODEL || undefined,
+      ocr_model: settings?.LOCAL_OCR_MODEL || undefined,
       flash_temperature: flashTemp,
       brain_temperature: brainTemp,
       ocr_temperature: ocrTemp,
@@ -464,12 +279,12 @@ export default function ModelsSection({
 
   /** Force-restart the stack from the status card's ▶ button. */
   async function handleForceStart() {
-    const curS = (currentUserConfig?.settings ?? {}) as Record<string, unknown>;
+    const settings = currentUserConfig?.settings;
     await switchStack(stackMode, {
       force: true,
-      base_model: (curS.LOCAL_BASE_MODEL as string) || undefined,
-      complex_model: (curS.LOCAL_COMPLEX_MODEL as string) || undefined,
-      ocr_model: (curS.LOCAL_OCR_MODEL as string) || undefined,
+      base_model: settings?.LOCAL_BASE_MODEL || undefined,
+      complex_model: settings?.LOCAL_COMPLEX_MODEL || undefined,
+      ocr_model: settings?.LOCAL_OCR_MODEL || undefined,
       flash_temperature: flashTemp,
       brain_temperature: brainTemp,
       ocr_temperature: ocrTemp,
@@ -486,9 +301,9 @@ export default function ModelsSection({
   // Build model overrides from current settings — forwarded to start_agents.sh as GGUF env vars
   const stackOverrides: ModelOverrides | undefined = !isCloud
     ? {
-        base_model: (currentUserConfig?.settings?.LOCAL_BASE_MODEL as string) || undefined,
-        complex_model: (currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL as string) || undefined,
-        ocr_model: (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || undefined,
+        base_model: currentUserConfig?.settings?.LOCAL_BASE_MODEL || undefined,
+        complex_model: currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL || undefined,
+        ocr_model: currentUserConfig?.settings?.LOCAL_OCR_MODEL || undefined,
       }
     : undefined;
 
@@ -501,27 +316,42 @@ export default function ModelsSection({
   function handleLocalModelChange(settingsKey: string, value: string) {
     onUpdateSettings(settingsKey, value);
     markPending();
-    // Also update the ctx/temp defaults when the model alias changes
-    if (settingsKey === "LOCAL_BASE_MODEL" && value) {
-      const defCtx = defaultCtxFor(value);
-      const defTemp = defaultTempFor(value);
-      const prevAlias = (currentUserConfig?.settings?.LOCAL_BASE_MODEL as string) || "";
-      if (flashCtx === (defaultCtxFor(prevAlias) || 32768)) setFlashCtx(defCtx);
-      if (Math.abs(flashTemp - (defaultTempFor(prevAlias) ?? 0.7)) < 0.01) setFlashTemp(defTemp);
+    if (!value) return;
+
+    // The slot's ctx/temp follow the new alias only while they are still sitting
+    // on the old alias's defaults — see retuneForModel.
+    if (settingsKey === "LOCAL_BASE_MODEL") {
+      const next = retuneForModel(
+        "flash",
+        currentUserConfig?.settings?.LOCAL_BASE_MODEL ?? "",
+        value,
+        { ctx: flashCtx, temp: flashTemp },
+        catalogMaps,
+      );
+      setFlashCtx(next.ctx);
+      setFlashTemp(next.temp);
     }
-    if (settingsKey === "LOCAL_COMPLEX_MODEL" && value) {
-      const defCtx = defaultCtxFor(value);
-      const defTemp = defaultTempFor(value);
-      const prevAlias = (currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL as string) || "";
-      if (brainCtx === (defaultCtxFor(prevAlias) || 131072)) setBrainCtx(defCtx);
-      if (Math.abs(brainTemp - (defaultTempFor(prevAlias) ?? 0.7)) < 0.01) setBrainTemp(defTemp);
+    if (settingsKey === "LOCAL_COMPLEX_MODEL") {
+      const next = retuneForModel(
+        "brain",
+        currentUserConfig?.settings?.LOCAL_COMPLEX_MODEL ?? "",
+        value,
+        { ctx: brainCtx, temp: brainTemp },
+        catalogMaps,
+      );
+      setBrainCtx(next.ctx);
+      setBrainTemp(next.temp);
     }
-    if (settingsKey === "LOCAL_OCR_MODEL" && value) {
-      const defCtx = defaultCtxFor(value);
-      const defTemp = defaultTempFor(value);
-      const prevAlias = (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "";
-      if (ocrCtx === (defaultCtxFor(prevAlias) || 32768)) setOcrCtx(defCtx);
-      if (Math.abs(ocrTemp - (defaultTempFor(prevAlias) ?? 1.0)) < 0.01) setOcrTemp(defTemp);
+    if (settingsKey === "LOCAL_OCR_MODEL") {
+      const next = retuneForModel(
+        "ocr",
+        currentUserConfig?.settings?.LOCAL_OCR_MODEL ?? "",
+        value,
+        { ctx: ocrCtx, temp: ocrTemp },
+        catalogMaps,
+      );
+      setOcrCtx(next.ctx);
+      setOcrTemp(next.temp);
     }
   }
 
@@ -538,17 +368,13 @@ export default function ModelsSection({
 
   const providers = modelsData ? Object.keys(modelsData) : [];
 
+  /**
+   * The aliases a provider offers. A tenant admin only gets the weights that are
+   * actually on the box; an OWNER (or an unknown library) gets the full list.
+   */
   function modelOptions(provider: string): ComboboxOption[] {
-    if (!modelsData || !provider || !modelsData[provider]) return [];
-    const entries = Object.entries(modelsData[provider]);
-    // Local provider + tenant admin: hide anything whose weights aren't on the
-    // box. Empty set = library unknown/unconfigured → show everything.
-    const restrict = provider === "local" && !isOwnerRole && downloadedAliases.size > 0;
-    const visible = restrict ? entries.filter(([id]) => downloadedAliases.has(id)) : entries;
-    return visible.map(([id, info]) => ({
-      value: id,
-      label: info.name && info.name !== id ? info.name : id,
-    }));
+    const restrict = provider === "local" && !isOwnerRole;
+    return modelOptionsFor(modelsData, provider, restrict ? downloadedAliases : null);
   }
 
   const baseModels = modelOptions(baseProvider);
@@ -559,9 +385,7 @@ export default function ModelsSection({
   const tabBaseModelValid = isViewingActive ? baseModelValid : true;
   const tabComplexModelValid = isViewingActive ? complexModelValid : true;
 
-  const borderCls = isCloud ? "border-highlight/40" : "border-accent/40";
-  const accentText = isCloud ? "text-highlight" : "text-accent";
-  const accentBg = isCloud ? "bg-highlight/10" : "bg-accent/10";
+  const tone = modeTone(isCloud);
 
   return (
     <SettingCard>
@@ -663,9 +487,7 @@ export default function ModelsSection({
           setChangedConfig={setChangedConfig}
           handleLocalModelChange={handleLocalModelChange}
           markPending={markPending}
-          maxCtxFor={maxCtxFor}
-          defaultCtxFor={defaultCtxFor}
-          kvPerKTokenFor={kvPerKTokenFor}
+          catalog={catalogMaps}
         />
 
         <ComplexModelCard
@@ -690,9 +512,7 @@ export default function ModelsSection({
           setChangedConfig={setChangedConfig}
           handleLocalModelChange={handleLocalModelChange}
           markPending={markPending}
-          maxCtxFor={maxCtxFor}
-          defaultCtxFor={defaultCtxFor}
-          kvPerKTokenFor={kvPerKTokenFor}
+          catalog={catalogMaps}
         />
 
         <EmbeddingRow
@@ -712,9 +532,7 @@ export default function ModelsSection({
             ocrCtx={ocrCtx}
             setOcrCtx={setOcrCtx}
             markPending={markPending}
-            maxCtxFor={maxCtxFor}
-            defaultCtxFor={defaultCtxFor}
-            kvPerKTokenFor={kvPerKTokenFor}
+            catalog={catalogMaps}
           />
         )}
 
@@ -732,13 +550,7 @@ export default function ModelsSection({
           onUpdateSettings={onUpdateSettings}
         />
 
-        <Callouts
-          isCloud={isCloud}
-          accentText={accentText}
-          borderCls={borderCls}
-          accentBg={accentBg}
-          onResetConfig={onResetConfig}
-        />
+        <Callouts isCloud={isCloud} tone={tone} onResetConfig={onResetConfig} />
       </SettingGroup>
     </SettingCard>
   );

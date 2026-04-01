@@ -5,6 +5,8 @@ import SettingCombobox, { type ComboboxOption } from "../../setting-combobox";
 import { CtxSelector } from "./ctx-selector";
 import { TempSlider } from "./temp-slider";
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import { defaultCtxFor, kvPerKTokenFor, maxCtxFor } from "./data/catalog";
 import { BackendConfig, ModelProvider } from "@/app/types/objects";
 
 /**
@@ -34,9 +36,7 @@ export function ComplexModelCard({
   setChangedConfig,
   handleLocalModelChange,
   markPending,
-  maxCtxFor,
-  defaultCtxFor,
-  kvPerKTokenFor,
+  catalog,
 }: {
   isBigBrain: boolean;
   isCloud: boolean;
@@ -59,9 +59,7 @@ export function ComplexModelCard({
   setChangedConfig: (changed: boolean) => void;
   handleLocalModelChange: (settingsKey: string, value: string) => void;
   markPending: () => void;
-  maxCtxFor: (alias: string) => number;
-  defaultCtxFor: (alias: string) => number;
-  kvPerKTokenFor: (alias: string) => number | undefined;
+  catalog: ModelCatalogMaps;
 }) {
   const { t } = useLocalization();
 
@@ -160,9 +158,9 @@ export function ComplexModelCard({
               <CtxSelector
                 label={t("settings.models.contextWindow")}
                 value={brainCtx}
-                maxCtx={maxCtxFor(complexModel)}
-                defaultCtx={defaultCtxFor(complexModel)}
-                kvPerKToken={kvPerKTokenFor(complexModel)}
+                maxCtx={maxCtxFor(catalog, complexModel)}
+                defaultCtx={defaultCtxFor(catalog, complexModel)}
+                kvPerKToken={kvPerKTokenFor(catalog, complexModel)}
                 onChange={(v) => {
                   setBrainCtx(v);
                   onUpdateSettings("LOCAL_BRAIN_CTX", v);

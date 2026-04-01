@@ -5,6 +5,8 @@ import SettingCombobox, { type ComboboxOption } from "../../setting-combobox";
 import { CtxSelector } from "./ctx-selector";
 import { TempSlider } from "./temp-slider";
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import { defaultCtxFor, kvPerKTokenFor, maxCtxFor } from "./data/catalog";
 import { BackendConfig, ModelProvider } from "@/app/types/objects";
 
 /**
@@ -35,9 +37,7 @@ export function BaseModelCard({
   setChangedConfig,
   handleLocalModelChange,
   markPending,
-  maxCtxFor,
-  defaultCtxFor,
-  kvPerKTokenFor,
+  catalog,
 }: {
   isBigBrain: boolean;
   isCloud: boolean;
@@ -61,9 +61,7 @@ export function BaseModelCard({
   setChangedConfig: (changed: boolean) => void;
   handleLocalModelChange: (settingsKey: string, value: string) => void;
   markPending: () => void;
-  maxCtxFor: (alias: string) => number;
-  defaultCtxFor: (alias: string) => number;
-  kvPerKTokenFor: (alias: string) => number | undefined;
+  catalog: ModelCatalogMaps;
 }) {
   const { t } = useLocalization();
 
@@ -146,9 +144,9 @@ export function BaseModelCard({
               <CtxSelector
                 label={t("settings.models.contextWindow")}
                 value={flashCtx}
-                maxCtx={maxCtxFor(baseModel)}
-                defaultCtx={defaultCtxFor(baseModel)}
-                kvPerKToken={kvPerKTokenFor(baseModel)}
+                maxCtx={maxCtxFor(catalog, baseModel)}
+                defaultCtx={defaultCtxFor(catalog, baseModel)}
+                kvPerKToken={kvPerKTokenFor(catalog, baseModel)}
                 onChange={(v) => {
                   setFlashCtx(v);
                   onUpdateSettings("LOCAL_FLASH_CTX", v);

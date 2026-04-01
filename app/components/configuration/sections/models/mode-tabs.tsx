@@ -2,6 +2,7 @@
 
 import { useLocalization } from "@/app/components/contexts/localization-context";
 import { Button } from "@/components/ui/button";
+import { modeTone } from "./data/mode-tone";
 import { type SystemMode } from "@/lib/api/mode-toggle";
 import { FaServer, FaSpinner } from "react-icons/fa";
 import { IoWarningOutline } from "react-icons/io5";
@@ -32,7 +33,7 @@ export function ModeTabs({
 }) {
   const { t } = useLocalization();
   const isCloud = viewTab === "cloud";
-  const accentText = isCloud ? "text-highlight" : "text-accent";
+  const accentText = modeTone(isCloud).text;
 
   return (
     <>

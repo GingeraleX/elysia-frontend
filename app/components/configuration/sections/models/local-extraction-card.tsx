@@ -5,6 +5,9 @@ import { SettingItem, SettingTitle } from "../../setting-components";
 import { CtxSelector } from "./ctx-selector";
 import { TempSlider } from "./temp-slider";
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { LOCAL_EXTRACTION_MODELS } from "./data/option-lists";
+import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import { defaultCtxFor, kvPerKTokenFor, maxCtxFor } from "./data/catalog";
 import { BackendConfig } from "@/app/types/objects";
 
 /**
@@ -21,9 +24,7 @@ export function LocalExtractionCard({
   ocrCtx,
   setOcrCtx,
   markPending,
-  maxCtxFor,
-  defaultCtxFor,
-  kvPerKTokenFor,
+  catalog,
 }: {
   isBigBrain: boolean;
   currentUserConfig: BackendConfig | null;
@@ -34,11 +35,12 @@ export function LocalExtractionCard({
   ocrCtx: number;
   setOcrCtx: (v: number) => void;
   markPending: () => void;
-  maxCtxFor: (alias: string) => number;
-  defaultCtxFor: (alias: string) => number;
-  kvPerKTokenFor: (alias: string) => number | undefined;
+  catalog: ModelCatalogMaps;
 }) {
   const { t } = useLocalization();
+  // The rows below only render once a model is chosen; the fallback is the
+  // alias the router loads when the slot is left on "same as complex".
+  const ocrAlias = currentUserConfig?.settings?.LOCAL_OCR_MODEL || "gemini-1.5-pro-vision";
 
   return (
     <>
@@ -61,44 +63,7 @@ export function LocalExtractionCard({
             value={(currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || ""}
             values={[
               { value: "", label: t("settings.models.ocrAutoSameAsComplex") },
-              // ── With full stack (Flash + Brain + OCR, ~14 GB total) ───────
-              {
-                value: "gemini-1.5-pro-vision",
-                label: "★ Qwen3-VL-8B Thinking  (OCR · vision · 32k ctx)",
-              },
-              { value: "gemini-vl-8b", label: "Qwen3-VL-8B Instruct  (~5.5 GB · with stack)" },
-              {
-                value: "gemini-vl-4b-think",
-                label: "Qwen3-VL-4B Thinking  (~3.5 GB · with stack)",
-              },
-              { value: "gemini-vl-4b", label: "Qwen3-VL-4B Instruct  (~3.5 GB · with stack)" },
-              {
-                value: "gemini-vl-2b-think",
-                label: "Qwen3-VL-2B Thinking  (~2.2 GB · with stack)",
-              },
-              { value: "gemini-vl-2b", label: "Qwen3-VL-2B Instruct  (~2.2 GB · with stack)" },
-              // ── Gemma 4 multimodal (port :8084) ──────────────────────────
-              { value: "gemma-4-e2b", label: "Gemma 4 E2B  (~4 GB · 128k ctx · vision)" },
-              { value: "gemma-4-e4b", label: "Gemma 4 E4B  (~6 GB · 128k ctx · vision)" },
-              // ── Heavy (needs most VRAM) ──────────────────────────────────
-              { value: "gemini-vl-30b", label: "Qwen3-VL-30B-A3B Thinking  (~18 GB)" },
-              { value: "gemma-4-26b", label: "Gemma 4 26B MoE  (~18 GB · 256k ctx · vision)" },
-              { value: "gemma-4-31b", label: "Gemma 4 31B  (~20 GB · 256k ctx · vision)" },
-              // gemini-vl-32b removed — use Big Brain mode instead (stack mode slider)
-              // ── Text-only (no vision, no mmproj) ─────────────────────────
-              { value: "gemini-2.5-pro", label: "Qwen3.5 9B  (Thinking · text only)" },
-              { value: "gemini-1.5-pro", label: "DeepSeek R1 14B  (Expert · text only)" },
-              { value: "gemini-1.5-flash", label: "Qwen3.5 4B  (Balanced · text only)" },
-              { value: "gemini-1.5-flash-8b", label: "Qwen3.5 2B  (Fast · text only)" },
-              {
-                value: "gemini-2.5-flash-lite",
-                label: "Qwen3.5 0.8B  (Ultra-fast · text only)",
-              },
-              // ── Dedicated OCR ─────────────────────────────────────────────
-              {
-                value: "gemini-ocr-2",
-                label: "DeepSeek OCR 2  (Document OCR · manual GGUF load)",
-              },
+              ...LOCAL_EXTRACTION_MODELS,
             ]}
             onChange={(value) => handleLocalModelChange("LOCAL_OCR_MODEL", value || "")}
             placeholder="Auto (Complex model)"
@@ -121,15 +86,9 @@ export function LocalExtractionCard({
             <CtxSelector
               label={t("settings.models.ocrContext")}
               value={ocrCtx}
-              maxCtx={maxCtxFor(
-                (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision",
-              )}
-              defaultCtx={defaultCtxFor(
-                (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision",
-              )}
-              kvPerKToken={kvPerKTokenFor(
-                (currentUserConfig?.settings?.LOCAL_OCR_MODEL as string) || "gemini-1.5-pro-vision",
-              )}
+              maxCtx={maxCtxFor(catalog, ocrAlias)}
+              defaultCtx={defaultCtxFor(catalog, ocrAlias)}
+              kvPerKToken={kvPerKTokenFor(catalog, ocrAlias)}
               onChange={(v) => {
                 setOcrCtx(v);
                 onUpdateSettings("LOCAL_OCR_CTX", v);
