@@ -9,20 +9,22 @@ import { useMode } from "../components/contexts/mode-context";
 import { useLocalization } from "../components/contexts/localization-context";
 import { useAuth } from "../components/contexts/auth-context";
 import { useStackMode } from "../components/contexts/stack-mode-context";
-import StackModeSlider, {
+import {
   BIG_BRAIN_OCR_ALIASES,
   BRAIN_SLOT_OCR_ALIASES,
 } from "../components/configuration/stack-mode-slider";
 import { useModelStatus } from "../components/configuration/hooks/use-model-status";
-import SlotStatusRow from "../components/configuration/slot-status-row";
-import LoadingDots from "../components/configuration/loading-dots";
 import { host } from "../components/host";
 import { FaServer } from "react-icons/fa";
 import { MdCloudQueue, MdLock } from "react-icons/md";
-import { IoCloudUploadOutline } from "react-icons/io5";
 import { TbDatabaseImport } from "react-icons/tb";
-import { BsEye, BsEyeSlash } from "react-icons/bs";
-import { SettingCard, SettingGroup } from "../components/configuration/setting-components";
+import { type FileProgress, type PipelineLog } from "../components/data-import/ingest/types";
+import { SourceCard } from "../components/data-import/ingest/source-card";
+import { DestinationCard } from "../components/data-import/ingest/destination-card";
+import { ActivePipelineCard } from "../components/data-import/ingest/active-pipeline-card";
+import { ExecuteCard } from "../components/data-import/ingest/execute-card";
+import { RunStatus } from "../components/data-import/ingest/run-status";
+import { PipelineTraceCard } from "../components/data-import/ingest/pipeline-trace-card";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const ACCEPTED = ".pdf,.docx,.txt,.md,.csv,.xlsx,.jpg,.jpeg,.png";
@@ -48,111 +50,6 @@ function guessMimeFromExtension(filename: string): string {
     webp: "image/webp",
   };
   return map[ext] ?? "application/octet-stream";
-}
-
-// ─── Progress bar ─────────────────────────────────────────────────────────────
-function ProgressBar({
-  percent,
-  label,
-  visionActive,
-  visionOnLabel,
-  visionOffLabel,
-}: {
-  percent: number;
-  label: string;
-  visionActive: boolean | null;
-  visionOnLabel?: string;
-  visionOffLabel?: string;
-}) {
-  const done = percent >= 100;
-  return (
-    <div style={{ marginTop: "12px" }}>
-      <div className="flex items-center justify-between mb-1.5 gap-2">
-        <span className="text-sm font-semibold text-primary truncate">{label}</span>
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Vision indicator — only shown while actively processing pages */}
-          {visionActive !== null && (
-            <span
-              className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-all ${
-                visionActive
-                  ? "border-accent/40 bg-accent/10 text-accent"
-                  : "border-foreground bg-background text-secondary"
-              }`}
-            >
-              {visionActive ? <BsEye size={11} /> : <BsEyeSlash size={11} />}
-              <span>{visionActive ? (visionOnLabel ?? "Vision") : (visionOffLabel ?? "Text")}</span>
-            </span>
-          )}
-          <span className={`text-sm font-mono ${done ? "text-accent" : "text-highlight"}`}>
-            {percent}%
-          </span>
-        </div>
-      </div>
-      <div className="w-full h-[3px] rounded-sm overflow-hidden bg-foreground">
-        <div
-          className={`h-full rounded-sm ${done ? "bg-gradient-to-r from-accent to-accent/60" : "bg-gradient-to-r from-highlight to-accent"}`}
-          style={{
-            width: `${percent}%`,
-            boxShadow: done
-              ? "0 0 10px hsl(var(--accent) / 0.4)"
-              : "0 0 10px hsl(var(--highlight) / 0.4)",
-            transition: "width 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-// ─── Result card ──────────────────────────────────────────────────────────────
-function ResultCard({
-  total,
-  duration,
-  collectionName,
-  onClose,
-  t,
-}: {
-  total: number;
-  duration: number;
-  collectionName: string;
-  onClose: () => void;
-  t: (key: string) => string;
-}) {
-  const hasRecords = total > 0;
-  return (
-    <div className="mt-4 flex flex-col gap-0 border border-foreground rounded-md overflow-hidden">
-      <div
-        className={`flex items-center justify-between px-4 py-3 border-b border-foreground ${hasRecords ? "bg-background_alt" : "bg-background"}`}
-      >
-        <span className={`font-bold text-sm ${hasRecords ? "text-primary" : "text-secondary"}`}>
-          {hasRecords
-            ? `✓ ${total} ${t("data.ingest.recordsIngested")}`
-            : t("data.ingest.noRecordsExtracted")}
-        </span>
-        <button
-          onClick={onClose}
-          className="text-xs px-3 py-1 rounded border border-foreground text-secondary hover:text-primary transition-colors bg-background"
-        >
-          {t("data.ingest.reset")}
-        </button>
-      </div>
-      <div className="px-4 py-3 bg-background_alt">
-        {hasRecords ? (
-          <p className="text-sm text-secondary">
-            {t("data.ingest.storedIn")}{" "}
-            <span className="text-primary font-mono">{collectionName}</span> ·{" "}
-            <span className="text-primary font-semibold">{duration.toFixed(1)}s</span>
-          </p>
-        ) : (
-          <p className="text-sm text-secondary">
-            {t("data.ingest.pipelineCompleted")}{" "}
-            <span className="text-primary font-semibold">{duration.toFixed(1)}s</span> —{" "}
-            {t("data.ingest.noRecordsDesc")}
-          </p>
-        )}
-      </div>
-    </div>
-  );
 }
 
 // ─── User-friendly error mapping ─────────────────────────────────────────────
@@ -251,9 +148,7 @@ export default function ImportDataPage() {
   // null = not processing, true/false = vision on/off for the current page
   const [visionActive, setVisionActive] = useState<boolean | null>(null);
   // Per-file extraction progress driven by ingestion_progress WS events
-  const [fileProgress, setFileProgress] = useState<Map<string, { step: string; count?: number }>>(
-    new Map(),
-  );
+  const [fileProgress, setFileProgress] = useState<FileProgress>(new Map());
   // Non-fatal warnings from the backend (0-records, model routing issues, etc.)
   const [warnings, setWarnings] = useState<string[]>([]);
 
@@ -277,9 +172,7 @@ export default function ImportDataPage() {
   // Records every WS event with a timestamp + summary so you can see the full
   // pipeline flow in the UI without opening DevTools.
   // All events are ALSO logged to console with [FRONTEND PIPELINE] prefix.
-  const [pipelineLogs, setPipelineLogs] = useState<
-    Array<{ ts: string; type: string; summary: string; raw: string }>
-  >([]);
+  const [pipelineLogs, setPipelineLogs] = useState<PipelineLog[]>([]);
   const [showPipelineLog, setShowPipelineLog] = useState(false);
 
   function logPipelineEvent(msg: Record<string, unknown>) {
@@ -374,6 +267,15 @@ export default function ImportDataPage() {
 
   function removeFile(name: string) {
     setFiles((prev) => prev.filter((f) => f.name !== name));
+  }
+
+  /**
+   * Weaviate class names are [A-Z][A-Za-z0-9_]*, and the backend applies the
+   * same rule in toWeaviateClassName — so the field sanitises as you type rather
+   * than failing at ingest time.
+   */
+  function handleCollectionNameChange(value: string) {
+    setCollectionName(sanitizeClassName(value));
   }
 
   async function handleIngest() {
@@ -548,6 +450,20 @@ export default function ImportDataPage() {
     setWarnings([]);
   }
 
+  /**
+   * Stop a run without waiting for the socket: close it, clear the keep-alive,
+   * and leave the card in a state the user can retry from.
+   */
+  function handleAbort() {
+    wsRef.current?.close();
+    setRunning(false);
+    setPercent(0);
+    setLabel(t("data.ingest.cancelled"));
+    setVisionActive(null);
+    setFileProgress(new Map());
+    setError(t("data.ingest.cancelledMessage"));
+  }
+
   // Model readiness — poll router :8090 when in local mode (works over SSH tunnel)
   // NOTE: must be called unconditionally BEFORE any early returns (Rules of Hooks)
   const { status: modelStatus } = useModelStatus(isLocal, 5000);
@@ -674,571 +590,80 @@ export default function ImportDataPage() {
 
         {/* 3-column grid — always 3 cols; Big Brain moved into col 03 */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {/* 01 / Source */}
-          <SettingCard>
-            <SettingGroup>
-              <div>
-                <p className="text-secondary text-xs font-bold uppercase tracking-widest">
-                  {t("data.ingest.stepSource")}
-                </p>
-                <p className="text-primary text-base mt-0.5">{t("data.ingest.uploadFiles")}</p>
-              </div>
+          <SourceCard
+            files={files}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onDrop={onDrop}
+            onPickFiles={addFiles}
+            onRemove={removeFile}
+            fileInputRef={fileInputRef}
+            accept={ACCEPTED}
+            acceptLabel={ACCEPT_LABEL}
+          />
 
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={onDrop}
-                onClick={() => fileInputRef.current?.click()}
-                className={`flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed py-6 cursor-pointer transition-all
-                ${isDragging ? "border-highlight bg-highlight/5" : "border-foreground hover:border-secondary"}`}
-              >
-                <IoCloudUploadOutline size={24} className="text-secondary" />
-                <span className="text-xs text-secondary text-center">
-                  {t("data.ingest.clickOrDrop")}
-                </span>
-                <span className="text-xs text-secondary opacity-50">{ACCEPT_LABEL}</span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  hidden
-                  multiple
-                  accept={ACCEPTED}
-                  onChange={(e) => e.target.files && addFiles(Array.from(e.target.files))}
-                />
-              </div>
+          <DestinationCard
+            collectionName={collectionName}
+            onCollectionChange={handleCollectionNameChange}
+            context={context}
+            onContextChange={setContext}
+          >
+            <ActivePipelineCard
+              isLocal={isLocal}
+              isBigBrain={isBigBrain}
+              modelStatus={modelStatus}
+              stackMode={stackMode}
+              stackBooting={stackBooting}
+              slotApplying={slotApplying}
+              settings={settings}
+              ocrModel={ocrModel}
+              embedModel={embedModel}
+              ocrAlias={ocrAlias}
+              ocrNeedsBigBrain={ocrNeedsBigBrain}
+              ocrUsesBrainForText={ocrUsesBrainForText}
+              ocrIsDeepSeekOcr2={ocrIsDeepSeekOcr2}
+              isIngestionMode={isIngestionMode}
+              ocrDisplay={LOCAL_OCR_DISPLAY}
+            />
+          </DestinationCard>
 
-              {files.length > 0 && (
-                <div className="flex flex-col gap-1 max-h-36 overflow-y-auto">
-                  {files.map((f) => (
-                    <div
-                      key={f.name}
-                      className="flex items-center gap-2 text-xs border border-foreground rounded px-2.5 py-1.5 bg-background"
-                    >
-                      <span className="truncate text-secondary flex-1">{f.name}</span>
-                      <span className="text-secondary opacity-50 shrink-0">
-                        {(f.size / 1024).toFixed(0)} KB
-                      </span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeFile(f.name);
-                        }}
-                        className="text-secondary opacity-40 hover:opacity-100 transition-opacity shrink-0 ml-1"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </SettingGroup>
-          </SettingCard>
+          <ExecuteCard
+            isLocal={isLocal}
+            stackBooting={stackBooting}
+            stackMode={stackMode}
+            stackOverrides={stackOverrides}
+            files={files}
+            collectionName={collectionName}
+            running={running}
+            onIngest={handleIngest}
+            mimeOf={guessMimeFromExtension}
+          >
+            <RunStatus
+              running={running}
+              percent={percent}
+              label={label}
+              visionActive={visionActive}
+              fileProgress={fileProgress}
+              error={error}
+              mode={mode}
+              stackMode={stackMode}
+              warnings={warnings}
+              result={result}
+              collectionName={collectionName}
+              hasFiles={files.length > 0}
+              onAbort={handleAbort}
+              onReset={handleReset}
+              friendlyError={toFriendlyError}
+            />
+          </ExecuteCard>
 
-          {/* 02 / Destination */}
-          <SettingCard>
-            <SettingGroup>
-              <div>
-                <p className="text-secondary text-xs font-bold uppercase tracking-widest">
-                  {t("data.ingest.stepDest")}
-                </p>
-                <p className="text-primary text-base mt-0.5">{t("data.ingest.targetCollection")}</p>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <p className="text-xs text-secondary">{t("data.ingest.collectionName")}</p>
-                <input
-                  type="text"
-                  value={collectionName}
-                  onChange={(e) => setCollectionName(sanitizeClassName(e.target.value))}
-                  placeholder={t("data.ingest.collectionNamePlaceholder")}
-                  className="w-full px-3 py-2 text-sm bg-background border border-foreground rounded-md text-primary placeholder-secondary focus:outline-none focus:border-secondary transition-colors"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <p className="text-xs text-secondary">
-                  {t("data.ingest.contextLabel")}{" "}
-                  <span className="opacity-50">{t("data.ingest.contextLabelOptional")}</span>
-                </p>
-                <input
-                  type="text"
-                  value={context}
-                  onChange={(e) => setContext(e.target.value)}
-                  placeholder={t("data.ingest.contextLabelPlaceholder")}
-                  className="w-full px-3 py-2 text-sm bg-background border border-foreground rounded-md text-primary placeholder-secondary focus:outline-none focus:border-secondary transition-colors"
-                />
-              </div>
-
-              {/* Active model read-out — always synced to stackMode + settings + live readiness */}
-              <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
-                <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-0.5">
-                  {t("data.ingest.activePipeline")}
-                </p>
-
-                {/* Big Brain mode notice */}
-                {isLocal && isBigBrain && (
-                  <p className="text-[11px] text-purple-400/80 mb-1 leading-snug">
-                    {t("data.ingest.brainModeNote")}
-                  </p>
-                )}
-
-                {/* Router unreachable hint (non-big-brain) */}
-                {isLocal &&
-                  !isBigBrain &&
-                  modelStatus?.mode === "local" &&
-                  modelStatus.router_reachable === false && (
-                    <p className="text-[11px] text-amber-500/60 mb-1 leading-snug">
-                      {t("data.ingest.routerUnreachable")}
-                    </p>
-                  )}
-
-                {/* Extraction row */}
-                {isBigBrain ? (
-                  <SlotStatusRow
-                    variant="user"
-                    label={t("settings.models.slotRoleExtraction")}
-                    ready={modelStatus?.slots?.brain?.ready ?? false}
-                    model={ocrModel}
-                    loading={
-                      isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready
-                    }
-                  />
-                ) : isLocal && (stackMode === "conversation" || stackMode === "flash") ? (
-                  <SlotStatusRow
-                    variant="user"
-                    label={t("settings.models.slotRoleExtraction")}
-                    ready={modelStatus?.slots?.brain?.ready ?? false}
-                    model={(() => {
-                      const raw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-1.5-flash";
-                      return (
-                        (LOCAL_OCR_DISPLAY[raw] ?? raw) + " " + t("settings.models.suffixComplex")
-                      );
-                    })()}
-                    loading={
-                      isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready
-                    }
-                  />
-                ) : (
-                  <SlotStatusRow
-                    variant="user"
-                    label={t("settings.models.slotRoleExtraction")}
-                    ready={!isLocal || (modelStatus?.slots?.ocr?.ready ?? false)}
-                    model={ocrModel}
-                    loading={
-                      isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.ocr?.ready
-                    }
-                  />
-                )}
-
-                {/* Embedding row */}
-                <SlotStatusRow
-                  variant="user"
-                  label={t("settings.models.slotRoleEmbedding")}
-                  ready={true}
-                  model={embedModel}
-                />
-
-                {/* Processing row */}
-                {isLocal && (
-                  <SlotStatusRow
-                    variant="user"
-                    label={t("settings.models.slotRoleProcessing")}
-                    ready={modelStatus?.slots?.flash?.ready ?? false}
-                    model={
-                      modelStatus?.slots?.flash?.ready
-                        ? (modelStatus.slots.flash?.model ??
-                          LOCAL_OCR_DISPLAY[
-                            (settings?.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"
-                          ] ??
-                          "Qwen3.5 4B")
-                        : (LOCAL_OCR_DISPLAY[
-                            (settings?.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"
-                          ] ?? "Qwen3.5 4B")
-                    }
-                    loading={(stackBooting || slotApplying) && !modelStatus?.slots?.flash?.ready}
-                    notApplicable={stackMode === "ocr-solo" || stackMode === "big_brain"}
-                  />
-                )}
-
-                {/* Combo warnings */}
-                {isLocal && !isBigBrain && (
-                  <>
-                    {isIngestionMode && ocrUsesBrainForText && (
-                      <p className="text-[11px] text-amber-400/80 mt-1.5 leading-snug">
-                        ⚠️ <strong>Text files</strong> (.txt, .csv, .md) won&apos;t extract in
-                        Ingest mode
-                        {ocrAlias === "" ? " with the default OCR model" : ` with "${ocrAlias}"`}.
-                        Switch to <strong>Chat mode</strong> for text-only documents, or pick a
-                        vision OCR model (e.g. VL-8B).
-                      </p>
-                    )}
-                    {stackMode === "ocr-solo" && (
-                      <p className="text-[11px] text-green-400/70 mt-1.5 leading-snug">
-                        📡 <strong>Solo OCR mode</strong> — only the vision model is running (~18
-                        GB). Flash is not loaded. Text formatting and post-processing are handled by
-                        the OCR model directly.
-                      </p>
-                    )}
-                    {ocrNeedsBigBrain && (
-                      <p className="text-[11px] text-purple-400/80 mt-1.5 leading-snug">
-                        🧠 Your OCR model requires <strong>Brain mode</strong>
-                        (32B model needs the full VRAM). Click the <strong>Brain</strong> button in
-                        the slider above, or choose a smaller OCR model.
-                      </p>
-                    )}
-                    {ocrIsDeepSeekOcr2 && (
-                      <p className="text-[11px] text-blue-400/60 mt-1.5 leading-snug">
-                        📄 <strong>DeepSeek OCR 2</strong> is optimised for scanned documents but
-                        has an 8k context limit — very long pages may be cut off.
-                      </p>
-                    )}
-                  </>
-                )}
-
-                <p className="text-xs text-secondary opacity-40 mt-1">
-                  {t("data.ingest.settingsModelsLink")}
-                </p>
-              </div>
-            </SettingGroup>
-          </SettingCard>
-
-          {/* 03 / Execute */}
-          <SettingCard>
-            <SettingGroup>
-              <div>
-                <p className="text-secondary text-xs font-bold uppercase tracking-widest">
-                  {t("data.ingest.stepExecute")}
-                </p>
-                <p className="text-primary text-base mt-0.5">{t("data.ingest.runPipeline")}</p>
-              </div>
-
-              {/* Stack mode slider — local only */}
-              {isLocal && <StackModeSlider compact overrides={stackOverrides} />}
-
-              {/* Slot readiness guard */}
-              {isLocal && stackBooting && (
-                <div className="flex items-center gap-2 text-xs text-secondary py-1">
-                  <LoadingDots />
-                  <span>{t("data.ingest.waitingModels")}</span>
-                </div>
-              )}
-
-              {(() => {
-                const TEXT_MIMES = new Set([
-                  "text/plain",
-                  "text/markdown",
-                  "text/csv",
-                  "application/json",
-                ]);
-                const PDF_MIME = "application/pdf";
-                const allFilesAreText =
-                  files.length > 0 &&
-                  files.every((f) => {
-                    const mime = f.type || guessMimeFromExtension(f.name);
-                    return TEXT_MIMES.has(mime);
-                  });
-                const hasNonTextFiles = files.some((f) => {
-                  const mime = f.type || guessMimeFromExtension(f.name);
-                  return !TEXT_MIMES.has(mime);
-                });
-                const allFilesArePdfOrText =
-                  files.length > 0 &&
-                  files.every((f) => {
-                    const mime = f.type || guessMimeFromExtension(f.name);
-                    return TEXT_MIMES.has(mime) || mime === PDF_MIME;
-                  });
-                const hasPdfInChatMode =
-                  isLocal &&
-                  (stackMode === "conversation" || stackMode === "flash") &&
-                  files.some((f) => (f.type || guessMimeFromExtension(f.name)) === PDF_MIME);
-                const hasImageFiles = files.some((f) => {
-                  const mime = f.type || guessMimeFromExtension(f.name);
-                  return mime.startsWith("image/");
-                });
-                const showSoftWarning =
-                  isLocal &&
-                  !stackBooting &&
-                  allFilesAreText &&
-                  stackMode !== "ingestion" &&
-                  stackMode !== "ingestion-full" &&
-                  stackMode !== "big_brain";
-                const safeToIngest =
-                  !isLocal ||
-                  (!stackBooting &&
-                    (allFilesAreText ||
-                      (allFilesArePdfOrText &&
-                        (stackMode === "conversation" || stackMode === "flash")) ||
-                      stackMode === "ingestion" ||
-                      stackMode === "ingestion-full" ||
-                      stackMode === "ocr-solo" ||
-                      stackMode === "big_brain"));
-                return (
-                  <>
-                    {showSoftWarning && (
-                      <p className="text-[11px] text-amber-400/80 leading-snug">
-                        ⚠️ Text files only — processing in <strong>{stackMode}</strong> mode.
-                        Quality may be lower than Ingestion mode, but import is allowed.
-                      </p>
-                    )}
-                    {hasPdfInChatMode && (
-                      <p className="text-[11px] text-amber-400/80 leading-snug">
-                        ⚠️ PDF in <strong>{stackMode}</strong> mode — text will be extracted via
-                        pdf-parse (no vision). Switch to <strong>Ingestion</strong> mode for
-                        image-based PDF pages.
-                      </p>
-                    )}
-                    {isLocal && !safeToIngest && hasImageFiles && (
-                      <p className="text-[11px] text-red-400/80 leading-snug">
-                        🔴 Images require the OCR slot — switch to <strong>Ingestion</strong> mode.
-                      </p>
-                    )}
-                    {isLocal && !safeToIngest && !hasImageFiles && hasNonTextFiles && (
-                      <p className="text-[11px] text-red-400/80 leading-snug">
-                        🔴 Images/PDFs require Ingestion mode and a running OCR slot.
-                      </p>
-                    )}
-                    <button
-                      onClick={handleIngest}
-                      disabled={running || !files.length || !collectionName.trim() || !safeToIngest}
-                      title={
-                        !safeToIngest
-                          ? isLocal && stackBooting
-                            ? t("data.ingest.modelsStillLoading")
-                            : t("data.ingest.modelsRequireIngest")
-                          : undefined
-                      }
-                      className="w-full py-2 text-sm font-semibold rounded-md border border-highlight text-highlight hover:bg-highlight/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      {running
-                        ? t("data.ingest.ingesting")
-                        : isLocal && stackBooting
-                          ? t("data.ingest.modelsLoading")
-                          : t("data.ingest.analyseIngest")}
-                    </button>
-                  </>
-                );
-              })()}
-
-              {/* Progress + vision indicator */}
-              {(running || (percent > 0 && !result && !error)) && (
-                <ProgressBar
-                  percent={percent}
-                  label={label}
-                  visionActive={visionActive}
-                  visionOnLabel={t("data.ingest.visionOn")}
-                  visionOffLabel={t("data.ingest.visionOff")}
-                />
-              )}
-
-              {/* Abort button */}
-              {running && (
-                <button
-                  onClick={() => {
-                    wsRef.current?.close();
-                    setRunning(false);
-                    setPercent(0);
-                    setLabel(t("data.ingest.cancelled"));
-                    setVisionActive(null);
-                    setFileProgress(new Map());
-                    setError(t("data.ingest.cancelledMessage"));
-                  }}
-                  className="w-full py-1.5 text-xs font-medium rounded-md border border-error/60 text-error hover:bg-error/10 transition-all"
-                >
-                  {t("data.ingest.stopIngestion")}
-                </button>
-              )}
-
-              {/* Per-file extraction status rows */}
-              {running && fileProgress.size > 0 && (
-                <div className="flex flex-col gap-0.5 mt-1">
-                  {Array.from(fileProgress.entries()).map(([filename, fp]) => {
-                    const shortName = filename.length > 40 ? `…${filename.slice(-37)}` : filename;
-                    const isDone = fp.step === "parsed" || fp.step === "stored";
-                    const icon = fp.step === "extracting" ? "⏳" : fp.count === 0 ? "⚠️" : "✓";
-                    const countLabel =
-                      fp.step === "parsed" && fp.count !== undefined
-                        ? ` · ${fp.count} record${fp.count === 1 ? "" : "s"}`
-                        : "";
-                    return (
-                      <div
-                        key={filename}
-                        className={`flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded ${isDone ? "text-secondary" : "text-secondary/70"}`}
-                      >
-                        <span className="shrink-0">{icon}</span>
-                        <span className="truncate">{shortName}</span>
-                        <span className="shrink-0 opacity-60">{countLabel}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {error && (
-                <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
-                  <p className="text-xs font-semibold text-primary">
-                    {t("data.ingest.somethingWrong")}
-                  </p>
-                  <p className="text-xs text-secondary">
-                    {toFriendlyError(error, mode, stackMode)}
-                  </p>
-                </div>
-              )}
-
-              {/* Extraction warnings */}
-              {warnings.length > 0 && (
-                <div className="flex flex-col gap-1 border border-amber-500/30 rounded px-3 py-2.5 bg-amber-500/5">
-                  <p className="text-[11px] font-semibold text-amber-400/80 uppercase tracking-wide">
-                    {t("data.ingest.extractionWarnings")}
-                  </p>
-                  {warnings.map((w, i) => (
-                    <p key={i} className="text-[11px] text-amber-300/70 leading-snug">
-                      {w}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              {result && (
-                <ResultCard
-                  total={result.total}
-                  duration={result.duration}
-                  collectionName={collectionName}
-                  onClose={handleReset}
-                  t={t}
-                />
-              )}
-
-              {(files.length > 0 || error) && !running && !result && (
-                <button
-                  onClick={handleReset}
-                  className="text-xs text-secondary opacity-50 hover:opacity-100 transition-opacity underline text-left"
-                >
-                  {t("data.ingest.reset")}
-                </button>
-              )}
-            </SettingGroup>
-          </SettingCard>
-
-          {/* Pipeline Trace debug panel */}
-          {pipelineLogs.length > 0 && (
-            <SettingCard>
-              <SettingGroup>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-secondary uppercase tracking-wide">
-                      {t("data.ingest.pipelineTrace")}
-                    </span>
-                    <span className="text-[10px] text-secondary/50 bg-background_alt px-1.5 py-0.5 rounded">
-                      {pipelineLogs.length} {t("data.ingest.events")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => {
-                        const text = pipelineLogs
-                          .map((l) => `[${l.ts}] ${l.type.toUpperCase().padEnd(20)} │ ${l.summary}`)
-                          .join("\n");
-                        navigator.clipboard?.writeText(text).catch(() => {});
-                      }}
-                      className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
-                      title="Copy plain text log"
-                    >
-                      {t("data.ingest.copy")}
-                    </button>
-                    <button
-                      onClick={() => setShowPipelineLog((v) => !v)}
-                      className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
-                    >
-                      {showPipelineLog ? t("data.ingest.hide") : t("data.ingest.show")}
-                    </button>
-                  </div>
-                </div>
-
-                {showPipelineLog && (
-                  <div
-                    className="mt-2 max-h-64 overflow-y-auto rounded border border-foreground bg-black/30 p-2 font-mono"
-                    style={{ fontSize: "10px", lineHeight: "1.5" }}
-                  >
-                    {pipelineLogs.map((log, i) => {
-                      const isError = log.type === "error" || log.type === "ws_error";
-                      const isWarn = log.type === "extraction_warning";
-                      const isDone = log.type === "done";
-                      const isRecord = log.type === "record";
-                      const isOpen = log.type === "ws_open";
-                      const typeColor = isError
-                        ? "text-red-400"
-                        : isWarn
-                          ? "text-amber-400"
-                          : isDone
-                            ? "text-emerald-400"
-                            : isRecord
-                              ? "text-blue-400/70"
-                              : isOpen
-                                ? "text-emerald-300/70"
-                                : "text-secondary/70";
-                      return (
-                        <div key={i} className="flex gap-2 py-[1px] border-b border-white/5">
-                          <span className="text-secondary/30 shrink-0 w-24">{log.ts}</span>
-                          <span className={`shrink-0 w-28 ${typeColor}`}>
-                            {log.type.toUpperCase()}
-                          </span>
-                          <span className="text-primary/70 truncate">{log.summary}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Quick counters row */}
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-secondary/60">
-                  <span>
-                    {t("data.ingest.filesSent")}:{" "}
-                    <span className="text-secondary">
-                      {pipelineLogs.find((l) => l.type === "ws_open") ? String(files.length) : "—"}
-                    </span>
-                  </span>
-                  <span>
-                    {t("data.ingest.recordsExtractedLabel")}:{" "}
-                    <span className="text-secondary">
-                      {pipelineLogs.filter((l) => l.type === "record").length || "—"}
-                    </span>
-                  </span>
-                  <span>
-                    {t("data.ingest.storedLabel")}:{" "}
-                    <span className="text-secondary">
-                      {(() => {
-                        const done = pipelineLogs.find((l) => l.type === "done");
-                        if (!done) return "—";
-                        const m = done.summary.match(/total=(\d+)/);
-                        return m ? m[1] : "?";
-                      })()}
-                    </span>
-                  </span>
-                  <span>
-                    {t("data.ingest.warningsLabel")}:{" "}
-                    <span className={warnings.length > 0 ? "text-amber-400" : "text-secondary"}>
-                      {warnings.length || "0"}
-                    </span>
-                  </span>
-                  {pipelineLogs.find((l) => l.type === "done") && (
-                    <span>
-                      {t("data.ingest.durationLabel")}:{" "}
-                      <span className="text-secondary">
-                        {(() => {
-                          const done = pipelineLogs.find((l) => l.type === "done");
-                          const m = done?.summary.match(/duration=([\d.]+)s/);
-                          return m ? `${m[1]}s` : "?";
-                        })()}
-                      </span>
-                    </span>
-                  )}
-                </div>
-              </SettingGroup>
-            </SettingCard>
-          )}
+          <PipelineTraceCard
+            logs={pipelineLogs}
+            showLog={showPipelineLog}
+            onToggleLog={() => setShowPipelineLog((v) => !v)}
+            fileCount={files.length}
+            warningCount={warnings.length}
+          />
         </div>
       </div>
     </div>
