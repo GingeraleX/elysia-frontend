@@ -4,10 +4,14 @@ import type React from "react";
 import { SettingCard, SettingGroup } from "../../configuration/setting-components";
 import { useLocalization } from "../../contexts/localization-context";
 import { IoCloudUploadOutline } from "react-icons/io5";
+import { ACCEPT_LABEL, ACCEPTED } from "./data/ingest-config";
 
 /**
  * Step 01: the drop zone, the file picker behind it, and the list of what is
  * queued — one row per file with its size and a remove button.
+ *
+ * The accepted types live next to the MIME table that has to agree with them, so
+ * the attribute and the label cannot drift apart.
  */
 export function SourceCard({
   files,
@@ -17,8 +21,6 @@ export function SourceCard({
   onPickFiles,
   onRemove,
   fileInputRef,
-  accept,
-  acceptLabel,
 }: {
   files: File[];
   isDragging: boolean;
@@ -27,8 +29,6 @@ export function SourceCard({
   onPickFiles: (files: File[]) => void;
   onRemove: (name: string) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
-  accept: string;
-  acceptLabel: string;
 }) {
   const { t } = useLocalization();
 
@@ -59,13 +59,13 @@ export function SourceCard({
             <span className="text-xs text-secondary text-center">
               {t("data.ingest.clickOrDrop")}
             </span>
-            <span className="text-xs text-secondary opacity-50">{acceptLabel}</span>
+            <span className="text-xs text-secondary opacity-50">{ACCEPT_LABEL}</span>
             <input
               ref={fileInputRef}
               type="file"
               hidden
               multiple
-              accept={accept}
+              accept={ACCEPTED}
               onChange={(e) => e.target.files && onPickFiles(Array.from(e.target.files))}
             />
           </div>

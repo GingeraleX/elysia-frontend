@@ -4,11 +4,17 @@ import { type ModelStatusData } from "../../configuration/hooks/use-model-status
 import SlotStatusRow from "../../configuration/slot-status-row";
 import { useLocalization } from "../../contexts/localization-context";
 import { type StackMode } from "@/lib/api/mode-toggle";
+import { type Settings } from "@/app/types/objects";
+import { LOCAL_OCR_DISPLAY } from "./data/display-names";
 
 /**
  * The models this run will actually use, read off the settings, the stack mode
  * and the live probe — with the combination warnings that explain why a pick
  * will not extract what the tenant expects.
+ *
+ * `Settings` is the typed shape, so the rows read `LOCAL_COMPLEX_MODEL` directly
+ * rather than casting the settings object: every key here is a real field of the
+ * backend config, and a cast would only hide the day one of them is renamed.
  */
 export function ActivePipelineCard({
   isLocal,
@@ -25,7 +31,6 @@ export function ActivePipelineCard({
   ocrUsesBrainForText,
   ocrIsDeepSeekOcr2,
   isIngestionMode,
-  ocrDisplay,
 }: {
   isLocal: boolean;
   isBigBrain: boolean;
@@ -33,7 +38,7 @@ export function ActivePipelineCard({
   stackMode: StackMode;
   stackBooting: boolean;
   slotApplying: boolean;
-  settings: Record<string, unknown> | undefined;
+  settings: Partial<Settings> | undefined;
   ocrModel: string;
   embedModel: string;
   ocrAlias: string;
@@ -41,7 +46,6 @@ export function ActivePipelineCard({
   ocrUsesBrainForText: boolean;
   ocrIsDeepSeekOcr2: boolean;
   isIngestionMode: boolean;
-  ocrDisplay: Record<string, string>;
 }) {
   const { t } = useLocalization();
 
@@ -85,8 +89,8 @@ export function ActivePipelineCard({
             label={t("settings.models.slotRoleExtraction")}
             ready={modelStatus?.slots?.brain?.ready ?? false}
             model={(() => {
-              const raw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-1.5-flash";
-              return (ocrDisplay[raw] ?? raw) + " " + t("settings.models.suffixComplex");
+              const raw = settings?.LOCAL_COMPLEX_MODEL || "gemini-1.5-flash";
+              return (LOCAL_OCR_DISPLAY[raw] ?? raw) + " " + t("settings.models.suffixComplex");
             })()}
             loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready}
           />
@@ -117,9 +121,9 @@ export function ActivePipelineCard({
             model={
               modelStatus?.slots?.flash?.ready
                 ? (modelStatus.slots.flash?.model ??
-                  ocrDisplay[(settings?.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ??
+                  LOCAL_OCR_DISPLAY[settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash"] ??
                   "Qwen3.5 4B")
-                : (ocrDisplay[(settings?.LOCAL_BASE_MODEL as string) || "gemini-1.5-flash"] ??
+                : (LOCAL_OCR_DISPLAY[settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash"] ??
                   "Qwen3.5 4B")
             }
             loading={(stackBooting || slotApplying) && !modelStatus?.slots?.flash?.ready}

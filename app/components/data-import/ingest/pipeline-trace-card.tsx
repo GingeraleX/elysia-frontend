@@ -3,11 +3,16 @@
 import { SettingCard, SettingGroup } from "../../configuration/setting-components";
 import { useLocalization } from "../../contexts/localization-context";
 import { type PipelineLog } from "./types";
+import { formatTraceLine, traceCounters } from "./data/pipeline-trace";
 
 /**
  * The debug panel: every websocket frame the run saw, colourised by type, with
  * a copy button and the counters an operator actually reads when a run is slow
  * or comes back empty.
+ *
+ * The table is the only thing here that is a view: the line format and the four
+ * counters are parsed from the frames by a module, because "what did the done
+ * frame say" is a question with a wrong answer that renders perfectly.
  */
 export function PipelineTraceCard({
   logs,
@@ -23,6 +28,7 @@ export function PipelineTraceCard({
   warningCount: number;
 }) {
   const { t } = useLocalization();
+  const counters = traceCounters(logs, fileCount, warningCount);
 
   return (
     <>
@@ -42,9 +48,7 @@ export function PipelineTraceCard({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
-                    const text = logs
-                      .map((l) => `[${l.ts}] ${l.type.toUpperCase().padEnd(20)} │ ${l.summary}`)
-                      .join("\n");
+                    const text = logs.map(formatTraceLine).join("\n");
                     navigator.clipboard?.writeText(text).catch(() => {});
                   }}
                   className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
@@ -98,43 +102,26 @@ export function PipelineTraceCard({
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-secondary/60">
               <span>
                 {t("data.ingest.filesSent")}:{" "}
-                <span className="text-secondary">
-                  {logs.find((l) => l.type === "ws_open") ? String(fileCount) : "—"}
-                </span>
+                <span className="text-secondary">{counters.filesSent}</span>
               </span>
               <span>
                 {t("data.ingest.recordsExtractedLabel")}:{" "}
-                <span className="text-secondary">
-                  {logs.filter((l) => l.type === "record").length || "—"}
-                </span>
+                <span className="text-secondary">{counters.records}</span>
               </span>
               <span>
                 {t("data.ingest.storedLabel")}:{" "}
-                <span className="text-secondary">
-                  {(() => {
-                    const done = logs.find((l) => l.type === "done");
-                    if (!done) return "—";
-                    const m = done.summary.match(/total=(\d+)/);
-                    return m ? m[1] : "?";
-                  })()}
-                </span>
+                <span className="text-secondary">{counters.stored}</span>
               </span>
               <span>
                 {t("data.ingest.warningsLabel")}:{" "}
                 <span className={warningCount > 0 ? "text-amber-400" : "text-secondary"}>
-                  {warningCount || "0"}
+                  {counters.warnings}
                 </span>
               </span>
-              {logs.find((l) => l.type === "done") && (
+              {counters.duration !== null && (
                 <span>
                   {t("data.ingest.durationLabel")}:{" "}
-                  <span className="text-secondary">
-                    {(() => {
-                      const done = logs.find((l) => l.type === "done");
-                      const m = done?.summary.match(/duration=([\d.]+)s/);
-                      return m ? `${m[1]}s` : "?";
-                    })()}
-                  </span>
+                  <span className="text-secondary">{counters.duration}</span>
                 </span>
               )}
             </div>

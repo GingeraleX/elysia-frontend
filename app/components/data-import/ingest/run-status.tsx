@@ -5,11 +5,15 @@ import { ProgressBar } from "./progress-bar";
 import { ResultCard } from "./result-card";
 import { type FileProgress } from "./types";
 import { type StackMode } from "@/lib/api/mode-toggle";
+import { toFriendlyError } from "./data/friendly-error";
 
 /**
  * Everything that changes while a run is open: the progress bar, the abort
  * button, one row per file as it is parsed, the friendly error, the
  * extraction warnings, and the result card.
+ *
+ * The error copy is imported rather than passed in: it depends only on the raw
+ * message, the mode and the stack mode, which this component already knows.
  */
 export function RunStatus({
   running,
@@ -26,7 +30,6 @@ export function RunStatus({
   hasFiles,
   onAbort,
   onReset,
-  friendlyError,
 }: {
   running: boolean;
   percent: number;
@@ -42,7 +45,6 @@ export function RunStatus({
   hasFiles: boolean;
   onAbort: () => void;
   onReset: () => void;
-  friendlyError: (raw: string, mode: string, stackMode: string) => string;
 }) {
   const { t } = useLocalization();
 
@@ -97,7 +99,7 @@ export function RunStatus({
       {error && (
         <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
           <p className="text-xs font-semibold text-primary">{t("data.ingest.somethingWrong")}</p>
-          <p className="text-xs text-secondary">{friendlyError(error, mode, stackMode)}</p>
+          <p className="text-xs text-secondary">{toFriendlyError(error, mode, stackMode)}</p>
         </div>
       )}
 

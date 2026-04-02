@@ -25,91 +25,23 @@ import { ActivePipelineCard } from "../components/data-import/ingest/active-pipe
 import { ExecuteCard } from "../components/data-import/ingest/execute-card";
 import { RunStatus } from "../components/data-import/ingest/run-status";
 import { PipelineTraceCard } from "../components/data-import/ingest/pipeline-trace-card";
+import {
+  guessMimeFromExtension,
+  SSR_WS_URL,
+  wsUrl,
+} from "../components/data-import/ingest/data/ingest-config";
+import { sanitizeClassName } from "../components/data-import/ingest/data/class-name";
+import {
+  displayEmbedModel,
+  displayOcrModel,
+} from "../components/data-import/ingest/data/display-names";
+import { frameAction } from "../components/data-import/ingest/data/frames";
+import { formatTraceLine, traceEntry } from "../components/data-import/ingest/data/pipeline-trace";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
-const ACCEPTED = ".pdf,.docx,.txt,.md,.csv,.xlsx,.jpg,.jpeg,.png";
-const ACCEPT_LABEL = "PDF · DOCX · TXT · MD · CSV · XLSX · JPG · PNG";
-const WS_URL = `${typeof window !== "undefined" ? host.replace(/^http/, "ws") : "ws://localhost:3000"}/ws/process_collection`;
-
-// MIME fallback — used when file.type is empty (common for .md, .docx on some browsers)
-function guessMimeFromExtension(filename: string): string {
-  const ext = filename.toLowerCase().split(".").pop() ?? "";
-  const map: Record<string, string> = {
-    pdf: "application/pdf",
-    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    doc: "application/msword",
-    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    xls: "application/vnd.ms-excel",
-    csv: "text/csv",
-    txt: "text/plain",
-    md: "text/markdown",
-    json: "application/json",
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    webp: "image/webp",
-  };
-  return map[ext] ?? "application/octet-stream";
-}
-
-// ─── User-friendly error mapping ─────────────────────────────────────────────
-// Translates technical backend error messages to plain-English copy
-// visible to non-technical users on the Import Data page.
-function toFriendlyError(raw: string, mode: string, stackMode: string): string {
-  const lower = raw.toLowerCase();
-
-  // Big Brain not ready
-  if (
-    lower.includes("big brain") ||
-    (stackMode === "big_brain" &&
-      (lower.includes("brain") || lower.includes("not ready") || lower.includes("not running")))
-  ) {
-    return "🧠 Big Brain model is still loading — please wait 1–2 minutes for it to be ready, then try again.";
-  }
-  // OCR / image reader not running
-  if (
-    lower.includes("ocr vision") ||
-    lower.includes("ocr slot") ||
-    lower.includes(":8083") ||
-    lower.includes("image reader")
-  ) {
-    return "📄 The image reader is not running. Switch the stack to Ingestion mode (slider above), wait for it to load, then try again.";
-  }
-  // Flash not running
-  if (lower.includes("flash") && lower.includes("not reachable")) {
-    if (stackMode === "big_brain") {
-      return "🧠 Big Brain model is still loading — please wait 1–2 minutes, then try again.";
-    }
-    return "⚡ The processing engine is not running. Switch the stack to Ingestion mode, wait for it to load, then retry.";
-  }
-  // Generic "model not running / not reachable"
-  if (
-    lower.includes("not reachable") ||
-    lower.includes("not running") ||
-    lower.includes("not ready")
-  ) {
-    return mode === "local"
-      ? "The AI model is not ready. Check the stack mode slider and wait for models to finish loading."
-      : "Could not reach the AI service. Check your internet connection and API key in Settings.";
-  }
-  // Rate / quota errors
-  if (lower.includes("quota") || lower.includes("rate limit") || lower.includes("429")) {
-    return "⏱ API rate limit reached — please wait a few seconds and try again.";
-  }
-  // Context length
-  if (
-    lower.includes("context limit") ||
-    lower.includes("context length") ||
-    lower.includes("too large")
-  ) {
-    return "📃 The document is too large to process in one go. Try uploading fewer pages at a time.";
-  }
-  // Timeout
-  if (lower.includes("timed out") || lower.includes("timeout")) {
-    return "⏳ The model took too long to respond — it may still be loading. Wait a moment and try again.";
-  }
-  return raw;
-}
+// The websocket endpoint is derived from the app's base URL. Server renders have
+// no `window`, so they get the dev default rather than an empty string.
+const WS_URL = typeof window !== "undefined" ? wsUrl(host) : SSR_WS_URL;
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ImportDataPage() {
@@ -117,18 +49,6 @@ export default function ImportDataPage() {
   const { isGuest } = useAuth();
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { fetchCollections } = useContext(CollectionContext);
-
-  // Mirrors backend toWeaviateClassName — Weaviate class names must start with [A-Z]
-  // and contain only [A-Za-z0-9_]. No leading underscores or digits.
-  const sanitizeClassName = (raw: string): string => {
-    const name = raw
-      .trim()
-      .replace(/[^a-zA-Z0-9_]+/g, "_") // non-alphanumeric → _
-      .replace(/^[_0-9]+/, "") // strip leading underscores/digits
-      .slice(0, 200);
-    if (!name) return `Collection_${Date.now()}`;
-    return name[0].toUpperCase() + name.slice(1);
-  };
 
   const [isReady, setIsReady] = useState(false);
   // mode comes from shared ModeContext — stays in sync with ModeToggle & Settings
@@ -159,12 +79,12 @@ export default function ImportDataPage() {
   // loads the same models the user configured in Settings, not start_agents.sh defaults.
   // Reads from userConfig directly (settings const is defined later after early return).
   const stackOverrides = (() => {
-    const s = userConfig?.backend?.settings as Record<string, unknown> | undefined;
+    const s = userConfig?.backend?.settings;
     if (!s) return undefined;
     return {
-      base_model: (s.LOCAL_BASE_MODEL as string) || undefined,
-      complex_model: (s.LOCAL_COMPLEX_MODEL as string) || undefined,
-      ocr_model: (s.LOCAL_OCR_MODEL as string) || undefined,
+      base_model: s.LOCAL_BASE_MODEL || undefined,
+      complex_model: s.LOCAL_COMPLEX_MODEL || undefined,
+      ocr_model: s.LOCAL_OCR_MODEL || undefined,
     };
   })();
 
@@ -176,40 +96,10 @@ export default function ImportDataPage() {
   const [showPipelineLog, setShowPipelineLog] = useState(false);
 
   function logPipelineEvent(msg: Record<string, unknown>) {
-    const now = new Date();
-    const ts =
-      now.toLocaleTimeString("en-US", {
-        hour12: false,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      }) +
-      "." +
-      now.getMilliseconds().toString().padStart(3, "0");
-
-    const type = (msg.type as string) ?? "?";
-    let summary = "";
-    if (msg.type === "progress") {
-      summary = `${msg.percent ?? 0}% — ${msg.label ?? ""}`;
-    } else if (msg.type === "record") {
-      const d = msg.data as Record<string, unknown> | undefined;
-      summary = `cat=${d?.category ?? "?"} content_len=${String(d?.content ?? "").length}`;
-    } else if (msg.type === "extraction_warning") {
-      summary = String(msg.message ?? "");
-    } else if (msg.type === "ingestion_progress") {
-      summary = `${msg.file ?? ""} → ${msg.step ?? ""}${msg.count != null ? ` (${msg.count} rec)` : ""}`;
-    } else if (msg.type === "error") {
-      summary = String(msg.message ?? "");
-    } else if (msg.type === "done") {
-      summary = `total=${msg.total} duration=${msg.duration_s}s`;
-    } else {
-      summary = JSON.stringify(msg).slice(0, 100);
-    }
-
+    const entry = traceEntry(msg, new Date());
     // Console output — always visible in DevTools and SSR server logs
-    console.log(`[FRONTEND PIPELINE ${ts}] ${type.toUpperCase().padEnd(20)} │ ${summary}`);
-
-    setPipelineLogs((prev) => [...prev, { ts, type, summary, raw: JSON.stringify(msg, null, 2) }]);
+    console.log(`[FRONTEND PIPELINE ${formatTraceLine(entry)}`);
+    setPipelineLogs((prev) => [...prev, entry]);
   }
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -228,11 +118,11 @@ export default function ImportDataPage() {
   // isLocal and settings must be declared BEFORE ocrAlias (which reads both).
   // Previously placed below the early return, causing a TDZ crash on every render.
   const isLocal = mode === "local";
-  const settings = userConfig?.backend?.settings as Record<string, unknown> | undefined;
+  const settings = userConfig?.backend?.settings;
 
   // ── OCR combo analysis ────────────────────────────────────────────────────
   // Used to show targeted warnings in the "Active pipeline" card for non-tech users.
-  const ocrAlias: string = isLocal ? (settings?.LOCAL_OCR_MODEL as string) || "" : "";
+  const ocrAlias: string = isLocal ? settings?.LOCAL_OCR_MODEL || "" : "";
 
   // Solo 30B OCR models — require ocr-solo mode (Flash can't co-exist)
   // (When these are selected and user clicks Ingest, StackModeSlider auto-routes to ocr-solo)
@@ -261,7 +151,7 @@ export default function ImportDataPage() {
       return [...prev, ...incoming.filter((f) => !names.has(f.name))];
     });
     if (!collectionName && incoming[0]) {
-      setCollectionName(sanitizeClassName(incoming[0].name.replace(/\.[^/.]+$/, "")));
+      setCollectionName(sanitizeClassName(incoming[0].name.replace(/\.[^/.]+$/, ""), Date.now()));
     }
   }
 
@@ -270,12 +160,12 @@ export default function ImportDataPage() {
   }
 
   /**
-   * Weaviate class names are [A-Z][A-Za-z0-9_]*, and the backend applies the
-   * same rule in toWeaviateClassName — so the field sanitises as you type rather
-   * than failing at ingest time.
+   * Weaviate class names are [A-Z][A-Za-z0-9_]*, and the rule lives in
+   * `data/class-name` — the field sanitises as you type rather than failing at
+   * ingest time, and a value made only of punctuation still gets a name.
    */
   function handleCollectionNameChange(value: string) {
-    setCollectionName(sanitizeClassName(value));
+    setCollectionName(sanitizeClassName(value, Date.now()));
   }
 
   async function handleIngest() {
@@ -358,32 +248,27 @@ export default function ImportDataPage() {
 
     ws.onmessage = (ev) => {
       try {
-        const msg = JSON.parse(ev.data as string);
+        const msg = JSON.parse(ev.data as string) as Record<string, unknown>;
         // Log every WS event to the pipeline trace (visible in UI + DevTools console)
-        logPipelineEvent(msg as Record<string, unknown>);
-        if (msg.type === "progress") {
-          setPercent(msg.percent ?? 0);
-          setLabel(msg.label ?? "Processing…");
+        logPipelineEvent(msg);
+        const action = frameAction(msg, Date.now() - startTsRef.current);
+        if (action.kind === "progress") {
+          setPercent(action.percent);
+          setLabel(action.label);
           // Update vision indicator only when backend tells us (pages being analyzed)
-          if (typeof msg.vision === "boolean") {
-            setVisionActive(msg.vision);
-          }
-        } else if (msg.type === "extraction_warning") {
+          if (action.vision !== null) setVisionActive(action.vision);
+        } else if (action.kind === "warning") {
           // Non-fatal warning — model returned 0 records for a file
-          const warnMsg: string = msg.message ?? "No records extracted from a file";
-          setWarnings((prev) => [...prev, warnMsg]);
-        } else if (msg.type === "ingestion_progress") {
+          setWarnings((prev) => [...prev, action.message]);
+        } else if (action.kind === "file") {
           // Per-file granular progress: step = "extracting" | "parsed" | "stored"
-          const filename: string = msg.file ?? "";
-          if (filename) {
-            setFileProgress((prev) => {
-              const next = new Map(prev);
-              next.set(filename, { step: msg.step ?? "extracting", count: msg.count });
-              return next;
-            });
-          }
-        } else if (msg.type === "error") {
-          setError(msg.message ?? "Unknown error");
+          setFileProgress((prev) => {
+            const next = new Map(prev);
+            next.set(action.file, { step: action.step, count: action.count });
+            return next;
+          });
+        } else if (action.kind === "error") {
+          setError(action.message);
           setPercent(0);
           setLabel("Error");
           setVisionActive(null);
@@ -393,18 +278,16 @@ export default function ImportDataPage() {
             keepAliveRef.current = null;
           }
           ws.close();
-        } else if (msg.type === "done") {
-          const duration = (Date.now() - startTsRef.current) / 1000;
-          const total = msg.total ?? 0;
+        } else if (action.kind === "done") {
           setPercent(100);
           setLabel("Completed");
           setVisionActive(null);
           setFileProgress(new Map());
-          setResult({ total, duration });
-          if (total > 0) {
+          setResult({ total: action.total, duration: action.duration });
+          if (action.total > 0) {
             showSuccessToast(
               t("data.ingest.importComplete"),
-              `${total} ${t("data.ingest.recordsIngested")}`,
+              `${action.total} ${t("data.ingest.recordsIngested")}`,
             );
             setTimeout(() => fetchCollections(), 1500);
           }
@@ -478,79 +361,8 @@ export default function ImportDataPage() {
 
   // Derive displayed model names — always in sync with current stackMode + settings
   // (settings is already declared above, before ocrAlias)
-
-  /** Maps raw local model aliases → short human-readable labels for the "Active pipeline" UI. */
-  const LOCAL_OCR_DISPLAY: Record<string, string> = {
-    "gemini-ocr-2": "DeepSeek OCR 2",
-    "gemini-1.5-pro-vision": "Qwen3-VL-8B Thinking",
-    "gemini-vl-8b": "Qwen3-VL-8B",
-    "gemini-vl-8b-think": "Qwen3-VL-8B Thinking",
-    "gemini-vl-4b": "Qwen3-VL-4B",
-    "gemini-vl-4b-think": "Qwen3-VL-4B Thinking",
-    "gemini-vl-2b": "Qwen3-VL-2B",
-    "gemini-vl-2b-think": "Qwen3-VL-2B Thinking",
-    "gemini-vl-30b": "Qwen3-VL-30B",
-    "gemini-vl-32b": "Qwen3-VL-32B Thinking",
-    "gemini-big-brain": "Qwen3-VL-32B Thinking",
-    // Text-only OCR aliases
-    "gemini-2.5-pro": "Qwen3.5 9B",
-    "gemini-1.5-pro": "DeepSeek R1 14B",
-    "gemini-1.5-flash": "Qwen3.5 4B",
-    "gemini-1.5-flash-8b": "Qwen3.5 2B",
-    "gemini-2.5-flash-lite": "Qwen3.5 0.8B",
-    // Gemma 4 — spread across all three slots (flash/brain/ocr) like any other family
-    "gemma-4-e2b-flash": "Gemma 4 E2B (Flash · 4 GB)",
-    "gemma-4-e4b-brain": "Gemma 4 E4B (Brain · 6 GB)",
-    "gemma-4-e2b": "Gemma 4 E2B (OCR · 4 GB)",
-    "gemma-4-e4b": "Gemma 4 E4B (OCR · 6 GB)",
-    "gemma-4-26b": "Gemma 4 26B-A4B MoE (18 GB)",
-    "gemma-4-31b": "Gemma 4 31B (20 GB)",
-  };
-
-  const LOCAL_EMBED_DISPLAY: Record<string, string> = {
-    "Xenova/all-MiniLM-L6-v2": "MiniLM-L6 v2",
-    "Xenova/all-mpnet-base-v2": "MPNet Base v2",
-    "Xenova/gte-small": "GTE Small",
-    "Xenova/paraphrase-multilingual-MiniLM-L12-v2": "Multilingual MiniLM",
-    "gemini-embedding-001": "Gemini Embedding 001",
-    "text-embedding-3-small": "OpenAI Embed 3 Small",
-    "text-embedding-3-large": "OpenAI Embed 3 Large",
-  };
-
-  const ocrModel: string = isLocal
-    ? isBigBrain
-      ? (() => {
-          // Brain mode uses the Complex Model — show its display name
-          const raw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-big-brain";
-          const display = LOCAL_OCR_DISPLAY[raw] ?? raw;
-          return `${display} ${t("settings.models.suffixBrain")}`;
-        })()
-      : (() => {
-          const raw = (settings?.LOCAL_OCR_MODEL as string) || "";
-          if (!raw) {
-            // "Auto — same as Complex model" — resolve and display the complex model
-            const complexRaw = (settings?.LOCAL_COMPLEX_MODEL as string) || "gemini-1.5-flash";
-            return (
-              (LOCAL_OCR_DISPLAY[complexRaw] ?? complexRaw) +
-              " " +
-              t("settings.models.suffixSameAsComplex")
-            );
-          }
-          return LOCAL_OCR_DISPLAY[raw] ?? raw;
-        })()
-    : (settings?.CLOUD_OCR_MODEL as string) ||
-      (settings?.CLOUD_COMPLEX_MODEL as string) ||
-      "Gemini 2.5 Pro";
-
-  const embedModel: string = isLocal
-    ? (() => {
-        const raw = (settings?.LOCAL_EMBED_MODEL as string) || "Xenova/all-MiniLM-L6-v2";
-        return LOCAL_EMBED_DISPLAY[raw] ?? raw.replace("Xenova/", "");
-      })()
-    : (() => {
-        const raw = (settings?.CLOUD_EMBED_MODEL as string) || "gemini-embedding-001";
-        return LOCAL_EMBED_DISPLAY[raw] ?? raw;
-      })();
+  const ocrModel = displayOcrModel(settings, { isLocal, isBigBrain }, t);
+  const embedModel = displayEmbedModel(settings, isLocal);
 
   return (
     <div className="relative flex flex-col w-full h-full">
@@ -598,8 +410,6 @@ export default function ImportDataPage() {
             onPickFiles={addFiles}
             onRemove={removeFile}
             fileInputRef={fileInputRef}
-            accept={ACCEPTED}
-            acceptLabel={ACCEPT_LABEL}
           />
 
           <DestinationCard
@@ -623,7 +433,6 @@ export default function ImportDataPage() {
               ocrUsesBrainForText={ocrUsesBrainForText}
               ocrIsDeepSeekOcr2={ocrIsDeepSeekOcr2}
               isIngestionMode={isIngestionMode}
-              ocrDisplay={LOCAL_OCR_DISPLAY}
             />
           </DestinationCard>
 
@@ -636,7 +445,6 @@ export default function ImportDataPage() {
             collectionName={collectionName}
             running={running}
             onIngest={handleIngest}
-            mimeOf={guessMimeFromExtension}
           >
             <RunStatus
               running={running}
@@ -653,7 +461,6 @@ export default function ImportDataPage() {
               hasFiles={files.length > 0}
               onAbort={handleAbort}
               onReset={handleReset}
-              friendlyError={toFriendlyError}
             />
           </ExecuteCard>
 
