@@ -40,6 +40,29 @@ import { useLocalization } from "./localization-context";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isAppPathname } from "@/app/i18n/paths";
 import { type RebuildEntry } from "@/app/utils/flow-graph";
+import {
+  allEnabled,
+  appendMessages,
+  applyAllCollections,
+  buildQuery,
+  enabledCollections,
+  lastSuggestions,
+  toggleCollection,
+  withAllErrors,
+  withAllStatuses,
+  withEdge,
+  withEnabledCollections,
+  withError,
+  withFeedback,
+  withFinished,
+  withGraph,
+  withNER,
+  withName,
+  withQuery,
+  withSeededCollections,
+  withStatus,
+  withStreamEnded,
+} from "./conversation/store";
 
 export const ConversationContext = createContext<{
   conversations: Conversation[];
@@ -345,9 +368,8 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
           }
 
           const newConversation: Conversation = {
-            enabled_collections: (collections ?? []).reduce(
-              (acc, c) => ({ ...acc, [c.name]: true }),
-              {},
+            enabled_collections: allEnabled(
+              (collections ?? []).map((collection) => collection.name),
             ),
             id: conversationId,
             name: conversationName,
@@ -413,7 +435,7 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
       timestamp: new Date(),
       graph: graphData.graph,
       preset_id: graphData.preset_id ?? "canonical",
-      enabled_collections: collections.reduce((acc, c) => ({ ...acc, [c.name]: true }), {}),
+      enabled_collections: allEnabled(collections.map((collection) => collection.name)),
     };
     setConversations([...(conversations || []), newConversation]);
     setCurrentConversation(conversation_id);
@@ -466,25 +488,11 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
   };
 
   const setConversationStatus = (status: string, conversationId: string) => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          return { ...c, current: status };
-        }
-        return c;
-      }),
-    );
+    setConversations((prevConversations) => withStatus(prevConversations, conversationId, status));
   };
 
   const setConversationTitle = async (title: string, conversationId: string) => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          return { ...c, name: title };
-        }
-        return c;
-      }),
-    );
+    setConversations((prevConversations) => withName(prevConversations, conversationId, title));
     setConversationPreviews((prev) => ({
       ...prev,
       [conversationId]: {
@@ -495,9 +503,7 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
   };
 
   const setAllConversationStatuses = (status: string) => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => ({ ...c, current: status })),
-    );
+    setConversations((prevConversations) => withAllStatuses(prevConversations, status));
   };
 
   const addSuggestionToConversation = async (
@@ -544,97 +550,51 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
     conversationId: string,
     queryId: string,
   ) => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          if (!c.queries[queryId]) {
-            console.warn(
-              `Query ${queryId} not found in conversation ${conversationId} ${JSON.stringify(
-                Object.keys(c.queries),
-              )}`,
-            );
-            return c;
-          }
-          return {
-            ...c,
-            initialized: true,
-            queries: {
-              ...c.queries,
-              [queryId]: {
-                ...c.queries[queryId],
-                messages: [...c.queries[queryId].messages, ...messages],
-              },
-            },
-          };
-        }
-        return c;
-      }),
-    );
+    setConversations((prevConversations) => {
+      const { conversations: next, appended } = appendMessages(
+        prevConversations,
+        conversationId,
+        queryId,
+        messages,
+      );
+      // A frame can arrive for a turn a reload has not replayed yet. The store
+      // declines to invent it; the warning is what makes that visible.
+      if (!appended) {
+        const conversation = prevConversations.find((c) => c.id === conversationId);
+        console.warn(
+          `Query ${queryId} not found in conversation ${conversationId} ${JSON.stringify(
+            Object.keys(conversation?.queries ?? {}),
+          )}`,
+        );
+      }
+      return next;
+    });
   };
 
-  const getAllEnabledCollections = () => {
-    // Return enabled collections for the CURRENT conversation only.
-    // Using all conversations caused duplicates when multiple conversations
-    // shared the same collection (e.g. GPU_servizi_about_vision × 2),
-    // which broke the backend BM25 query path.
-    const current = conversations.find((c) => c.id === currentConversation);
-    if (!current) return [];
-    return Object.entries(current.enabled_collections || {})
-      .filter(([, enabled]) => enabled === true)
-      .map(([name]) => name);
-  };
+  const getAllEnabledCollections = () => enabledCollections(conversations, currentConversation);
 
   const initializeEnabledCollections = (
-    collections: { [key: string]: boolean },
+    enabled: { [key: string]: boolean },
     collection_id: string,
   ) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === collection_id) {
-          return { ...c, enabled_collections: collections };
-        }
-        return c;
-      }),
+      withEnabledCollections(prevConversations, collection_id, enabled),
     );
   };
 
   const toggleCollectionEnabled = (collection_id: string, conversationId: string) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          const new_enabled_collections = {
-            ...c.enabled_collections,
-            [collection_id]: !c.enabled_collections[collection_id],
-          };
-          return {
-            ...c,
-            enabled_collections: new_enabled_collections,
-          };
-        }
-        return c;
-      }),
+      toggleCollection(prevConversations, conversationId, collection_id),
     );
   };
 
   const triggerAllCollections = (conversationId: string, enable: boolean) => {
+    // Every collection that exists, not only the names this conversation happens
+    // to remember: a collection imported after the conversation was built is
+    // missing from its map, and "select all" used to leave it untouched.
+    const knownNames = (collections ?? []).map((collection) => collection.name);
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          // Every collection that exists, not only the names this conversation
-          // happens to remember: enabled_collections is seeded when the
-          // conversation is built, so a collection imported afterwards was
-          // missing from the map and "select all" left it untouched.
-          const names = new Set([
-            ...Object.keys(c.enabled_collections ?? {}),
-            ...(collections ?? []).map((col) => col.name),
-          ]);
-          return {
-            ...c,
-            enabled_collections: Object.fromEntries([...names].map((name) => [name, enable])),
-          };
-        }
-        return c;
-      }),
+      applyAllCollections(prevConversations, conversationId, knownNames, enable),
     );
   };
 
@@ -644,116 +604,50 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
   // (and a reloaded conversation replays the same picture from persistence).
   const setGraphForQuery = (conversationId: string, queryId: string, graph: GraphPayload) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId && c.queries[queryId]) {
-          return {
-            ...c,
-            queries: {
-              ...c.queries,
-              [queryId]: { ...c.queries[queryId], graph },
-            },
-          };
-        }
-        return c;
-      }),
+      withGraph(prevConversations, conversationId, queryId, graph),
     );
   };
 
   const addEdgeToQuery = (conversationId: string, queryId: string, edge: EdgePayload) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId && c.queries[queryId]) {
-          const q = c.queries[queryId];
-          // Only the first edge of a turn carries reset semantics — it starts
-          // the traversal fresh; later hops append to it.
-          const edges = edge.reset_tree ? [edge] : [...(q.edges ?? []), edge];
-          return {
-            ...c,
-            queries: { ...c.queries, [queryId]: { ...q, edges } },
-          };
-        }
-        return c;
-      }),
+      withEdge(prevConversations, conversationId, queryId, edge),
     );
   };
 
   const createNewQuery = (
     conversationId: string,
-    query: string,
+    prompt: string,
     query_id: string,
     prevConversations: Conversation[],
     messages: Message[] = [],
-  ) => {
-    const newMessage: Message = {
-      type: "User",
-      id: uuidv4(),
-      query_id: query_id,
-      conversation_id: conversationId,
-      user_id: id || "",
-      payload: {
-        type: "text",
-        metadata: {},
-        code: {
-          language: "",
-          title: "",
-          text: "",
-        },
-        objects: [query],
-      },
-    };
-    const newQuery: Query = {
-      id: query_id,
-      query: query,
-      finished: false,
-      query_start: new Date(),
-      query_end: null,
-      feedback: null,
-      NER: null,
-      index:
-        prevConversations.find((c) => c.id === conversationId)?.queries[query_id]?.index ??
-        Object.keys(prevConversations.find((c) => c.id === conversationId)?.queries ?? {}).length,
-      messages: [newMessage, ...messages],
-    };
-
-    return newQuery;
-  };
+  ) =>
+    buildQuery({
+      conversationId,
+      prompt,
+      queryId: query_id,
+      userId: id || "",
+      conversations: prevConversations,
+      messages,
+    });
 
   const addQueryToConversation = (conversationId: string, query: string, query_id: string) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        const newQuery = createNewQuery(conversationId, query, query_id, prevConversations);
-        if (c.id === conversationId) {
-          return { ...c, queries: { ...c.queries, [query_id]: newQuery } };
-        }
-        return c;
-      }),
+      withQuery(
+        prevConversations,
+        conversationId,
+        createNewQuery(conversationId, query, query_id, prevConversations),
+      ),
     );
   };
 
+  /**
+   * Finalize a turn. The store also settles every message's `streamed` flag:
+   * nothing inside a finished turn is still being written, and mapping over the
+   * whole transcript clears a stale flag adopted from persistence.
+   */
   const finishQuery = (conversationId: string, queryId: string) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId && c.queries[queryId]) {
-          return {
-            ...c,
-            queries: {
-              ...c.queries,
-              [queryId]: {
-                ...c.queries[queryId],
-                finished: true,
-                query_end: new Date(),
-                // Finalize the stream: nothing inside a finished turn is still
-                // being written. Mapping over the whole list also clears a
-                // stale flag on messages adopted from a persisted transcript.
-                messages: c.queries[queryId].messages.map((m) =>
-                  m.streamed ? { ...m, streamed: false } : m,
-                ),
-              },
-            },
-          };
-        }
-        return c;
-      }),
+      withFinished(prevConversations, conversationId, queryId, new Date()),
     );
   };
 
@@ -769,41 +663,13 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
    */
   const endAnswerStream = (conversationId: string, queryId: string) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId && c.queries[queryId]) {
-          return {
-            ...c,
-            queries: {
-              ...c.queries,
-              [queryId]: {
-                ...c.queries[queryId],
-                query_end: new Date(),
-                messages: c.queries[queryId].messages.map((m) =>
-                  m.streamed ? { ...m, streamed: false } : m,
-                ),
-              },
-            },
-          };
-        }
-        return c;
-      }),
+      withStreamEnded(prevConversations, conversationId, queryId, new Date()),
     );
   };
 
   const updateNERForQuery = (conversationId: string, queryId: string, NER: NERPayload) => {
     setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId && c.queries[queryId]) {
-          return {
-            ...c,
-            queries: {
-              ...c.queries,
-              [queryId]: { ...c.queries[queryId], NER: NER },
-            },
-          };
-        }
-        return c;
-      }),
+      withNER(prevConversations, conversationId, queryId, NER),
     );
   };
 
@@ -821,38 +687,14 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
         conversationId,
         queryId,
       });
-      setConversations((prevConversations) => {
-        const newConversations = prevConversations.map((c) => {
-          if (c.id === conversationId && c.queries[queryId]) {
-            return {
-              ...c,
-              queries: {
-                ...c.queries,
-                [queryId]: { ...c.queries[queryId], feedback: null },
-              },
-            };
-          }
-          return c;
-        });
-        return newConversations;
-      });
+      setConversations((prevConversations) =>
+        withFeedback(prevConversations, conversationId, queryId, null),
+      );
     } else {
       handleAddFeedback(id || "", conversationId, queryId, feedback);
-      setConversations((prevConversations) => {
-        const newConversations = prevConversations.map((c) => {
-          if (c.id === conversationId && c.queries[queryId]) {
-            return {
-              ...c,
-              queries: {
-                ...c.queries,
-                [queryId]: { ...c.queries[queryId], feedback },
-              },
-            };
-          }
-          return c;
-        });
-        return newConversations;
-      });
+      setConversations((prevConversations) =>
+        withFeedback(prevConversations, conversationId, queryId, feedback),
+      );
     }
   };
 
@@ -871,18 +713,11 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
   };
 
   const handleAllConversationsError = () => {
-    setConversations((prevConversations) => prevConversations.map((c) => ({ ...c, error: true })));
+    setConversations(withAllErrors);
   };
 
   const handleConversationError = (conversationId: string) => {
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (c.id === conversationId) {
-          return { ...c, error: true };
-        }
-        return c;
-      }),
-    );
+    setConversations((prevConversations) => withError(prevConversations, conversationId));
   };
 
   const handleWebsocketMessage = (message: Message | null | undefined) => {
@@ -950,13 +785,10 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
   };
 
   // ── Derived: last suggestion list for the current conversation ────────────
-  const currentSuggestions = useMemo<string[]>(() => {
-    const conv = conversations.find((c) => c.id === currentConversation);
-    if (!conv) return [];
-    const allMessages = Object.values(conv.queries).flatMap((q) => q.messages);
-    const last = [...allMessages].reverse().find((m) => m.type === "suggestion");
-    return (last?.payload as SuggestionPayload)?.suggestions ?? [];
-  }, [conversations, currentConversation]);
+  const currentSuggestions = useMemo<string[]>(
+    () => lastSuggestions(conversations, currentConversation),
+    [conversations, currentConversation],
+  );
 
   // ── Inline rename: update preview title locally, then persist to backend ──
   const renameConversation = async (conversationId: string, newTitle: string) => {
@@ -981,17 +813,8 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (!collections) return;
-    setConversations((prevConversations) =>
-      prevConversations.map((c) => {
-        if (!c.enabled_collections || Object.keys(c.enabled_collections).length === 0) {
-          return {
-            ...c,
-            enabled_collections: collections.reduce((acc, c) => ({ ...acc, [c.name]: true }), {}),
-          };
-        }
-        return c;
-      }),
-    );
+    const names = collections.map((collection) => collection.name);
+    setConversations((prevConversations) => withSeededCollections(prevConversations, names));
   }, [collections]);
 
   useEffect(() => {
