@@ -23,7 +23,10 @@ import {
   appendMessages,
   applyAllCollections,
   buildQuery,
+  buildSuggestionMessage,
+  draftConversation,
   enabledCollections,
+  feedbackAction,
   lastSuggestions,
   nextQueryIndex,
   toggleCollection,
@@ -436,6 +439,109 @@ describe("enabledCollections", () => {
   it("returns nothing when there is no current conversation", () => {
     expect(enabledCollections(list(conversation()), null)).toEqual([]);
     expect(enabledCollections([], "c1")).toEqual([]);
+  });
+});
+
+describe("draftConversation", () => {
+  const graph: GraphPayload = { nodes: {}, edges: [] };
+
+  it("carries the defaults of a conversation that has not run a turn", () => {
+    const draft = draftConversation({
+      id: "c1",
+      graph,
+      presetId: "tax",
+      collectionNames: ["Docs"],
+      timestamp: new Date(0),
+    });
+    expect(draft).toMatchObject({
+      id: "c1",
+      graph,
+      preset_id: "tax",
+      queries: {},
+      current: "",
+      initialized: false,
+      error: false,
+      enabled_collections: { Docs: true },
+    });
+  });
+
+  it("falls back to the canonical preset when the tree did not name one", () => {
+    const draft = draftConversation({
+      id: "c1",
+      graph,
+      presetId: undefined,
+      collectionNames: [],
+      timestamp: new Date(0),
+    });
+    expect(draft.preset_id).toBe("canonical");
+  });
+
+  it("does not share the initial map between conversations", () => {
+    // initialConversation is a module-level object: spreading it is what keeps
+    // two drafts from writing into the same queries/enabled_collections.
+    const first = draftConversation({
+      id: "a",
+      graph,
+      presetId: undefined,
+      collectionNames: ["X"],
+      timestamp: new Date(0),
+    });
+    const second = draftConversation({
+      id: "b",
+      graph,
+      presetId: undefined,
+      collectionNames: ["Y"],
+      timestamp: new Date(0),
+    });
+    expect(first.enabled_collections).not.toBe(second.enabled_collections);
+    expect(first.queries).not.toBe(second.queries);
+  });
+});
+
+describe("feedbackAction", () => {
+  it("sets a rating the turn does not carry yet", () => {
+    expect(feedbackAction(null, 1)).toBe("set");
+    expect(feedbackAction(-1, 1)).toBe("set");
+  });
+
+  it("retracts the rating the turn already carries", () => {
+    // The same button is both "agree" and "undo", so the comparison is on the
+    // stored value rather than on the button's sign.
+    expect(feedbackAction(1, 1)).toBe("retract");
+    expect(feedbackAction(-1, -1)).toBe("retract");
+  });
+
+  it("treats zero as a value, not as a missing one", () => {
+    expect(feedbackAction(0, 0)).toBe("retract");
+    expect(feedbackAction(null, 0)).toBe("set");
+  });
+});
+
+describe("buildSuggestionMessage", () => {
+  it("carries the suggestions under the key the reader looks for", () => {
+    const message = buildSuggestionMessage({
+      conversationId: "c1",
+      queryId: "q1",
+      userId: "u1",
+      suggestions: ["And then?", "Why?"],
+      error: "",
+    });
+    expect(message.type).toBe("suggestion");
+    expect(message.payload).toEqual({ error: "", suggestions: ["And then?", "Why?"] });
+    expect(message.conversation_id).toBe("c1");
+    expect(message.query_id).toBe("q1");
+    expect(message.user_id).toBe("u1");
+  });
+
+  it("keeps the error, so a failed generation still explains itself", () => {
+    const message = buildSuggestionMessage({
+      conversationId: "c1",
+      queryId: "q1",
+      userId: "u1",
+      suggestions: [],
+      error: "model timed out",
+    });
+    expect(message.payload).toMatchObject({ error: "model timed out", suggestions: [] });
   });
 });
 

@@ -20,7 +20,7 @@
 import { type Message, type Query } from "@/app/types/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
-import { type Conversation } from "../../types";
+import { type Conversation, initialConversation } from "../../types";
 
 /** Every collection name the app knows about, enabled in one go. */
 export function allEnabled(names: readonly string[]): { [key: string]: boolean } {
@@ -348,6 +348,68 @@ export function buildQuery(args: {
     NER: null,
     index: args.index ?? nextQueryIndex(args.conversations, args.conversationId, args.queryId),
     messages: [userMessage, ...(args.messages ?? [])],
+  };
+}
+
+/**
+ * The conversation a new chat opens.
+ *
+ * `initialConversation` carries the defaults — an empty query map, an inert
+ * status, `initialized: false` — and the graph arrives from `/init/tree`, so the
+ * flow view has something to draw before the first turn routes.
+ */
+export function draftConversation(args: {
+  id: string;
+  graph: GraphPayload;
+  presetId: string | undefined;
+  collectionNames: readonly string[];
+  timestamp: Date;
+}): Conversation {
+  return {
+    ...initialConversation,
+    id: args.id,
+    timestamp: args.timestamp,
+    graph: args.graph,
+    preset_id: args.presetId ?? "canonical",
+    // Spreading `initialConversation` copies its references, and one shared query
+    // map between two drafts is a trap waiting for the first in-place write.
+    queries: {},
+    enabled_collections: allEnabled(args.collectionNames),
+  };
+}
+
+/**
+ * What a feedback click should do.
+ *
+ * Clicking the rating a turn already carries retracts it: the same button is
+ * both "agree" and "undo", which is why the comparison is on the stored value
+ * rather than on the button's sign.
+ */
+export function feedbackAction(current: number | null, next: number): "retract" | "set" {
+  return current === next ? "retract" : "set";
+}
+
+/**
+ * The suggestion message a turn receives once its answer is complete.
+ *
+ * Built here rather than at the call site because the payload shape is the
+ * contract `lastSuggestions` reads back: `suggestions` is what renders, and
+ * `error` is carried so a failed generation still shows an explanation.
+ */
+export function buildSuggestionMessage(args: {
+  conversationId: string;
+  queryId: string;
+  userId: string;
+  suggestions: string[];
+  error: string;
+}): Message {
+  return {
+    type: "suggestion",
+    id: uuidv4(),
+    conversation_id: args.conversationId,
+    query_id: args.queryId,
+    user_id: args.userId,
+    payload: { error: args.error, suggestions: args.suggestions },
   };
 }
 
