@@ -33,7 +33,8 @@ import {
 } from "@/lib/api/model-library";
 import OwnerSaveBar from "./owner/save-bar";
 import { OwnerLoadingNotice, OwnerAccessNotice } from "./owner/notice";
-import OwnerTabNav, { type OwnerTab, type OwnerTabEntry } from "./owner/tab-nav";
+import OwnerTabNav from "./owner/tab-nav";
+import { ownerTabs, type OwnerTab } from "./owner/tabs";
 import FeaturesTab from "./owner/features-tab";
 import InfrastructureTab from "./owner/infrastructure-tab";
 import ModelsTab from "./owner/models-tab";
@@ -204,46 +205,14 @@ export default function OwnerSettingsComponent({
     return <OwnerLoadingNotice />;
   }
 
+  const tabs = ownerTabs(t);
+
   const handleSave = async () => {
     const success = await onUpdate(formData);
     if (success) {
       setEditingSystem(false);
     }
   };
-
-  const tabs: readonly OwnerTabEntry[] = [
-    { id: "system", label: t("settings.owner.tabs.system"), icon: "⚙️" },
-    { id: "infrastructure", label: t("settings.owner.tabs.infrastructure"), icon: "🏗️" },
-    { id: "features", label: t("settings.owner.tabs.features"), icon: "✨" },
-    { id: "scaling", label: t("settings.owner.tabs.scaling"), icon: "📈" },
-    { id: "monitoring", label: t("settings.owner.tabs.monitoring"), icon: "📊" },
-    { id: "users", label: t("settings.owner.tabs.users"), icon: "👥" },
-    { id: "models", label: t("settings.owner.tabs.models"), icon: "📦" },
-  ];
-
-  const roleLabel = (role: string) =>
-    role === "ADMIN"
-      ? t("settings.owner.users.roleAdmin")
-      : role === "OWNER"
-        ? t("settings.owner.users.roleOwner")
-        : t("settings.owner.users.roleUser");
-
-  /* Approval state. A PENDING account can sign up but not sign in, so the row
-     has to say so — otherwise it looks like a normal account that is broken. */
-  const statusOf = (u: AdminUser) => String(u.status || "APPROVED").toUpperCase();
-  const statusLabel = (status: string) =>
-    status === "PENDING"
-      ? t("settings.owner.users.statusPending")
-      : status === "REJECTED"
-        ? t("settings.owner.users.statusRejected")
-        : t("settings.owner.users.statusApproved");
-
-  const kindLabel = (kind: string) =>
-    kind === "vision"
-      ? t("settings.owner.models.kindVision")
-      : kind === "snapshot"
-        ? t("settings.owner.models.kindSnapshot")
-        : t("settings.owner.models.kindText");
 
   return (
     <div className="flex flex-col gap-6 w-full h-full p-6">
@@ -293,9 +262,6 @@ export default function OwnerSettingsComponent({
             loadUsers={loadUsers}
             changeUserRole={changeUserRole}
             changeUserStatus={changeUserStatus}
-            roleLabel={roleLabel}
-            statusOf={statusOf}
-            statusLabel={statusLabel}
           />
         )}
 
@@ -308,7 +274,6 @@ export default function OwnerSettingsComponent({
             loadLibrary={loadLibrary}
             startDownload={startDownload}
             confirmEvict={confirmEvict}
-            kindLabel={kindLabel}
           />
         )}
       </motion.div>

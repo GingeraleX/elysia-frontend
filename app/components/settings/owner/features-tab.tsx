@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { editFlag, editUpdateChannel } from "./form";
 
 interface FeaturesTabProps {
   formData: Partial<OwnerSettings>;
@@ -22,12 +23,7 @@ export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps)
           <input
             type="checkbox"
             checked={formData.enableNewFeatures || false}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                enableNewFeatures: e.target.checked,
-              })
-            }
+            onChange={(e) => setFormData(editFlag(formData, "enableNewFeatures", e.target.checked))}
             className="w-5 h-5 rounded cursor-pointer"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -41,12 +37,7 @@ export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps)
           <input
             type="checkbox"
             checked={formData.enableAnalytics || false}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                enableAnalytics: e.target.checked,
-              })
-            }
+            onChange={(e) => setFormData(editFlag(formData, "enableAnalytics", e.target.checked))}
             className="w-5 h-5 rounded cursor-pointer"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -62,12 +53,7 @@ export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps)
           </span>
           <select
             value={formData.updateChannel || "stable"}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                updateChannel: e.target.value as OwnerSettings["updateChannel"],
-              })
-            }
+            onChange={(e) => setFormData(editUpdateChannel(formData, e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             <option value="stable">Stable</option>

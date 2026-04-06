@@ -288,19 +288,19 @@ describe("owner sections: users", () => {
     loadUsers: noop,
     changeUserRole: noop,
     changeUserStatus: noop,
-    roleLabel: (role: string) => role,
-    statusOf: (user: AdminUser) => String(user.status || "APPROVED").toUpperCase(),
-    statusLabel: (status: string) => status,
   };
 
   it("renders a row per account, with the approval gate on the pending one", () => {
     const html = text(<UsersTab {...usersProps} />);
     expect(html).toContain("user@example.com");
     expect(html).toContain("pending@example.com");
-    expect(html).toContain("PENDING");
-    // Approve and reject are offered for the pending account only.
-    expect(html.split("Approve").length - 1).toBe(1);
-    expect(html.split("Reject").length - 1).toBe(1);
+    // The status is the locale's sentence, not the raw column value.
+    expect(html).toContain("Awaiting approval");
+    expect(html).toContain("Approved");
+    // Approve and reject are offered for the pending account only. The badge
+    // reads "Approved", so the button is counted by the word, not the prefix.
+    expect(html.match(/\bApprove\b/g)?.length ?? 0).toBe(1);
+    expect(html.match(/\bReject\b/g)?.length ?? 0).toBe(1);
   });
 
   it("marks the signed-in owner's own row and takes its controls away", () => {

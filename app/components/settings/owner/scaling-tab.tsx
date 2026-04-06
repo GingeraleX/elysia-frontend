@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { editNumber } from "./form";
 
 interface ScalingTabProps {
   formData: Partial<OwnerSettings>;
@@ -23,12 +24,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
           <input
             type="number"
             value={formData.maxTenants || 0}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                maxTenants: parseInt(e.target.value) || 0,
-              })
-            }
+            onChange={(e) => setFormData(editNumber(formData, "maxTenants", e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </label>
@@ -42,12 +38,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
           <input
             type="number"
             value={formData.maxUsersGlobal || 0}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                maxUsersGlobal: parseInt(e.target.value) || 0,
-              })
-            }
+            onChange={(e) => setFormData(editNumber(formData, "maxUsersGlobal", e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </label>
@@ -62,12 +53,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
             <input
               type="number"
               value={formData.globalRateLimit || 0}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  globalRateLimit: parseInt(e.target.value) || 0,
-                })
-              }
+              onChange={(e) => setFormData(editNumber(formData, "globalRateLimit", e.target.value))}
               className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </label>
@@ -81,12 +67,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
             <input
               type="number"
               value={formData.userRateLimit || 0}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  userRateLimit: parseInt(e.target.value) || 0,
-                })
-              }
+              onChange={(e) => setFormData(editNumber(formData, "userRateLimit", e.target.value))}
               className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </label>

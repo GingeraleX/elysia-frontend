@@ -8,16 +8,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-
-/** The seven owner tabs. `users` and `models` are newer than OwnerSettingsTab. */
-export type OwnerTab =
-  "system" | "infrastructure" | "features" | "scaling" | "monitoring" | "users" | "models";
-
-export interface OwnerTabEntry {
-  id: OwnerTab;
-  label: string;
-  icon: string;
-}
+import type { OwnerTab, OwnerTabEntry } from "./tabs";
 
 interface OwnerTabNavProps {
   tabs: readonly OwnerTabEntry[];

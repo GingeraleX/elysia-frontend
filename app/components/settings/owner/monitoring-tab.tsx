@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { editFlag, editLoggingLevel, editText } from "./form";
 
 interface MonitoringTabProps {
   formData: Partial<OwnerSettings>;
@@ -22,12 +23,7 @@ export default function MonitoringTab({ formData, setFormData }: MonitoringTabPr
           <input
             type="checkbox"
             checked={formData.monitoringEnabled || false}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                monitoringEnabled: e.target.checked,
-              })
-            }
+            onChange={(e) => setFormData(editFlag(formData, "monitoringEnabled", e.target.checked))}
             className="w-5 h-5 rounded cursor-pointer"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -43,12 +39,7 @@ export default function MonitoringTab({ formData, setFormData }: MonitoringTabPr
           </span>
           <select
             value={formData.loggingLevel || "info"}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                loggingLevel: e.target.value as OwnerSettings["loggingLevel"],
-              })
-            }
+            onChange={(e) => setFormData(editLoggingLevel(formData, e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             <option value="debug">Debug</option>
@@ -64,12 +55,7 @@ export default function MonitoringTab({ formData, setFormData }: MonitoringTabPr
           <input
             type="checkbox"
             checked={formData.alertingEnabled || false}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                alertingEnabled: e.target.checked,
-              })
-            }
+            onChange={(e) => setFormData(editFlag(formData, "alertingEnabled", e.target.checked))}
             className="w-5 h-5 rounded cursor-pointer"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -80,7 +66,7 @@ export default function MonitoringTab({ formData, setFormData }: MonitoringTabPr
           <input
             type="email"
             value={formData.alertEmail || ""}
-            onChange={(e) => setFormData({ ...formData, alertEmail: e.target.value })}
+            onChange={(e) => setFormData(editText(formData, "alertEmail", e.target.value))}
             placeholder="alerts@example.com"
             className="mt-4 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />

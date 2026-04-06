@@ -10,6 +10,7 @@
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { editEnvironment, editFlag, editText } from "./form";
 
 interface SystemTabProps {
   settings: OwnerSettings;
@@ -91,7 +92,7 @@ export default function SystemTab({
             <input
               type="text"
               value={formData.systemName || ""}
-              onChange={(e) => setFormData({ ...formData, systemName: e.target.value })}
+              onChange={(e) => setFormData(editText(formData, "systemName", e.target.value))}
               className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </label>
@@ -103,12 +104,7 @@ export default function SystemTab({
             <input
               type="text"
               value={formData.systemVersion || ""}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  systemVersion: e.target.value,
-                })
-              }
+              onChange={(e) => setFormData(editText(formData, "systemVersion", e.target.value))}
               className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </label>
@@ -119,12 +115,7 @@ export default function SystemTab({
             </span>
             <select
               value={formData.environment || "production"}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  environment: e.target.value as OwnerSettings["environment"],
-                })
-              }
+              onChange={(e) => setFormData(editEnvironment(formData, e.target.value))}
               className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               <option value="development">Development</option>
@@ -151,12 +142,7 @@ export default function SystemTab({
           <input
             type="checkbox"
             checked={formData.maintenanceMode || false}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                maintenanceMode: e.target.checked,
-              })
-            }
+            onChange={(e) => setFormData(editFlag(formData, "maintenanceMode", e.target.checked))}
             className="w-5 h-5 rounded cursor-pointer"
           />
         </label>
@@ -164,12 +150,7 @@ export default function SystemTab({
           <input
             type="text"
             value={formData.maintenanceMessage || ""}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                maintenanceMessage: e.target.value,
-              })
-            }
+            onChange={(e) => setFormData(editText(formData, "maintenanceMessage", e.target.value))}
             placeholder="Maintenance message..."
             className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />

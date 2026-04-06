@@ -10,6 +10,8 @@
 
 import type { AdminRole, AdminStatus, AdminUser } from "@/lib/api/admin-users";
 import { useLocalization } from "@/app/components/contexts/localization-context";
+import { roleLabel, statusLabel, statusOf, statusTone } from "./labels";
+import { readRole, userRow } from "./users";
 
 interface UsersTabProps {
   users: AdminUser[];
@@ -21,9 +23,6 @@ interface UsersTabProps {
   loadUsers: () => void;
   changeUserRole: (user: AdminUser, role: AdminRole) => void;
   changeUserStatus: (user: AdminUser, status: AdminStatus) => void;
-  roleLabel: (role: string) => string;
-  statusOf: (user: AdminUser) => string;
-  statusLabel: (status: string) => string;
 }
 
 export default function UsersTab({
@@ -36,9 +35,6 @@ export default function UsersTab({
   loadUsers,
   changeUserRole,
   changeUserStatus,
-  roleLabel,
-  statusOf,
-  statusLabel,
 }: UsersTabProps) {
   const { t } = useLocalization();
   return (
@@ -72,14 +68,14 @@ export default function UsersTab({
       ) : (
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
           {users.map((u) => {
-            const isSelf = u.id === authUserId;
-            const readOnly = u.locked || isSelf;
+            const row = userRow(u, authUserId);
+            const status = statusOf(u);
             return (
               <div key={u.id} className="p-4 flex items-center gap-4 flex-wrap">
                 <div className="flex-1 min-w-[200px]">
                   <p className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-2 flex-wrap">
                     {u.email}
-                    {isSelf && (
+                    {row.isSelf && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
                         {t("settings.owner.users.you")}
                       </span>
@@ -89,16 +85,8 @@ export default function UsersTab({
                         {t("settings.owner.users.locked")}
                       </span>
                     )}
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-full ${
-                        statusOf(u) === "APPROVED"
-                          ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
-                          : statusOf(u) === "REJECTED"
-                            ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
-                            : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
-                      }`}
-                    >
-                      {statusLabel(statusOf(u))}
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${statusTone(status)}`}>
+                      {statusLabel(t, status)}
                     </span>
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
@@ -109,7 +97,7 @@ export default function UsersTab({
                 {/* Approval gate. Re-approving a rejected account is allowed;
                 rejecting an approved one is not offered here — that is a
                 lockout, not a signup decision. */}
-                {!u.locked && !isSelf && statusOf(u) !== "APPROVED" && (
+                {row.canApprove && (
                   <button
                     onClick={() => changeUserStatus(u, "APPROVED")}
                     disabled={savingStatusId === u.id}
@@ -118,7 +106,7 @@ export default function UsersTab({
                     {t("settings.owner.users.approve")}
                   </button>
                 )}
-                {!u.locked && !isSelf && statusOf(u) === "PENDING" && (
+                {row.canReject && (
                   <button
                     onClick={() => changeUserStatus(u, "REJECTED")}
                     disabled={savingStatusId === u.id}
@@ -127,16 +115,16 @@ export default function UsersTab({
                     {t("settings.owner.users.reject")}
                   </button>
                 )}
-                {readOnly ? (
+                {row.readOnly ? (
                   // Super-admin & own account: role is immutable from here
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {roleLabel(u.role)}
+                    {roleLabel(t, u.role)}
                   </span>
                 ) : (
                   <select
                     value={u.role}
                     disabled={savingRoleId === u.id}
-                    onChange={(e) => changeUserRole(u, e.target.value as AdminRole)}
+                    onChange={(e) => changeUserRole(u, readRole(e.target.value))}
                     className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
                   >
                     <option value="USER">{t("settings.owner.users.roleUser")}</option>

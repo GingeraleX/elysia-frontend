@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { editText } from "./form";
 
 interface InfrastructureTabProps {
   formData: Partial<OwnerSettings>;
@@ -23,7 +24,7 @@ export default function InfrastructureTab({ formData, setFormData }: Infrastruct
           <input
             type="text"
             value={formData.apiEndpoint || ""}
-            onChange={(e) => setFormData({ ...formData, apiEndpoint: e.target.value })}
+            onChange={(e) => setFormData(editText(formData, "apiEndpoint", e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </label>
@@ -37,7 +38,7 @@ export default function InfrastructureTab({ formData, setFormData }: Infrastruct
           <input
             type="text"
             value={formData.wsEndpoint || ""}
-            onChange={(e) => setFormData({ ...formData, wsEndpoint: e.target.value })}
+            onChange={(e) => setFormData(editText(formData, "wsEndpoint", e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </label>
@@ -51,12 +52,7 @@ export default function InfrastructureTab({ formData, setFormData }: Infrastruct
           <input
             type="text"
             value={formData.weaviateCluster || ""}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                weaviateCluster: e.target.value,
-              })
-            }
+            onChange={(e) => setFormData(editText(formData, "weaviateCluster", e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </label>
