@@ -11,15 +11,18 @@
 import { describe, expect, it } from "bun:test";
 import type { OwnerSettings } from "@/app/types/settings";
 import {
+  changedFields,
   editEnvironment,
   editFlag,
   editLoggingLevel,
   editNumber,
   editText,
   editUpdateChannel,
+  editablePayload,
   ENVIRONMENTS,
   FLAG_FIELDS,
   LOGGING_LEVELS,
+  mergeDraft,
   NUMBER_FIELDS,
   numberFromInput,
   readOption,
@@ -211,5 +214,118 @@ describe("the field lists", () => {
     for (const key of TEXT_FIELDS) expect(typeof settings[key]).toBe("string");
     for (const key of NUMBER_FIELDS) expect(typeof settings[key]).toBe("number");
     for (const key of FLAG_FIELDS) expect(typeof settings[key]).toBe("boolean");
+  });
+});
+
+/** A saved settings object, the way the page receives it from the server. */
+const saved: OwnerSettings = {
+  id: "s1",
+  systemName: "Enviria",
+  systemVersion: "0.8.5",
+  environment: "production",
+  apiEndpoint: "http://api.test",
+  wsEndpoint: "ws://api.test/ws",
+  weaviateCluster: "weaviate.test",
+  databaseUrl: "postgres://secret",
+  maintenanceMode: false,
+  enableNewFeatures: true,
+  enableAnalytics: false,
+  globalRateLimit: 600,
+  userRateLimit: 60,
+  maxTenants: 12,
+  maxUsersGlobal: 240,
+  monitoringEnabled: true,
+  loggingLevel: "info",
+  alertingEnabled: false,
+  autoUpdate: true,
+  updateChannel: "stable",
+  createdAt: new Date(0),
+  updatedAt: new Date(0),
+  updatedBy: "owner",
+};
+
+describe("mergeDraft", () => {
+  it("shows the saved settings for fields nobody touched", () => {
+    // The regression this exists for: the draft used to be a snapshot taken at
+    // mount, so settings arriving afterwards left the edit inputs blank while
+    // the read-only cards showed the saved values.
+    expect(mergeDraft(saved, {}).systemName).toBe("Enviria");
+    expect(mergeDraft(saved, {}).maxTenants).toBe(12);
+  });
+
+  it("lets an edit win over the saved value", () => {
+    expect(mergeDraft(saved, { systemName: "Renamed" }).systemName).toBe("Renamed");
+    // …and leaves everything else alone.
+    expect(mergeDraft(saved, { systemName: "Renamed" }).maxTenants).toBe(12);
+  });
+
+  it("accepts settings that have not loaded yet", () => {
+    expect(mergeDraft(null, {})).toEqual({});
+    expect(mergeDraft(null, { systemName: "x" })).toEqual({ systemName: "x" });
+  });
+});
+
+describe("changedFields", () => {
+  it("reports nothing when the draft still matches the settings", () => {
+    expect(changedFields(saved, mergeDraft(saved, {}))).toEqual({});
+  });
+
+  it("keeps only the field that actually differs", () => {
+    const draft = mergeDraft(saved, { globalRateLimit: 900, enableAnalytics: false });
+    expect(changedFields(saved, draft)).toEqual({ globalRateLimit: 900 });
+  });
+
+  it("does not treat an untouched false as a change", () => {
+    // Every flag on the draft is a boolean; comparing truthiness instead of the
+    // value would report all the off flags as edits and mask later refreshes.
+    expect(changedFields(saved, mergeDraft(saved, {}))).not.toHaveProperty("enableAnalytics");
+  });
+
+  it("reports a cleared field as a change", () => {
+    const draft = mergeDraft(saved, { systemVersion: "" });
+    expect(changedFields(saved, draft)).toEqual({ systemVersion: "" });
+  });
+
+  it("ignores a field the draft does not carry", () => {
+    expect(changedFields(saved, {})).toEqual({});
+  });
+});
+
+describe("editablePayload", () => {
+  it("never sends the fields this page cannot edit", () => {
+    // `databaseUrl` is accepted by the backend and would overwrite a deployment
+    // secret with a copy this page never refreshes.
+    const payload = editablePayload(mergeDraft(saved, {}));
+    expect(payload).not.toHaveProperty("databaseUrl");
+    expect(payload).not.toHaveProperty("id");
+    expect(payload).not.toHaveProperty("createdAt");
+    expect(payload).not.toHaveProperty("autoUpdate");
+  });
+
+  it("keeps every falsy value that was set", () => {
+    // `if (value)` would drop 0 and false, turning "turn it off" into "leave it"
+    // and "no limit" into "unchanged".
+    const payload = editablePayload({ ...mergeDraft(saved, {}), maintenanceMode: false });
+    expect(payload).toHaveProperty("maintenanceMode", false);
+    expect(payload).toHaveProperty("maxTenants", 12);
+    const zeroed = editablePayload({ ...mergeDraft(saved, {}), maxTenants: 0 });
+    expect(zeroed).toHaveProperty("maxTenants", 0);
+  });
+
+  it("omits an optional field that was never set", () => {
+    const payload = editablePayload(mergeDraft(saved, {}));
+    expect(payload).not.toHaveProperty("alertEmail");
+    expect(payload).not.toHaveProperty("maintenanceMessage");
+  });
+
+  it("carries the three selects", () => {
+    const payload = editablePayload(
+      mergeDraft(saved, { environment: "staging", updateChannel: "beta", loggingLevel: "warn" }),
+    );
+    expect(payload).toMatchObject({
+      environment: "staging",
+      updateChannel: "beta",
+      loggingLevel: "warn",
+    });
   });
 });

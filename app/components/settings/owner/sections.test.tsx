@@ -19,6 +19,7 @@ import { LocalizationProvider } from "@/app/components/contexts/localization-con
 import type { OwnerSettings } from "@/app/types/settings";
 import type { AdminUser } from "@/lib/api/admin-users";
 import type { LibraryModel, LibraryPayload } from "@/lib/api/model-library";
+import { mergeDraft } from "./form";
 import FeaturesTab from "./features-tab";
 import InfrastructureTab from "./infrastructure-tab";
 import ModelsTab from "./models-tab";
@@ -183,6 +184,26 @@ describe("owner sections: the tabs that only read the draft", () => {
     expect(editing).toContain("Development");
   });
 
+  it("edits the saved values even when the settings arrived after the page did", () => {
+    // The page used to hold a snapshot of the draft taken at mount, so a settings
+    // object that landed a moment later left every edit input blank while the
+    // read-only cards showed the saved values. The draft is now derived from the
+    // settings, which is what this composition asserts.
+    const html = markup(
+      <SystemTab
+        settings={settings}
+        formData={mergeDraft(settings, {})}
+        setFormData={noop}
+        editingSystem
+        setEditingSystem={noop}
+        saving={false}
+        onSave={noop}
+      />,
+    );
+    expect(html).toContain('value="Enviria"');
+    expect(html).toContain('value="0.8.5"');
+  });
+
   it("renders the infrastructure tab's three endpoints", () => {
     const html = markup(<InfrastructureTab formData={form} setFormData={noop} />);
     expect(text(<InfrastructureTab formData={form} setFormData={noop} />)).toContain(
@@ -329,7 +350,6 @@ describe("owner sections: models", () => {
     loadLibrary: noop,
     startDownload: noop,
     confirmEvict: noop,
-    kindLabel: (kind: string) => kind,
   };
 
   it("renders present and missing models with the matching action", () => {

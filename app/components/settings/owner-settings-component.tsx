@@ -35,6 +35,7 @@ import OwnerSaveBar from "./owner/save-bar";
 import { OwnerLoadingNotice, OwnerAccessNotice } from "./owner/notice";
 import OwnerTabNav from "./owner/tab-nav";
 import { ownerTabs, type OwnerTab } from "./owner/tabs";
+import { changedFields, editablePayload, mergeDraft, type OwnerDraft } from "./owner/form";
 import FeaturesTab from "./owner/features-tab";
 import InfrastructureTab from "./owner/infrastructure-tab";
 import ModelsTab from "./owner/models-tab";
@@ -57,7 +58,10 @@ export default function OwnerSettingsComponent({
   isOwner,
 }: OwnerSettingsProps) {
   const [editingSystem, setEditingSystem] = useState(false);
-  const [formData, setFormData] = useState<Partial<OwnerSettings>>(settings || {});
+  // The draft holds only what the user changed, never a copy of the settings:
+  // a snapshot taken at mount would leave the edit inputs blank whenever the
+  // settings arrived after the page did.
+  const [overrides, setOverrides] = useState<OwnerDraft>({});
   const [activeTab, setActiveTab] = useState<OwnerTab>("system");
   const { t } = useLocalization();
   const { showErrorToast, showSuccessToast, showConfirmModal } = useContext(ToastContext);
@@ -206,10 +210,17 @@ export default function OwnerSettingsComponent({
   }
 
   const tabs = ownerTabs(t);
+  const formData = mergeDraft(settings, overrides);
+
+  // The sections render the whole draft and hand back the whole draft; only the
+  // difference from the saved settings is kept, so untouched fields keep
+  // following the server.
+  const setFormData = (next: OwnerDraft) => setOverrides(changedFields(settings, next));
 
   const handleSave = async () => {
-    const success = await onUpdate(formData);
+    const success = await onUpdate(editablePayload(formData));
     if (success) {
+      setOverrides({});
       setEditingSystem(false);
     }
   };

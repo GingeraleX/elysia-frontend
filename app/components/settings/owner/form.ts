@@ -116,3 +116,68 @@ export function editUpdateChannel(form: OwnerDraft, raw: string): OwnerDraft {
 export function editLoggingLevel(form: OwnerDraft, raw: string): OwnerDraft {
   return { ...form, loggingLevel: readOption(LOGGING_LEVELS, raw, "info") };
 }
+
+/** The draft as the form shows it: the saved settings plus whatever was edited. */
+export function mergeDraft(settings: OwnerSettings | null, overrides: OwnerDraft): OwnerDraft {
+  return { ...(settings ?? {}), ...overrides };
+}
+
+/**
+ * Only the fields the user actually changed.
+ *
+ * The page used to keep a snapshot of the draft taken when the component first
+ * mounted, so a settings object that arrived after the mount never reached the
+ * form: the cards showed the saved values and the edit inputs showed blanks.
+ * Keeping the *changes* instead of the whole draft means the form always reads
+ * the current settings, and an edit is still what the user typed.
+ */
+export function changedFields(settings: OwnerSettings, draft: OwnerDraft): OwnerDraft {
+  const changed: OwnerDraft = {};
+  for (const key of TEXT_FIELDS) {
+    if (draft[key] !== undefined && draft[key] !== settings[key]) changed[key] = draft[key];
+  }
+  for (const key of NUMBER_FIELDS) {
+    if (draft[key] !== undefined && draft[key] !== settings[key]) changed[key] = draft[key];
+  }
+  for (const key of FLAG_FIELDS) {
+    if (draft[key] !== undefined && draft[key] !== settings[key]) changed[key] = draft[key];
+  }
+  if (draft.environment && draft.environment !== settings.environment) {
+    changed.environment = draft.environment;
+  }
+  if (draft.updateChannel && draft.updateChannel !== settings.updateChannel) {
+    changed.updateChannel = draft.updateChannel;
+  }
+  if (draft.loggingLevel && draft.loggingLevel !== settings.loggingLevel) {
+    changed.loggingLevel = draft.loggingLevel;
+  }
+  return changed;
+}
+
+/**
+ * What the page may send back.
+ *
+ * Only the fields an owner can edit. `databaseUrl` is in the settings type and
+ * in the backend's update schema but deliberately has no control here — sending
+ * it would overwrite a deployment secret with a copy that was never refreshed.
+ * Unset optional fields are omitted rather than sent as null.
+ */
+export function editablePayload(draft: OwnerDraft): OwnerDraft {
+  const payload: OwnerDraft = {};
+  for (const key of TEXT_FIELDS) {
+    const value = draft[key];
+    if (value !== undefined) payload[key] = value;
+  }
+  for (const key of NUMBER_FIELDS) {
+    const value = draft[key];
+    if (value !== undefined) payload[key] = value;
+  }
+  for (const key of FLAG_FIELDS) {
+    const value = draft[key];
+    if (value !== undefined) payload[key] = value;
+  }
+  if (draft.environment) payload.environment = draft.environment;
+  if (draft.updateChannel) payload.updateChannel = draft.updateChannel;
+  if (draft.loggingLevel) payload.loggingLevel = draft.loggingLevel;
+  return payload;
+}
