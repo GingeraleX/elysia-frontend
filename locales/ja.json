@@ -404,18 +404,102 @@
                      "owner":  {
                                    "accessRequired":  "オーナーアクセスが必要です",
                                    "accessRequiredDesc":  "インフラ設定にアクセスできるのはシステムオーナーのみです",
+                                   "system":  {
+                                                "title":  "システム構成",
+                                                "description":  "システムの基本設定とバージョン管理",
+                                                "name":  "システム名",
+                                                "version":  "バージョン",
+                                                "systemVersion":  "システムバージョン",
+                                                "environment":  "環境"
+                                   },
+                                   "environment":  {
+                                                "development":  "開発",
+                                                "staging":  "ステージング",
+                                                "production":  "本番"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "メンテナンスモード",
+                                                "active":  "🚧 有効",
+                                                "placeholder":  "メンテナンス中のメッセージ..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "APIエンドポイント",
+                                                "wsEndpoint":  "WebSocketエンドポイント",
+                                                "weaviateCluster":  "Weaviateクラスター"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "新機能を有効化",
+                                                "enableAnalytics":  "分析を有効化",
+                                                "updateChannel":  "更新チャネル"
+                                   },
+                                   "channels":  {
+                                                "stable":  "安定版",
+                                                "beta":  "ベータ",
+                                                "dev":  "開発版"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "デバッグ",
+                                                "info":  "情報",
+                                                "warn":  "警告",
+                                                "error":  "エラー"
+                                   },
                                    "tabs":  {
                                                 "system":  "システム",
                                                 "infrastructure":  "インフラ",
                                                 "features":  "機能",
                                                 "scaling":  "スケーリング",
-                                                "monitoring":  "モニタリング"
+                                                "monitoring":  "モニタリング",
+                                                "users":  "ユーザーとロール",
+                                                "models":  "モデル"
                                             },
+                                   "models":  {
+                                                "title":  "モデルライブラリ",
+                                                "description":  "このマシンで利用できるモデルです。ダウンロードは HuggingFace から数GBを取得し、一度に1つだけ実行されます。テナント管理者には、存在するモデルのみが表示されます。",
+                                                "reload":  "再読み込み",
+                                                "loading":  "読み込み中…",
+                                                "empty":  "モデルが見つかりません。",
+                                                "present":  "あり",
+                                                "missing":  "なし",
+                                                "download":  "ダウンロード",
+                                                "evict":  "削除",
+                                                "downloading":  "ダウンロード中",
+                                                "failed":  "前回の試行に失敗しました",
+                                                "downloadStarted":  "{model} のダウンロードを開始しました。",
+                                                "downloadFailed":  "ダウンロードを開始できませんでした",
+                                                "evictConfirm":  "モデルを削除しますか？",
+                                                "evictConfirmBody":  "{model} の重みをディスクから削除します。このモデルに固定されたスロットは、再ダウンロードするまで失敗します。",
+                                                "evictDone":  "{model} を削除しました。",
+                                                "evictFailed":  "モデルを削除できませんでした",
+                                                "kindText":  "テキスト",
+                                                "kindVision":  "ビジョン",
+                                                "kindSnapshot":  "スナップショット"
+                                   },
+                                   "users":  {
+                                                "title":  "ユーザーとロール",
+                                                "description":  "システム全体のアカウントです。ロールの変更は次回ログイン時に反映されます。",
+                                                "loading":  "読み込み中…",
+                                                "reload":  "再読み込み",
+                                                "empty":  "アカウントが見つかりません。",
+                                                "you":  "本人",
+                                                "locked":  "スーパー管理者",
+                                                "roleUser":  "ユーザー",
+                                                "roleAdmin":  "管理者",
+                                                "roleOwner":  "オーナー",
+                                                "roleUpdated":  "{email} のロールを更新しました。",
+                                                "statusPending":  "承認待ち",
+                                                "statusApproved":  "承認済み",
+                                                "statusRejected":  "拒否済み",
+                                                "approve":  "承認",
+                                                "reject":  "拒否",
+                                                "statusUpdated":  "{email} のステータスを更新しました。",
+                                                "failedSave":  "ロールを更新できませんでした"
+                                   },
                                    "maxTenants":  "最大テナント数",
                                    "maxGlobalUsers":  "最大グローバルユーザー数",
                                    "globalRateLimit":  "グローバルレート制限（req/分）",
                                    "userRateLimit":  "ユーザーレート制限（req/分）",
                                    "enableMonitoring":  "モニタリングを有効化",
+                                   "enableAlerting":  "アラートを有効化",
                                    "loggingLevel":  "ログレベル"
                                }
                  },

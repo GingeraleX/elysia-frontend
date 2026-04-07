@@ -16,6 +16,7 @@ import { describe, expect, it } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LocalizationProvider } from "@/app/components/contexts/localization-context";
+import type { SupportedLocale } from "@/app/components/contexts/localization-context";
 import type { OwnerSettings } from "@/app/types/settings";
 import type { AdminUser } from "@/lib/api/admin-users";
 import type { LibraryModel, LibraryPayload } from "@/lib/api/model-library";
@@ -32,15 +33,15 @@ import OwnerTabNav, { type OwnerTabEntry } from "./tab-nav";
 import UsersTab from "./users-tab";
 
 /** The rendered markup, for assertions about attributes rather than prose. */
-function markup(node: ReactNode): string {
+function markup(node: ReactNode, locale: SupportedLocale = "en"): string {
   return renderToStaticMarkup(
-    <LocalizationProvider initialLocale="en">{node}</LocalizationProvider>,
+    <LocalizationProvider initialLocale={locale}>{node}</LocalizationProvider>,
   );
 }
 
 /** Markup to the text a reader sees, so assertions are not about tags. */
-function text(node: ReactNode): string {
-  return markup(node)
+function text(node: ReactNode, locale: SupportedLocale = "en"): string {
+  return markup(node, locale)
     .replace(/<[^>]*>/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&#x27;/g, "'")
@@ -204,6 +205,31 @@ describe("owner sections: the tabs that only read the draft", () => {
     expect(html).toContain('value="0.8.5"');
   });
 
+  it("renders the same section in another language", () => {
+    // The keys reach the component, not just the locale file: this is the proof
+    // that the pass is wired, in a language written with different word order
+    // and none of the English labels.
+    const html = text(
+      <SystemTab
+        settings={settings}
+        formData={form}
+        setFormData={noop}
+        editingSystem
+        setEditingSystem={noop}
+        saving={false}
+        onSave={noop}
+      />,
+      "de",
+    );
+    expect(html).toContain("Systemkonfiguration");
+    expect(html).toContain("Wartungsmodus");
+    expect(html).toContain("Umgebung");
+    expect(html).not.toContain("System Configuration");
+
+    const bar = text(<OwnerSaveBar saving={false} onSave={noop} />, "de");
+    expect(bar).toContain("Änderungen speichern");
+  });
+
   it("renders the infrastructure tab's three endpoints", () => {
     const html = markup(<InfrastructureTab formData={form} setFormData={noop} />);
     expect(text(<InfrastructureTab formData={form} setFormData={noop} />)).toContain(
@@ -226,8 +252,11 @@ describe("owner sections: the tabs that only read the draft", () => {
 
   it("renders the scaling tab's four ceilings", () => {
     const html = text(<ScalingTab formData={form} setFormData={noop} />);
+    // These four labels come from the keys that were already in the locale and
+    // were unused until this pass; the wording is the locale's, not the old
+    // hard-coded string ("Max Users (Global)").
     expect(html).toContain("Max Tenants");
-    expect(html).toContain("Max Users (Global)");
+    expect(html).toContain("Max Global Users");
     expect(html).toContain("Global Rate Limit (req/min)");
     expect(html).toContain("User Rate Limit (req/min)");
     // The ceilings are inputs holding the draft's numbers, not empty fields.

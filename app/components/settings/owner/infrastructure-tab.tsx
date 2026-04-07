@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { useLocalization } from "@/app/components/contexts/localization-context";
 import { editText } from "./form";
 
 interface InfrastructureTabProps {
@@ -16,11 +17,14 @@ interface InfrastructureTabProps {
 }
 
 export default function InfrastructureTab({ formData, setFormData }: InfrastructureTabProps) {
+  const { t } = useLocalization();
   return (
     <div className="space-y-6">
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <label className="block mb-4">
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">API Endpoint</span>
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            {t("settings.owner.infrastructure.apiEndpoint")}
+          </span>
           <input
             type="text"
             value={formData.apiEndpoint || ""}
@@ -33,7 +37,7 @@ export default function InfrastructureTab({ formData, setFormData }: Infrastruct
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <label className="block mb-4">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            WebSocket Endpoint
+            {t("settings.owner.infrastructure.wsEndpoint")}
           </span>
           <input
             type="text"
@@ -47,7 +51,7 @@ export default function InfrastructureTab({ formData, setFormData }: Infrastruct
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <label className="block mb-4">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Weaviate Cluster
+            {t("settings.owner.infrastructure.weaviateCluster")}
           </span>
           <input
             type="text"

@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { useLocalization } from "@/app/components/contexts/localization-context";
 import { editNumber } from "./form";
 
 interface ScalingTabProps {
@@ -16,11 +17,14 @@ interface ScalingTabProps {
 }
 
 export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
+  const { t } = useLocalization();
   return (
     <div className="space-y-6">
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <label className="block">
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Max Tenants</span>
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            {t("settings.owner.maxTenants")}
+          </span>
           <input
             type="number"
             value={formData.maxTenants || 0}
@@ -33,7 +37,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <label className="block">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Max Users (Global)
+            {t("settings.owner.maxGlobalUsers")}
           </span>
           <input
             type="number"
@@ -48,7 +52,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
           <label className="block">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Global Rate Limit (req/min)
+              {t("settings.owner.globalRateLimit")}
             </span>
             <input
               type="number"
@@ -62,7 +66,7 @@ export default function ScalingTab({ formData, setFormData }: ScalingTabProps) {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
           <label className="block">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              User Rate Limit (req/min)
+              {t("settings.owner.userRateLimit")}
             </span>
             <input
               type="number"

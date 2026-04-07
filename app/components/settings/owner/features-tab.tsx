@@ -8,6 +8,7 @@
 "use client";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { useLocalization } from "@/app/components/contexts/localization-context";
 import { editFlag, editUpdateChannel } from "./form";
 
 interface FeaturesTabProps {
@@ -16,6 +17,7 @@ interface FeaturesTabProps {
 }
 
 export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps) {
+  const { t } = useLocalization();
   return (
     <div className="space-y-6">
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
@@ -27,7 +29,7 @@ export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps)
             className="w-5 h-5 rounded cursor-pointer"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Enable New Features
+            {t("settings.owner.features.enableNewFeatures")}
           </span>
         </label>
       </div>
@@ -41,7 +43,7 @@ export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps)
             className="w-5 h-5 rounded cursor-pointer"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Enable Analytics
+            {t("settings.owner.features.enableAnalytics")}
           </span>
         </label>
       </div>
@@ -49,16 +51,16 @@ export default function FeaturesTab({ formData, setFormData }: FeaturesTabProps)
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
         <label className="block mb-4">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Update Channel
+            {t("settings.owner.features.updateChannel")}
           </span>
           <select
             value={formData.updateChannel || "stable"}
             onChange={(e) => setFormData(editUpdateChannel(formData, e.target.value))}
             className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
-            <option value="stable">Stable</option>
-            <option value="beta">Beta</option>
-            <option value="dev">Development</option>
+            <option value="stable">{t("settings.owner.channels.stable")}</option>
+            <option value="beta">{t("settings.owner.channels.beta")}</option>
+            <option value="dev">{t("settings.owner.channels.dev")}</option>
           </select>
         </label>
       </div>

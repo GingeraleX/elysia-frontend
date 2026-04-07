@@ -628,6 +628,45 @@
                      "owner":  {
                                    "accessRequired":  "Owner Access Required",
                                    "accessRequiredDesc":  "Only system owners can access infrastructure settings",
+                                   "system":  {
+                                                "title":  "System Configuration",
+                                                "description":  "Core system settings and versioning",
+                                                "name":  "System Name",
+                                                "version":  "Version",
+                                                "systemVersion":  "System Version",
+                                                "environment":  "Environment"
+                                   },
+                                   "environment":  {
+                                                "development":  "Development",
+                                                "staging":  "Staging",
+                                                "production":  "Production"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Maintenance Mode",
+                                                "active":  "🚧 Active",
+                                                "placeholder":  "Maintenance message..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "API Endpoint",
+                                                "wsEndpoint":  "WebSocket Endpoint",
+                                                "weaviateCluster":  "Weaviate Cluster"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Enable New Features",
+                                                "enableAnalytics":  "Enable Analytics",
+                                                "updateChannel":  "Update Channel"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Stable",
+                                                "beta":  "Beta",
+                                                "dev":  "Development"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Debug",
+                                                "info":  "Info",
+                                                "warn":  "Warning",
+                                                "error":  "Error"
+                                   },
                                    "tabs":  {
                                                 "system":  "System",
                                                 "infrastructure":  "Infrastructure",
@@ -684,6 +723,7 @@
                                    "globalRateLimit":  "Global Rate Limit (req/min)",
                                    "userRateLimit":  "User Rate Limit (req/min)",
                                    "enableMonitoring":  "Enable Monitoring",
+                                   "enableAlerting":  "Enable Alerting",
                                    "loggingLevel":  "Logging Level"
                                }
                  },

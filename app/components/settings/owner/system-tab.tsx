@@ -10,6 +10,7 @@
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
 
 import type { OwnerSettings } from "@/app/types/settings";
+import { useLocalization } from "@/app/components/contexts/localization-context";
 import { editEnvironment, editFlag, editText } from "./form";
 
 interface SystemTabProps {
@@ -31,15 +32,16 @@ export default function SystemTab({
   saving,
   onSave,
 }: SystemTabProps) {
+  const { t } = useLocalization();
   return (
     <div className="space-y-6">
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 flex justify-between items-center">
         <div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            System Configuration
+            {t("settings.owner.system.title")}
           </h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Core system settings and versioning
+            {t("settings.owner.system.description")}
           </p>
         </div>
         <button
@@ -70,13 +72,17 @@ export default function SystemTab({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-          <p className="text-xs text-red-600 dark:text-red-400">System Name</p>
+          <p className="text-xs text-red-600 dark:text-red-400">
+            {t("settings.owner.system.name")}
+          </p>
           <p className="text-lg font-semibold text-red-900 dark:text-red-200">
             {settings.systemName}
           </p>
         </div>
         <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-          <p className="text-xs text-red-600 dark:text-red-400">Version</p>
+          <p className="text-xs text-red-600 dark:text-red-400">
+            {t("settings.owner.system.version")}
+          </p>
           <p className="text-lg font-semibold text-red-900 dark:text-red-200">
             {settings.systemVersion}
           </p>
@@ -87,7 +93,7 @@ export default function SystemTab({
         <div className="space-y-4">
           <label className="block">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              System Name
+              {t("settings.owner.system.name")}
             </span>
             <input
               type="text"
@@ -99,7 +105,7 @@ export default function SystemTab({
 
           <label className="block">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              System Version
+              {t("settings.owner.system.systemVersion")}
             </span>
             <input
               type="text"
@@ -111,16 +117,16 @@ export default function SystemTab({
 
           <label className="block">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Environment
+              {t("settings.owner.system.environment")}
             </span>
             <select
               value={formData.environment || "production"}
               onChange={(e) => setFormData(editEnvironment(formData, e.target.value))}
               className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
-              <option value="development">Development</option>
-              <option value="staging">Staging</option>
-              <option value="production">Production</option>
+              <option value="development">{t("settings.owner.environment.development")}</option>
+              <option value="staging">{t("settings.owner.environment.staging")}</option>
+              <option value="production">{t("settings.owner.environment.production")}</option>
             </select>
           </label>
         </div>
@@ -131,11 +137,11 @@ export default function SystemTab({
         <label className="flex items-center justify-between mb-4">
           <div>
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Maintenance Mode
+              {t("settings.owner.maintenance.title")}
             </span>
             {settings.maintenanceMode && (
               <div className="mt-2 inline-block px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded text-xs font-medium">
-                🚧 Active
+                {t("settings.owner.maintenance.active")}
               </div>
             )}
           </div>
@@ -151,7 +157,7 @@ export default function SystemTab({
             type="text"
             value={formData.maintenanceMessage || ""}
             onChange={(e) => setFormData(editText(formData, "maintenanceMessage", e.target.value))}
-            placeholder="Maintenance message..."
+            placeholder={t("settings.owner.maintenance.placeholder")}
             className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         )}

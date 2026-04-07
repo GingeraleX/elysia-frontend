@@ -398,18 +398,102 @@
                      "owner":  {
                                    "accessRequired":  "Eigenaarstoegang vereist",
                                    "accessRequiredDesc":  "Alleen systeemeigenaars hebben toegang tot infrastructuurinstellingen",
+                                   "system":  {
+                                                "title":  "Systeemconfiguratie",
+                                                "description":  "Kerninstellingen en versiebeheer",
+                                                "name":  "Systeemnaam",
+                                                "version":  "Versie",
+                                                "systemVersion":  "Systeemversie",
+                                                "environment":  "Omgeving"
+                                   },
+                                   "environment":  {
+                                                "development":  "Ontwikkeling",
+                                                "staging":  "Staging",
+                                                "production":  "Productie"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Onderhoudsmodus",
+                                                "active":  "🚧 Actief",
+                                                "placeholder":  "Onderhoudsbericht..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "API-eindpunt",
+                                                "wsEndpoint":  "WebSocket-eindpunt",
+                                                "weaviateCluster":  "Weaviate-cluster"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Nieuwe functies inschakelen",
+                                                "enableAnalytics":  "Analyses inschakelen",
+                                                "updateChannel":  "Updatekanaal"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Stabiel",
+                                                "beta":  "Bèta",
+                                                "dev":  "Ontwikkeling"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Debug",
+                                                "info":  "Info",
+                                                "warn":  "Waarschuwing",
+                                                "error":  "Fout"
+                                   },
                                    "tabs":  {
                                                 "system":  "Systeem",
                                                 "infrastructure":  "Infrastructuur",
                                                 "features":  "Functies",
                                                 "scaling":  "Schaling",
-                                                "monitoring":  "Bewaking"
+                                                "monitoring":  "Bewaking",
+                                                "users":  "Gebruikers en rollen",
+                                                "models":  "Modellen"
                                             },
+                                   "models":  {
+                                                "title":  "Modellenbibliotheek",
+                                                "description":  "Modellen die op deze machine beschikbaar zijn. Een download haalt enkele GB's van HuggingFace op en er draait er één tegelijk; tenantbeheerders zien alleen de modellen die aanwezig zijn.",
+                                                "reload":  "Vernieuwen",
+                                                "loading":  "Laden…",
+                                                "empty":  "Geen modellen gevonden.",
+                                                "present":  "Aanwezig",
+                                                "missing":  "Ontbreekt",
+                                                "download":  "Downloaden",
+                                                "evict":  "Verwijderen",
+                                                "downloading":  "Downloaden",
+                                                "failed":  "Laatste poging mislukt",
+                                                "downloadStarted":  "Download gestart voor {model}.",
+                                                "downloadFailed":  "Kon de download niet starten",
+                                                "evictConfirm":  "Model verwijderen?",
+                                                "evictConfirmBody":  "Hiermee worden de gewichten van {model} van schijf verwijderd. Elk slot dat eraan is gekoppeld, werkt niet meer tot het opnieuw is gedownload.",
+                                                "evictDone":  "{model} verwijderd.",
+                                                "evictFailed":  "Kon het model niet verwijderen",
+                                                "kindText":  "tekst",
+                                                "kindVision":  "visie",
+                                                "kindSnapshot":  "snapshot"
+                                   },
+                                   "users":  {
+                                                "title":  "Gebruikers en rollen",
+                                                "description":  "Alle accounts in het systeem. Rolwijzigingen gelden vanaf de volgende keer dat de gebruiker inlogt.",
+                                                "loading":  "Laden…",
+                                                "reload":  "Vernieuwen",
+                                                "empty":  "Geen accounts gevonden.",
+                                                "you":  "jij",
+                                                "locked":  "superbeheerder",
+                                                "roleUser":  "Gebruiker",
+                                                "roleAdmin":  "Beheerder",
+                                                "roleOwner":  "Eigenaar",
+                                                "roleUpdated":  "Rol bijgewerkt voor {email}.",
+                                                "statusPending":  "Wacht op goedkeuring",
+                                                "statusApproved":  "Goedgekeurd",
+                                                "statusRejected":  "Afgewezen",
+                                                "approve":  "Goedkeuren",
+                                                "reject":  "Afwijzen",
+                                                "statusUpdated":  "Status bijgewerkt voor {email}.",
+                                                "failedSave":  "Rol kon niet worden bijgewerkt"
+                                   },
                                    "maxTenants":  "Max. tenants",
                                    "maxGlobalUsers":  "Max. globale gebruikers",
                                    "globalRateLimit":  "Globale snelheidslimiet (req/min)",
                                    "userRateLimit":  "Gebruikerssnelheidslimiet (req/min)",
                                    "enableMonitoring":  "Bewaking inschakelen",
+                                   "enableAlerting":  "Meldingen inschakelen",
                                    "loggingLevel":  "Logniveau"
                                }
                  },

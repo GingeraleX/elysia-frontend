@@ -1,15 +1,12 @@
 /**
- * tabs.test.ts — the tab list, and every label the owner page asks for.
+ * tabs.test.ts — the tab list.
  *
  * A tab id is not decoration: it selects which fetch the page runs and which
- * card renders. The second half of this file exists because a missing locale
- * key does not throw — `t` returns the key path, so the page renders
- * "settings.owner.users.title" and looks like a bug in the component.
+ * card renders. Which keys the page asks for, and whether every locale has them,
+ * is locales.test.ts — one owner per question.
  */
 
 import { describe, expect, it } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import en from "@/locales/en.json";
 import type { Translate } from "./labels";
 import { OWNER_TABS, ownerTabs } from "./tabs";
@@ -63,8 +60,8 @@ describe("OWNER_TABS", () => {
   });
 
   it("names a label key the English locale has", () => {
-    // The tabs state their keys as data, so the page's `t("…")` scan below
-    // cannot see them; without this a renamed tab key renders as its path.
+    // The tabs state their keys as data, so the page's key scan cannot see them;
+    // without this a renamed tab key renders as its own path.
     for (const tab of OWNER_TABS) expect(resolve(en, tab.labelKey)).toBeTypeOf("string");
   });
 
@@ -73,40 +70,5 @@ describe("OWNER_TABS", () => {
     // into the tab list at module load.
     const shout: Translate = (key) => key.toUpperCase();
     expect(ownerTabs(shout)[0].label).toBe("SETTINGS.OWNER.TABS.SYSTEM");
-  });
-});
-
-describe("every label the owner page asks for", () => {
-  /** The page, its sections and their rule modules, minus the tests. */
-  const dir = import.meta.dir;
-  const isSource = (name: string) =>
-    /\.(ts|tsx)$/.test(name) && !name.endsWith(".test.ts") && !name.endsWith(".test.tsx");
-  const sources = [
-    ...readdirSync(dir)
-      .filter(isSource)
-      .map((name) => join(dir, name)),
-    join(dir, "..", "owner-settings-component.tsx"),
-  ];
-
-  it("is a key the English locale actually has", () => {
-    const asked = new Map<string, string>();
-    for (const file of sources) {
-      const text = readFileSync(file, "utf8");
-      // Only `t("…")` calls: a `t(` inside `select(` or `set(` is not a key read.
-      for (const match of text.matchAll(/\bt\(\s*"([^"]+)"/g)) {
-        asked.set(match[1], file);
-      }
-    }
-
-    // The scan is worthless if the pattern stopped matching the source.
-    expect(asked.size).toBeGreaterThan(30);
-    expect(asked.has("settings.owner.users.title")).toBe(true);
-    // The row labels now live in a rule module, so the scan has to reach the
-    // `.ts` files too or a missing label key would go unnoticed.
-    expect(asked.has("settings.owner.models.kindVision")).toBe(true);
-    expect(asked.has("settings.owner.users.roleOwner")).toBe(true);
-
-    const missing = [...asked.entries()].filter(([key]) => resolve(en, key) === undefined);
-    expect(missing).toEqual([]);
   });
 });

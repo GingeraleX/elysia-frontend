@@ -398,18 +398,102 @@
                      "owner":  {
                                    "accessRequired":  "Ägaråtkomst krävs",
                                    "accessRequiredDesc":  "Endast systemägare kan komma åt infrastrukturinställningar",
+                                   "system":  {
+                                                "title":  "Systemkonfiguration",
+                                                "description":  "Grundinställningar och versionshantering",
+                                                "name":  "Systemnamn",
+                                                "version":  "Version",
+                                                "systemVersion":  "Systemversion",
+                                                "environment":  "Miljö"
+                                   },
+                                   "environment":  {
+                                                "development":  "Utveckling",
+                                                "staging":  "Staging",
+                                                "production":  "Produktion"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Underhållsläge",
+                                                "active":  "🚧 Aktivt",
+                                                "placeholder":  "Underhållsmeddelande..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "API-slutpunkt",
+                                                "wsEndpoint":  "WebSocket-slutpunkt",
+                                                "weaviateCluster":  "Weaviate-kluster"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Aktivera nya funktioner",
+                                                "enableAnalytics":  "Aktivera analys",
+                                                "updateChannel":  "Uppdateringskanal"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Stabil",
+                                                "beta":  "Beta",
+                                                "dev":  "Utveckling"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Felsökning",
+                                                "info":  "Info",
+                                                "warn":  "Varning",
+                                                "error":  "Fel"
+                                   },
                                    "tabs":  {
                                                 "system":  "System",
                                                 "infrastructure":  "Infrastruktur",
                                                 "features":  "Funktioner",
                                                 "scaling":  "Skalning",
-                                                "monitoring":  "Övervakning"
+                                                "monitoring":  "Övervakning",
+                                                "users":  "Användare och roller",
+                                                "models":  "Modeller"
                                             },
+                                   "models":  {
+                                                "title":  "Modellbibliotek",
+                                                "description":  "Modeller som finns på den här maskinen. En nedladdning hämtar flera GB från HuggingFace och körs en i taget; tenantadministratörer ser bara de modeller som finns.",
+                                                "reload":  "Uppdatera",
+                                                "loading":  "Läser in…",
+                                                "empty":  "Inga modeller hittades.",
+                                                "present":  "Finns",
+                                                "missing":  "Saknas",
+                                                "download":  "Ladda ned",
+                                                "evict":  "Ta bort",
+                                                "downloading":  "Laddar ned",
+                                                "failed":  "Förra försöket misslyckades",
+                                                "downloadStarted":  "Nedladdning startad för {model}.",
+                                                "downloadFailed":  "Kunde inte starta nedladdningen",
+                                                "evictConfirm":  "Ta bort modellen?",
+                                                "evictConfirmBody":  "Detta raderar vikterna för {model} från disken. Varje slot som är knuten till den slutar fungera tills den laddas ned igen.",
+                                                "evictDone":  "{model} borttagen.",
+                                                "evictFailed":  "Kunde inte ta bort modellen",
+                                                "kindText":  "text",
+                                                "kindVision":  "vision",
+                                                "kindSnapshot":  "ögonblicksbild"
+                                   },
+                                   "users":  {
+                                                "title":  "Användare och roller",
+                                                "description":  "Alla konton i systemet. Rolländringar gäller nästa gång användaren loggar in.",
+                                                "loading":  "Läser in…",
+                                                "reload":  "Uppdatera",
+                                                "empty":  "Inga konton hittades.",
+                                                "you":  "du",
+                                                "locked":  "superadmin",
+                                                "roleUser":  "Användare",
+                                                "roleAdmin":  "Administratör",
+                                                "roleOwner":  "Ägare",
+                                                "roleUpdated":  "Roll uppdaterad för {email}.",
+                                                "statusPending":  "Väntar på godkännande",
+                                                "statusApproved":  "Godkänd",
+                                                "statusRejected":  "Avvisad",
+                                                "approve":  "Godkänn",
+                                                "reject":  "Avvisa",
+                                                "statusUpdated":  "Status uppdaterad för {email}.",
+                                                "failedSave":  "Kunde inte uppdatera rollen"
+                                   },
                                    "maxTenants":  "Max tenants",
                                    "maxGlobalUsers":  "Max globala användare",
                                    "globalRateLimit":  "Global hastighetsgräns (beg/min)",
                                    "userRateLimit":  "Användarhastighetsgräns (beg/min)",
                                    "enableMonitoring":  "Aktivera övervakning",
+                                   "enableAlerting":  "Aktivera larm",
                                    "loggingLevel":  "Loggnivå"
                                }
                  },

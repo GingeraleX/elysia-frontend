@@ -9,6 +9,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useLocalization } from "@/app/components/contexts/localization-context";
 
 interface OwnerSaveBarProps {
   saving: boolean;
@@ -16,6 +17,7 @@ interface OwnerSaveBarProps {
 }
 
 export default function OwnerSaveBar({ saving, onSave }: OwnerSaveBarProps) {
+  const { t } = useLocalization();
   return (
     <motion.button
       onClick={onSave}
@@ -24,7 +26,7 @@ export default function OwnerSaveBar({ saving, onSave }: OwnerSaveBarProps) {
       animate={{ opacity: 1, y: 0 }}
       className="w-full py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      {saving ? "Saving..." : "Save Changes"}
+      {saving ? t("settings.saving") : t("settings.saveChanges")}
     </motion.button>
   );
 }
