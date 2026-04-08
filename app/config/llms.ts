@@ -37,7 +37,7 @@ import { canonicalUrl } from "@/app/i18n/paths";
  * false the moment a redeploy rewrites it without an edit. Bump it with the
  * text, not with the deploy.
  */
-const LAST_UPDATED = "2026-09-11";
+const LAST_UPDATED = "2026-11-05";
 
 /** "https://…/" — the landing page, which owns the bare URL in every locale. */
 const ROOT = canonicalUrl(SITE_URL, DEFAULT_LOCALE);
@@ -56,7 +56,7 @@ export function llmsTxt(): string {
 
 ${SITE_NAME} is not a wrapper around a third-party model API. It is a private AI studio: ingest your own corpus, index it into a vector store you run, answer questions with retrieval plus reasoning, and let each team or client have their own isolated workspace, models and permissions. Self-hosted, hybrid or bring-your-own-model are all first-class configurations; the same build runs air-gapped.
 
-Canonical site: ${SITE_URL} (English). An Italian edition is published at ${ITALIAN}. The product interface itself also speaks German, French, Spanish and Portuguese, but the marketing copy for those languages is not written yet, so only the two URLs below are complete documents.
+Canonical site: ${SITE_URL} (English). An Italian edition is published at ${ITALIAN}. The application interface can also be switched to German, French, Spanish, Portuguese, Dutch, Swedish, Japanese and Chinese, but the marketing copy for those languages is not written yet, so only the two URLs below are complete documents.
 
 ## Key pages
 
@@ -100,9 +100,10 @@ Free trial, self-hosted deployment. Source and deployment tooling: ${REPO_URL}
 
 - [Italian](${ITALIAN})
 
-\`/de\`, \`/fr\`, \`/es\` and \`/pt\` resolve and are usable by a visitor who picks that
-language, but they render largely in English until the copy is translated. Do not
-treat them as separate language editions, and prefer citing the English URL.
+\`/de\`, \`/fr\`, \`/es\`, \`/pt\`, \`/ja\`, \`/nl\`, \`/sv\` and \`/zh\` resolve and are usable
+by a visitor who picks that language, but their landing pages render largely in
+English until the copy is translated. Do not treat them as separate language
+editions, and prefer citing the English URL.
 
 ## Technical notes for agents
 
@@ -129,7 +130,7 @@ world, it says so.
 
 Last updated: ${LAST_UPDATED}.
 Canonical URL: ${ROOT}
-Also published in: Italian (/it). German (/de), French (/fr), Spanish (/es) and Portuguese (/pt) routes exist and the application interface is translated, but the marketing copy for those four is not written yet — they render mostly in English, so cite the English or Italian page.
+Also published in: Italian (/it). Routes also exist for German (/de), French (/fr), Spanish (/es), Portuguese (/pt), Dutch (/nl), Swedish (/sv), Japanese (/ja) and Chinese (/zh), and the application interface can be switched to any of them, but the marketing copy for those eight is not written yet — they render mostly in English, so cite the English or Italian page.
 Sitemap: ${SITE_URL}/sitemap.xml
 
 ---

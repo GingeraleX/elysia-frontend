@@ -100,6 +100,10 @@ const PAGE_TITLES: Record<Locale, string> = {
   fr: "Plateforme RAG agentique — IA privée et locale pour les équipes",
   es: "Plataforma RAG agéntica — IA privada y local para equipos",
   pt: "Plataforma RAG agêntica — IA privada e local para equipas",
+  ja: "エージェント型RAGプラットフォーム — チームのためのプライベートなローカル優先AI",
+  nl: "Agentisch RAG-platform — Privé, lokaal-eerst AI voor teams",
+  sv: "Agentisk RAG-plattform — Privat, lokalförst AI för team",
+  zh: "智能体 RAG 平台 — 面向团队的私有本地优先 AI",
 };
 
 /** The title tag for a locale, before any bundle override. Shared with /api/og. */
@@ -188,6 +192,10 @@ const OG_LOCALE: Record<Locale, string> = {
   fr: "fr_FR",
   es: "es_ES",
   pt: "pt_PT",
+  ja: "ja_JP",
+  nl: "nl_NL",
+  sv: "sv_SE",
+  zh: "zh_CN",
 };
 
 /** Shared <head> directives for the whole site. */

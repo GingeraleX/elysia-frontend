@@ -5,7 +5,7 @@
  * middleware, from server components and from client components alike.
  */
 
-export const LOCALES = ["en", "it", "de", "fr", "es", "pt"] as const;
+export const LOCALES = ["en", "it", "de", "fr", "es", "pt", "ja", "nl", "sv", "zh"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -21,13 +21,14 @@ export const LOCALE_COOKIE = "NEXT_LOCALE";
  * `LOCALES` is what a visitor may switch to and what the app will render. This
  * is the narrower question of what may be *promised*: an hreflang entry, a
  * sitemap row or an indexable page all assert that the URL delivers copy in
- * that language, and four of the six bundles do not yet.
+ * that language, and eight of the ten bundles do not yet.
  *
- * `de`, `fr`, `es` and `pt` still carry the previous landing design — 172 of the
- * 187 `landing.*` keys resolve through the English fallback, so those addresses
- * serve an English page under `<html lang="de">`. Indexing that is worse than
- * not indexing it: the visit reads as a duplicate of `/`, the language signal is
- * a lie, and the real German page that replaces it later inherits the history.
+ * `de`, `fr`, `es`, `pt`, `ja`, `nl`, `sv` and `zh` still carry the previous
+ * landing design — 277 of the 292 `landing.*` keys resolve through the English
+ * fallback, so those addresses serve an English page under `<html lang="de">`.
+ * Indexing that is worse than not indexing it: the visit reads as a duplicate of
+ * `/`, the language signal is a lie, and the real German page that replaces it
+ * later inherits the history.
  *
  * Translating `landing.*` in frontend/locales/<locale>.json and adding the tag
  * here is the whole procedure. robots, sitemap, hreflang and the page's own

@@ -30,7 +30,8 @@ import nl from "@/locales/nl.json";
 import pt from "@/locales/pt.json";
 import sv from "@/locales/sv.json";
 import zh from "@/locales/zh.json";
-import { LOCALES } from "@/app/i18n/locales";
+import { ADVERTISED_LOCALES, LOCALES } from "@/app/i18n/locales";
+import { MESSAGE_MAP, SUPPORTED_LANGUAGES } from "@/app/components/contexts/localization-context";
 
 const BUNDLES: Record<string, unknown> = { de, en, es, fr, it: it_, ja, nl, pt, sv, zh };
 
@@ -168,5 +169,58 @@ describe("the locale list", () => {
     // its own `<html lang>`, which reads as a broken translation.
     const withoutBundle = LOCALES.filter((locale) => !(locale in BUNDLES));
     expect(withoutBundle).toEqual([]);
+  });
+
+  it("ships no bundle a visitor cannot select", () => {
+    // The registry is hand-written, so a translated file can land on disk and
+    // sit there unread: `ja`, `nl`, `sv` and `zh` did exactly that for months.
+    // Reading the directory is the only version of this test that notices a new
+    // file; a list of imports in the test would go stale the same way.
+    const onDisk = readdirSync(join(import.meta.dir, "../../../../locales"))
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => name.slice(0, -".json".length));
+    expect(onDisk.length).toBeGreaterThan(5);
+    const unreachable = onDisk.filter((locale) => !(LOCALES as readonly string[]).includes(locale));
+    expect(unreachable).toEqual([]);
+  });
+
+  it("loads every locale it names, and names every locale it loads", () => {
+    // The bundles above are files; this is the registry the provider actually
+    // reads. `ja`, `nl`, `sv` and `zh` sat on disk unimported for exactly this
+    // reason — nothing distinguished "written" from "shipped" — so the two
+    // directions are asserted separately.
+    const notLoaded = LOCALES.filter((locale) => !(locale in MESSAGE_MAP));
+    expect(notLoaded).toEqual([]);
+
+    const notListed = Object.keys(MESSAGE_MAP).filter(
+      (locale) => !(LOCALES as readonly string[]).includes(locale),
+    );
+    expect(notListed).toEqual([]);
+  });
+
+  it("advertises only locales it can actually load", () => {
+    // An hreflang tag or a sitemap row promises that the URL speaks the language.
+    // Advertising a locale that has no entry in the message map is that promise
+    // broken twice: the page renders English and the crawler indexes it anyway.
+    const advertisedButMissing = ADVERTISED_LOCALES.filter((locale) => !(locale in MESSAGE_MAP));
+    expect(advertisedButMissing).toEqual([]);
+
+    const advertisedButNotServed = ADVERTISED_LOCALES.filter(
+      (locale) => !(LOCALES as readonly string[]).includes(locale),
+    );
+    expect(advertisedButNotServed).toEqual([]);
+  });
+
+  it("offers exactly the loadable locales in the language switcher", () => {
+    // The switcher is a hand-written array, so nothing stops it from drifting
+    // away from the registry in either direction: an option that does nothing,
+    // or a loadable language a visitor can never reach.
+    const offered = SUPPORTED_LANGUAGES.map((entry) => entry.value).sort();
+    expect(offered).toEqual([...LOCALES].sort());
+
+    const unlabelled = SUPPORTED_LANGUAGES.filter(
+      (entry) => !entry.label || !entry.nativeLabel,
+    ).map((entry) => entry.value);
+    expect(unlabelled).toEqual([]);
   });
 });

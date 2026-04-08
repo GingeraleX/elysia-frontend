@@ -31,12 +31,21 @@ import de from "../../../locales/de.json";
 import fr from "../../../locales/fr.json";
 import es from "../../../locales/es.json";
 import pt from "../../../locales/pt.json";
+import ja from "../../../locales/ja.json";
+import nl from "../../../locales/nl.json";
+import sv from "../../../locales/sv.json";
+import zh from "../../../locales/zh.json";
 
+import type { Locale } from "@/app/i18n/locales";
 import { getBrandName, subscribeBrandName } from "@/app/config/brand";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type SupportedLocale = "en" | "it" | "de" | "fr" | "es" | "pt";
+/**
+ * The provider speaks exactly the locales the router serves: one list, so a
+ * language cannot be selectable without a bundle behind it (or vice versa).
+ */
+export type SupportedLocale = Locale;
 export type DateFormat = "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
 export type TimeFormat = "24h" | "12h";
 
@@ -77,6 +86,10 @@ export const SUPPORTED_LANGUAGES: {
   { value: "fr", label: "French", nativeLabel: "Français" },
   { value: "es", label: "Spanish", nativeLabel: "Español" },
   { value: "pt", label: "Portuguese", nativeLabel: "Português" },
+  { value: "ja", label: "Japanese", nativeLabel: "日本語" },
+  { value: "nl", label: "Dutch", nativeLabel: "Nederlands" },
+  { value: "sv", label: "Swedish", nativeLabel: "Svenska" },
+  { value: "zh", label: "Chinese", nativeLabel: "简体中文" },
 ];
 
 export const DATE_FORMATS: DateFormat[] = ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"];
@@ -120,13 +133,22 @@ export const TIMEZONES: { value: string; label: string; region: string }[] = [
 
 // ─── Message map ──────────────────────────────────────────────────────────────
 
-const MESSAGE_MAP: Record<SupportedLocale, Messages> = {
+/**
+ * Every bundle, keyed by the canonical locale list. Exported because it is the
+ * only honest answer to "is this language actually loadable?" — a file on disk
+ * that nobody imported renders English under its own `<html lang>`.
+ */
+export const MESSAGE_MAP: Record<Locale, Messages> = {
   en: en as Messages,
   it: it as Messages,
   de: de as Messages,
   fr: fr as Messages,
   es: es as Messages,
   pt: pt as Messages,
+  ja: ja as Messages,
+  nl: nl as Messages,
+  sv: sv as Messages,
+  zh: zh as Messages,
 };
 
 function getMessages(locale: SupportedLocale): Messages {
@@ -148,8 +170,9 @@ function getBrowserLanguage(): SupportedLocale {
   if (typeof window === "undefined") return "en";
   try {
     const lang = navigator.language.split("-")[0] as SupportedLocale;
-    const supported: SupportedLocale[] = ["en", "it", "de", "fr", "es", "pt"];
-    return supported.includes(lang) ? lang : "en";
+    // Derived from the switcher rather than repeated: a browser asking for a
+    // language the app cannot render must fall back, not open on a blank one.
+    return SUPPORTED_LANGUAGES.some((entry) => entry.value === lang) ? lang : "en";
   } catch {
     return "en";
   }

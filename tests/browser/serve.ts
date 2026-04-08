@@ -181,6 +181,12 @@ const backend = spawn({
     LOCAL_MODEL_API_BASE: modelUrl,
     LOCAL_BASE_PROVIDER: "openai",
     LOCAL_COMPLEX_PROVIDER: "openai",
+    // The owner settings page is only reachable for role OWNER, and the role is
+    // granted to allowlisted emails on registration and again on login. Pointing
+    // the allowlist at a test address gives the suite a real OWNER session it can
+    // create and reuse, instead of depending on (or promoting) the production
+    // account that owns the developer's database.
+    OWNER_EMAILS: "e2e-owner@enviria.test",
     NO_COLOR: "1",
   },
   stdout: "inherit",

@@ -7,6 +7,10 @@ import de from "../../locales/de.json";
 import fr from "../../locales/fr.json";
 import es from "../../locales/es.json";
 import pt from "../../locales/pt.json";
+import ja from "../../locales/ja.json";
+import nl from "../../locales/nl.json";
+import sv from "../../locales/sv.json";
+import zh from "../../locales/zh.json";
 
 /**
  * Server-side message access.
@@ -31,6 +35,10 @@ const BUNDLE: Record<Locale, Messages> = {
   fr: fr as Messages,
   es: es as Messages,
   pt: pt as Messages,
+  ja: ja as Messages,
+  nl: nl as Messages,
+  sv: sv as Messages,
+  zh: zh as Messages,
 };
 
 export function getMessages(locale: Locale): Messages {
@@ -98,7 +106,7 @@ export function notFoundCopy(locale: Locale): {
 
 /* ────────────────────────────────────────────────────────────
    Strings that exist only for SEO surfaces and have no reason to
-   be added to six translation files: the 404 page. They still
+   be added to ten translation files: the 404 page. They still
    carry {brand} — see notFoundCopy().
    ──────────────────────────────────────────────────────────── */
 
@@ -141,5 +149,29 @@ export const NOT_FOUND_COPY: Record<
     body: "O endereço que seguiu não faz parte do {brand}. Pode ter sido renomeado, ou a ligação pode estar desatualizada.",
     home: "Voltar à página inicial",
     support: "Fale connosco",
+  },
+  ja: {
+    heading: "このページは存在しません",
+    body: "アクセスしたアドレスは {brand} の一部ではありません。名前が変わったか、リンクが古くなっている可能性があります。",
+    home: "ホームページに戻る",
+    support: "お問い合わせ",
+  },
+  nl: {
+    heading: "Deze pagina bestaat niet",
+    body: "Het adres dat je volgde maakt geen deel uit van {brand}. Het is misschien hernoemd, of de link is verouderd.",
+    home: "Terug naar de homepage",
+    support: "Neem contact op",
+  },
+  sv: {
+    heading: "Den här sidan finns inte",
+    body: "Adressen du följde är inte en del av {brand}. Den kan ha bytt namn, eller så kan länken vara inaktuell.",
+    home: "Tillbaka till startsidan",
+    support: "Kontakta oss",
+  },
+  zh: {
+    heading: "此页面不存在",
+    body: "你访问的地址不属于 {brand}。它可能已被重命名，或链接已经失效。",
+    home: "返回首页",
+    support: "联系我们",
   },
 };
