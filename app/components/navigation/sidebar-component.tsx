@@ -10,6 +10,7 @@ import { GoDatabase } from "react-icons/go";
 import { AiOutlineExperiment } from "react-icons/ai";
 import { FaCircle } from "react-icons/fa6";
 import { MdOutlineSettingsInputComponent } from "react-icons/md";
+import { MdAdminPanelSettings } from "react-icons/md";
 import { IoIosWarning } from "react-icons/io";
 import {
   MessageSquareText,
@@ -63,6 +64,17 @@ import { SessionContext } from "../contexts/session-context";
 import { resolveBrandName } from "@/app/config/brand";
 import { useLocalization } from "@/app/components/contexts/localization-context";
 
+/** One row of the workspace navigation. */
+type NavItem = {
+  title: string;
+  /** Page ids this row stays highlighted on. */
+  mode: string[];
+  icon: React.ReactNode;
+  warning?: boolean;
+  loading?: boolean;
+  onClick: () => void;
+};
+
 const SidebarComponent: React.FC = () => {
   const { socketOnline } = useContext(SocketContext);
   const { changePage, currentPage } = useContext(RouterContext);
@@ -71,7 +83,14 @@ const SidebarComponent: React.FC = () => {
   /* Guests run on the default cloud configuration (Arcanode / Auto). Letting
      them flip the toggle to "local" would point their messages at the GPU
      stack, which they have no access to. */
-  const { isGuest } = useContext(AuthContext) ?? { isGuest: false };
+  const auth = useContext(AuthContext);
+  const isGuest = auth?.isGuest ?? false;
+  /* The console is tenant-wide, so the entry point is offered only to the roles
+     that can use it. Read from AuthContext rather than useAuth() because the
+     sidebar also renders in trees without the provider. */
+  const role = auth?.user?.role;
+  const isAdmin = role === "ADMIN" || role === "OWNER";
+  const isOwner = role === "OWNER";
   const { t } = useLocalization();
   const { isMobile } = useSidebar();
   const { theme } = useTheme();
@@ -79,19 +98,10 @@ const SidebarComponent: React.FC = () => {
   const showBlobInSidebar = theme.components.showBlobInSidebar;
   const { settings: blobSettings } = useGlobeSettingsBridge();
 
-  const [items, setItems] = useState<
-    {
-      title: string;
-      mode: string[];
-      icon: React.ReactNode;
-      warning?: boolean;
-      loading?: boolean;
-      onClick: () => void;
-    }[]
-  >([]);
+  const [items, setItems] = useState<NavItem[]>([]);
 
   useEffect(() => {
-    const _items = [
+    const _items: NavItem[] = [
       {
         title: t("nav.chat"),
         mode: ["chat"],
@@ -133,10 +143,26 @@ const SidebarComponent: React.FC = () => {
         },
       },
     ];
+    /* The super-admin console, appended rather than slotted in so the four
+       everyday rows keep their order (and the Enviria variant's ⌘1–⌘4 hints).
+       It is the only route into the User/Admin/Owner page: nothing else links
+       there, which is why that page had been unreachable. */
+    if (isAdmin) {
+      _items.push({
+        title: isOwner ? t("settings.ownerSettings") : t("settings.adminSettings"),
+        mode: ["admin"],
+        icon: <MdAdminPanelSettings />,
+        onClick: () => {
+          changePage("admin", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+        },
+      });
+    }
     setItems(_items);
-    // changePage/t/updateUnsavedChanges are stable; rebuild nav items only when collections or unsaved state change
+    /* changePage/updateUnsavedChanges are re-created every render, so they stay
+       out of the deps; t is not stable and must be in them, or the rows keep
+       the previous language after a switch. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collections, unsavedChanges]);
+  }, [collections, unsavedChanges, isAdmin, isOwner, t]);
 
   const openNewTab = (url: string) => {
     window.open(url, "_blank");

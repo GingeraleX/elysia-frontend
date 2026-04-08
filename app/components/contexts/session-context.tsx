@@ -355,6 +355,7 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
       case "settings":
       case "theme":
       case "elysia":
+      case "admin":
         setMode("settings");
         break;
       default:

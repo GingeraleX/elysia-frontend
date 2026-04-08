@@ -9,13 +9,21 @@ import { UserSettings, AdminSettings, OwnerSettings, SettingsState } from "@/app
 import { useQueryClient } from "@tanstack/react-query";
 import {
   adminSettingsQuery,
+  ownerSettingsQuery,
   useUpdateAdminSettings,
   useUpdateOwnerSettings,
   useUpdateUserSettings,
   userSettingsQuery,
 } from "@/lib/queries/settings";
 
-export const useSettings = (userId: string | null, tenantId: string | null) => {
+/**
+ * The three settings tiers.
+ *
+ * `canOwner` is the role gate, not a preference: the deployment tier is an
+ * owner-only endpoint, so a non-owner must not even ask for it. It defaults to
+ * false so a caller that forgets cannot accidentally request it.
+ */
+export const useSettings = (userId: string | null, tenantId: string | null, canOwner = false) => {
   const [state, setState] = useState<SettingsState>({
     userSettings: null,
     adminSettings: null,
@@ -32,16 +40,29 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
   const updateOwner = useUpdateOwnerSettings();
 
   const loadSettings = useCallback(async () => {
-    if (!userId || !tenantId) return;
+    if (!userId || !tenantId) {
+      /* Nothing to read and nothing on its way. Leaving `loading` true here is
+         what made a session without a tenant spin forever instead of showing
+         the page's own empty state. */
+      setState((prev) => ({ ...prev, loading: false }));
+      return;
+    }
 
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      const [userSettings, adminSettings] = await Promise.all([
+      const [userSettings, adminSettings, ownerSettings] = await Promise.all([
         queryClient.fetchQuery(userSettingsQuery(userId)),
         queryClient.fetchQuery(adminSettingsQuery(tenantId)),
+        canOwner ? queryClient.fetchQuery(ownerSettingsQuery()) : Promise.resolve(null),
       ]);
-      setState((prev) => ({ ...prev, userSettings, adminSettings, loading: false }));
+      setState((prev) => ({
+        ...prev,
+        userSettings,
+        adminSettings,
+        ownerSettings,
+        loading: false,
+      }));
     } catch (error) {
       setState((prev) => ({
         ...prev,
@@ -49,7 +70,7 @@ export const useSettings = (userId: string | null, tenantId: string | null) => {
         loading: false,
       }));
     }
-  }, [userId, tenantId, queryClient]);
+  }, [userId, tenantId, canOwner, queryClient]);
 
   const updateUserSettings = useCallback(
     async (updates: Partial<UserSettings>) => {

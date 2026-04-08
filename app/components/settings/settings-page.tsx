@@ -50,7 +50,7 @@ export default function SettingsPage() {
     updateUserSettings,
     updateAdminSettings,
     updateOwnerSettings,
-  } = useSettings(userId || null, tenantId || null);
+  } = useSettings(userId || null, tenantId || null, isOwner);
 
   // Settings categories
   const categories = [

@@ -195,6 +195,26 @@ export function adminSettingsQuery(tenantId: string) {
   });
 }
 
+/**
+ * The deployment tier. Owner-only on the backend, so callers gate it by role
+ * rather than firing it and swallowing a 403.
+ *
+ * It had no read at all: `useSettings` loaded user and admin settings and left
+ * `ownerSettings` null forever, so the owner page could only ever render its
+ * "still loading" notice.
+ */
+export function ownerSettingsQuery() {
+  return queryOptions({
+    queryKey: settingsKeys.owner,
+    queryFn: async () => {
+      const { data, error } = await api.settings.owner.get();
+      if (error) throw asApiError(error);
+      return asOwnerSettings(data);
+    },
+    staleTime: 60_000,
+  });
+}
+
 /** Three tiers, three writes: personal, tenant, deployment. */
 export function useUpdateUserSettings(userId: string) {
   const queryClient = useQueryClient();
@@ -225,11 +245,15 @@ export function useUpdateAdminSettings(tenantId: string) {
 }
 
 export function useUpdateOwnerSettings() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (updates: Partial<OwnerSettings>) => {
       const { data, error } = await api.settings.owner.patch(updates);
       if (error) throw asApiError(error);
       return asOwnerSettings(data);
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(settingsKeys.owner, updated);
     },
   });
 }

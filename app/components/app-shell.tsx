@@ -3,7 +3,7 @@
 import { useAuth } from "@/app/components/contexts/auth-context";
 import { ShellLayout } from "@/app/components/layout/shell-layout";
 import { UserProfile } from "@/app/components/auth/user-profile";
-import React, { useContext, Suspense } from "react";
+import React, { useContext, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import nextDynamic from "next/dynamic";
 import { RouterContext } from "./contexts/router-context";
@@ -41,6 +41,18 @@ const ImportDataPage = nextDynamic(() => import("@/app/pages/import-data-page"),
   loading: () => <PageLoader />,
 });
 const SettingsPage = nextDynamic(() => import("@/app/pages/settings-page"), {
+  loading: () => <PageLoader />,
+});
+/**
+ * The three-tier User / Admin / Owner console.
+ *
+ * It used to be imported by nothing at all: `?page=settings` is the tenant
+ * configuration page, so the super-admin controls had no address and no entry
+ * point. `?page=admin` is that address now, and the sidebar offers it to ADMIN
+ * and OWNER only. The page itself keeps its per-tier permission model — the
+ * role gate below decides who lands here, the page decides what they see.
+ */
+const AdminSettingsPage = nextDynamic(() => import("@/app/components/settings/settings-page"), {
   loading: () => <PageLoader />,
 });
 const EvalPage = nextDynamic(() => import("@/app/pages/eval-page"), {
@@ -258,8 +270,20 @@ function MobileHeader() {
  * Main authenticated app content
  */
 function AuthenticatedApp() {
-  const { currentPage } = useContext(RouterContext);
+  const { currentPage, changePage } = useContext(RouterContext);
   const { isConfirmModalOpen } = useContext(ToastContext);
+  const { user } = useAuth();
+
+  /* The console holds tenant-wide and infrastructure controls, so the workspace
+     refuses to mount it for anyone who is not ADMIN or OWNER. The backend
+     refuses again per route; this gate is what keeps a typed URL from landing a
+     guest on a page that can only talk to endpoints they cannot use. */
+  const canAdmin = user?.role === "ADMIN" || user?.role === "OWNER";
+  const mustLeaveAdmin = currentPage === "admin" && !canAdmin;
+
+  useEffect(() => {
+    if (mustLeaveAdmin) changePage("chat", {}, true);
+  }, [mustLeaveAdmin, changePage]);
 
   return (
     <ShellLayout>
@@ -283,6 +307,7 @@ function AuthenticatedApp() {
             {currentPage === "collection" && <CollectionPage />}
             {currentPage === "import" && <ImportDataPage />}
             {currentPage === "settings" && <SettingsPage />}
+            {currentPage === "admin" && canAdmin && <AdminSettingsPage />}
             {currentPage === "eval" && <EvalPage />}
             {currentPage === "feedback" && <FeedbackPage />}
             {currentPage === "elysia" && <ElysiaPage />}

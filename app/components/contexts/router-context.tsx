@@ -100,6 +100,11 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
       "collection",
       "import",
       "settings",
+      /* The User/Admin/Owner console. Its own component had no route at all, so
+         the super-admin screens were unreachable however the URL was spelled.
+         The role gate lives in app-shell, not here: this list only says which
+         addresses exist. */
+      "admin",
       "eval",
       "feedback",
       "elysia",
