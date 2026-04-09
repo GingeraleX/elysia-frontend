@@ -76,3 +76,33 @@ test("the tables extracted from the components reach the screen", async ({ page 
     .evaluate((body) => /(^|\s)landing\.[a-z]/i.test(body.textContent ?? ""));
   expect(leaked).toBe(false);
 });
+
+/**
+ * The choreography is the part a refactor breaks silently: every unit can be
+ * green while the component no longer calls any of them. This test drives the
+ * real page — fit first, then one wheel gesture — and reads what the loop wrote.
+ */
+test("the entity is fitted to the viewport and follows the scroll", async ({ page }) => {
+  await page.goto("/en");
+
+  const reason = await page.locator("body").getAttribute("data-e2e-skip");
+  test.skip(!!reason, reason ?? "");
+
+  const layer = page.locator("[data-blob-layer]");
+  await expect(layer).toHaveCount(1);
+  const styleOf = () => layer.evaluate((el) => el.getAttribute("style") ?? "");
+
+  // The fit effect has written a measured pixel box over the CSS fallback.
+  await expect.poll(async () => styleOf(), { timeout: 8000 }).toMatch(/width:\s*\d+px/);
+
+  // The drive loop starts after the 1600ms settle timer and writes a transform.
+  await expect.poll(async () => styleOf(), { timeout: 8000 }).toMatch(/translate3d/);
+  const before = await styleOf();
+
+  // The document scrolls inside its own container, so the wheel has to land on
+  // the page — this is how a visitor moves it.
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 1600);
+
+  await expect.poll(async () => (await styleOf()) !== before, { timeout: 8000 }).toBe(true);
+});

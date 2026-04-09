@@ -9,12 +9,13 @@ import {
   ENTITY_BOX_OFFSET_CSS,
   findScroller,
   fitEntity,
-  lerp,
-  spline,
-  SPREAD,
-  type BlobBeat,
-  type EntityFit,
 } from "./blob-story";
+import type { BlobBeat, EntityFit } from "./blob-story";
+import { fitChanged, stageStyle } from "./blob-fit";
+import { DRIVE_EPSILON, DRIVE_LERP_FACTOR, advanceBeat } from "./blob-lerp";
+import { sampleStops } from "./blob-sample";
+import { beatTransform, veilOpacity } from "./blob-stage";
+import { buildBlobStops, retargetStops, type AnchorRect, type StoryStop } from "./blob-stops";
 
 // Dynamically import the 3D sphere (same pattern as ChatPage)
 const AbstractSphereScene = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
@@ -25,7 +26,7 @@ export function BlobEntity() {
   const { prefs } = useLocalization();
   const layerRef = useRef<HTMLDivElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
-  const stopsRef = useRef<{ key: string; beat: BlobBeat; stop: number }[]>([]);
+  const stopsRef = useRef<StoryStop[]>([]);
   const scrollerRef = useRef<HTMLElement | null>(null);
   /** inertial lerp accumulator — current (smoothed) beat values */
   const curRef = useRef<BlobBeat>({ x: 0, y: 0, scale: 1, opacity: 0.7, immerse: 0 });
@@ -60,22 +61,14 @@ export function BlobEntity() {
       const el = layerRef.current;
       // Write box dimensions directly to the DOM for synchronous update
       if (el) {
-        const boxPx = `${next.box}px`;
-        const offsetPx = `${-next.box / 2}px`;
-        el.style.width = boxPx;
-        el.style.height = boxPx;
-        el.style.marginLeft = offsetPx;
-        el.style.marginTop = offsetPx;
+        const style = stageStyle(next);
+        el.style.width = style.width;
+        el.style.height = style.height;
+        el.style.marginLeft = style.marginLeft;
+        el.style.marginTop = style.marginTop;
       }
       // Also update React state for the dpr prop (less critical, can lag)
-      setFit((prev) => {
-        const changed = !(
-          prev &&
-          Math.abs(prev.box - next.box) < 2 &&
-          Math.abs(prev.dpr - next.dpr) < 0.01
-        );
-        return changed ? next : prev;
-      });
+      setFit((prev) => (fitChanged(prev, next) ? next : prev));
     };
     const onResize = () => {
       if (!raf) raf = requestAnimationFrame(apply);
@@ -117,56 +110,24 @@ export function BlobEntity() {
       // the scroll-to-top-and-back that was firing scroll events and causing
       // a visible frame disruption on every resize when scrolled down.
       const frameTop = s ? s.getBoundingClientRect().top : 0;
-      const rects = new Map<string, { top: number; height: number }>();
+      const rects = new Map<string, AnchorRect>();
       const story = blobStoryForWidth(window.innerWidth);
-      const stops = story.reduce<{ key: string; beat: BlobBeat; stop: number }[]>(
-        (acc, { key, at, beat }) => {
-          let rect = rects.get(key);
-          if (!rect) {
-            const el = document.querySelector<HTMLElement>(`[data-blob-anchor="${key}"]`);
-            if (!el) return acc;
-            const r = el.getBoundingClientRect();
-            rect = { top: r.top - frameTop + scrollPos, height: r.height };
-            rects.set(key, rect);
-          }
-          // the scroll offset at which this fraction of the section is centred
-          acc.push({ key, beat, stop: Math.max(0, rect.top + rect.height * at - vh / 2) });
-          return acc;
-        },
-        [],
-      );
-      stops.sort((a, b) => a.stop - b.stop);
-
-      /* Pacing. Section geometry alone bunches the beats: hero, marquee and
-         manifesto together are shorter than one viewport, so the entire opening
-         act of the story had to happen inside the first ~570px of scrolling on a
-         ~4400px page — nearly half the scale swing and 70vw of travel before the
-         reader had moved half a screen. That is what made the hero's size change
-         read as a snap: it was the fastest part of the arc, in the one place it
-         should be the stillest. So blend the geometric stops with an even
-         distribution across the scrollable range. Order and section identity
-         survive; every beat just gets a comparable amount of scroll to move
-         through. 0 is the old clumping, 1 would ignore the anchors entirely. */
-      const maxScroll = Math.max(1, docHeight - vh);
-      const span = stops.length - 1 || 1;
-      stops.forEach((entry, k) => {
-        const geo = Math.min(maxScroll, Math.max(0, entry.stop));
-        entry.stop = lerp(geo, (k / span) * maxScroll, SPREAD);
-      });
-
-      // Clamp boundaries: the first beat must land at scroll 0 (hero at the
-      // top) and the last beat must land at maxScroll (CTA at the bottom).
-      // The SPREAD blend can leave the last stop short of maxScroll when the
-      // final section's geometric centre sits above the scroll limit — without
-      // this clamp, scrolling to the bottom puts pos < lastStop, so the spline
-      // interpolates between use-cases and CTA instead of returning the CTA
-      // beat directly, and the blob converges to the wrong position/scale.
-      if (stops.length > 0) {
-        stops[0].stop = 0;
-        stops[stops.length - 1].stop = maxScroll;
+      for (const { key } of story) {
+        const el = document.querySelector<HTMLElement>(`[data-blob-anchor="${key}"]`);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        rects.set(key, { top: r.top - frameTop + scrollPos, height: r.height });
       }
 
-      stopsRef.current = stops;
+      /* The stops themselves — geometric centres, the SPREAD blend toward an
+         even distribution, and the two clamps that keep the ends reachable —
+         are in blob-stops.ts, where they are testable as numbers. */
+      stopsRef.current = buildBlobStops({
+        anchors: rects,
+        story,
+        viewportHeight: vh,
+        docHeight,
+      });
       wakeRef.current?.();
     };
 
@@ -204,13 +165,7 @@ export function BlobEntity() {
     const applyBeats = () => {
       const stops = stopsRef.current;
       if (!stops.length) return;
-      const w = window.innerWidth;
-      const story = blobStoryForWidth(w);
-      const beatByKey = new Map(story.map((s) => [s.key, s.beat]));
-      for (const stop of stops) {
-        const next = beatByKey.get(stop.key);
-        if (next) stop.beat = next;
-      }
+      retargetStops(stops, blobStoryForWidth(window.innerWidth));
       wakeRef.current?.();
     };
 
@@ -232,58 +187,8 @@ export function BlobEntity() {
   }, [prefs.language]);
 
   /* ── Sample the story at a scroll offset of the real scroller ─ */
-  const sampleStory = (pos: number): BlobBeat => {
-    const stops = stopsRef.current;
-    const last = stops.length - 1;
-    if (last < 0) return blobStoryForWidth(window.innerWidth)[0].beat;
-    if (pos <= stops[0].stop) return stops[0].beat;
-    if (pos >= stops[last].stop) return stops[last].beat;
-
-    let i = 0;
-    while (i < last - 1 && pos > stops[i + 1].stop) i++;
-
-    const knot = (j: number) => stops[Math.max(0, Math.min(last, j))];
-    const [k0, k1, k2, k3] = [knot(i - 1), knot(i), knot(i + 1), knot(i + 2)];
-    const along = (get: (b: BlobBeat) => number) =>
-      spline(
-        get(k0.beat),
-        get(k1.beat),
-        get(k2.beat),
-        get(k3.beat),
-        k0.stop,
-        k1.stop,
-        k2.stop,
-        k3.stop,
-        pos,
-      );
-
-    const rawX = along((b) => b.x);
-    const rawY = along((b) => b.y);
-    const xMin = Math.min(k1.beat.x, k2.beat.x);
-    const xMax = Math.max(k1.beat.x, k2.beat.x);
-    const yMin = Math.min(k1.beat.y, k2.beat.y);
-    const yMax = Math.max(k1.beat.y, k2.beat.y);
-
-    return {
-      x: Math.min(xMax, Math.max(xMin, rawX)),
-      y: Math.min(yMax, Math.max(yMin, rawY)),
-      scale: along((b) => b.scale),
-      opacity: Math.min(
-        1,
-        Math.max(
-          0,
-          along((b) => b.opacity),
-        ),
-      ),
-      immerse: Math.min(
-        1,
-        Math.max(
-          0,
-          along((b) => b.immerse),
-        ),
-      ),
-    };
-  };
+  const sampleStory = (pos: number): BlobBeat =>
+    sampleStops(stopsRef.current, pos, blobStoryForWidth(window.innerWidth)[0].beat);
 
   /* ── Drive it. Reads scroll inside the frame loop: zero React re-renders.
         Delayed start: the tick loop waits 1600ms for the layout to settle
@@ -304,72 +209,29 @@ export function BlobEntity() {
     let raf = 0;
     let started = false;
     let running = false;
-    const LERP_FACTOR = 0.12;
-    /** below this delta a value is "there" — snap it, skip the DOM write */
-    const EPSILON = 0.001;
-
     const tick = () => {
       const pos = scrollerRef.current?.scrollTop ?? window.scrollY;
-      const target = sampleStory(pos);
-      const cur = curRef.current;
-
-      // Lerp each channel toward its target. When the gap is below EPSILON
-      // snap to the exact value — kills denormalized floats that waste DOM
-      // parsing for numbers the eye cannot see. `moved` tracks whether any
-      // channel actually changed, so the DOM write below can be skipped.
-      let moved = false;
-
-      const dx = target.x - cur.x;
-      if (Math.abs(dx) < EPSILON) {
-        cur.x = target.x;
-      } else {
-        cur.x += dx * LERP_FACTOR;
-        moved = true;
-      }
-
-      const dy = target.y - cur.y;
-      if (Math.abs(dy) < EPSILON) {
-        cur.y = target.y;
-      } else {
-        cur.y += dy * LERP_FACTOR;
-        moved = true;
-      }
-
-      const ds = target.scale - cur.scale;
-      if (Math.abs(ds) < EPSILON) {
-        cur.scale = target.scale;
-      } else {
-        cur.scale += ds * LERP_FACTOR;
-        moved = true;
-      }
-
-      const dop = target.opacity - cur.opacity;
-      if (Math.abs(dop) < EPSILON) {
-        cur.opacity = target.opacity;
-      } else {
-        cur.opacity += dop * LERP_FACTOR;
-        moved = true;
-      }
-
-      const di = target.immerse - cur.immerse;
-      if (Math.abs(di) < EPSILON) {
-        cur.immerse = target.immerse;
-      } else {
-        cur.immerse += di * LERP_FACTOR;
-        moved = true;
-      }
+      // One inertial step toward the sampled target — the snap-to-target and
+      // the `moved` flag that ends the loop live in blob-lerp.ts.
+      const { beat, moved } = advanceBeat(
+        curRef.current,
+        sampleStory(pos),
+        DRIVE_LERP_FACTOR,
+        DRIVE_EPSILON,
+      );
+      curRef.current = beat;
 
       // Only touch the DOM when something actually moved — style writes
       // invalidate layout, so skipping idle frames saves real battery.
       if (moved) {
         const el = layerRef.current;
         if (el) {
-          el.style.transform = `translate3d(${cur.x}vw, ${cur.y}vh, 0) scale(${cur.scale})`;
-          el.style.opacity = String(cur.opacity);
+          el.style.transform = beatTransform(beat);
+          el.style.opacity = String(beat.opacity);
         }
 
         const veil = veilRef.current;
-        if (veil) veil.style.opacity = String(cur.immerse * 0.55);
+        if (veil) veil.style.opacity = String(veilOpacity(beat));
 
         raf = requestAnimationFrame(tick);
       } else {
@@ -437,6 +299,7 @@ export function BlobEntity() {
         <div className="absolute h-0 w-0" style={{ left: "50%", top: "50%" }}>
           <div
             ref={layerRef}
+            data-blob-layer
             className="absolute left-0 top-0 will-change-transform"
             style={{
               width: box,
@@ -468,6 +331,7 @@ export function BlobEntity() {
           the nav (z-55). */}
       <div
         ref={veilRef}
+        data-blob-veil
         aria-hidden
         className="pointer-events-none fixed inset-0 z-[60] opacity-0 mix-blend-screen"
         style={{
