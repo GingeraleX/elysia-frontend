@@ -5,10 +5,12 @@ import typescript from "eslint-config-next/typescript";
  * Flat ESLint config for the frontend.
  *
  * Next.js 16 removed `next lint`, so this repository calls ESLint directly
- * (`eslint . --max-warnings=0`) and ESLint 9 requires flat config. The two
- * presets are exactly the ones the previous `.eslintrc.json` extended —
- * `next/core-web-vitals` and `next/typescript` — so the rule set is unchanged,
- * only its format is.
+ * (`eslint . --max-warnings=0`). ESLint 10 is flat-config only — the legacy
+ * `.eslintrc` format is gone — and the two presets below are exactly the ones
+ * the previous `.eslintrc.json` extended (`next/core-web-vitals` and
+ * `next/typescript`), so the rule set is unchanged, only its format is.
+ * The version tracks the root workspace (`^10.14.0`); eslint-config-next 16
+ * accepts `>=9.0.0`, so one ESLint major runs across both workspaces.
  */
 const config = [
   {
