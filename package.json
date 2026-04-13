@@ -86,7 +86,7 @@
     "@types/react-syntax-highlighter": "15.5.13",
     "@types/three": "0.187.0",
     "babel-plugin-glsl": "1.0.0",
-    "cross-env": "7.0.3",
+    "cross-env": "10.1.0",
     "elysia": "1.4.31",
     "eslint": "^10.14.0",
     "eslint-config-next": "16.4.5",
