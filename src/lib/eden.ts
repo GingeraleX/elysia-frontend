@@ -1,6 +1,6 @@
 import { treaty } from "@elysiajs/eden";
 import type { App } from "../../../backend/src/app";
-import { host as defaultHost } from "~/components/host";
+import { host as defaultHost } from "@/components/host";
 
 /**
  * Eden client — the backend's route tree as a typed API.

@@ -1,6 +1,6 @@
 // Theme System Types — shared across frontend and backend (mirrored in themeService.ts)
 
-import type { GlobeSettings } from "~/components/threejs/globe-config";
+import type { GlobeSettings } from "@/features/threejs/globe-config";
 
 export interface WhiteLabelConfig {
   brandName: string | null;

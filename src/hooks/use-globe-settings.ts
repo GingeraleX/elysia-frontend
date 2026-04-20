@@ -3,7 +3,7 @@ import {
   GlobeSettings,
   DEFAULT_GLOBE_SETTINGS,
   GLOBE_SETTINGS_STORAGE_KEY,
-} from "~/components/threejs/globe-config";
+} from "@/features/threejs/globe-config";
 
 // Custom event for cross-component settings sync
 const GLOBE_SETTINGS_CHANGED_EVENT = "globeSettingsChanged";

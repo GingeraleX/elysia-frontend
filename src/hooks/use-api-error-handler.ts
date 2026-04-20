@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { ToastContext } from "~/components/contexts/toast-context";
+import { ToastContext } from "@/contexts/toast-context";
 
 export const useApiErrorHandler = () => {
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);

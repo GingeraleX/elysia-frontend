@@ -1,7 +1,7 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
-import type { Action, FeedbackItem, TaskCompleted } from "~/components/types";
-import type { DebugMessage } from "~/components/debugging/types";
+import type { Action, FeedbackItem, TaskCompleted } from "@/components/types";
+import type { DebugMessage } from "@/features/debugging/types";
 import { list, mapOf } from "@/lib/queries/narrow";
 
 export type FeedbackFilterValue = "all" | "positive" | "negative" | "very_positive";

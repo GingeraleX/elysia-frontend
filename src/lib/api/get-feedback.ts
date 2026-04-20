@@ -1,6 +1,6 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
-import { FeedbackMetadata } from "~/components/types";
+import { FeedbackMetadata } from "@/components/types";
 import { authHeaders } from "@/lib/auth-headers";
 import { mapOf, num, rec } from "@/lib/queries/narrow";
 

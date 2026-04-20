@@ -3,7 +3,7 @@ import { asAdminSettings, asUserSettings } from "@/lib/queries/settings";
 import { asPresetDetail, asPresetSummary } from "@/lib/api/presets";
 import { asTenantTheme } from "@/lib/queries/theme";
 import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
-import { DEFAULT_THEME } from "~/components/theme/utils/theme-defaults";
+import { DEFAULT_THEME } from "@/features/theme/utils/theme-defaults";
 
 /**
  * The Eden response boundary.

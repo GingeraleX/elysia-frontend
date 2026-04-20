@@ -9,7 +9,7 @@
  * `value as unknown as TenantTheme`).
  */
 
-import { DEFAULT_THEME } from "~/components/theme/utils/theme-defaults";
+import { DEFAULT_THEME } from "@/features/theme/utils/theme-defaults";
 import type {
   BlobConfig,
   ColorPalette,

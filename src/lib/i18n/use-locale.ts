@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 
-import { useLocalization } from "~/components/contexts/localization-context";
+import { useLocalization } from "@/contexts/localization-context";
 import { LOCALE_COOKIE, type Locale } from "./locales";
 import { appUrl, localePath, switchLocalePathname } from "./paths";
 

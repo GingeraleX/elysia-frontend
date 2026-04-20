@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { NotFoundBody } from "~/components/not-found-body";
+import { NotFoundBody } from "@/components/not-found-body";
 import { getServerLocale } from "@/lib/i18n/server";
 
 /**

@@ -26,7 +26,7 @@ export class ApiError extends Error {
   }
 }
 
-import { host as _defaultHost } from "~/components/host";
+import { host as _defaultHost } from "@/components/host";
 import { appUrl, documentLocale } from "@/lib/i18n/paths";
 
 export class ApiClient {

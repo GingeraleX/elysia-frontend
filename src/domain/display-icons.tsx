@@ -5,8 +5,8 @@ import { LuTickets } from "react-icons/lu";
 import { LuMessageSquare } from "react-icons/lu";
 import { FaTable } from "react-icons/fa";
 import { FaLayerGroup } from "react-icons/fa";
-import { Tooltip, TooltipContent } from "../../components/ui/tooltip";
-import { TooltipTrigger } from "../../components/ui/tooltip";
+import { Tooltip, TooltipContent } from "../components/ui/tooltip";
+import { TooltipTrigger } from "../components/ui/tooltip";
 import { IconType } from "react-icons";
 import { FaChartBar } from "react-icons/fa";
 
