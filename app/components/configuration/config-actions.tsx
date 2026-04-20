@@ -1,13 +1,13 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "../../../components/ui/button";
+import { Checkbox } from "../../../components/ui/checkbox";
 import { motion } from "framer-motion";
 import { FaSave, FaStar, FaCircle } from "react-icons/fa";
 import { TiDelete } from "react-icons/ti";
-import { DeleteButton } from "@/app/components/navigation/delete-button";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { DeleteButton } from "~/components/navigation/delete-button";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface ConfigActionsProps {
   changedConfig: boolean;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
-import { getDisplayIcon } from "@/app/types/display-icons";
+import { Popover, PopoverContent, PopoverTrigger } from "../../../../components/ui/popover";
+import { Button } from "../../../../components/ui/button";
+import { getDisplayIcon } from "@/domain/display-icons";
 import { FaPlus } from "react-icons/fa";
 
 interface DisplayTypeSelectProps {

@@ -8,7 +8,7 @@ import {
   SettingGroup,
   SettingItem,
   SettingTitle,
-} from "@/app/components/configuration/setting-components";
+} from "~/components/configuration/setting-components";
 import { WHITE_LABEL_TEXT_FIELDS, WHITE_LABEL_TOGGLE_FIELDS } from "../data/white-label";
 import { Toggle } from "../controls/toggle";
 import type { SectionProps } from "../types";

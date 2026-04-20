@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { SingleMessagePayload } from "@/app/types/displays";
+import { SingleMessagePayload } from "@/domain/displays";
 import DisplayPagination from "../../components/display-pagination";
 
 interface SingleMessageProps {

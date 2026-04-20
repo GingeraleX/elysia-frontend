@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { FaEdit, FaTrash, FaLongArrowAltRight } from "react-icons/fa";
 import { MdDisplaySettings } from "react-icons/md";
 import {
@@ -8,8 +8,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { getDisplayIcon } from "@/app/types/display-icons";
+} from "../../../../components/ui/select";
+import { getDisplayIcon } from "@/domain/display-icons";
 import SaveCancelButtons from "./save-cancel-buttons";
 import DisplayTypeSelect from "./display-type-select";
 

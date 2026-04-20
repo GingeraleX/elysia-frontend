@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AggregationPayload } from "@/app/types/displays";
-import DataTable from "@/app/components/explorer/data-table";
+import { AggregationPayload } from "@/domain/displays";
+import DataTable from "~/components/explorer/data-table";
 
 interface AggregationDisplayProps {
   aggregation: AggregationPayload[];

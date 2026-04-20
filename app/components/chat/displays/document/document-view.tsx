@@ -1,9 +1,9 @@
 "use client";
 
-import { DocumentPayload } from "@/app/types/displays";
+import { DocumentPayload } from "@/domain/displays";
 import MarkdownFormat from "../../components/markdown-format";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "../../../../../components/ui/badge";
+import { Button } from "../../../../../components/ui/button";
 import { useState } from "react";
 import { IoDocumentText } from "react-icons/io5";
 import { FaBookmark } from "react-icons/fa6";

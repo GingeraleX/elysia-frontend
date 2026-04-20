@@ -1,13 +1,13 @@
 "use client";
 
-import { Collection } from "@/app/types/objects";
+import { Collection } from "@/domain/objects";
 import { createContext, useEffect, useRef, useState, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { ToastAction } from "@/components/ui/toast";
-import { Toast } from "@/app/types/objects";
+import { ToastAction } from "../../../components/ui/toast";
+import { Toast } from "@/domain/objects";
 import { MdContentCopy } from "react-icons/md";
 import { IoCheckmarkOutline } from "react-icons/io5";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import { useLocalization } from "./localization-context";
 
 // Component for error toast actions with copy and close buttons

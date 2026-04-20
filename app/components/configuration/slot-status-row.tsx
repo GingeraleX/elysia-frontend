@@ -16,7 +16,7 @@
  */
 import React from "react";
 import LoadingDots from "./loading-dots";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 export interface SlotStatusRowProps {
   /** Display label — e.g. "Flash  :8082" (dev) or "Extraction" (user) */

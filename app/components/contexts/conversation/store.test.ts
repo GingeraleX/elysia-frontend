@@ -15,7 +15,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { type Message, type Query } from "@/app/types/chat";
+import { type Message, type Query } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { type Conversation } from "../../types";
 import {

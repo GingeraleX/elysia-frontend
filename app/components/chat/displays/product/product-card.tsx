@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { motion, Variants } from "framer-motion";
-import { ProductPayload } from "@/app/types/displays";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ProductPayload } from "@/domain/displays";
+import { Skeleton } from "../../../../../components/ui/skeleton";
 
 // TODO: figure out start rating being more flexible, for example from 0-1
 

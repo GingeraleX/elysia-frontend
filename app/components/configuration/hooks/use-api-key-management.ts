@@ -1,4 +1,4 @@
-import { BackendConfig } from "@/app/types/objects";
+import { BackendConfig } from "@/domain/objects";
 
 /**
  * Custom hook for managing API keys in configuration

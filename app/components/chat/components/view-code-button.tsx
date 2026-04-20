@@ -1,11 +1,11 @@
 "use client";
 
-import { ResultPayload } from "@/app/types/chat";
-import { Button } from "@/components/ui/button";
+import { ResultPayload } from "@/domain/chat";
+import { Button } from "../../../../components/ui/button";
 import { FaCode } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface CodeDisplayProps {
   payload: ResultPayload[];

@@ -1,20 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLocale } from "@/app/i18n/use-locale";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { public_path } from "@/app/components/host";
-import { resolveBrandName } from "@/app/config/brand";
-import { EnviriaBackdrop } from "@/app/components/landing/enviria-backdrop";
-import { BlobEntity } from "@/app/components/landing/blob-entity";
-import { Bento } from "@/app/components/landing/bento";
-import { Cta } from "@/app/components/landing/cta";
-import { Footer } from "@/app/components/landing/footer";
-import { Hero } from "@/app/components/landing/hero";
-import { Manifesto } from "@/app/components/landing/manifesto";
-import { Marquee } from "@/app/components/landing/marquee";
-import { Nav } from "@/app/components/landing/nav";
-import { UseCases } from "@/app/components/landing/use-cases";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { useTheme } from "~/components/theme/theme-context";
+import { public_path } from "~/components/host";
+import { resolveBrandName } from "@/domain/config/brand";
+import { EnviriaBackdrop } from "~/components/landing/enviria-backdrop";
+import { BlobEntity } from "~/components/landing/blob-entity";
+import { Bento } from "~/components/landing/bento";
+import { Cta } from "~/components/landing/cta";
+import { Footer } from "~/components/landing/footer";
+import { Hero } from "~/components/landing/hero";
+import { Manifesto } from "~/components/landing/manifesto";
+import { Marquee } from "~/components/landing/marquee";
+import { Nav } from "~/components/landing/nav";
+import { UseCases } from "~/components/landing/use-cases";
 
 /**
  * Cinematic editorial landing — the 3D entity is the narrative.

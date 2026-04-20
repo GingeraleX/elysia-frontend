@@ -1,12 +1,12 @@
 "use client";
 
-import DebugMessageDisplay from "@/app/components/debugging/debug-message";
-import { DebugMessage } from "@/app/components/debugging/types";
-import TaskDisplay from "@/app/components/evaluation/task-display";
-import { Feedback } from "@/app/components/types";
+import DebugMessageDisplay from "~/components/debugging/debug-message";
+import { DebugMessage } from "~/components/debugging/types";
+import TaskDisplay from "~/components/evaluation/task-display";
+import { Feedback } from "~/components/types";
 import CopyToClipboardButton from "../navigation/copy-button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../components/ui/tabs";
+import { Separator } from "../../../components/ui/separator";
 import { MdOutlineClose, MdInfo } from "react-icons/md";
 import { motion } from "framer-motion";
 

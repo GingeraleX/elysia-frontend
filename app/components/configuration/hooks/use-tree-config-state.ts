@@ -1,11 +1,11 @@
 import { useState, useEffect, useContext, useCallback } from "react";
-import { BackendConfig } from "@/app/types/objects";
+import { BackendConfig } from "@/domain/objects";
 import { isEqual } from "lodash";
 import { getTreeConfig } from "@/lib/api/get-tree-config";
 import { saveTreeConfig } from "@/lib/api/save-tree-config";
 import { newTreeConfig } from "@/lib/api/new-tree-config";
-import { ToastContext } from "@/app/components/contexts/toast-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { ToastContext } from "~/components/contexts/toast-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /**
  * Custom hook for managing the conversation-level agent configuration.

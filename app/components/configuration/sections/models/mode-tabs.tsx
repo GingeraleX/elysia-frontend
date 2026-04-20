@@ -1,7 +1,7 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { Button } from "@/components/ui/button";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { Button } from "../../../../../components/ui/button";
 import { modeTone } from "./data/mode-tone";
 import { type SystemMode } from "@/lib/api/mode-toggle";
 import { FaServer, FaSpinner } from "react-icons/fa";

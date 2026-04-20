@@ -15,7 +15,7 @@
  * explicit and a test can pin.
  */
 
-import { type Message, type NERPayload } from "@/app/types/chat";
+import { type Message, type NERPayload } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 
 /** Message types that end a turn in failure. */

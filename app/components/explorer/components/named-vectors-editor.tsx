@@ -1,8 +1,8 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { FaEdit, FaCheck, FaTimes } from "react-icons/fa";
 import SaveCancelButtons from "./save-cancel-buttons";
-import type { MetadataNamedVector } from "@/app/types/objects";
+import type { MetadataNamedVector } from "@/domain/objects";
 
 interface NamedVectorsEditorProps {
   /** Keyed by vector name. Not rendered today; kept aligned with the metadata model. */

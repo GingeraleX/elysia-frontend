@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { FileText } from "lucide-react";
 import { parseDocuments, type DocumentItem } from "../copy";
 

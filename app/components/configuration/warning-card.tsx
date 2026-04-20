@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { IoWarning } from "react-icons/io5";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 // Warning Card Component
 export default function WarningCard({ title, issues }: { title: string; issues: string[] }) {

@@ -2,9 +2,9 @@
 
 import React from "react";
 import { StackMode, ModelOverrides } from "@/lib/api/mode-toggle";
-import { useStackMode } from "@/app/components/contexts/stack-mode-context";
+import { useStackMode } from "~/components/contexts/stack-mode-context";
 import LoadingDots from "./loading-dots";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 type TFunc = (key: string, params?: Record<string, string>) => string;
 

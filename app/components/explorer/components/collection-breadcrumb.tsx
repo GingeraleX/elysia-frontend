@@ -6,7 +6,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "../../../../components/ui/breadcrumb";
 import { LuDatabase } from "react-icons/lu";
 import { RouterContext } from "../../contexts/router-context";
 import { motion } from "framer-motion";

@@ -1,11 +1,11 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import { motion } from "framer-motion";
 import { FaSave } from "react-icons/fa";
 import { TbArrowBackUp, TbRestore } from "react-icons/tb";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface TreeConfigActionsProps {
   changedConfig: boolean;

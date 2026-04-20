@@ -8,7 +8,7 @@
  * "Xenova/all-MiniLM-L6-v2" is not a name anyone wants to read in a slot row).
  */
 
-import { type Settings } from "@/app/types/objects";
+import { type Settings } from "@/domain/objects";
 
 /** Local OCR / extraction aliases → display names. */
 export const LOCAL_OCR_DISPLAY: Record<string, string> = {

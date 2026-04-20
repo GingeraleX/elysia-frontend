@@ -1,7 +1,7 @@
-import type { TenantTheme } from "@/app/types/theme";
+import type { TenantTheme } from "@/domain/theme";
 import { DEFAULT_THEME } from "./theme-defaults";
-import { DEFAULT_GLOBE_SETTINGS } from "@/app/components/threejs/globe-config";
-import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
+import { DEFAULT_GLOBE_SETTINGS } from "~/components/threejs/globe-config";
+import { DEFAULT_BRAND_NAME } from "@/domain/config/brand";
 
 /** Built-in read-only presets. Each preset now carries both a dark palette (main tokens) and a light palette. */
 export const BUILT_IN_PRESETS: Omit<

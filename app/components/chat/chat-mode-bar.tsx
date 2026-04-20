@@ -4,8 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Bug, MessageSquare, Settings2, Waypoints, X } from "lucide-react";
 import { TbBrain } from "react-icons/tb";
-import { useSidebar } from "@/components/ui/sidebar";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useSidebar } from "../../../components/ui/sidebar";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { cn } from "@/lib/utils";
 
 /** Views the switcher can drive. Mirrors ChatPage's own mode union. */

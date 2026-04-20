@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ProductPayload } from "@/app/types/displays";
+import { ProductPayload } from "@/domain/displays";
 import ProductCard from "./product-card";
 import DisplayPagination from "../../components/display-pagination";
 

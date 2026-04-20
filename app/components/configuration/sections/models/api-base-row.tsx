@@ -2,8 +2,8 @@
 
 import { SettingItem, SettingTitle } from "../../setting-components";
 import SettingInput from "../../setting-input";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { BackendConfig } from "@/app/types/objects";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { BackendConfig } from "@/domain/objects";
 
 /**
  * The endpoint the models are called at — MODEL_API_BASE when cloud,

@@ -2,10 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowUp, GitBranch, Trash2, X, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useSidebar } from "@/components/ui/sidebar";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { getBrandName } from "@/app/config/brand";
+import { Button } from "../../../components/ui/button";
+import { useSidebar } from "../../../components/ui/sidebar";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { getBrandName } from "@/domain/config/brand";
 import PresetPicker from "./preset-picker";
 
 interface QueryInputProps {

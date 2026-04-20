@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { type Message, type MessageType } from "@/app/types/chat";
+import { type Message, type MessageType } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { isLiveChunk, websocketIntent } from "./websocket";
 

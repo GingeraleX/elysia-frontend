@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import en from "../../../locales/en.json";
+import en from "@locales/en.json";
 import { CTA_STATS, MARQUEE_FALLBACK, NAV_LINKS, USE_CASE_SLOTS } from "./content";
 
 const landing = en.landing as Record<string, string>;

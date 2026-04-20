@@ -13,9 +13,9 @@ import {
 } from "../setting-components";
 import SettingInput from "../setting-input";
 import WarningCard from "../warning-card";
-import { BackendConfig, FrontendConfig } from "@/app/types/objects";
+import { BackendConfig, FrontendConfig } from "@/domain/objects";
 import SettingCheckbox from "../setting-checkbox";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface WeaviateSectionProps {
   currentUserConfig: BackendConfig | null;

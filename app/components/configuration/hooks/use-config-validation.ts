@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { BackendConfig, FrontendConfig, ModelProvider } from "@/app/types/objects";
+import { BackendConfig, FrontendConfig, ModelProvider } from "@/domain/objects";
 
 /**
  * Custom hook for validating configuration settings

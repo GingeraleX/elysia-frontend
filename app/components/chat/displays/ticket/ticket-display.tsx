@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { TicketPayload } from "@/app/types/displays";
+import { TicketPayload } from "@/domain/displays";
 import TicketCard from "./ticket-card";
 import DisplayPagination from "../../components/display-pagination";
 

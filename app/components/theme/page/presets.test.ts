@@ -8,9 +8,9 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { BUILT_IN_PRESETS } from "@/app/components/theme/utils/theme-presets";
-import { DEFAULT_THEME } from "@/app/components/theme/utils/theme-defaults";
-import type { TenantTheme } from "@/app/types/theme";
+import { BUILT_IN_PRESETS } from "~/components/theme/utils/theme-presets";
+import { DEFAULT_THEME } from "~/components/theme/utils/theme-defaults";
+import type { TenantTheme } from "@/domain/theme";
 import {
   applyPresetSections,
   CUSTOM_PRESETS_KEY,

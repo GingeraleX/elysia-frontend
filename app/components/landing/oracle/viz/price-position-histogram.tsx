@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { PRICE_HISTOGRAM_COUNTS, PRICE_HISTOGRAM_WIN_RATE } from "./datasets";
 
 /** 06 · histogram_chart — ten bins, and the cliff no price book ever saw. */

@@ -1,10 +1,10 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { FaTable } from "react-icons/fa6";
 import { RiFilePaperLine } from "react-icons/ri";
 import { LuSettings2, LuFolder } from "react-icons/lu";
 import { motion } from "framer-motion";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 type ViewType = "table" | "metadata" | "configuration" | "files";
 

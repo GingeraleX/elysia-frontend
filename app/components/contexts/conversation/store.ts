@@ -17,7 +17,7 @@
  *    than create one: a frame can arrive for a turn a reload has not replayed.
  */
 
-import { type Message, type Query } from "@/app/types/chat";
+import { type Message, type Query } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
 import { type Conversation, initialConversation } from "../../types";

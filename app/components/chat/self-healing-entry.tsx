@@ -1,6 +1,6 @@
-import { SelfHealingErrorPayload } from "@/app/types/chat";
+import { SelfHealingErrorPayload } from "@/domain/chat";
 import MarkdownFormat from "./components/markdown-format";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface SelfHealingEntryProps {
   payload: SelfHealingErrorPayload;

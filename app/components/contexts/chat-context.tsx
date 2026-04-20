@@ -1,8 +1,8 @@
 "use client";
 
-import { Message, ResultPayload, ResultViewPayload } from "@/app/types/chat";
+import { Message, ResultPayload, ResultViewPayload } from "@/domain/chat";
 import { createContext, useState } from "react";
-import { CitationPreview } from "@/app/types/displays";
+import { CitationPreview } from "@/domain/displays";
 
 export const ChatContext = createContext<{
   getCitationPreview: (id: string) => CitationPreview | null;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PaletteAdvancedOverrides } from "@/app/types/theme";
+import type { PaletteAdvancedOverrides } from "@/domain/theme";
 import { ColorPickerRow } from "./color-picker-row";
 import { ADVANCED_OVERRIDE_FIELDS } from "../data/color-tokens";
 import { type useTr } from "../use-tr";

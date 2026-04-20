@@ -3,7 +3,7 @@
 import React from "react";
 import { DebugMessage } from "./types";
 import DebugMessageDisplay from "./debug-message";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../../../components/ui/separator";
 interface DebugChatProps {
   chat: DebugMessage[];
   chatIndex: number;

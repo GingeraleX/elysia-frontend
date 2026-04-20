@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ProductPayload } from "@/app/types/displays";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ProductPayload } from "@/domain/displays";
+import { Skeleton } from "../../../../../components/ui/skeleton";
 
 interface ProductViewProps {
   product: ProductPayload;

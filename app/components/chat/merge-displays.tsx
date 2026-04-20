@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ResultPayload, countResultObjects } from "@/app/types/chat";
+import { ResultPayload, countResultObjects } from "@/domain/chat";
 import RenderDisplay from "./render-display";
 import CodeDisplay from "./components/view-code-button";
 import MergedDisplayTabs from "./components/merged-display-tabs";

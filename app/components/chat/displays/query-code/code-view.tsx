@@ -1,14 +1,14 @@
 "use client";
 
-import { ResultPayload } from "@/app/types/chat";
+import { ResultPayload } from "@/domain/chat";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { Button } from "@/components/ui/button";
-import CopyToClipboardButton from "@/app/components/navigation/copy-button";
+import { Button } from "../../../../../components/ui/button";
+import CopyToClipboardButton from "~/components/navigation/copy-button";
 import { IoClose } from "react-icons/io5";
 import { FaTable } from "react-icons/fa";
 import { useContext } from "react";
-import { RouterContext } from "@/app/components/contexts/router-context";
+import { RouterContext } from "~/components/contexts/router-context";
 import { FaCode } from "react-icons/fa6";
 
 interface CodeDisplayProps {

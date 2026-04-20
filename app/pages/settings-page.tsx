@@ -4,7 +4,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { getModels } from "@/lib/api/get-models";
 import { SessionContext } from "../components/contexts/session-context";
-import { ModelProvider } from "../types/objects";
+import { ModelProvider } from "../../src/domain/objects";
 import { useAuth } from "../components/contexts/auth-context";
 import { useLocalization } from "../components/contexts/localization-context";
 import { MdLock } from "react-icons/md";

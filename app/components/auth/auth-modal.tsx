@@ -3,20 +3,26 @@
 import React, { useContext } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "@/app/components/contexts/auth-context";
-import { ToastContext } from "@/app/components/contexts/toast-context";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useAuth } from "~/components/contexts/auth-context";
+import { ToastContext } from "~/components/contexts/toast-context";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../../components/ui/card";
+import { Button } from "../../../components/ui/button";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
 import { useState } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/use-globe-settings-bridge";
-import { public_path } from "@/app/components/host";
-import { resolveBrandName } from "@/app/config/brand";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { useTheme } from "~/components/theme/theme-context";
+import { useGlobeSettingsBridge } from "~/components/theme/hooks/use-globe-settings-bridge";
+import { public_path } from "~/components/host";
+import { resolveBrandName } from "@/domain/config/brand";
 
-const BlobPreviewCanvas = dynamic(() => import("@/app/components/threejs/blob-preview-canvas"), {
+const BlobPreviewCanvas = dynamic(() => import("~/components/threejs/blob-preview-canvas"), {
   ssr: false,
   loading: () => null,
 });

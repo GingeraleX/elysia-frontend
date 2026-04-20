@@ -8,9 +8,9 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { type Message, type UserPromptPayload } from "@/app/types/chat";
+import { type Message, type UserPromptPayload } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
-import { type RebuildEntry } from "@/app/utils/flow-graph";
+import { type RebuildEntry } from "@/lib/flow-graph";
 import {
   flowByQuery,
   isRoleFormat,

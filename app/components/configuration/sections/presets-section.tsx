@@ -10,9 +10,9 @@
  */
 
 import React from "react";
-import { useAuth } from "@/app/components/contexts/auth-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import PresetEditor from "@/app/components/presets/preset-editor";
+import { useAuth } from "~/components/contexts/auth-context";
+import { useLocalization } from "~/components/contexts/localization-context";
+import PresetEditor from "~/components/presets/preset-editor";
 
 const PresetsSection: React.FC = () => {
   const { user } = useAuth();

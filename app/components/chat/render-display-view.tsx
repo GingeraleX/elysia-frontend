@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useContext, useEffect, useState } from "react";
-import { DocumentPayload, ThreadPayload, TicketPayload } from "@/app/types/displays";
-import { Button } from "@/components/ui/button";
+import { DocumentPayload, ThreadPayload, TicketPayload } from "@/domain/displays";
+import { Button } from "../../../components/ui/button";
 import { IoClose } from "react-icons/io5";
-import { ProductPayload } from "@/app/types/displays";
+import { ProductPayload } from "@/domain/displays";
 import ProductView from "./displays/product/product-view";
 import ThreadView from "./displays/message-thread/thread-view";
 import DocumentView from "./displays/document/document-view";
@@ -14,9 +14,9 @@ import { MdOutlineDataArray } from "react-icons/md";
 import { motion, AnimatePresence } from "framer-motion";
 import { getObject } from "@/lib/api/get-object";
 import { SessionContext } from "../contexts/session-context";
-import { CollectionDataPayload } from "@/app/types/payloads";
-import type { ResultPayload, ResultViewPayload } from "@/app/types/chat";
-import DataCell from "@/app/components/explorer/components/data-cell";
+import { CollectionDataPayload } from "@/domain/payloads";
+import type { ResultPayload, ResultViewPayload } from "@/domain/chat";
+import DataCell from "~/components/explorer/components/data-cell";
 import { ChatContext } from "../contexts/chat-context";
 import { ToastContext } from "../contexts/toast-context";
 

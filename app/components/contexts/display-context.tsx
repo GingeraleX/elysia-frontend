@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useEffect, useState } from "react";
-import { ResultPayload } from "@/app/types/chat";
+import { ResultPayload } from "@/domain/chat";
 
 export const DisplayContext = createContext<{
   currentCollectionName: string;

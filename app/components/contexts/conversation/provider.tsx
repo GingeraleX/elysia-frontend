@@ -3,13 +3,13 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Conversation } from "../../types";
 
-import { NERPayload, SuggestionPayload, Message } from "@/app/types/chat";
+import { NERPayload, SuggestionPayload, Message } from "@/domain/chat";
 import {
   GraphInitPayload,
   SavedConversationPayload,
   ConversationPayload,
   SavedTreeData,
-} from "@/app/types/payloads";
+} from "@/domain/payloads";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
 import { CollectionContext } from "../collection-context";
@@ -27,8 +27,8 @@ import { getSuggestions } from "@/lib/api/get-suggestions";
 import { RouterContext } from "../router-context";
 import { useLocalization } from "../localization-context";
 import { usePathname, useSearchParams } from "next/navigation";
-import { isAppPathname } from "@/app/i18n/paths";
-import { type RebuildEntry } from "@/app/utils/flow-graph";
+import { isAppPathname } from "@/lib/i18n/paths";
+import { type RebuildEntry } from "@/lib/flow-graph";
 import { ConversationContext } from "./context";
 import {
   appendMessages,

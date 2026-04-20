@@ -1,8 +1,8 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import type { ModeTone } from "./data/mode-tone";
-import { DeleteButton } from "@/app/components/navigation/delete-button";
+import { DeleteButton } from "~/components/navigation/delete-button";
 import { IoInformationCircle } from "react-icons/io5";
 import { TbArrowBackUp } from "react-icons/tb";
 

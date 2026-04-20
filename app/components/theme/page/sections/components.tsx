@@ -7,14 +7,14 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "../../../../../components/ui/select";
 import {
   SettingCard,
   SettingHeader,
   SettingGroup,
   SettingItem,
   SettingTitle,
-} from "@/app/components/configuration/setting-components";
+} from "~/components/configuration/setting-components";
 import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
 import {

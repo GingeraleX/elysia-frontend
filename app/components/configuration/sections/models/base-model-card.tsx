@@ -4,10 +4,10 @@ import ModelBadges from "../../model-badge";
 import SettingCombobox, { type ComboboxOption } from "../../setting-combobox";
 import { CtxSelector } from "./ctx-selector";
 import { TempSlider } from "./temp-slider";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import { useLocalization } from "~/components/contexts/localization-context";
+import type { ModelCatalogMaps } from "~/components/configuration/hooks/use-model-catalog";
 import { defaultCtxFor, kvPerKTokenFor, maxCtxFor } from "./data/catalog";
-import { BackendConfig, ModelProvider } from "@/app/types/objects";
+import { BackendConfig, ModelProvider } from "@/domain/objects";
 
 /**
  * The flash slot: provider, model, and — offline — the temperature and

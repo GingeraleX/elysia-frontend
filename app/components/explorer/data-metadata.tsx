@@ -8,7 +8,7 @@ import MetadataSummaryEditor from "./components/metadata-summary-editor";
 import MetadataMappingsEditor from "./components/metadata-mappings-editor";
 import MetadataFieldsDisplay from "./components/metadata-fields-editor";
 import FieldDisplayTypesEditor from "./components/field-display-types-editor";
-import { MappingTypesPayload, MetadataPayload } from "@/app/types/payloads";
+import { MappingTypesPayload, MetadataPayload } from "@/domain/payloads";
 import { motion } from "framer-motion";
 
 interface DataMetadataProps {

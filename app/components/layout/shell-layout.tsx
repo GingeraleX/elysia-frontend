@@ -2,9 +2,9 @@
 
 import React, { Suspense, useContext } from "react";
 import dynamic from "next/dynamic";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/use-globe-settings-bridge";
-import { SocketContext } from "@/app/components/contexts/socket-context";
+import { useTheme } from "~/components/theme/theme-context";
+import { useGlobeSettingsBridge } from "~/components/theme/hooks/use-globe-settings-bridge";
+import { SocketContext } from "~/components/contexts/socket-context";
 import { FaCircle } from "react-icons/fa6";
 import packageJson from "../../../package.json";
 

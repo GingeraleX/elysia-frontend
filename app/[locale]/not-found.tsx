@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { NotFoundBody } from "@/app/components/not-found-body";
-import { getServerLocale } from "@/app/i18n/server";
+import { NotFoundBody } from "~/components/not-found-body";
+import { getServerLocale } from "@/lib/i18n/server";
 
 /**
  * The 404 a visitor actually sees.

@@ -1,8 +1,8 @@
 "use client";
 
-import { SummaryPayload } from "@/app/types/chat";
+import { SummaryPayload } from "@/domain/chat";
 import MarkdownFormat from "../../components/markdown-format";
-import CopyToClipboardButton from "@/app/components/navigation/copy-button";
+import CopyToClipboardButton from "~/components/navigation/copy-button";
 
 interface SummaryDisplayProps {
   payload: SummaryPayload[];

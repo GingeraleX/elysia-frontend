@@ -7,9 +7,9 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { UserSettings } from "@/app/types/settings";
+import { UserSettings } from "@/domain/settings";
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface UserSettingsProps {
   settings: UserSettings | null;

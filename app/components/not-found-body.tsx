@@ -1,8 +1,8 @@
-import { LOCALES } from "@/app/i18n/locales";
-import { localePath } from "@/app/i18n/paths";
-import { notFoundCopy, createT } from "@/app/i18n/messages.server";
-import { SITE_NAME } from "@/app/config/site";
-import type { Locale } from "@/app/i18n/locales";
+import { LOCALES } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/paths";
+import { notFoundCopy, createT } from "@/lib/i18n/messages.server";
+import { SITE_NAME } from "@/domain/config/site";
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * The body of a 404, in a given language.

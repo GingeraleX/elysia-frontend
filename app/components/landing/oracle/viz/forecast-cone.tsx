@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { FORECAST_SPLIT } from "./datasets";
 
 /** 12 · the forecast cone — and the wall where the evidence stops.

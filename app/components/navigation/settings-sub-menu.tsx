@@ -9,13 +9,13 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "../../../components/ui/sidebar";
 
 import { IoSettingsOutline, IoColorPaletteOutline } from "react-icons/io5";
 
 import { RouterContext } from "../contexts/router-context";
 import { SessionContext } from "../contexts/session-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 const SettingsSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);

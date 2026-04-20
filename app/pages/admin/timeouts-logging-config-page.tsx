@@ -8,7 +8,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { MdTimer, MdTextsms } from "react-icons/md";
-import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
+import ConfigSection, { ConfigField } from "~/components/admin/config-section";
 import { configBool, configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 export default function TimeoutsLoggingConfigPage() {

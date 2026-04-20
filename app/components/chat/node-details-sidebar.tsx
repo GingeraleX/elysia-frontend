@@ -4,7 +4,7 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaShareNodes } from "react-icons/fa6";
 import { IoMdClose } from "react-icons/io";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import { useLocalization } from "../contexts/localization-context";
 
 export interface NodeData {

@@ -28,7 +28,7 @@ import {
   type PresetNode,
   type PresetSummary,
 } from "@/lib/api/presets";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { usePresetDraft } from "./use-preset-draft";
 
 const slug = (raw: string): string =>

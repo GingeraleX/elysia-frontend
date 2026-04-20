@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "@/app/config/site";
-import { LOCALES } from "@/app/i18n/locales";
-import { APP_SEGMENT, localePath } from "@/app/i18n/paths";
+import { SITE_URL } from "@/domain/config/site";
+import { LOCALES } from "@/lib/i18n/locales";
+import { APP_SEGMENT, localePath } from "@/lib/i18n/paths";
 
 /**
  * robots.txt

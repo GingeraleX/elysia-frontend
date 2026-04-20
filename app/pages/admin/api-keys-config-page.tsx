@@ -8,7 +8,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { IoKeyOutline, IoAdd, IoClose } from "react-icons/io5";
-import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
+import ConfigSection, { ConfigField } from "~/components/admin/config-section";
 import { configRecord, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 export default function ApiKeysConfigPage() {

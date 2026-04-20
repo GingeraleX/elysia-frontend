@@ -1,7 +1,12 @@
-import { ModelProvider } from "@/app/types/objects";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ModelProvider } from "@/domain/objects";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../../components/ui/tooltip";
 import { FaTachometerAlt, FaBullseye } from "react-icons/fa";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 // Model Badges Component
 export default function ModelBadges({

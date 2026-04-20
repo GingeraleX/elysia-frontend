@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useEffect, useState } from "react";
-import { Message } from "@/app/types/chat";
+import { Message } from "@/domain/chat";
 import { getWebsocketHost } from "../host";
 import { useContext, useRef } from "react";
 import { ConversationContext } from "./conversation-context";
@@ -9,7 +9,7 @@ import { ToastContext } from "./toast-context";
 import { useAuth } from "./auth-context";
 import { useLocalization } from "./localization-context";
 import { getModeStatus } from "@/lib/api/mode-toggle";
-import { getSelectedPreset } from "@/app/lib/preset-selection";
+import { getSelectedPreset } from "@/lib/preset-selection";
 
 export const SocketContext = createContext<{
   socketOnline: boolean;

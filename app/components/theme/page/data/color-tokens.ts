@@ -12,7 +12,7 @@
  * are previews: what the derivation would produce, shown as the placeholder.
  */
 
-import type { PaletteAdvancedOverrides, PaletteTokens } from "@/app/types/theme";
+import type { PaletteAdvancedOverrides, PaletteTokens } from "@/domain/theme";
 
 /** A token the editor reads and writes directly. */
 export type TokenField = {

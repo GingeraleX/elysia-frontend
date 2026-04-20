@@ -12,7 +12,7 @@
  * select can express.
  */
 
-import type { OwnerSettings } from "@/app/types/settings";
+import type { OwnerSettings } from "@/domain/settings";
 
 export type OwnerDraft = Partial<OwnerSettings>;
 

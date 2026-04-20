@@ -9,7 +9,7 @@
 "use client";
 
 import type { AdminRole, AdminStatus, AdminUser } from "@/lib/api/admin-users";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { roleLabel, statusLabel, statusOf, statusTone } from "./labels";
 import { readRole, userRow } from "./users";
 

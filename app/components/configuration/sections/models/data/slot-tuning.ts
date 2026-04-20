@@ -12,7 +12,7 @@
  * spelled out each time. It is one function here, with the fallbacks in a table.
  */
 
-import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import type { ModelCatalogMaps } from "~/components/configuration/hooks/use-model-catalog";
 import { defaultCtxFor, defaultTempFor } from "./catalog";
 
 export type SlotId = "flash" | "brain" | "ocr";

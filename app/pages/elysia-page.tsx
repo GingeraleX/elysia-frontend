@@ -3,13 +3,13 @@
 import React, { useState } from "react";
 
 import dynamic from "next/dynamic";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../components/ui/button";
 
-const V1 = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
+const V1 = dynamic(() => import("~/components/threejs/abstract-sphere"), {
   ssr: false,
 });
 
-const V2 = dynamic(() => import("@/app/components/threejs/blobv2/blob-v2-scene"), {
+const V2 = dynamic(() => import("~/components/threejs/blobv2/blob-v2-scene"), {
   ssr: false,
 });
 

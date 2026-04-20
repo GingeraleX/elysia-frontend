@@ -2,11 +2,11 @@
 
 import React, { useContext, useEffect, useState } from "react";
 import { GoDatabase } from "react-icons/go";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { SettingCard, SettingGroup, SettingHeader, SettingSwitch } from "../setting-components";
 import { ConversationContext } from "../../contexts/conversation-context";
 import { CollectionContext } from "../../contexts/collection-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /**
  * Data sources for this conversation.

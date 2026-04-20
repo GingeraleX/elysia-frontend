@@ -25,19 +25,19 @@ import React, {
 } from "react";
 
 // ─── Static JSON locale imports (resolved at build time) ──────────────────────
-import en from "../../../locales/en.json";
-import it from "../../../locales/it.json";
-import de from "../../../locales/de.json";
-import fr from "../../../locales/fr.json";
-import es from "../../../locales/es.json";
-import pt from "../../../locales/pt.json";
-import ja from "../../../locales/ja.json";
-import nl from "../../../locales/nl.json";
-import sv from "../../../locales/sv.json";
-import zh from "../../../locales/zh.json";
+import en from "@locales/en.json";
+import it from "@locales/it.json";
+import de from "@locales/de.json";
+import fr from "@locales/fr.json";
+import es from "@locales/es.json";
+import pt from "@locales/pt.json";
+import ja from "@locales/ja.json";
+import nl from "@locales/nl.json";
+import sv from "@locales/sv.json";
+import zh from "@locales/zh.json";
 
-import type { Locale } from "@/app/i18n/locales";
-import { getBrandName, subscribeBrandName } from "@/app/config/brand";
+import type { Locale } from "@/lib/i18n/locales";
+import { getBrandName, subscribeBrandName } from "@/domain/config/brand";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

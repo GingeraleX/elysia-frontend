@@ -9,17 +9,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "../../../components/ui/dialog";
 import { IoIosCheckmarkCircleOutline } from "react-icons/io";
 import { HiMiniSparkles } from "react-icons/hi2";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "../../../components/ui/checkbox";
 import { FaDatabase } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
-import { SessionContext } from "@/app/components/contexts/session-context";
+import { Button } from "../../../components/ui/button";
+import { SessionContext } from "~/components/contexts/session-context";
 import { RouterContext } from "../contexts/router-context";
 import { CollectionContext } from "../contexts/collection-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { useTheme } from "@/app/components/theme/theme-context";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { useTheme } from "~/components/theme/theme-context";
 
 const StartDialog: React.FC = () => {
   const { changePage } = useContext(RouterContext);

@@ -10,8 +10,8 @@
  */
 
 import { createContext } from "react";
-import { type Message, type NERPayload } from "@/app/types/chat";
-import { type SavedTreeData } from "@/app/types/payloads";
+import { type Message, type NERPayload } from "@/domain/chat";
+import { type SavedTreeData } from "@/domain/payloads";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { type Conversation } from "../../types";
 

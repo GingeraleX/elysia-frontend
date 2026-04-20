@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/app/config/site";
-import { createT } from "@/app/i18n/messages.server";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/domain/config/site";
+import { createT } from "@/lib/i18n/messages.server";
 
 /**
  * https://enviria.it/manifest.webmanifest

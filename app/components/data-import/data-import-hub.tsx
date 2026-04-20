@@ -2,18 +2,18 @@
 
 import React, { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Collection, UserConfig } from "@/app/types/objects";
+import { Collection, UserConfig } from "@/domain/objects";
 import { ToastContext } from "../contexts/toast-context";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "../../../components/ui/select";
 import { MdOutlineSchema } from "react-icons/md";
-import { getDisplayIcon } from "@/app/types/display-icons";
+import { getDisplayIcon } from "@/domain/display-icons";
 
 import FileUploadSection from "./sections/file-upload-section";
 import EmbedderConfigSection from "./sections/embedder-config-section";
@@ -25,12 +25,12 @@ import type {
   VectorizerSelection,
   EmbedderConfigPayload,
 } from "./types";
-import { authHeaders } from "@/app/lib/auth-headers";
+import { authHeaders } from "@/lib/auth-headers";
 import { api } from "@/lib/eden";
 import { edenMessage, isRecord } from "@/lib/queries/eden";
 import { useContext } from "react";
-import { ProcessingContext } from "@/app/components/contexts/processing-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { ProcessingContext } from "~/components/contexts/processing-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 type ImportStep = "file" | "embedder" | "preview" | "mapping" | "progress";
 

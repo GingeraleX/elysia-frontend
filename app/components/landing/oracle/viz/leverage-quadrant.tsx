@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { LEVERAGE_DOTS } from "./datasets";
 
 /** 04 · Every candidate fix, ranked by leverage. One of them is not close. */

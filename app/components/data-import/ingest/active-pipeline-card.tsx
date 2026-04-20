@@ -4,7 +4,7 @@ import { type ModelStatusData } from "../../configuration/hooks/use-model-status
 import SlotStatusRow from "../../configuration/slot-status-row";
 import { useLocalization } from "../../contexts/localization-context";
 import { type StackMode } from "@/lib/api/mode-toggle";
-import { type Settings } from "@/app/types/objects";
+import { type Settings } from "@/domain/objects";
 import { LOCAL_OCR_DISPLAY } from "./data/display-names";
 
 /**

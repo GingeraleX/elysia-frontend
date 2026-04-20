@@ -17,9 +17,9 @@ import {
   redo as redoHistory,
   undo as undoHistory,
   type History,
-} from "@/app/lib/preset-history";
+} from "@/lib/preset-history";
 
-export { MAX_HISTORY } from "@/app/lib/preset-history";
+export { MAX_HISTORY } from "@/lib/preset-history";
 
 export interface PresetDraftState {
   name: string;

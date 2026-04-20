@@ -2,9 +2,9 @@
 
 import SettingCombobox from "../../setting-combobox";
 import { SettingItem, SettingTitle } from "../../setting-components";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { CLOUD_EMBEDDING_MODELS, LOCAL_EMBEDDING_MODELS } from "./data/option-lists";
-import { BackendConfig } from "@/app/types/objects";
+import { BackendConfig } from "@/domain/objects";
 
 /**
  * The embedder, which is the one model choice that differs per mode: cloud

@@ -11,9 +11,9 @@
  * precedence is a fact a test can state.
  */
 
-import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import type { ModelCatalogMaps } from "~/components/configuration/hooks/use-model-catalog";
 import type { ComboboxOption } from "../../../setting-combobox";
-import type { ModelProvider } from "@/app/types/objects";
+import type { ModelProvider } from "@/domain/objects";
 import {
   ALIAS_DEFAULT_CTX,
   ALIAS_DEFAULT_TEMP,

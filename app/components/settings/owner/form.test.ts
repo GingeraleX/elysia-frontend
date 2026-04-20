@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import type { OwnerSettings } from "@/app/types/settings";
+import type { OwnerSettings } from "@/domain/settings";
 import {
   changedFields,
   editEnvironment,

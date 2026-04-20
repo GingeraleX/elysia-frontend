@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, ShieldAlert } from "lucide-react";
 
 import { getRawAudit, type RawAuditState } from "@/lib/api/get-raw-audit";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { cn } from "@/lib/utils";
 
 /**

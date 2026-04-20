@@ -2,9 +2,9 @@
 
 import React, { useCallback, useContext } from "react";
 import { motion } from "framer-motion";
-import { useMode } from "@/app/components/contexts/mode-context";
+import { useMode } from "~/components/contexts/mode-context";
 import { getModeStatus, SystemMode } from "@/lib/api/mode-toggle";
-import { ToastContext } from "@/app/components/contexts/toast-context";
+import { ToastContext } from "~/components/contexts/toast-context";
 import { Cloud, HardDrive, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 

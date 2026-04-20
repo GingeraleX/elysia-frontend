@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ThemeContextProvider } from "./theme-context";
-import type { TenantTheme, WhiteLabelConfig } from "@/app/types/theme";
+import type { TenantTheme, WhiteLabelConfig } from "@/domain/theme";
 import { DEFAULT_THEME } from "./utils/theme-defaults";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";

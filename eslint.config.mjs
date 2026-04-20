@@ -72,7 +72,7 @@ const config = [
      * means rewriting the samples against the union, which is fixture work, not
      * production typing — so the `any` stays here, explicitly, and nowhere else.
      */
-    files: ["app/types/display/*-example.ts", "app/types/display/initial-response.ts"],
+    files: ["src/domain/display/*-example.ts", "src/domain/display/initial-response.ts"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
     },

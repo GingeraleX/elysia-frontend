@@ -7,7 +7,7 @@
  * tests assert the defaults sit inside them.
  */
 
-import type { TypographyConfig } from "@/app/types/theme";
+import type { TypographyConfig } from "@/domain/theme";
 import type { SelectOption } from "./options";
 
 export const FONT_OPTIONS: SelectOption<TypographyConfig["fontFamily"]>[] = [

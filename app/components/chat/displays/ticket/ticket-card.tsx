@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { TicketPayload } from "@/app/types/displays";
-import { Card, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { TicketPayload } from "@/domain/displays";
+import { Card, CardTitle } from "../../../../../components/ui/card";
+import { Button } from "../../../../../components/ui/button";
+import { Badge } from "../../../../../components/ui/badge";
 import { FaGithub } from "react-icons/fa";
 import { GoIssueOpened, GoIssueClosed } from "react-icons/go";
 

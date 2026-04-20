@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { TenantTheme } from "@/app/types/theme";
+import type { TenantTheme } from "@/domain/theme";
 import {
   DEFAULT_THEME,
   readUserColorMode,
@@ -12,7 +12,7 @@ import { writeToCssVars } from "./utils/css-var-injector";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 import { getAuthToken } from "@/lib/auth";
-import { resolveBrandName, setBrandName } from "@/app/config/brand";
+import { resolveBrandName, setBrandName } from "@/domain/config/brand";
 
 const THEME_USER_KEY = "theme.user";
 

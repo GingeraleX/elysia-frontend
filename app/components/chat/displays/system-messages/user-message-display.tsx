@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import CopyToClipboardButton from "@/app/components/navigation/copy-button";
-import { NERPayload } from "@/app/types/chat";
+import CopyToClipboardButton from "~/components/navigation/copy-button";
+import { NERPayload } from "@/domain/chat";
 
 interface UserMessageDisplayProps {
   payload: string[];

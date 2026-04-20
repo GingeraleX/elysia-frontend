@@ -8,15 +8,15 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { PaletteTokens } from "@/app/types/theme";
+} from "../../../../../components/ui/select";
+import type { PaletteTokens } from "@/domain/theme";
 import {
   SettingCard,
   SettingHeader,
   SettingGroup,
   SettingItem,
   SettingTitle,
-} from "@/app/components/configuration/setting-components";
+} from "~/components/configuration/setting-components";
 import { AdvancedOverridesSection } from "../controls/advanced-overrides";
 import { ColorPickerRow } from "../controls/color-picker-row";
 import { Toggle } from "../controls/toggle";

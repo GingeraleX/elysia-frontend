@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import en from "@/locales/en.json";
+import en from "@locales/en.json";
 import type { Translate } from "./labels";
 import { OWNER_TABS, ownerTabs } from "./tabs";
 

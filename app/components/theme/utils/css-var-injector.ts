@@ -1,9 +1,4 @@
-import type {
-  TenantTheme,
-  TypographyConfig,
-  LayoutConfig,
-  ComponentsConfig,
-} from "@/app/types/theme";
+import type { TenantTheme, TypographyConfig, LayoutConfig, ComponentsConfig } from "@/domain/theme";
 
 // ── Hex → HSL ─────────────────────────────────────────────────────────────────
 

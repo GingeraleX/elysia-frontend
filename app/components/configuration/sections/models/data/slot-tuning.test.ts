@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import type { ModelCatalogMaps } from "~/components/configuration/hooks/use-model-catalog";
 import { aliasFor, retuneForModel, seedCtx, seedGpuMemGb, seedTemp, SLOTS } from "./slot-tuning";
 
 const EMPTY: ModelCatalogMaps = { maxCtx: {}, defaultCtx: {}, defaultTemp: {}, kvPerKToken: {} };

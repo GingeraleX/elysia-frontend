@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, useSpring } from "framer-motion";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "../../../../components/ui/skeleton";
 
 interface DataKPIProps {
   loading: boolean;

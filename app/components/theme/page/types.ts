@@ -1,4 +1,4 @@
-import type { TenantTheme } from "@/app/types/theme";
+import type { TenantTheme } from "@/domain/theme";
 
 export interface SectionProps {
   theme: TenantTheme;

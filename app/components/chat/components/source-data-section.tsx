@@ -4,9 +4,9 @@ import React, { useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoChevronDown } from "react-icons/io5";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { getDisplayConfig } from "@/app/types/display-icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../../../components/ui/tooltip";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { getDisplayConfig } from "@/domain/display-icons";
 
 interface SourceDataSectionProps {
   /** Display type of the gathered records, used to pick the matching icon. */

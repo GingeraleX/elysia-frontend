@@ -3,12 +3,12 @@
 import React from "react";
 import { IoKeyOutline, IoWarning, IoAdd } from "react-icons/io5";
 import { FaFileImport } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { motion } from "framer-motion";
 import { SettingCard, SettingHeader, SettingGroup, SettingItem } from "../setting-components";
 import SettingKey from "../setting-key";
-import { BackendConfig } from "@/app/types/objects";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { BackendConfig } from "@/domain/objects";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface ApiKeysSectionProps {
   currentUserConfig: BackendConfig | null;

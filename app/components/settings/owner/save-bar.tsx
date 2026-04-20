@@ -9,7 +9,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface OwnerSaveBarProps {
   saving: boolean;

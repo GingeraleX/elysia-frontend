@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import dynamic from "next/dynamic";
 import {
   blobStoryForWidth,
@@ -18,7 +18,7 @@ import { beatTransform, veilOpacity } from "./blob-stage";
 import { buildBlobStops, retargetStops, type AnchorRect, type StoryStop } from "./blob-stops";
 
 // Dynamically import the 3D sphere (same pattern as ChatPage)
-const AbstractSphereScene = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
+const AbstractSphereScene = dynamic(() => import("~/components/threejs/abstract-sphere"), {
   ssr: false,
 });
 

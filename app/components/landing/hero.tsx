@@ -1,7 +1,7 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { Button } from "@/components/ui/button";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { Button } from "../../../components/ui/button";
 import { ArrowUpRight } from "lucide-react";
 import { OracleChat } from "./oracle/chat";
 import { contactLink } from "./contact";

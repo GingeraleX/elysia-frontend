@@ -16,9 +16,9 @@ type FeedbackCollectionData = {
   error?: string;
 };
 
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "../../components/ui/button";
+import { Badge } from "../../components/ui/badge";
+import { Skeleton } from "../../components/ui/skeleton";
 import FeedbackDetails from "../components/evaluation/feedback-details";
 import { MdOutlineKeyboardArrowLeft } from "react-icons/md";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
@@ -30,7 +30,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "../../components/ui/breadcrumb";
 
 import {
   DropdownMenu,
@@ -39,7 +39,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "../../components/ui/dropdown-menu";
 
 import { SlOptions } from "react-icons/sl";
 
@@ -47,7 +47,7 @@ import React, { useContext } from "react";
 import { useRemoveFeedback } from "@/lib/queries/feedback";
 import { RouterContext } from "../components/contexts/router-context";
 import { useAuth } from "../components/contexts/auth-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 // Import modern setting components
 import {

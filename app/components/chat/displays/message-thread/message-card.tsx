@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { SingleMessagePayload } from "@/app/types/displays";
+import { SingleMessagePayload } from "@/domain/displays";
 import MarkdownFormat from "../../components/markdown-format";
 import { HiMiniSparkles } from "react-icons/hi2";
 

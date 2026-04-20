@@ -25,7 +25,7 @@ import {
   reasoningForNode,
   traversedNodes,
   rootNodeIdOf,
-} from "@/app/utils/flow-graph";
+} from "@/lib/flow-graph";
 
 interface FlowDisplayProps {
   /** One entry per routed turn: the graph available then plus the hops taken. */

@@ -2,18 +2,18 @@
 
 import React, { useContext, useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import { CollectionContext } from "../contexts/collection-context";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "../../../components/ui/skeleton";
 import DataTable from "./data-table";
 import { SessionContext } from "../contexts/session-context";
 import { usePathname, useSearchParams } from "next/navigation";
 import { FaSearch } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
 
-import { Collection, Vectorizer } from "@/app/types/objects";
-import { MetadataPayload } from "@/app/types/payloads";
-import { Input } from "@/components/ui/input";
+import { Collection, Vectorizer } from "@/domain/objects";
+import { MetadataPayload } from "@/domain/payloads";
+import { Input } from "../../../components/ui/input";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
 import { MdOutlineKeyboardArrowLeft } from "react-icons/md";
 import { RouterContext } from "../contexts/router-context";
@@ -26,10 +26,10 @@ import ViewToggleMenu from "./components/view-toggle-menu";
 import DataConfig from "./data-config";
 import DataMetadata from "./data-metadata";
 import { motion } from "framer-motion";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { LuFile, LuDownload, LuTrash2 } from "react-icons/lu";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import { Badge } from "../../../components/ui/badge";
+import { Separator } from "../../../components/ui/separator";
 import { ToastContext } from "../contexts/toast-context";
 import { downloadFileRecords } from "@/lib/api/download-file-records";
 import { deleteFileRecords } from "@/lib/api/delete-file-records";

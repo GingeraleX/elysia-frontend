@@ -31,7 +31,7 @@ const GUEST = "guest";
 /** Set the base URL before `lib/eden` is evaluated, then import it. */
 async function client() {
   process.env.NEXT_PUBLIC_API_URL = base;
-  const { api, backendBaseUrl } = await import("../../lib/eden");
+  const { api, backendBaseUrl } = await import("../../src/lib/eden");
   return { api, backendBaseUrl: backendBaseUrl() };
 }
 

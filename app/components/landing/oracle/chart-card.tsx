@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /* ────────────────────────────────────────────────────────────
    CHART CARD — the chrome the product itself renders in chat.

@@ -12,10 +12,10 @@
 
 import React, { useState, useContext, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { OwnerSettings } from "@/app/types/settings";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { ToastContext } from "@/app/components/contexts/toast-context";
-import { AuthContext } from "@/app/components/contexts/auth-context";
+import { OwnerSettings } from "@/domain/settings";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { ToastContext } from "~/components/contexts/toast-context";
+import { AuthContext } from "~/components/contexts/auth-context";
 import {
   AdminUser,
   AdminRole,

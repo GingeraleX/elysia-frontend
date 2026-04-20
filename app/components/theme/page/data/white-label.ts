@@ -10,8 +10,8 @@
  * (see `translateOr`), never a placeholder written at render time.
  */
 
-import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
-import type { WhiteLabelConfig } from "@/app/types/theme";
+import { DEFAULT_BRAND_NAME } from "@/domain/config/brand";
+import type { WhiteLabelConfig } from "@/domain/theme";
 
 /** The string-valued fields, in the order the editor shows them. */
 export type WhiteLabelTextKey =

@@ -7,7 +7,7 @@ import {
   ViewEnvironmentPayload,
   isReasoningEntry,
   isViewEnvironmentEntry,
-} from "@/app/types/chat";
+} from "@/domain/chat";
 import ReasoningEntry from "./reasoning-entry";
 import SelfHealingEntry from "./self-healing-entry";
 import ViewEnvironmentEntry from "./view-environment-entry";
@@ -15,8 +15,8 @@ import RawAuditPanel from "./raw-audit-panel";
 import { motion } from "framer-motion";
 import { IoChevronBack } from "react-icons/io5";
 import { TbBrain } from "react-icons/tb";
-import { Checkbox } from "@/components/ui/checkbox";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { Checkbox } from "../../../components/ui/checkbox";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { cn } from "@/lib/utils";
 
 /**

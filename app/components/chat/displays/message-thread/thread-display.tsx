@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ThreadPayload } from "@/app/types/displays";
+import { ThreadPayload } from "@/domain/displays";
 import ThreadPreviewCard from "./thread-preview-card";
 import DisplayPagination from "../../components/display-pagination";
 

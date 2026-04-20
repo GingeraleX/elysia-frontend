@@ -10,7 +10,7 @@
  * export. Same reason as `sections/layout-section.tsx`.
  */
 
-import type { LayoutConfig } from "@/app/types/theme";
+import type { LayoutConfig } from "@/domain/theme";
 
 export type LayoutPresetOption = {
   value: LayoutConfig["layoutPreset"];

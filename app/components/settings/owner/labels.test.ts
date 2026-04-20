@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import en from "@/locales/en.json";
+import en from "@locales/en.json";
 import type { AdminUser } from "@/lib/api/admin-users";
 import {
   kindLabel,

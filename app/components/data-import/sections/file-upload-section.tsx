@@ -3,7 +3,7 @@
 import React, { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import { MdCloudUpload, MdError } from "react-icons/md";
-import { Collection } from "@/app/types/objects";
+import { Collection } from "@/domain/objects";
 import type { ImportRecord } from "../types";
 
 interface FileUploadSectionProps {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { parseTickets } from "../copy";
 
 /** 10 · ticket display — the queue, ranked by what it costs rather than by

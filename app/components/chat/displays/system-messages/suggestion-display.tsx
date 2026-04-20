@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { SuggestionPayload } from "@/app/types/chat";
+import { SuggestionPayload } from "@/domain/chat";
 import { MdFormatListBulletedAdd } from "react-icons/md";
 import { IoMdAdd } from "react-icons/io";
-import { Separator } from "@/components/ui/separator";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { Separator } from "../../../../../components/ui/separator";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface SuggestionDisplayProps {
   payload: SuggestionPayload;

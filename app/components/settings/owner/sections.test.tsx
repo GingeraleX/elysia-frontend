@@ -15,9 +15,9 @@
 import { describe, expect, it } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LocalizationProvider } from "@/app/components/contexts/localization-context";
-import type { SupportedLocale } from "@/app/components/contexts/localization-context";
-import type { OwnerSettings } from "@/app/types/settings";
+import { LocalizationProvider } from "~/components/contexts/localization-context";
+import type { SupportedLocale } from "~/components/contexts/localization-context";
+import type { OwnerSettings } from "@/domain/settings";
 import type { AdminUser } from "@/lib/api/admin-users";
 import type { LibraryModel, LibraryPayload } from "@/lib/api/model-library";
 import { mergeDraft } from "./form";

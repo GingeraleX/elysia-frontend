@@ -1,7 +1,7 @@
 "use client";
 
 import StackModeSlider from "../../stack-mode-slider";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { type ModelOverrides } from "@/lib/api/mode-toggle";
 
 /**

@@ -21,18 +21,18 @@ import {
   Loader2,
 } from "lucide-react";
 
-import HomeSubMenu from "@/app/components/navigation/home-sub-menu";
-import DataSubMenu from "@/app/components/navigation/data-sub-menu";
-import EvalSubMenu from "@/app/components/navigation/eval-sub-menu";
-import ModeToggle from "@/app/components/navigation/mode-toggle";
+import HomeSubMenu from "~/components/navigation/home-sub-menu";
+import DataSubMenu from "~/components/navigation/data-sub-menu";
+import EvalSubMenu from "~/components/navigation/eval-sub-menu";
+import ModeToggle from "~/components/navigation/mode-toggle";
 
 import { CgFileDocument } from "react-icons/cg";
 
 import { FaGithub } from "react-icons/fa";
 
-import { public_path } from "@/app/components/host";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/use-globe-settings-bridge";
+import { public_path } from "~/components/host";
+import { useTheme } from "~/components/theme/theme-context";
+import { useGlobeSettingsBridge } from "~/components/theme/hooks/use-globe-settings-bridge";
 import { UserProfile } from "../auth/user-profile";
 
 import {
@@ -47,22 +47,22 @@ import {
   SidebarFooter,
   SidebarTrigger,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "../../../components/ui/sidebar";
 import dynamic from "next/dynamic";
 
-const BlobPreviewCanvas = dynamic(() => import("@/app/components/threejs/blob-preview-canvas"), {
+const BlobPreviewCanvas = dynamic(() => import("~/components/threejs/blob-preview-canvas"), {
   ssr: false,
   loading: () => null,
 });
 
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../../../components/ui/separator";
 
 import SettingsSubMenu from "./settings-sub-menu";
 import { RouterContext } from "../contexts/router-context";
 import { CollectionContext } from "../contexts/collection-context";
 import { SessionContext } from "../contexts/session-context";
-import { resolveBrandName } from "@/app/config/brand";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { resolveBrandName } from "@/domain/config/brand";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /** One row of the workspace navigation. */
 type NavItem = {

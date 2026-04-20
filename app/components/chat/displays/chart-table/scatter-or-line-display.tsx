@@ -13,9 +13,9 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { ResultPayload } from "@/app/types/chat";
-import { ScatterOrLinePayload } from "@/app/types/displays";
-import { Separator } from "@/components/ui/separator";
+import { ResultPayload } from "@/domain/chat";
+import { ScatterOrLinePayload } from "@/domain/displays";
+import { Separator } from "../../../../../components/ui/separator";
 import { getColor } from "./util";
 import { ChartTooltip } from "./chart-tooltip";
 

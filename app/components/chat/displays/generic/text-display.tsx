@@ -1,13 +1,13 @@
 "use client";
 
-import { TextPayload, ResultPayload } from "@/app/types/chat";
+import { TextPayload, ResultPayload } from "@/domain/chat";
 import MarkdownFormat from "../../components/markdown-format";
 import BoringGenericDisplay from "./boring-generic";
 import AggregationDisplay from "../chart-table/aggregation-display";
 import BarDisplay from "../chart-table/bar-display";
 import ScatterOrLineDisplay from "../chart-table/scatter-or-line-display";
 import HistogramDisplay from "../chart-table/histogram-display";
-import { AggregationPayload, BarPayload, ScatterOrLinePayload } from "@/app/types/displays";
+import { AggregationPayload, BarPayload, ScatterOrLinePayload } from "@/domain/displays";
 
 interface TextDisplayProps {
   payload: TextPayload[];

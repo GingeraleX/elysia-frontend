@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { FileText, Globe, Lock } from "lucide-react";
 import { AgentTrace } from "./agent-trace";
 import { nextOracleIdx, ORACLE_COUNT, ORACLE_SCOPES, ORACLE_UNVERIFIED } from "./case-bank";

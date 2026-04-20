@@ -3,8 +3,8 @@
 import React from "react";
 import MarkdownFormat from "../../components/markdown-format";
 import { IoWarningOutline } from "react-icons/io5";
-import { RateLimitPayload } from "@/app/types/chat";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { RateLimitPayload } from "@/domain/chat";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface RateLimitMessageDisplayProps {
   payload: RateLimitPayload;

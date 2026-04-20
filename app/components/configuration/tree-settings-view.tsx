@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { TbArrowBackUp } from "react-icons/tb";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 // Custom hooks
 import { useTreeConfigState } from "./hooks/use-tree-config-state";

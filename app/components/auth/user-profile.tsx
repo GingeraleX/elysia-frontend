@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { useAuth } from "@/app/components/contexts/auth-context";
+import { useAuth } from "~/components/contexts/auth-context";
 import { LogOut, Settings, Sun, Moon } from "lucide-react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { useTheme } from "@/app/components/theme/theme-context";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { useTheme } from "~/components/theme/theme-context";
 
 // ── Color mode types & helpers ────────────────────────────────────────────────
 type ColorMode = "dark" | "light";

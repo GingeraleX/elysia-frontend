@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { patchCollectionMetadata } from "@/lib/api/patch-collection-metadata";
-import { Collection, MetadataNamedVector } from "@/app/types/objects";
-import { MetadataPayload } from "@/app/types/payloads";
+import { Collection, MetadataNamedVector } from "@/domain/objects";
+import { MetadataPayload } from "@/domain/payloads";
 
 export interface UseCollectionMetadataEditorProps {
   collection: Collection | null;

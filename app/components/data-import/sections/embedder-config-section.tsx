@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
-import { UserConfig } from "@/app/types/objects";
+import { UserConfig } from "@/domain/objects";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 import type { EmbedderConfigPayload, ImportRecord } from "../types";
@@ -12,10 +12,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "../../../../components/ui/select";
+import { Button } from "../../../../components/ui/button";
+import { Input } from "../../../../components/ui/input";
+import { Label } from "../../../../components/ui/label";
 
 interface EmbedModelEntry {
   value: string;

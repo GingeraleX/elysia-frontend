@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { DebugMessage, DebugResponse } from "./types";
 import { Conversation } from "../types";
 import DebugChat from "./debug-chat";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "../../../components/ui/badge";
 
 interface DebugViewProps {
   fetchDebug: (conversation_id: string) => Promise<DebugResponse>;

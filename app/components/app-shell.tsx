@@ -1,8 +1,8 @@
 "use client";
 
-import { useAuth } from "@/app/components/contexts/auth-context";
-import { ShellLayout } from "@/app/components/layout/shell-layout";
-import { UserProfile } from "@/app/components/auth/user-profile";
+import { useAuth } from "~/components/contexts/auth-context";
+import { ShellLayout } from "~/components/layout/shell-layout";
+import { UserProfile } from "~/components/auth/user-profile";
 import React, { useContext, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import nextDynamic from "next/dynamic";
@@ -16,31 +16,31 @@ import { EvaluationProvider } from "./contexts/evaluation-context";
 import { ProcessingProvider } from "./contexts/processing-context";
 import { ThemeProvider } from "./theme/theme-provider";
 import { useTheme } from "./theme/theme-context";
-import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
+import { SidebarProvider, useSidebar } from "../../components/ui/sidebar";
 import { RouterProvider } from "./contexts/router-context";
 import SidebarComponent from "./navigation/sidebar-component";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarTrigger } from "../../components/ui/sidebar";
 import { PageLoader } from "./loading/loading-spinner";
 import { FullScreenLoader } from "./loading/full-screen-loader";
 import { public_path } from "./host";
-import { resolveBrandName } from "@/app/config/brand";
+import { resolveBrandName } from "@/domain/config/brand";
 
 // ⚡ Dynamic imports - load only the page user needs
 // Saves 80%+ on initial bundle size!
 // Shows CompactLoader during page transitions
-const ChatPage = nextDynamic(() => import("@/app/pages/chat-page"), {
+const ChatPage = nextDynamic(() => import("~/pages/chat-page"), {
   loading: () => <PageLoader />,
 });
-const DataPage = nextDynamic(() => import("@/app/pages/data-page"), {
+const DataPage = nextDynamic(() => import("~/pages/data-page"), {
   loading: () => <PageLoader />,
 });
-const CollectionPage = nextDynamic(() => import("@/app/pages/collection-page"), {
+const CollectionPage = nextDynamic(() => import("~/pages/collection-page"), {
   loading: () => <PageLoader />,
 });
-const ImportDataPage = nextDynamic(() => import("@/app/pages/import-data-page"), {
+const ImportDataPage = nextDynamic(() => import("~/pages/import-data-page"), {
   loading: () => <PageLoader />,
 });
-const SettingsPage = nextDynamic(() => import("@/app/pages/settings-page"), {
+const SettingsPage = nextDynamic(() => import("~/pages/settings-page"), {
   loading: () => <PageLoader />,
 });
 /**
@@ -52,28 +52,28 @@ const SettingsPage = nextDynamic(() => import("@/app/pages/settings-page"), {
  * and OWNER only. The page itself keeps its per-tier permission model — the
  * role gate below decides who lands here, the page decides what they see.
  */
-const AdminSettingsPage = nextDynamic(() => import("@/app/components/settings/settings-page"), {
+const AdminSettingsPage = nextDynamic(() => import("~/components/settings/settings-page"), {
   loading: () => <PageLoader />,
 });
-const EvalPage = nextDynamic(() => import("@/app/pages/eval-page"), {
+const EvalPage = nextDynamic(() => import("~/pages/eval-page"), {
   loading: () => <PageLoader />,
 });
-const FeedbackPage = nextDynamic(() => import("@/app/pages/feedback-page"), {
+const FeedbackPage = nextDynamic(() => import("~/pages/feedback-page"), {
   loading: () => <PageLoader />,
 });
-const ElysiaPage = nextDynamic(() => import("@/app/pages/elysia-page"), {
+const ElysiaPage = nextDynamic(() => import("~/pages/elysia-page"), {
   loading: () => <PageLoader />,
 });
-const ThemePage = nextDynamic(() => import("@/app/pages/theme-page"), {
+const ThemePage = nextDynamic(() => import("~/pages/theme-page"), {
   loading: () => <PageLoader />,
 });
-const DisplayPage = nextDynamic(() => import("@/app/pages/display-page"), {
+const DisplayPage = nextDynamic(() => import("~/pages/display-page"), {
   loading: () => <PageLoader />,
 });
-const LoginPage = nextDynamic(() => import("@/app/pages/login-page"), {
+const LoginPage = nextDynamic(() => import("~/pages/login-page"), {
   loading: () => <PageLoader />,
 });
-const FilesPage = nextDynamic(() => import("@/app/pages/files-page"), {
+const FilesPage = nextDynamic(() => import("~/pages/files-page"), {
   loading: () => <PageLoader />,
 });
 

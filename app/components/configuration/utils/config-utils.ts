@@ -1,4 +1,4 @@
-import { BackendConfig, FrontendConfig } from "@/app/types/objects";
+import { BackendConfig, FrontendConfig } from "@/domain/objects";
 
 /**
  * Utility functions for configuration management

@@ -3,11 +3,11 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import LandingPage from "@/app/pages/landing-page";
-import { ThemeProvider } from "@/app/components/theme/theme-provider";
-import { useAuth } from "@/app/components/contexts/auth-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { appUrl } from "@/app/i18n/paths";
+import LandingPage from "~/pages/landing-page";
+import { ThemeProvider } from "~/components/theme/theme-provider";
+import { useAuth } from "~/components/contexts/auth-context";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { appUrl } from "@/lib/i18n/paths";
 
 /**
  * The marketing page as its own document.

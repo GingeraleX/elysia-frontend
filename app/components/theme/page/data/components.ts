@@ -6,7 +6,7 @@
  * a compile error here rather than a switch that edits a field nobody reads.
  */
 
-import type { ComponentsConfig } from "@/app/types/theme";
+import type { ComponentsConfig } from "@/domain/theme";
 import type { SelectOption } from "./options";
 
 export type ComponentToggleKey = Extract<

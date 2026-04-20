@@ -1,7 +1,7 @@
 import { GlobeSettings, noiseSamplesPerVertex, vertexCountFor } from "./globe-config";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "../../../components/ui/button";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
 
 import { IoIosWarning } from "react-icons/io";
 import { MdOutlineAvTimer } from "react-icons/md";
@@ -12,7 +12,7 @@ import { IoChevronBack, IoChevronForward, IoSparklesSharp } from "react-icons/io
 import { FaWaveSquare } from "react-icons/fa6";
 import { TbGeometry, TbGauge } from "react-icons/tb";
 import { useState } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface GlobeControlsPanelProps {
   settings: GlobeSettings;

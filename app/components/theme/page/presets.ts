@@ -9,8 +9,8 @@
  * port.
  */
 
-import { BUILT_IN_PRESETS } from "@/app/components/theme/utils/theme-presets";
-import type { TenantTheme } from "@/app/types/theme";
+import { BUILT_IN_PRESETS } from "~/components/theme/utils/theme-presets";
+import type { TenantTheme } from "@/domain/theme";
 
 export const CUSTOM_PRESETS_KEY = "theme.presets.custom";
 

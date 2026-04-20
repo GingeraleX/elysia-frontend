@@ -1,6 +1,6 @@
-import { ReasoningTextPayload } from "@/app/types/chat";
+import { ReasoningTextPayload } from "@/domain/chat";
 import MarkdownFormat from "./components/markdown-format";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../../../components/ui/separator";
 import { cn } from "@/lib/utils";
 
 interface ReasoningEntryProps {

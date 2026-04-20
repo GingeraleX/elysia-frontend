@@ -8,8 +8,8 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
-import type { ModelProvider } from "@/app/types/objects";
+import type { ModelCatalogMaps } from "~/components/configuration/hooks/use-model-catalog";
+import type { ModelProvider } from "@/domain/objects";
 import {
   defaultCtxFor,
   defaultTempFor,

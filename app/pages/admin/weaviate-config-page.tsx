@@ -8,7 +8,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { FaDatabase } from "react-icons/fa";
-import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
+import ConfigSection, { ConfigField } from "~/components/admin/config-section";
 import { configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 /** The three cluster types the UI offers; anything else reads as "cloud". */

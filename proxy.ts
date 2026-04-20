@@ -6,8 +6,8 @@ import {
   isLocale,
   normalizeLocaleTag,
   pickLocaleFromAcceptLanguage,
-} from "./app/i18n/locales";
-import { APP_SEGMENT, localePath } from "./app/i18n/paths";
+} from "./src/lib/i18n/locales";
+import { APP_SEGMENT, localePath } from "./src/lib/i18n/paths";
 
 /**
  * Locale negotiation.

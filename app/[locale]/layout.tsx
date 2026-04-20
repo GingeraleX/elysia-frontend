@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { isLocale } from "@/app/i18n/locales";
-import { readParams } from "@/app/i18n/server";
+import { isLocale } from "@/lib/i18n/locales";
+import { readParams } from "@/lib/i18n/server";
 
 /**
  * The locale segment.

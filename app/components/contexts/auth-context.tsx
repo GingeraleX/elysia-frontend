@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
-import { documentLocale, localePath } from "@/app/i18n/paths";
+import { documentLocale, localePath } from "@/lib/i18n/paths";
 
 interface User {
   id: string;

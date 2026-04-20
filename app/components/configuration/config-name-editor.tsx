@@ -1,10 +1,15 @@
 "use client";
 
 import React from "react";
-import { Input } from "@/components/ui/input";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Input } from "../../../components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../../components/ui/tooltip";
 import { IoWarning } from "react-icons/io5";
-import { BackendConfig } from "@/app/types/objects";
+import { BackendConfig } from "@/domain/objects";
 
 interface ConfigNameEditorProps {
   currentUserConfig: BackendConfig | null;

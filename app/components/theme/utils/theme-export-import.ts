@@ -1,4 +1,4 @@
-import type { TenantTheme, TenantThemePayload } from "@/app/types/theme";
+import type { TenantTheme, TenantThemePayload } from "@/domain/theme";
 import { asTenantThemePayload } from "@/lib/queries/theme";
 
 /**

@@ -9,7 +9,7 @@
 "use client";
 
 import { formatBytes, type LibraryModel, type LibraryPayload } from "@/lib/api/model-library";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { kindLabel, presenceTone } from "./labels";
 import { modelRow, progressPercent } from "./models";
 

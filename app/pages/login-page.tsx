@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AuthModal } from "@/app/components/auth/auth-modal";
+import { AuthModal } from "~/components/auth/auth-modal";
 
 /**
  * LoginPage - Full page authentication modal

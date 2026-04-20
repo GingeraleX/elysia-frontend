@@ -10,7 +10,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "../../../components/ui/alert-dialog";
 import { ToastContext } from "../contexts/toast-context";
 
 const ConfirmationModal: React.FC = () => {

@@ -1,7 +1,7 @@
 "use client";
 
-import { DocumentPayload } from "@/app/types/displays";
-import { Card, CardTitle } from "@/components/ui/card";
+import { DocumentPayload } from "@/domain/displays";
+import { Card, CardTitle } from "../../../../../components/ui/card";
 import { FaBookmark } from "react-icons/fa6";
 import DisplayPagination from "../../components/display-pagination";
 

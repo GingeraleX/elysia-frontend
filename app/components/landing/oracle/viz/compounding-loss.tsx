@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /** 03 · A year-old decision. The loss curve crosses the gain curve — and keeps going. */
 export function CompoundingLossChart() {

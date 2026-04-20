@@ -20,18 +20,18 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import de from "@/locales/de.json";
-import en from "@/locales/en.json";
-import es from "@/locales/es.json";
-import fr from "@/locales/fr.json";
-import it_ from "@/locales/it.json";
-import ja from "@/locales/ja.json";
-import nl from "@/locales/nl.json";
-import pt from "@/locales/pt.json";
-import sv from "@/locales/sv.json";
-import zh from "@/locales/zh.json";
-import { ADVERTISED_LOCALES, LOCALES } from "@/app/i18n/locales";
-import { MESSAGE_MAP, SUPPORTED_LANGUAGES } from "@/app/components/contexts/localization-context";
+import de from "@locales/de.json";
+import en from "@locales/en.json";
+import es from "@locales/es.json";
+import fr from "@locales/fr.json";
+import it_ from "@locales/it.json";
+import ja from "@locales/ja.json";
+import nl from "@locales/nl.json";
+import pt from "@locales/pt.json";
+import sv from "@locales/sv.json";
+import zh from "@locales/zh.json";
+import { ADVERTISED_LOCALES, LOCALES } from "@/lib/i18n/locales";
+import { MESSAGE_MAP, SUPPORTED_LANGUAGES } from "~/components/contexts/localization-context";
 
 const BUNDLES: Record<string, unknown> = { de, en, es, fr, it: it_, ja, nl, pt, sv, zh };
 

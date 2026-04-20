@@ -12,9 +12,9 @@ import {
 } from "../setting-components";
 import SettingTextarea from "../setting-textarea";
 import SettingCheckbox from "../setting-checkbox";
-import { BackendConfig } from "@/app/types/objects";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import { useTheme } from "@/app/components/theme/theme-context";
+import { BackendConfig } from "@/domain/objects";
+import { useLocalization } from "~/components/contexts/localization-context";
+import { useTheme } from "~/components/theme/theme-context";
 
 interface AgentSectionProps {
   currentUserConfig: BackendConfig | null;

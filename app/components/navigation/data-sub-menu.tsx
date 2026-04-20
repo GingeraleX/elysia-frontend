@@ -10,12 +10,12 @@ import {
   SidebarMenuButton,
   SidebarGroupLabel,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "../../../components/ui/sidebar";
 
 import { MdOutlineSpaceDashboard } from "react-icons/md";
 
 import { RouterContext } from "../contexts/router-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 const DataSubMenu: React.FC = () => {
   const { changePage, currentPage } = useContext(RouterContext);

@@ -8,7 +8,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { TbManualGearboxFilled } from "react-icons/tb";
-import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
+import ConfigSection, { ConfigField } from "~/components/admin/config-section";
 import { configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
 
 export default function ModelsConfigPage() {

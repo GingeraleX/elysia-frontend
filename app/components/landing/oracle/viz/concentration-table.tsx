@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { parseTable } from "../copy";
 
 /** 07 · aggregation + DataTable — the pivot, with the product's own table chrome. */

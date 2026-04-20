@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import LoadingDots from "@/app/components/configuration/loading-dots";
+import LoadingDots from "~/components/configuration/loading-dots";
 
 /**
  * The assistant's own status line, inside the conversation.

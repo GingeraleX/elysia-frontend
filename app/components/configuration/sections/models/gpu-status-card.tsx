@@ -1,8 +1,8 @@
 "use client";
 
 import SlotStatusRow from "../../slot-status-row";
-import { type ModelStatusData } from "@/app/components/configuration/hooks/use-model-status";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { type ModelStatusData } from "~/components/configuration/hooks/use-model-status";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { slotNotApplicable, type SlotRow } from "./data/slot-presence";
 import { type StackMode } from "@/lib/api/mode-toggle";
 import { FaSpinner } from "react-icons/fa";

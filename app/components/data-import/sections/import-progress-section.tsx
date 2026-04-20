@@ -2,8 +2,8 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { LoadingSpinner } from "@/app/components/loading/loading-spinner";
+import { Button } from "../../../../components/ui/button";
+import { LoadingSpinner } from "~/components/loading/loading-spinner";
 import { MdCheckCircle, MdError, MdHourglassEmpty } from "react-icons/md";
 
 interface ImportProgressSectionProps {

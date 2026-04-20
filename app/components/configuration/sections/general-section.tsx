@@ -11,7 +11,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "../../../../components/ui/select";
 import {
   SettingCard,
   SettingHeader,
@@ -29,8 +29,8 @@ import {
   type DateFormat,
   type TimeFormat,
   type SupportedLocale,
-} from "@/app/components/contexts/localization-context";
-import { useLocale } from "@/app/i18n/use-locale";
+} from "~/components/contexts/localization-context";
+import { useLocale } from "@/lib/i18n/use-locale";
 
 // ─── Timezone grouped by region ───────────────────────────────────────────────
 

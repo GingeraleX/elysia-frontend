@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BackendConfig, FrontendConfig, UserConfig } from "@/app/types/objects";
+import { BackendConfig, FrontendConfig, UserConfig } from "@/domain/objects";
 import { isEqual } from "lodash";
 
 /**

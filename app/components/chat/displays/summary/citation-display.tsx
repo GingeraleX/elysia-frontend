@@ -1,8 +1,8 @@
 "use client";
 
-import { ResponsePayload, TextWithCitationsPayload } from "@/app/types/chat";
+import { ResponsePayload, TextWithCitationsPayload } from "@/domain/chat";
 import MarkdownFormat from "../../components/markdown-format";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../../../../../components/ui/separator";
 import { FaCircle } from "react-icons/fa";
 
 interface CitationDisplayProps {

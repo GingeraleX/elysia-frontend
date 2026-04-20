@@ -1,7 +1,7 @@
 "use client";
 
 import { type PlanResult } from "../../model-memory-bar";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { FaSpinner } from "react-icons/fa";
 
 /**

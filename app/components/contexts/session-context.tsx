@@ -10,24 +10,24 @@ import {
   useMemo,
 } from "react";
 import { usePathname } from "next/navigation";
-import { isAppPathname } from "@/app/i18n/paths";
+import { isAppPathname } from "@/lib/i18n/paths";
 import { initializeUser } from "@/lib/api/initialize-user";
 import { saveConfig } from "@/lib/api/save-config";
-import { UserConfig } from "@/app/types/objects";
+import { UserConfig } from "@/domain/objects";
 import { getConfigList } from "@/lib/api/get-config-list";
 import { getConfig } from "@/lib/api/get-config";
-import { BasePayload, ConfigListEntry, ConfigPayload, CorrectSettings } from "@/app/types/payloads";
+import { BasePayload, ConfigListEntry, ConfigPayload, CorrectSettings } from "@/domain/payloads";
 import { createConfig } from "@/lib/api/create-config";
 import { loadConfig } from "@/lib/api/load-config";
 import { deleteConfig } from "@/lib/api/delete-config";
 import { ToastContext } from "./toast-context";
 import { useLocalization } from "./localization-context";
-import { useDeviceId } from "@/app/get-device-id";
+import { useDeviceId } from "@/hooks/get-device-id";
 import {
   GUEST_USER_CONFIG,
   GUEST_CONFIG_LIST_ENTRY,
   GUEST_CORRECT_SETTINGS,
-} from "@/app/config/guest-config";
+} from "@/domain/config/guest-config";
 
 export const SessionContext = createContext<{
   mode: string;

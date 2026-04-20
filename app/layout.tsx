@@ -5,15 +5,15 @@ import { Manrope, Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/f
 import { AuthProvider } from "./components/contexts/auth-context";
 import { SessionProvider } from "./components/contexts/session-context";
 import { ToastProvider } from "./components/contexts/toast-context";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "../components/ui/toaster";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ModeProvider } from "./components/contexts/mode-context";
 import { StackModeProvider } from "./components/contexts/stack-mode-context";
 import { LocalizationProvider } from "./components/contexts/localization-context";
 import { QueryProvider } from "./components/providers/query-provider";
 import { JsonLd } from "./components/json-ld";
-import { coreMetadata, jsonLdGraph } from "./config/site";
-import { DEFAULT_LOCALE, normalizeLocaleTag } from "./i18n/locales";
+import { coreMetadata, jsonLdGraph } from "../src/domain/config/site";
+import { DEFAULT_LOCALE, normalizeLocaleTag } from "../src/lib/i18n/locales";
 
 const space_grotesk = Space_Grotesk({
   subsets: ["latin"],

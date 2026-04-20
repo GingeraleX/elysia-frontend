@@ -1,7 +1,7 @@
 "use client";
 
 import ModelMemoryBar, { type PlanResult, type Remediation } from "../../model-memory-bar";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /**
  * The GPU memory estimate: the total this box has, and the plan-stack

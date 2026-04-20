@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef, useContext } from "react";
 import { motion } from "framer-motion";
 
-import { isReasoningEntry } from "@/app/types/chat";
-import { FlowTurn, buildFlowTurns } from "@/app/utils/flow-graph";
+import { isReasoningEntry } from "@/domain/chat";
+import { FlowTurn, buildFlowTurns } from "@/lib/flow-graph";
 import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 
 import QueryInput from "../components/chat/query-input";
@@ -24,11 +24,11 @@ import { useDebug } from "../components/debugging/use-debug";
 import RateLimitDialog from "../components/navigation/rate-limit-dialog";
 import { CollectionContext } from "../components/contexts/collection-context";
 import TreeSettingsView from "../components/configuration/tree-settings-view";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { getStarters } from "@/lib/api/get-starters";
 import dynamic from "next/dynamic";
 
-const AbstractSphereScene = dynamic(() => import("@/app/components/threejs/abstract-sphere"), {
+const AbstractSphereScene = dynamic(() => import("~/components/threejs/abstract-sphere"), {
   ssr: false,
 });
 

@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { IoClose } from "react-icons/io5";
 import { TbEye } from "react-icons/tb";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import DataTable from "@/app/components/explorer/data-table";
-import { useLocalization } from "@/app/components/contexts/localization-context";
-import type { ViewEnvironmentPayload } from "@/app/types/chat";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
+import DataTable from "~/components/explorer/data-table";
+import { useLocalization } from "~/components/contexts/localization-context";
+import type { ViewEnvironmentPayload } from "@/domain/chat";
 
 /**
  * The reasoning view's environment preview.

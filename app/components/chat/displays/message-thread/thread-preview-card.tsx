@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { ThreadPayload } from "@/app/types/displays";
-import { Badge } from "@/components/ui/badge";
+import { ThreadPayload } from "@/domain/displays";
+import { Badge } from "../../../../../components/ui/badge";
 import { IoChatboxEllipses } from "react-icons/io5";
 
 interface ThreadPreviewCardProps {

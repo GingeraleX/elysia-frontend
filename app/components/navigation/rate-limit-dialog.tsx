@@ -9,22 +9,22 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "../../../components/ui/dialog";
 
 import { FaLinkedin } from "react-icons/fa";
 import { FaSquareXTwitter } from "react-icons/fa6";
 import { FaNewspaper } from "react-icons/fa6";
 
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../../../components/ui/separator";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
 
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "../../../components/ui/checkbox";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 
-import { Input } from "@/components/ui/input";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { Input } from "../../../components/ui/input";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 const RateLimitDialog: React.FC = () => {
   const { t } = useLocalization();

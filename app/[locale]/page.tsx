@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { LandingScreen } from "@/app/components/landing-screen";
-import { pageMetadata } from "@/app/config/site";
-import { localeFromParam, readParams } from "@/app/i18n/server";
+import { LandingScreen } from "~/components/landing-screen";
+import { pageMetadata } from "@/domain/config/site";
+import { localeFromParam, readParams } from "@/lib/i18n/server";
 
 /**
  * The marketing page, one route per locale.

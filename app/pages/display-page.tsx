@@ -1,23 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Query } from "@/app/types/chat";
-import RenderChat from "@/app/components/chat/render-chat";
-import { TextResponse } from "@/app/types/display/text-example";
-import { InitialResponseQuery } from "@/app/types/display/initial-response";
+import { Query } from "@/domain/chat";
+import RenderChat from "~/components/chat/render-chat";
+import { TextResponse } from "@/domain/display/text-example";
+import { InitialResponseQuery } from "@/domain/display/initial-response";
 import { usePathname, useSearchParams } from "next/navigation";
-import { tableResponse } from "@/app/types/display/table-example";
-import { ticketResponse } from "@/app/types/display/tickets-example";
-import { productResponse } from "@/app/types/display/product-example";
-import { documentResponse } from "@/app/types/display/document-example";
-import { threadResponse } from "@/app/types/display/thread-example";
-import { singleMessageResponse } from "@/app/types/display/single-message-example";
-import { AggregationResponse } from "@/app/types/display/aggregation-example";
-import { chartResponse } from "@/app/types/display/chart-example";
-import { ChatProvider } from "@/app/components/contexts/chat-context";
-import { BarChartResponse } from "@/app/types/display/bar-chart-example";
-import { histogramResponse } from "@/app/types/display/histogram-example";
-import { scatterOrLineResponse } from "@/app/types/display/scatter-or-line-example";
+import { tableResponse } from "@/domain/display/table-example";
+import { ticketResponse } from "@/domain/display/tickets-example";
+import { productResponse } from "@/domain/display/product-example";
+import { documentResponse } from "@/domain/display/document-example";
+import { threadResponse } from "@/domain/display/thread-example";
+import { singleMessageResponse } from "@/domain/display/single-message-example";
+import { AggregationResponse } from "@/domain/display/aggregation-example";
+import { chartResponse } from "@/domain/display/chart-example";
+import { ChatProvider } from "~/components/contexts/chat-context";
+import { BarChartResponse } from "@/domain/display/bar-chart-example";
+import { histogramResponse } from "@/domain/display/histogram-example";
+import { scatterOrLineResponse } from "@/domain/display/scatter-or-line-example";
 
 export default function Home() {
   const pathname = usePathname();

@@ -1,11 +1,11 @@
 "use client";
 
 import { GiAbstract053 } from "react-icons/gi";
-import { useGlobeSettingsBridge } from "@/app/components/theme/hooks/use-globe-settings-bridge";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { SettingCard, SettingHeader } from "@/app/components/configuration/setting-components";
-import GlobeControlsPanel from "@/app/components/threejs/globe-controls-panel";
-import BlobPreviewCanvas from "@/app/components/threejs/blob-preview-canvas";
+import { useGlobeSettingsBridge } from "~/components/theme/hooks/use-globe-settings-bridge";
+import { useTheme } from "~/components/theme/theme-context";
+import { SettingCard, SettingHeader } from "~/components/configuration/setting-components";
+import GlobeControlsPanel from "~/components/threejs/globe-controls-panel";
+import BlobPreviewCanvas from "~/components/threejs/blob-preview-canvas";
 import { useTr } from "../use-tr";
 
 // ─── Blob section — uses useGlobeSettings + respects blobSyncFromPalette ──────

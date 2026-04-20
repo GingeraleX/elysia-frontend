@@ -1,13 +1,17 @@
 "use client";
-import { CitationPreview } from "@/app/types/displays";
-import { Button } from "@/components/ui/button";
+import { CitationPreview } from "@/domain/displays";
+import { Button } from "../../../../components/ui/button";
 
 interface CitationBubbleProps {
   citationPreview: CitationPreview;
 }
 
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { getDisplayIcon } from "@/app/types/display-icons";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "../../../../components/ui/hover-card";
+import { getDisplayIcon } from "@/domain/display-icons";
 import { useContext } from "react";
 import { ChatContext } from "../../contexts/chat-context";
 import { DisplayContext } from "../../contexts/display-context";

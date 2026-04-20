@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { IoCheckmark } from "react-icons/io5";
 import { MdAutoAwesome } from "react-icons/md";
-import { Button } from "@/components/ui/button";
-import { BUILT_IN_PRESETS } from "@/app/components/theme/utils/theme-presets";
-import type { TenantTheme } from "@/app/types/theme";
+import { Button } from "../../../../../components/ui/button";
+import { BUILT_IN_PRESETS } from "~/components/theme/utils/theme-presets";
+import type { TenantTheme } from "@/domain/theme";
 import {
   loadCustomPresets,
   removePreset,

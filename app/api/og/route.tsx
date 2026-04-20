@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 
-import { SITE_NAME, SITE_URL, pageTitle } from "@/app/config/site";
-import { DEFAULT_LOCALE, normalizeLocaleTag, type Locale } from "@/app/i18n/locales";
-import { createT } from "@/app/i18n/messages.server";
+import { SITE_NAME, SITE_URL, pageTitle } from "@/domain/config/site";
+import { DEFAULT_LOCALE, normalizeLocaleTag, type Locale } from "@/lib/i18n/locales";
+import { createT } from "@/lib/i18n/messages.server";
 
 /**
  * The generated social preview: /api/og?locale=xx

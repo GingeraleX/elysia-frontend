@@ -13,11 +13,11 @@ import {
 } from "../setting-components";
 import SettingCombobox from "../setting-combobox";
 import SettingInput from "../setting-input";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import ModelBadges from "../model-badge";
 import { SystemMode } from "@/lib/api/mode-toggle";
-import { useMode } from "@/app/components/contexts/mode-context";
-import { BackendConfig, ModelProvider } from "@/app/types/objects";
+import { useMode } from "~/components/contexts/mode-context";
+import { BackendConfig, ModelProvider } from "@/domain/objects";
 
 interface ProcessingModeSectionProps {
   currentUserConfig: BackendConfig | null;

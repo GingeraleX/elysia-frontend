@@ -8,9 +8,9 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { FaRobot } from "react-icons/fa";
-import ConfigSection, { ConfigField } from "@/app/components/admin/config-section";
+import ConfigSection, { ConfigField } from "~/components/admin/config-section";
 import { configBool, configText, sectionOf, useSystemConfig } from "@/hooks/use-system-config";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 export default function AgentConfigPage() {
   const { sections, updateSection, saving, error, loading } = useSystemConfig();

@@ -10,9 +10,9 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { DEFAULT_BRAND_NAME } from "@/app/config/brand";
-import { DEFAULT_THEME } from "@/app/components/theme/utils/theme-defaults";
-import type { PaletteTokens } from "@/app/types/theme";
+import { DEFAULT_BRAND_NAME } from "@/domain/config/brand";
+import { DEFAULT_THEME } from "~/components/theme/utils/theme-defaults";
+import type { PaletteTokens } from "@/domain/theme";
 import {
   ADVANCED_OVERRIDE_FIELDS,
   COLOR_MODES,

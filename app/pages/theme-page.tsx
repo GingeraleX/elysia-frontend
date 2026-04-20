@@ -2,32 +2,32 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useAuth } from "@/app/components/contexts/auth-context";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "~/components/contexts/auth-context";
+import { useTheme } from "~/components/theme/theme-context";
+import { Button } from "../../components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "../../components/ui/select";
 import { MdLock } from "react-icons/md";
-import { PresetStrip } from "@/app/components/theme/page/controls/preset-strip";
-import { BlobSection } from "@/app/components/theme/page/sections/blob";
-import { ColorsSection } from "@/app/components/theme/page/sections/colors";
-import { ComponentsSection } from "@/app/components/theme/page/sections/components";
-import { LayoutSection } from "@/app/components/theme/page/sections/layout-section";
-import { TypographySection } from "@/app/components/theme/page/sections/typography";
-import { WhiteLabelSection } from "@/app/components/theme/page/sections/white-label";
-import type { CustomPreset } from "@/app/components/theme/page/presets";
-import { applyPresetSections } from "@/app/components/theme/page/presets";
+import { PresetStrip } from "~/components/theme/page/controls/preset-strip";
+import { BlobSection } from "~/components/theme/page/sections/blob";
+import { ColorsSection } from "~/components/theme/page/sections/colors";
+import { ComponentsSection } from "~/components/theme/page/sections/components";
+import { LayoutSection } from "~/components/theme/page/sections/layout-section";
+import { TypographySection } from "~/components/theme/page/sections/typography";
+import { WhiteLabelSection } from "~/components/theme/page/sections/white-label";
+import type { CustomPreset } from "~/components/theme/page/presets";
+import { applyPresetSections } from "~/components/theme/page/presets";
 import {
   SECTION_I18N_KEY,
   SECTIONS_META,
   type Section,
-} from "@/app/components/theme/page/sections-meta";
-import { useTr } from "@/app/components/theme/page/use-tr";
+} from "~/components/theme/page/sections-meta";
+import { useTr } from "~/components/theme/page/use-tr";
 
 /**
  * The theme editor: a preset gallery, a section switcher, and one section at a

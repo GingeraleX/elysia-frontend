@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { FaEdit } from "react-icons/fa";
 import MarkdownFormat from "../../chat/components/markdown-format";
 import SaveCancelButtons from "./save-cancel-buttons";

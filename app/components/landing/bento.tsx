@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { ArrowUpRight, Brain, Cpu, Database, Lock, Plug, Shield } from "lucide-react";
 
 /* ────────────────────────────────────────────────────────────

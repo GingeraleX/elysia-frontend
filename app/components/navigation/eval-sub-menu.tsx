@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarGroupLabel,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "../../../components/ui/sidebar";
 
 import { MdOutlineSpaceDashboard } from "react-icons/md";
 import { MdOutlineFeedback } from "react-icons/md";
@@ -19,7 +19,7 @@ import { EvaluationContext } from "../contexts/evaluation-context";
 
 import { RouterContext } from "../contexts/router-context";
 import { useSearchParams } from "next/navigation";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 const EvalSubMenu: React.FC = () => {
   const searchParams = useSearchParams();

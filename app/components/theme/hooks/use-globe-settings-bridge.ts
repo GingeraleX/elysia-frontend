@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
-import { useTheme } from "@/app/components/theme/theme-context";
-import type { GlobeSettings } from "@/app/components/threejs/globe-config";
-import { normalizeGlobeSettings } from "@/app/components/threejs/globe-config";
-import type { PaletteTokens } from "@/app/types/theme";
+import { useTheme } from "~/components/theme/theme-context";
+import type { GlobeSettings } from "~/components/threejs/globe-config";
+import { normalizeGlobeSettings } from "~/components/threejs/globe-config";
+import type { PaletteTokens } from "@/domain/theme";
 
 /**
  * Returns the relative luminance (0–1) of a CSS hex color.

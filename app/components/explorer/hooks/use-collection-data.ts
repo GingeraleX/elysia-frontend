@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { collectionDataQuery } from "@/lib/queries/collections";
-import { Collection } from "@/app/types/objects";
-import { CollectionDataPayload } from "@/app/types/payloads";
+import { Collection } from "@/domain/objects";
+import { CollectionDataPayload } from "@/domain/payloads";
 
 interface UseCollectionDataProps {
   collection: Collection | null;

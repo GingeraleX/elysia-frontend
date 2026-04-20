@@ -14,10 +14,10 @@ import { CollectionContext } from "../components/contexts/collection-context";
 import { RouterContext } from "../components/contexts/router-context";
 import { SessionContext } from "../components/contexts/session-context";
 import { ToastContext } from "../components/contexts/toast-context";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "../../components/ui/button";
+import { Badge } from "../../components/ui/badge";
+import { Skeleton } from "../../components/ui/skeleton";
+import { Separator } from "../../components/ui/separator";
 import {
   SettingCard,
   SettingHeader,
@@ -26,7 +26,7 @@ import {
 import { MdOutlineFolder } from "react-icons/md";
 import { downloadFileRecords } from "@/lib/api/download-file-records";
 import { deleteFileRecords } from "@/lib/api/delete-file-records";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface FileEntry {
   filename: string;

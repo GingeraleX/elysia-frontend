@@ -1,6 +1,6 @@
 "use client";
 
-import { SettingItem, SettingTitle } from "@/app/components/configuration/setting-components";
+import { SettingItem, SettingTitle } from "~/components/configuration/setting-components";
 
 export function ColorPickerRow({
   label,

@@ -12,10 +12,10 @@
  * the canvas simply draws nothing.
  */
 
-import { type Message, type Query, type UserPromptPayload } from "@/app/types/chat";
+import { type Message, type Query, type UserPromptPayload } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
-import { type RebuildEntry } from "@/app/utils/flow-graph";
+import { type RebuildEntry } from "@/lib/flow-graph";
 import { type Conversation } from "../../types";
 import { allEnabled, buildQuery } from "./store";
 

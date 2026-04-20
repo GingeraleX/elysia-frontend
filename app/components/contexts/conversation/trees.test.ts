@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { type SavedConversationPayload } from "@/app/types/payloads";
+import { type SavedConversationPayload } from "@/domain/payloads";
 import { byRecency, collectTrees, latestPreviewId, UNTITLED } from "./trees";
 
 const at = (iso: string) => new Date(iso).toISOString();

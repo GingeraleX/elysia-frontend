@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ThreadPayload } from "@/app/types/displays";
-import { Button } from "@/components/ui/button";
+import { ThreadPayload } from "@/domain/displays";
+import { Button } from "../../../../../components/ui/button";
 import MessageCard from "./message-card";
 import { LuMessageSquareText } from "react-icons/lu";
 

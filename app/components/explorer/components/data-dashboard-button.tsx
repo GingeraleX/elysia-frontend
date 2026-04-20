@@ -2,24 +2,24 @@
 
 import React, { useContext, useEffect, useState } from "react";
 import { motion, useSpring } from "framer-motion";
-import { CollectionContext } from "@/app/components/contexts/collection-context";
+import { CollectionContext } from "~/components/contexts/collection-context";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "../../../../components/ui/dropdown-menu";
 
 import { GoTrash } from "react-icons/go";
 import { IoIosWarning } from "react-icons/io";
 import { PiMagicWandFill } from "react-icons/pi";
 import { SlOptionsVertical } from "react-icons/sl";
 
-import { Collection, Toast } from "@/app/types/objects";
+import { Collection, Toast } from "@/domain/objects";
 import { deleteCollection as deleteWeaviateCollection } from "@/lib/api/delete-collection";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 // Utility function to format numbers with dots for thousands
 const formatNumber = (num: number): string => {

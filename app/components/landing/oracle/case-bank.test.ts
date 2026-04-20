@@ -9,8 +9,8 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import en from "../../../../locales/en.json";
-import italian from "../../../../locales/it.json";
+import en from "@locales/en.json";
+import italian from "@locales/it.json";
 import { nextOracleIdx, ORACLE_COUNT, ORACLE_SCOPES, ORACLE_UNVERIFIED } from "./case-bank";
 
 /** Everything the chat renders for one case; missing any of them is a blank spot. */

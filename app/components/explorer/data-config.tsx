@@ -2,7 +2,7 @@
 
 import React, { useContext, useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import { CollectionContext } from "../contexts/collection-context";
 import { SessionContext } from "../contexts/session-context";
 import { PiVectorThreeFill, PiMagicWandFill } from "react-icons/pi";
@@ -10,12 +10,12 @@ import { GoTrash } from "react-icons/go";
 import { FaEdit, FaCheck, FaTimes } from "react-icons/fa";
 import { LuCalendar, LuFile, LuLayers } from "react-icons/lu";
 
-import { Collection } from "@/app/types/objects";
+import { Collection } from "@/domain/objects";
 import { RouterContext } from "../contexts/router-context";
 
 import SaveCancelButtons from "./components/save-cancel-buttons";
 import { ProcessingContext } from "../contexts/processing-context";
-import { MetadataPayload } from "@/app/types/payloads";
+import { MetadataPayload } from "@/domain/payloads";
 import { UseCollectionMetadataEditorReturn } from "./hooks/use-collection-metadata-editor";
 import { motion } from "framer-motion";
 

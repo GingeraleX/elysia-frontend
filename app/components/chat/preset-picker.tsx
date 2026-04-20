@@ -18,8 +18,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Check, ChevronUp, Workflow, AlertTriangle } from "lucide-react";
 import { CANONICAL_PRESET_ID, type PresetSummary } from "@/lib/api/presets";
 import { usePresets } from "@/lib/queries/presets";
-import { getSelectedPreset, setSelectedPreset } from "@/app/lib/preset-selection";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { getSelectedPreset, setSelectedPreset } from "@/lib/preset-selection";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface PresetPickerProps {
   conversationId?: string | null;

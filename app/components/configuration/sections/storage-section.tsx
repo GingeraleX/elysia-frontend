@@ -4,7 +4,7 @@ import React from "react";
 import { MdStorage } from "react-icons/md";
 import { IoCopy } from "react-icons/io5";
 import { FaCloud, FaServer, FaDatabase } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import {
   SettingCard,
   SettingGroup,
@@ -15,8 +15,8 @@ import {
 import SettingInput from "../setting-input";
 import SettingCheckbox from "../setting-checkbox";
 import WarningCard from "../warning-card";
-import { FrontendConfig } from "@/app/types/objects";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { FrontendConfig } from "@/domain/objects";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface StorageSectionProps {
   currentFrontendConfig: FrontendConfig | null;

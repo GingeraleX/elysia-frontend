@@ -1,13 +1,13 @@
 "use client";
 
-import { Message } from "@/app/types/chat";
+import { Message } from "@/domain/chat";
 import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
 import { useEffect, useState } from "react";
-import CopyToClipboardButton from "@/app/components/navigation/copy-button";
-import { buildAnswerText } from "@/app/utils/answer-text";
-import { Button } from "@/components/ui/button";
+import CopyToClipboardButton from "~/components/navigation/copy-button";
+import { buildAnswerText } from "@/lib/answer-text";
+import { Button } from "../../../../components/ui/button";
 import { FaHeart } from "react-icons/fa";
-import { EvaluationContext } from "@/app/components/contexts/evaluation-context";
+import { EvaluationContext } from "~/components/contexts/evaluation-context";
 import { useContext } from "react";
 
 interface FeedbackButtonsProps {
@@ -20,8 +20,13 @@ interface FeedbackButtonsProps {
   updateFeedback: (conversationId: string, queryId: string, feedback: number) => void;
 }
 
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../../../components/ui/tooltip";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
   conversationID,

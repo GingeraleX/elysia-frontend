@@ -14,7 +14,7 @@
  * not about rendering, so it lives here where it can be asserted.
  */
 
-import { type SavedConversationPayload, type SavedTreeData } from "@/app/types/payloads";
+import { type SavedConversationPayload, type SavedTreeData } from "@/domain/payloads";
 
 /** A saved conversation as the sidebar needs it. */
 export interface TreeEntry {

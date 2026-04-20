@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL, localeAlternates } from "@/app/config/site";
-import { ADVERTISED_LOCALES, DEFAULT_LOCALE } from "@/app/i18n/locales";
-import { canonicalUrl } from "@/app/i18n/paths";
+import { SITE_URL, localeAlternates } from "@/domain/config/site";
+import { ADVERTISED_LOCALES, DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { canonicalUrl } from "@/lib/i18n/paths";
 
 /**
  * https://enviria.it/sitemap.xml

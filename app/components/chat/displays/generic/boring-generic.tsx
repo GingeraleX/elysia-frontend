@@ -1,6 +1,6 @@
 "use client";
 
-import DataTable from "@/app/components/explorer/data-table";
+import DataTable from "~/components/explorer/data-table";
 
 interface BoringGenericDisplayProps {
   payload: { [key: string]: string }[];

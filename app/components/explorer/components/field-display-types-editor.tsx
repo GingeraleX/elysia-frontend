@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../components/ui/button";
 import { FaEdit } from "react-icons/fa";
 import { MdOutlineSchema } from "react-icons/md";
 import {
@@ -10,8 +10,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { getDisplayIcon } from "@/app/types/display-icons";
+} from "../../../../components/ui/select";
+import { getDisplayIcon } from "@/domain/display-icons";
 import SaveCancelButtons from "./save-cancel-buttons";
 
 /** All recognised display types — must stay in sync with MAPPING_TYPES in collections.ts */

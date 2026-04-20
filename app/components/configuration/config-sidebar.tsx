@@ -1,19 +1,19 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "../../../components/ui/select";
 import { IoMdAddCircle, IoIosRefresh, IoIosCheckmarkCircle } from "react-icons/io";
 import { MdDelete } from "react-icons/md";
-import { DeleteButton } from "@/app/components/navigation/delete-button";
-import { BackendConfig } from "@/app/types/objects";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { DeleteButton } from "~/components/navigation/delete-button";
+import { BackendConfig } from "@/domain/objects";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface ConfigListItem {
   config_id: string;

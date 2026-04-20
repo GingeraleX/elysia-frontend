@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getCollectionMetadata } from "@/lib/api/get-collection-metadata";
-import { Collection } from "@/app/types/objects";
-import { MetadataPayload } from "@/app/types/payloads";
+import { Collection } from "@/domain/objects";
+import { MetadataPayload } from "@/domain/payloads";
 
 interface UseCollectionMetadataProps {
   collection: Collection | null;

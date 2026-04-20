@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { CHURN_CURVES, CHURN_RISK, CHURN_TERMINALS } from "./datasets";
 
 /** 02 · Three accounts decaying on the same curve, toward the same cliff. */

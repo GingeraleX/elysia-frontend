@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import { TicketPayload } from "@/app/types/displays";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { TicketPayload } from "@/domain/displays";
+import { Badge } from "../../../../../components/ui/badge";
+import { Button } from "../../../../../components/ui/button";
 import MarkdownFormat from "../../components/markdown-format";
 import { GoIssueOpened, GoIssueClosed } from "react-icons/go";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "../../../../../components/ui/separator";
 import { IoUnlinkOutline } from "react-icons/io5";
 
 interface TicketViewProps {

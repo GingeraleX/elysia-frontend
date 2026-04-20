@@ -1,7 +1,7 @@
 import React from "react";
 import { BsDatabase } from "react-icons/bs";
 import { FaHashtag, FaFont, FaCalendarAlt, FaCheck, FaDatabase, FaList } from "react-icons/fa";
-import { MetadataField, GroupMetadataField } from "@/app/types/objects";
+import { MetadataField, GroupMetadataField } from "@/domain/objects";
 
 interface MetadataFieldsDisplayProps {
   fields: { [key: string]: MetadataField };

@@ -13,7 +13,7 @@ import { MdStorage, MdTimer } from "react-icons/md";
 import { IoKeyOutline } from "react-icons/io5";
 import { TbManualGearboxFilled } from "react-icons/tb";
 import { useSystemConfig } from "@/hooks/use-system-config";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface ConfigCard {
   title: string;

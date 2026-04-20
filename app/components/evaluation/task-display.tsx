@@ -1,7 +1,7 @@
 "use client";
 
-import { TaskCompleted } from "@/app/components/types";
-import { Badge } from "@/components/ui/badge";
+import { TaskCompleted } from "~/components/types";
+import { Badge } from "../../../components/ui/badge";
 import { motion } from "framer-motion";
 import { MdTask } from "react-icons/md";
 

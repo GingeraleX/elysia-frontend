@@ -14,7 +14,7 @@ import UserSettingsComponent from "./user-settings-component";
 import AdminSettingsComponent from "./admin-settings-component";
 import OwnerSettingsComponent from "./owner-settings-component";
 import { MdSettings, MdPerson, MdBusiness, MdCode } from "react-icons/md";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 /** Which settings tier is currently selected in the sidebar/mobile selector. */
 type SettingsCategory = "user" | "admin" | "owner";

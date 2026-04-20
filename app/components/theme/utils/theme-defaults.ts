@@ -1,5 +1,5 @@
-import type { TenantTheme } from "@/app/types/theme";
-import { DEFAULT_GLOBE_SETTINGS } from "@/app/components/threejs/globe-config";
+import type { TenantTheme } from "@/domain/theme";
+import { DEFAULT_GLOBE_SETTINGS } from "~/components/threejs/globe-config";
 
 /**
  * The theme a tenant has before it saves one of its own — and, for an

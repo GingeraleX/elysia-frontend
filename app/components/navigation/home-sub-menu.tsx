@@ -4,7 +4,7 @@ import React, { useContext, useRef, useState } from "react";
 import { FaCircle } from "react-icons/fa";
 
 import { ConversationContext } from "../contexts/conversation-context";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 import { FaPlus } from "react-icons/fa6";
 import { GoTrash } from "react-icons/go";
@@ -19,14 +19,14 @@ import {
   SidebarGroupAction,
   SidebarMenuAction,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "../../../components/ui/sidebar";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "../../../components/ui/dropdown-menu";
 
 import { SlOptionsVertical } from "react-icons/sl";
 

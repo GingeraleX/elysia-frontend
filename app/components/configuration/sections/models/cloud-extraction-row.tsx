@@ -2,9 +2,9 @@
 
 import SettingCombobox from "../../setting-combobox";
 import { SettingItem, SettingTitle } from "../../setting-components";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { CLOUD_EXTRACTION_MODELS } from "./data/option-lists";
-import { BackendConfig } from "@/app/types/objects";
+import { BackendConfig } from "@/domain/objects";
 
 /**
  * The extraction slot, cloud: the provider's own routing alias, or one of

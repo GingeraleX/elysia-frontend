@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { Collection } from "@/app/types/objects";
+import { Collection } from "@/domain/objects";
 import { getCollectionsResult, getGuestCollectionsResult } from "@/lib/api/get-collections";
 import { SessionContext } from "./session-context";
 import { AuthContext } from "./auth-context";

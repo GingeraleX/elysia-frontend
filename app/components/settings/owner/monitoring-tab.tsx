@@ -7,8 +7,8 @@
 
 "use client";
 
-import type { OwnerSettings } from "@/app/types/settings";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import type { OwnerSettings } from "@/domain/settings";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { editFlag, editLoggingLevel, editText } from "./form";
 
 interface MonitoringTabProps {

@@ -1,19 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  useLocalization,
-  SUPPORTED_LANGUAGES,
-} from "@/app/components/contexts/localization-context";
-import { useLocale } from "@/app/i18n/use-locale";
-import { useTheme } from "@/app/components/theme/theme-context";
-import { Button } from "@/components/ui/button";
+import { useLocalization, SUPPORTED_LANGUAGES } from "~/components/contexts/localization-context";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { useTheme } from "~/components/theme/theme-context";
+import { Button } from "../../../components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "../../../components/ui/dropdown-menu";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { NAV_LINKS } from "./content";
 

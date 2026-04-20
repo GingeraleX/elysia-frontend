@@ -1,5 +1,5 @@
 import { DebugMessage } from "./debugging/types";
-import { CodePayload, Query } from "@/app/types/chat";
+import { CodePayload, Query } from "@/domain/chat";
 import { v4 as uuidv4 } from "uuid";
 import type { GraphPayload } from "@enviria/contracts";
 

@@ -3,12 +3,12 @@
 import React, { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import MarkdownFormat from "../../components/markdown-format";
-import { SelfHealingErrorPayload, MergedSelfHealingErrorPayload } from "@/app/types/chat";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SelfHealingErrorPayload, MergedSelfHealingErrorPayload } from "@/domain/chat";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../../../../components/ui/tooltip";
 import { FaCircle, FaCode } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../../../components/ui/button";
 import { IoMdCloseCircle } from "react-icons/io";
-import CopyToClipboardButton from "@/app/components/navigation/copy-button";
+import CopyToClipboardButton from "~/components/navigation/copy-button";
 
 interface SelfHealingErrorDisplayProps {
   payload: SelfHealingErrorPayload | MergedSelfHealingErrorPayload;

@@ -15,7 +15,7 @@ import {
   MergedSelfHealingErrorPayload,
   countResultObjects,
   isReasoningEntry,
-} from "@/app/types/chat";
+} from "@/domain/chat";
 
 import UserMessageDisplay from "./displays/system-messages/user-message-display";
 import ErrorMessageDisplay from "./displays/system-messages/error-message-display";
@@ -37,7 +37,7 @@ import { ChatContext } from "../contexts/chat-context";
 import CodeView from "./displays/query-code/code-view";
 import { DisplayProvider } from "../contexts/display-context";
 import SelfHealingErrorDisplay from "./displays/system-messages/self-healing-error-display";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface RenderChatProps {
   messages: Message[];

@@ -2,11 +2,16 @@
 
 import React, { useContext, useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "../../../components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../../components/ui/tooltip";
 
-import { Collection } from "@/app/types/objects";
-import { LoadingSpinner } from "@/app/components/loading/loading-spinner";
+import { Collection } from "@/domain/objects";
+import { LoadingSpinner } from "~/components/loading/loading-spinner";
 
 import { CollectionContext } from "../contexts/collection-context";
 import { SessionContext } from "../contexts/session-context";
@@ -26,7 +31,7 @@ import { ProcessingContext } from "../contexts/processing-context";
 import { deleteAllCollectionMetadata } from "@/lib/api/delete-all-collection-metadata";
 import DeleteButton from "../navigation/delete-button";
 import { motion } from "framer-motion";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { useAuth } from "../contexts/auth-context";
 
 const Dashboard: React.FC = () => {

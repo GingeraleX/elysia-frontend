@@ -4,11 +4,11 @@ import SettingCombobox from "../../setting-combobox";
 import { SettingItem, SettingTitle } from "../../setting-components";
 import { CtxSelector } from "./ctx-selector";
 import { TempSlider } from "./temp-slider";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 import { LOCAL_EXTRACTION_MODELS } from "./data/option-lists";
-import type { ModelCatalogMaps } from "@/app/components/configuration/hooks/use-model-catalog";
+import type { ModelCatalogMaps } from "~/components/configuration/hooks/use-model-catalog";
 import { defaultCtxFor, kvPerKTokenFor, maxCtxFor } from "./data/catalog";
-import { BackendConfig } from "@/app/types/objects";
+import { BackendConfig } from "@/domain/objects";
 
 /**
  * The OCR / extraction slot, offline: empty means "same as complex", and

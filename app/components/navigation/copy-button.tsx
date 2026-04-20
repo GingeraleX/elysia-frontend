@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import { IoCheckmarkOutline } from "react-icons/io5";
 import { MdContentCopy } from "react-icons/md";
-import { useLocalization } from "@/app/components/contexts/localization-context";
+import { useLocalization } from "~/components/contexts/localization-context";
 
 interface CopyToClipboardProps {
   copyText: string;

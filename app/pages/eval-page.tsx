@@ -4,13 +4,19 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import { FeedbackMetadata } from "../components/types";
 import { Button } from "../../components/ui/button";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartTooltip, ChartTooltipContent } from "../../components/ui/chart";
 import { MdOutlineFeedback } from "react-icons/md";
 
 import { SessionContext } from "../components/contexts/session-context";
-import { ChartConfig, ChartContainer } from "@/components/ui/chart";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ChartConfig, ChartContainer } from "../../components/ui/chart";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
+import { Skeleton } from "../../components/ui/skeleton";
 import { getFeedback } from "@/lib/api/get-feedback";
 import { RouterContext } from "../components/contexts/router-context";
 

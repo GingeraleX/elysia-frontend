@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { ResultPayload } from "@/app/types/chat";
+import { ResultPayload } from "@/domain/chat";
 import {
   ProductPayload,
   ThreadPayload,
@@ -7,7 +7,7 @@ import {
   AggregationPayload,
   DocumentPayload,
   TicketPayload,
-} from "@/app/types/displays";
+} from "@/domain/displays";
 
 import TicketsDisplay from "./displays/ticket/ticket-display";
 import ProductDisplay from "./displays/product/product-display";
