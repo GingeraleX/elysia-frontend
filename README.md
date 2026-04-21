@@ -2,7 +2,7 @@
 
 ![Elysia](./public/logo.svg)
 
-Elysia is a Next.js 15 single-page application providing the full user interface for the Elysia AI platform. It covers authentication, multi-tenant session management, real-time AI chat, data collection management, file ingestion, model configuration, evaluation, and role-based administration. It communicates exclusively with the Bun/Elysia backend over a typed REST API.
+Elysia is a Next.js 16 application providing the full user interface for the Elysia AI platform. It covers authentication, multi-tenant session management, real-time AI chat, data collection management, file ingestion, model configuration, evaluation, and role-based administration. It communicates exclusively with the Bun/Elysia backend through an Eden-typed client.
 
 ---
 
@@ -10,19 +10,21 @@ Elysia is a Next.js 15 single-page application providing the full user interface
 
 **Framework & Core**
 
-| Library      | Version         | Purpose                               |
-| ------------ | --------------- | ------------------------------------- |
-| Next.js      | 15 (App Router) | Framework, routing, SSR/static export |
-| React        | 18              | Component model                       |
-| TypeScript   | 5               | Type safety (`strict: true`)          |
-| Tailwind CSS | 3               | Utility-first styling                 |
-| Bun          | latest          | Package manager & dev runtime         |
+| Library      | Version          | Purpose                               |
+| ------------ | ---------------- | ------------------------------------- |
+| Next.js      | 16 (App Router)  | Framework, routing, SSR/static export |
+| React        | 19               | Component model                       |
+| TypeScript   | 7 (`tsc` native) | Type safety (`strict: true`)          |
+| Tailwind CSS | 4                | Utility-first styling                 |
+| Bun          | latest           | Package manager & dev runtime         |
 
 **UI Components**
 
 - **Radix UI** — accessible, unstyled primitives (dialog, dropdown, tabs, toast, select, etc.)
-- **shadcn/ui** — pre-styled component layer on top of Radix UI
+- **shadcn/ui** — pre-styled component layer on top of Radix UI, under `src/components/ui/`
 - **Framer Motion** — animations and transitions
+- **TanStack Query** — server state, one query/mutation hook per domain
+- **Eden** — end-to-end typed backend client (`src/lib/eden.ts`)
 - **React Markdown + React Syntax Highlighter** — chat message rendering
 
 **3D & Visualization**
@@ -35,8 +37,8 @@ Elysia is a Next.js 15 single-page application providing the full user interface
 
 ## Requirements
 
-- **Bun** ≥ 1.0 (preferred) or Node.js ≥ 18
-- A running instance of the Elysia backend (port 3000) — _or_ mock mode enabled (see below)
+- **Bun** ≥ 1.4 (the workspace pins the version in its lockfile)
+- A running instance of the Elysia backend (port 3000)
 - Modern browser with ES2020+ support
 
 ---
@@ -58,24 +60,10 @@ cp .env.example .env.local
 bun run dev
 ```
 
-### Mock Mode (no backend required)
+Then visit `http://localhost:3001`.
 
-Mock mode intercepts all API calls and returns fixture data. Useful for UI development, design reviews, and onboarding without running the full backend stack.
-
-```bash
-# 1. Enable mock mode
-echo "NEXT_PUBLIC_MOCK_MODE=true" > .env.local
-
-# 2. Install dependencies
-bun install
-
-# 3. Start
-bun run dev
-```
-
-Then visit `http://localhost:3001`. Wait for compilation (first time takes a while). Click the **⚫ MOCK OFF** button in the bottom-right corner — it turns **🟢 MOCK ON** and reloads. All API requests are intercepted from that point. The toggle state persists in `localStorage` across reloads.
-
-> Mock mode activates only when **both** `NEXT_PUBLIC_MOCK_MODE=true` (env) **and** `localStorage.mockMode === "true"` (runtime toggle) are set. In production builds without the env flag, `MockToggle` renders nothing and has zero runtime cost.
+> There is no mock mode: every call goes to the real backend through Eden
+> (`src/lib/eden.ts`), so the backend must be running.
 
 ---
 
@@ -83,120 +71,34 @@ Then visit `http://localhost:3001`. Wait for compilation (first time takes a whi
 
 ```
 frontend/
-├── app/
-│   ├── api/                          # Next.js server-side API handlers
-│   │   ├── addFeedback.ts            # Evaluation feedback submission
-│   │   ├── analyzeCollection.ts      # Collection analysis trigger
-│   │   ├── createConfig.ts           # Model config creation
-│   │   ├── deleteCollection.ts       # Collection deletion
-│   │   ├── getCollections.ts         # Collection listing
-│   │   ├── getConfig.ts / getConfigList.ts
-│   │   ├── getModels.ts              # Available model listing
-│   │   ├── loadConversation.ts / saveConversation.ts
-│   │   ├── initializeUser.ts         # First-run user setup
-│   │   ├── modeToggle.ts             # Stack/mode switching
-│   │   └── ...                       # (30+ typed API handlers)
-│   ├── components/
-│   │   ├── admin/                    # Admin-only panels
-│   │   │   └── ConfigSection.tsx
-│   │   ├── auth/                     # Login, registration, session guards
-│   │   ├── chat/                     # Chat interface
-│   │   │   ├── components/           # Message bubbles, input, toolbars
-│   │   │   ├── displays/             # Specialised display renderers
-│   │   │   ├── nodes/                # Flow node components
-│   │   │   ├── QueryInput.tsx        # Chat input with mode awareness
-│   │   │   └── RenderChat.tsx        # Main chat renderer
-│   │   ├── configuration/            # Model & agent configuration UI
-│   │   │   ├── ConfigurationDashboard.tsx
-│   │   │   ├── ConfigSidebar.tsx
-│   │   │   ├── StackModeSlider.tsx
-│   │   │   ├── TreeSettingsView.tsx
-│   │   │   ├── sections/             # Grouped config sections
-│   │   │   └── hooks/ utils/
-│   │   ├── contexts/                 # React context providers
-│   │   │   ├── AuthContext.tsx
-│   │   │   ├── ChatContext.tsx
-│   │   │   ├── CollectionContext.tsx
-│   │   │   ├── ConversationContext.tsx
-│   │   │   ├── DisplayContext.tsx
-│   │   │   ├── EvaluationContext.tsx
-│   │   │   ├── ModeContext.tsx
-│   │   │   ├── ProcessingContext.tsx
-│   │   │   ├── RouterContext.tsx
-│   │   │   ├── SessionContext.tsx
-│   │   │   ├── SocketContext.tsx
-│   │   │   ├── StackModeContext.tsx
-│   │   │   └── ToastContext.tsx
-│   │   ├── data-import/              # File ingestion pipeline UI
-│   │   │   ├── DataImportHub.tsx
-│   │   │   └── sections/
-│   │   │       ├── FileUploadSection.tsx
-│   │   │       ├── EmbedderConfigSection.tsx
-│   │   │       ├── CollectionInfoSection.tsx
-│   │   │       ├── PreviewSection.tsx
-│   │   │       └── ImportProgressSection.tsx
-│   │   ├── debugging/                # Internal developer utilities
-│   │   ├── dialog/                   # Modal and dialog components
-│   │   ├── evaluation/               # AI output evaluation and feedback
-│   │   ├── explorer/                 # Data collection browser
-│   │   ├── layout/                   # Shared layout wrappers
-│   │   ├── loading/                  # Loading states and skeletons
-│   │   ├── navigation/               # Sidebar, sub-menus, mode toggle
-│   │   │   ├── SidebarComponent.tsx
-│   │   │   ├── HomeSubMenu.tsx
-│   │   │   ├── DataSubMenu.tsx
-│   │   │   ├── EvalSubMenu.tsx
-│   │   │   ├── SettingsSubMenu.tsx
-│   │   │   └── RateLimitDialog.tsx
-│   │   ├── settings/                 # Role-scoped settings panels
-│   │   │   ├── AdminSettingsComponent.tsx
-│   │   │   ├── OwnerSettingsComponent.tsx
-│   │   │   └── UserSettingsComponent.tsx
-│   │   ├── threejs/                  # 3D scene components
-│   │   └── MockToggle.tsx            # Dev-only mock mode toggle
-│   ├── pages/                        # Top-level page compositions
-│   │   ├── LandingPage.tsx
-│   │   ├── LoginPage.tsx
-│   │   ├── ChatPage.tsx
-│   │   ├── DataPage.tsx
-│   │   ├── CollectionPage.tsx
-│   │   ├── FilesPage.tsx
-│   │   ├── ImportDataPage.tsx
-│   │   ├── SettingsPage.tsx
-│   │   ├── ElysiaPage.tsx
-│   │   ├── DisplayPage.tsx
-│   │   ├── EvalPage.tsx
-│   │   ├── FeedbackPage.tsx
-│   │   └── admin/
-│   │       ├── AdminDashboard.tsx
-│   │       ├── AgentConfigPage.tsx
-│   │       ├── ApiKeysConfigPage.tsx
-│   │       ├── ModelsConfigPage.tsx
-│   │       ├── StorageConfigPage.tsx
-│   │       ├── TimeoutsLoggingConfigPage.tsx
-│   │       └── WeaviateConfigPage.tsx
-│   ├── types/                        # Shared TypeScript interfaces
-│   ├── globals.css
+├── app/                              # Next App Router only: routing, layouts, metadata
+│   ├── [locale]/                     # Locale segment — pages compose a view from src/views/
+│   ├── dashboard/                    # Authenticated shell route
+│   ├── api/og/                       # The one Next Route Handler (OG image)
 │   ├── layout.tsx                    # Root layout — provider tree assembly
-│   └── page.tsx                      # Entry point
-├── components/
-│   └── ui/                           # shadcn/ui primitives
-├── hooks/
-│   ├── useApiErrorHandler.ts
-│   ├── useGlobeSettings.ts
-│   ├── useMobile.tsx
-│   ├── useSystemConfig.ts
-│   └── useToast.ts
-├── lib/
-│   ├── api-client.ts                 # Typed fetch wrapper (mock-aware)
-│   ├── auth.ts                       # Auth helpers
-│   ├── auth-errors.ts                # Typed auth error catalogue
-│   ├── config.ts                     # Runtime config resolution
-│   ├── mock-data.ts                  # Fixture datasets for mock mode
-│   ├── mock-handlers.ts              # Endpoint-pattern → fixture mappings
-│   └── utils.ts                      # General utilities
+│   ├── globals.css                   # Tailwind entry
+│   └── manifest.ts, robots.ts, sitemap.ts, llms*.txt
+├── src/
+│   ├── features/                     # One folder per product area (components + local logic)
+│   │   ├── admin/ chat/ auth/ configuration/ data-import/ debugging/
+│   │   ├── evaluation/ explorer/ landing/ presets/ settings/ theme/ threejs/
+│   │   └── …                         # kebab-case files; `chat/` holds displays, nodes, contexts
+│   ├── views/                        # Top-level page compositions (chat-page, data-page, …)
+│   ├── contexts/                     # React context providers (auth, session, socket, …)
+│   ├── components/                   # Cross-feature pieces: app-shell, layout, navigation,
+│   │   └── ui/                       # shadcn/ui primitives (aliases point here)
+│   ├── domain/                       # Shared types and pure rules (chat, displays, settings,
+│   │   ├── config/                   # theme, objects, payloads) — no React, no fetch
+│   │   └── display/
+│   ├── hooks/                        # use-api-error-handler, use-globe-settings, use-mobile, …
+│   └── lib/                          # Transport and utilities: eden.ts, api/, queries/,
+│       ├── queries/                  #   api-client.ts (legacy), auth*, config, i18n/, utils
+│       └── i18n/
+├── locales/                          # i18n JSON resources (@locales/* alias)
 └── public/                           # Static assets (logo, icons, images)
 ```
+
+Aliases: `@/*` → `src/*`, `~/*` → `app/*`, `@locales/*` → `locales/*`.
 
 ---
 
@@ -247,7 +149,6 @@ frontend/
 
 ### Developer Tools
 
-- **Mock Mode** — full API interception with fixture data, zero backend dependency
 - Globe and 3D visualizations
 - Rate limit dialog with user guidance
 - Internal debugging panel
@@ -266,7 +167,11 @@ bun run export           # Export static files to backend static dir
 bun run assemble         # Static build + export in one step
 bun run assemble:clean   # Clean static build + export
 bun run start            # Start production server
+bun run typecheck        # tsc --noEmit
 bun run lint             # Run ESLint
+bun run format:check     # Prettier check
+bun test                 # Unit tests (bun:test)
+bun run test:e2e         # Playwright end-to-end suite
 ```
 
 ---
@@ -280,7 +185,6 @@ Create `frontend/.env.local` (never commit this file):
 | `NEXT_PUBLIC_BACKEND_URL` | Yes      | Base URL of the Elysia backend (e.g. `http://localhost:3000`) |
 | `NEXT_PUBLIC_API_URL`     | Yes      | Same as above — used by `api-client.ts` and settings hooks    |
 | `NEXT_PUBLIC_API_TIMEOUT` | No       | API call timeout in ms (default: `10000`)                     |
-| `NEXT_PUBLIC_MOCK_MODE`   | No       | Set to `true` to enable the mock mode toggle in dev           |
 | `NEXT_PUBLIC_IS_STATIC`   | No       | Set to `true` for static export / GitHub Pages builds         |
 | `NEXT_PUBLIC_PROXY_MODE`  | No       | Set to `true` for proxy-mode builds                           |
 | `NEXT_PUBLIC_G_KEY`       | No       | Google Analytics 4 measurement ID (leave empty to disable)    |
@@ -299,9 +203,9 @@ AuthProvider → ToastProvider → SessionProvider → ModeProvider → StackMod
 
 Collection, Conversation, Socket, Processing, and Evaluation providers are scoped to their respective page trees.
 
-### API Client & Mock Interception
+### Transport (Eden + TanStack Query)
 
-`lib/api-client.ts` is the single entry point for all backend communication. When mock mode is active, `request()` delegates to `mock-handlers.ts` before issuing any network call. Fixture data lives in `mock-data.ts` and is mapped to endpoint URL patterns in `mock-handlers.ts`.
+`frontend/src/lib/eden.ts` is the typed client: `treaty<App>()` against the backend's own `App` type, so a route rename breaks the build instead of a request. Reads and writes are TanStack Query hooks in `src/lib/queries/` (one file per domain). The older `src/lib/api/` functions are thin Eden wrappers the current components still call; `src/lib/api-client.ts` is the remaining legacy transport and is being retired, so new code must not import it.
 
 ### Routing
 
@@ -320,9 +224,9 @@ Page-level and component-level rendering is gated by the role from `SessionConte
 
 ## Contributing
 
-1. Branch off `develop`: `feature/<name>`, `fix/<name>`, or `chore/<name>`.
-2. Run `bun run lint` — zero errors required.
+1. Branch off `main`: `<type>/<short-description>` (`feat/`, `fix/`, `chore/`, `docs/`, …).
+2. Run `bun run lint` — zero errors **and** zero warnings.
 3. Run `bun run build` — must exit clean before opening a pull request.
-4. Open a pull request against `develop` with a clear description of what changed and why.
+4. Open a pull request against `main` with a clear description of what changed and why.
 
 > **Build gate:** TypeScript errors, missing imports, and broken component contracts are all caught at build time. The PR will not be accepted if the build fails.
