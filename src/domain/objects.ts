@@ -1,3 +1,8 @@
+import type {
+  BackendConfig as WireBackendConfig,
+  FrontendConfig as WireFrontendConfig,
+  Settings as WireSettings,
+} from "@enviria/contracts";
 import { ToasterToast } from "@/hooks/use-toast";
 
 export type VectorizerField = {
@@ -110,96 +115,40 @@ export type UserConfig = {
   frontend: FrontendConfig | null;
 };
 
-export type BackendConfig = {
-  name: string;
-  style: string;
-  agent_description: string;
-  end_goal: string;
-  branch_initialisation: string;
+/**
+ * The three configuration shapes come from `@enviria/contracts` — one declaration
+ * for the wire format, shared with the backend that produces it. What is defined
+ * here is the DECODED view the UI works with, derived from that wire type so a key
+ * the backend adds or renames is a compile error instead of a silent absence.
+ */
+
+/** Fields whose `null` is meaningful to the UI ("fall back to the sibling default"). */
+type NullableSetting =
+  | "MODEL_API_BASE"
+  | "LOCAL_MODEL_API_BASE"
+  | "CLOUD_OCR_MODEL"
+  | "LOCAL_OCR_MODEL";
+
+/**
+ * After `withDefaults` (`src/lib/queries/config.ts`) every key is copied from a
+ * template whose strings are `""`, so a nullable string on the wire is a plain
+ * string here — except the four where the template itself holds `null`.
+ */
+export type Settings = {
+  [K in keyof WireSettings]: K extends NullableSetting
+    ? WireSettings[K]
+    : WireSettings[K] extends string | null
+      ? string
+      : WireSettings[K];
+};
+
+/** A draft has no id until the backend creates it. */
+export type BackendConfig = Omit<WireBackendConfig, "id" | "settings"> & {
   id: string | null;
   settings: Settings;
 };
 
-export type FrontendConfig = {
-  save_trees_to_weaviate: boolean;
-  save_configs_to_weaviate: boolean;
-  tree_timeout: number;
-  client_timeout: number;
-  save_location_weaviate_is_local: boolean;
-  save_location_wcd_url: string;
-  save_location_wcd_api_key: string;
-  save_location_local_weaviate_grpc_port: number;
-  save_location_local_weaviate_port: number;
-
-  // Support for Custom Weaviate Connections added in 0.2.5
-  save_location_weaviate_is_custom: boolean;
-  save_location_custom_http_host: string;
-  save_location_custom_http_port: number;
-  save_location_custom_http_secure: boolean;
-  save_location_custom_grpc_host: string;
-  save_location_custom_grpc_port: number;
-  save_location_custom_grpc_secure: boolean;
-};
-
-export type Settings = {
-  API_KEYS: {
-    [key: string]: string;
-  };
-  // Active model (reflects the current mode)
-  BASE_MODEL: string;
-  BASE_PROVIDER: string;
-  COMPLEX_MODEL: string;
-  COMPLEX_PROVIDER: string;
-  // Per-mode model config — Cloud
-  CLOUD_BASE_PROVIDER: string;
-  CLOUD_BASE_MODEL: string;
-  CLOUD_COMPLEX_PROVIDER: string;
-  CLOUD_COMPLEX_MODEL: string;
-  // Per-mode model config — Local / Offline
-  LOCAL_BASE_PROVIDER: string;
-  LOCAL_BASE_MODEL: string;
-  LOCAL_COMPLEX_PROVIDER: string;
-  LOCAL_COMPLEX_MODEL: string;
-  LOCAL_MODEL_API_BASE: string | null;
-  // Ingestion / Embedding models (set-and-forget in config, not per-import)
-  CLOUD_EMBED_PROVIDER: string;
-  CLOUD_EMBED_MODEL: string;
-  LOCAL_EMBED_PROVIDER: string;
-  LOCAL_EMBED_MODEL: string;
-  /** Cloud OCR/extraction model alias — null = use CLOUD_COMPLEX_MODEL */
-  CLOUD_OCR_MODEL: string | null;
-  /** Local OCR model alias — null = use LOCAL_COMPLEX_MODEL (Qwen 9B) */
-  LOCAL_OCR_MODEL: string | null;
-  // ── Local inference tuning (optional — fall back to model catalog defaults) ──
-  LOCAL_GPU_MEM_GB?: number; // total GPU/RAM for VRAM chart (default 16)
-  LOCAL_FLASH_TEMPERATURE?: number; // Flash slot temperature (default from catalog)
-  LOCAL_BRAIN_TEMPERATURE?: number; // Brain slot temperature
-  LOCAL_OCR_TEMPERATURE?: number; // OCR slot temperature
-  LOCAL_FLASH_CTX?: number; // Flash context window override
-  LOCAL_BRAIN_CTX?: number; // Brain context window override
-  LOCAL_OCR_CTX?: number; // OCR context window override
-  // Processing mode
-  PROCESSING_MODE: "cloud" | "local";
-  LOGGING_LEVEL: string;
-  LOGGING_LEVEL_INT: number;
-  MODEL_API_BASE: string | null;
-  SETTINGS_ID: string;
-  USE_FEEDBACK: boolean;
-  WCD_API_KEY: string;
-  WCD_URL: string;
-  WEAVIATE_IS_LOCAL: boolean;
-  LOCAL_WEAVIATE_GRPC_PORT: number;
-  LOCAL_WEAVIATE_PORT: number;
-
-  // Support for Custom Weaviate Connections added in 0.2.5
-  WEAVIATE_IS_CUSTOM: boolean;
-  CUSTOM_HTTP_HOST: string;
-  CUSTOM_HTTP_PORT: number;
-  CUSTOM_HTTP_SECURE: boolean;
-  CUSTOM_GRPC_HOST: string;
-  CUSTOM_GRPC_PORT: number;
-  CUSTOM_GRPC_SECURE: boolean;
-};
+export type FrontendConfig = WireFrontendConfig;
 
 // For PATCHing collection metadata (matches backend schema)
 export type PatchCollectionMetadataPayload = {

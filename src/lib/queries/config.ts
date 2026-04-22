@@ -87,6 +87,10 @@ export const EMPTY_SETTINGS: Settings = {
   CUSTOM_GRPC_HOST: "",
   CUSTOM_GRPC_PORT: 50051,
   CUSTOM_GRPC_SECURE: false,
+  // The backend always sends these two (default true); the template used to omit
+  // them, so the decoder silently dropped them from every config it built.
+  BASE_USE_REASONING: true,
+  COMPLEX_USE_REASONING: true,
 };
 
 export const EMPTY_FRONTEND_CONFIG: FrontendConfig = {

@@ -65,6 +65,10 @@ const GUEST_SETTINGS: Settings = {
   CUSTOM_GRPC_HOST: "",
   CUSTOM_GRPC_PORT: 50051,
   CUSTOM_GRPC_SECURE: false,
+  // The backend sends both (default true); omitting them here would make the
+  // guest template a different shape from a real config.
+  BASE_USE_REASONING: true,
+  COMPLEX_USE_REASONING: true,
 };
 
 // ── Backend config ──────────────────────────────────────────────────────────
