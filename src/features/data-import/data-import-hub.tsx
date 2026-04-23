@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Collection, UserConfig } from "@/domain/objects";
+import { at } from "@/lib/narrow";
 import { ToastContext } from "../../contexts/toast-context";
 import { Button } from "../../components/ui/button";
 import {
@@ -264,7 +265,7 @@ export default function DataImportHub({
     // Auto-detect field display types from preview data
     setImportState((prev) => {
       if (!prev.filePreviewData?.length) return prev;
-      const fields = Object.keys(prev.filePreviewData[0]);
+      const fields = Object.keys(at(prev.filePreviewData, 0, "preview row"));
       const detected = detectFieldDisplayTypes(fields, prev.filePreviewData);
       return { ...prev, fieldDisplayTypes: detected };
     });

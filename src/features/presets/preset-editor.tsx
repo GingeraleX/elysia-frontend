@@ -29,6 +29,7 @@ import {
   type PresetSummary,
 } from "@/lib/api/presets";
 import { useLocalization } from "@/contexts/localization-context";
+import { entry } from "@/lib/narrow";
 import { usePresetDraft } from "./use-preset-draft";
 
 const slug = (raw: string): string =>
@@ -196,8 +197,8 @@ const PresetEditor: React.FC = () => {
         const nodes = { ...current.nodes };
         if (patch.is_root === true) {
           // Exactly one root: promoting a node demotes the previous one.
-          for (const key of Object.keys(nodes)) {
-            if (nodes[key].is_root) nodes[key] = { ...nodes[key], is_root: false };
+          for (const [key, candidate] of Object.entries(nodes)) {
+            if (candidate.is_root) nodes[key] = { ...candidate, is_root: false };
           }
         }
         nodes[id] = { ...node, ...patch };
@@ -388,7 +389,7 @@ const PresetEditor: React.FC = () => {
             </p>
             <ul className="mt-1.5 space-y-1">
               {nodeIds.map((id) => {
-                const node = present.nodes[id];
+                const node = entry(present.nodes, id, "preset node");
                 return (
                   <li
                     key={id}

@@ -77,7 +77,8 @@ export function OracleChat({ brandName, logoUrl }: { brandName: string; logoUrl:
 
   const question = useTyped(questionFull, phase === "question", QUESTION_CPS);
   const answer = useTyped(answerParts.join(""), atLeast(phase, "answer"));
-  const [aLead, aHighlight, aTail] = typedSegments(answer.count, answerParts);
+  // A segment the counter has not reached yet is empty, not missing.
+  const [aLead = "", aHighlight = "", aTail = ""] = typedSegments(answer.count, answerParts);
 
   /** one paragraph, three voices — used for both the sizer and the typed
       prefix, so the two copies are metrically identical and wrap the same */

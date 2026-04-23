@@ -19,7 +19,10 @@ function CoreSphere({
 
   useFrame((state) => {
     if (coreMaterialRef.current) {
-      coreMaterialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      // The shader declares `uTime`; reading it through the material's index
+      // signature is the only reason this needed a guard.
+      const uTime = coreMaterialRef.current.uniforms.uTime;
+      if (uTime) uTime.value = state.clock.elapsedTime;
     }
 
     // Rotate with the main sphere group

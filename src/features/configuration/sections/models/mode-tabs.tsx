@@ -119,7 +119,7 @@ export function ModeTabs({
             {t("settings.models.addInApiKeys", {
               item:
                 missingApiKeys.length === 1
-                  ? missingApiKeys[0]
+                  ? (missingApiKeys[0] ?? "")
                   : t("settings.models.missingApiKeys").toLowerCase(),
             })}
           </span>

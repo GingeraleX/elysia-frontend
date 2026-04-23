@@ -1,6 +1,7 @@
 import React, { useRef, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { at } from "@/lib/narrow";
 
 // Import the new shader files
 import globeVertexShader from "./globe-vertex.glsl";
@@ -20,6 +21,15 @@ interface NetworkEdge {
   strength: number;
 }
 
+/** The four cluster biases, built once — the node loop used to allocate and
+    normalize a fresh set per node. Callers clone: the push step mutates. */
+const CLUSTER_BIASES = [
+  new THREE.Vector3(1, 0, 0),
+  new THREE.Vector3(-1, 0, 0),
+  new THREE.Vector3(0, 1, 1).normalize(),
+  new THREE.Vector3(0, -1, -1).normalize(),
+];
+
 function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
   const nodes: NetworkNode[] = [];
   const edges: NetworkEdge[] = [];
@@ -28,12 +38,7 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
   for (let i = 0; i < nodeCount; i++) {
     // Create 4 main clusters
     const clusterIndex = i % 4;
-    const clusterBias = [
-      new THREE.Vector3(1, 0, 0),
-      new THREE.Vector3(-1, 0, 0),
-      new THREE.Vector3(0, 1, 1).normalize(),
-      new THREE.Vector3(0, -1, -1).normalize(),
-    ][clusterIndex];
+    const clusterBias = at(CLUSTER_BIASES, clusterIndex, "cluster bias").clone();
 
     // Random position with cluster bias
     const theta = Math.random() * Math.PI * 2;
@@ -64,7 +69,7 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
 
   // Generate edges using proximity and cluster affinity
   for (let i = 0; i < nodes.length; i++) {
-    const node = nodes[i];
+    const node = at(nodes, i, "source node");
     const distances: Array<{
       index: number;
       distance: number;
@@ -74,8 +79,9 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
     // Calculate distances and cluster affinity to all other nodes
     for (let j = 0; j < nodes.length; j++) {
       if (i !== j) {
-        const distance = node.position.distanceTo(nodes[j].position);
-        const clusterAffinity = nodes[j].cluster === node.cluster ? 0.7 : 1.0;
+        const other = at(nodes, j, "target node");
+        const distance = node.position.distanceTo(other.position);
+        const clusterAffinity = other.cluster === node.cluster ? 0.7 : 1.0;
         const weightedDistance = distance * clusterAffinity;
 
         distances.push({
@@ -92,7 +98,7 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
     // Connect to 3-6 nearest neighbors (more connections for network effect)
     const connectionCount = 3 + Math.floor(Math.random() * 4);
     for (let k = 0; k < Math.min(connectionCount, distances.length); k++) {
-      const targetIndex = distances[k].index;
+      const targetIndex = at(distances, k, "neighbour").index;
 
       // Avoid duplicate edges
       const existingEdge = edges.find(
@@ -106,22 +112,22 @@ function generateNetworkTopology(nodeCount: number = 80, radius: number = 2) {
           strength: 1.0 - (k / connectionCount) * 0.4,
         });
 
-        nodes[i].connections.push(targetIndex);
-        nodes[targetIndex].connections.push(i);
+        node.connections.push(targetIndex);
+        at(nodes, targetIndex, "target node").connections.push(i);
       }
     }
 
     // Add some long-distance connections for network complexity
     if (Math.random() < 0.4) {
       const randomIndex = Math.floor(Math.random() * nodes.length);
-      if (randomIndex !== i && !nodes[i].connections.includes(randomIndex)) {
+      if (randomIndex !== i && !node.connections.includes(randomIndex)) {
         edges.push({
           from: i,
           to: randomIndex,
           strength: 0.2,
         });
-        nodes[i].connections.push(randomIndex);
-        nodes[randomIndex].connections.push(i);
+        node.connections.push(randomIndex);
+        at(nodes, randomIndex, "random node").connections.push(i);
       }
     }
   }
@@ -144,8 +150,8 @@ function createNetworkGeometry(nodes: NetworkNode[], edges: NetworkEdge[]) {
   const edgeColors: number[] = [];
 
   edges.forEach((edge) => {
-    const fromNode = nodes[edge.from];
-    const toNode = nodes[edge.to];
+    const fromNode = at(nodes, edge.from, "edge start node");
+    const toNode = at(nodes, edge.to, "edge end node");
 
     // Create curved lines for more organic network look
     const segments = 3;
@@ -222,26 +228,34 @@ export default function Globe({
     return new THREE.WireframeGeometry(geometry);
   }, [radius]);
 
-  // Create custom shader material for retro effect using the new shaders
+  // Create custom shader material for retro effect using the new shaders.
+  // The uniform names are the shader's contract, so they stay a literal object:
+  // reading `time` back out of an index signature would need a narrowing step
+  // on every frame for a key that cannot be absent.
+  const uniforms = useMemo(
+    () => ({
+      time: { value: 0 },
+      resolution: { value: new THREE.Vector2(size.width, size.height) },
+      glowColor: { value: new THREE.Color(glowColor) },
+      wireframeColor: { value: new THREE.Color(wireframeColor) },
+      branchColor: { value: new THREE.Color(branchColor) },
+      pixelSize: { value: pixelSize },
+      retroMode: { value: retroMode },
+    }),
+    [glowColor, wireframeColor, branchColor, pixelSize, retroMode, size],
+  );
+
   const shaderMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
       vertexShader: globeVertexShader,
       fragmentShader: globeFragmentShader,
-      uniforms: {
-        time: { value: 0 },
-        resolution: { value: new THREE.Vector2(size.width, size.height) },
-        glowColor: { value: new THREE.Color(glowColor) },
-        wireframeColor: { value: new THREE.Color(wireframeColor) },
-        branchColor: { value: new THREE.Color(branchColor) },
-        pixelSize: { value: pixelSize },
-        retroMode: { value: retroMode },
-      },
+      uniforms,
       transparent: true,
       // Remove additive blending and glow effects
       blending: THREE.NormalBlending,
       depthWrite: true,
     });
-  }, [glowColor, wireframeColor, branchColor, pixelSize, retroMode, size]);
+  }, [uniforms]);
 
   useFrame(({ clock }) => {
     if (groupRef.current) {
@@ -251,8 +265,8 @@ export default function Globe({
 
     // Update shader uniforms
     if (shaderMaterial) {
-      shaderMaterial.uniforms.time.value = clock.getElapsedTime();
-      shaderMaterial.uniforms.resolution.value.set(size.width, size.height);
+      uniforms.time.value = clock.getElapsedTime();
+      uniforms.resolution.value.set(size.width, size.height);
     }
 
     // Animate edge opacity for data flow effect

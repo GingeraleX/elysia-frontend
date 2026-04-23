@@ -51,7 +51,9 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
 
         matches.forEach((match) => {
           const fullMatch = match[0];
-          const citationNumber = parseInt(match[1]);
+          const capturedNumber = match[1];
+          if (capturedNumber === undefined) return;
+          const citationNumber = parseInt(capturedNumber, 10);
           const matchIndex = match.index!;
 
           // Add text before the citation

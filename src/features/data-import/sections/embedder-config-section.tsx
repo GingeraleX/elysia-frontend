@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { UserConfig } from "@/domain/objects";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
+import { at } from "@/lib/narrow";
 import type { EmbedderConfigPayload, ImportRecord } from "../types";
 import {
   Select,
@@ -88,7 +89,7 @@ export default function EmbedderConfigSection({
       setSelectedModel(userCloudEmbed);
     } else if (localEmbedModels.length > 0) {
       setSelectedProvider("local");
-      setSelectedModel(localEmbedModels[0].value);
+      setSelectedModel(at(localEmbedModels, 0, "local embed model").value);
     }
   }, [modelsLoaded, userConfig, localEmbedModels, cloudEmbedModels]);
 
@@ -138,7 +139,7 @@ export default function EmbedderConfigSection({
 
   const availableFields = useMemo(() => {
     if (!filePreviewData?.length) return [];
-    return Object.keys(filePreviewData[0]);
+    return Object.keys(at(filePreviewData, 0, "preview row"));
   }, [filePreviewData]);
 
   useEffect(() => {

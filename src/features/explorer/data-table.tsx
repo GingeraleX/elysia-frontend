@@ -168,7 +168,10 @@ const DataTable: React.FC<DataTableProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <DataCell selectedCell={data[selectedRow]} onClose={() => setSelectedRow(null)} />
+            <DataCell
+              selectedCell={data[selectedRow] ?? null}
+              onClose={() => setSelectedRow(null)}
+            />
           </motion.div>
         )}
       </div>

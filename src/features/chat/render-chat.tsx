@@ -133,10 +133,14 @@ const RenderChat: React.FC<RenderChatProps> = ({
     const messagesToProcess = displayMessages.filter(
       (m) => m.type !== "User" && m.type !== "suggestion",
     );
+    // The walk below is index-driven; this is the one place that knows an index
+    // past the end is null rather than a message.
+    const messageAt = (index: number): Message | null => messagesToProcess[index] ?? null;
 
     let i = 0;
     while (i < messagesToProcess.length) {
-      const currentMessage = messagesToProcess[i];
+      const currentMessage = messageAt(i);
+      if (currentMessage === null) break;
 
       if (
         currentMessage.type === "result" &&
@@ -148,7 +152,8 @@ const RenderChat: React.FC<RenderChatProps> = ({
         let j = i + 1;
 
         while (j < messagesToProcess.length) {
-          const nextMessage = messagesToProcess[j];
+          const nextMessage = messageAt(j);
+          if (nextMessage === null) break;
           if (nextMessage.type === "result") {
             const nextResultPayload = nextMessage.payload as ResultPayload;
             if (
@@ -189,7 +194,8 @@ const RenderChat: React.FC<RenderChatProps> = ({
         let j = i + 1;
 
         while (j < messagesToProcess.length) {
-          const nextMessage = messagesToProcess[j];
+          const nextMessage = messageAt(j);
+          if (nextMessage === null) break;
           if (
             nextMessage.type === "text" &&
             (nextMessage.payload as ResponsePayload).type === "response"
@@ -227,13 +233,19 @@ const RenderChat: React.FC<RenderChatProps> = ({
       if (currentMessage.type === "self_healing_error") {
         const currentSelfHealingPayload = currentMessage.payload as SelfHealingErrorPayload;
         const combinedSelfHealingPayloads: SelfHealingErrorPayload[] = [currentSelfHealingPayload];
+        // The newest payload, tracked as it is appended: the array always has at
+        // least the current message, so "latest" is never a missing index.
+        let latest = currentSelfHealingPayload;
 
         let j = i + 1;
 
         while (j < messagesToProcess.length) {
-          const nextMessage = messagesToProcess[j];
+          const nextMessage = messageAt(j);
+          if (nextMessage === null) break;
           if (nextMessage.type === "self_healing_error") {
-            combinedSelfHealingPayloads.push(nextMessage.payload as SelfHealingErrorPayload);
+            const nextPayload = nextMessage.payload as SelfHealingErrorPayload;
+            combinedSelfHealingPayloads.push(nextPayload);
+            latest = nextPayload;
             j++;
           } else {
             break;
@@ -251,7 +263,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
             payload: {
               type: "merged_self_healing_errors",
               payloads: combinedSelfHealingPayloads,
-              latest: combinedSelfHealingPayloads[combinedSelfHealingPayloads.length - 1],
+              latest,
             } as MergedSelfHealingErrorPayload,
           };
           output.push(syntheticMessage);

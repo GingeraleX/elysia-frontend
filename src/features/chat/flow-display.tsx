@@ -221,18 +221,15 @@ const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
           allEdges = [...allEdges, ...result.edges];
 
           // Link one turn's answer to the next turn's root, so the conversation
-          // reads top-to-bottom as a chain of queries.
-          if (
-            index < turnResults.length - 1 &&
-            result.leafNodeId &&
-            turnResults[index + 1].rootNodeId
-          ) {
-            const nextRootId = turnResults[index + 1].rootNodeId;
-
+          // reads top-to-bottom as a chain of queries. A missing next turn simply
+          // ends the chain, so the guard reads it once.
+          const leafNodeId = result.leafNodeId;
+          const nextRootId = turnResults[index + 1]?.rootNodeId;
+          if (leafNodeId && nextRootId) {
             allEdges.push({
               id: `inter-tree-edge-${index}-${index + 1}`,
-              source: result.leafNodeId!,
-              target: nextRootId!,
+              source: leafNodeId,
+              target: nextRootId,
               type: "smoothstep",
               animated: true,
               style: {

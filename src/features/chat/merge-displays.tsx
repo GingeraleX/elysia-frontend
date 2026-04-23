@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ResultPayload, countResultObjects } from "@/domain/chat";
+import { at } from "@/lib/narrow";
 import RenderDisplay from "./render-display";
 import CodeDisplay from "./components/view-code-button";
 import MergedDisplayTabs from "./components/merged-display-tabs";
@@ -33,7 +34,7 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
 
   return (
     <SourceDataSection
-      displayType={payloadsToMerge[0].type}
+      displayType={at(payloadsToMerge, 0, "merged payload").type}
       itemCount={itemCount}
       collectionNames={payloadsToMerge.map((payload) => payload.metadata?.collection_name)}
       actions={<CodeDisplay payload={payloadsToMerge} handleViewChange={handleViewChange} />}

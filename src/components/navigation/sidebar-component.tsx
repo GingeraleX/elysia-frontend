@@ -188,7 +188,8 @@ const SidebarComponent: React.FC = () => {
     };
 
     const getEnviriaIcon = (item: (typeof items)[number]) => {
-      const key = item.mode[0];
+      // A mode with no key of its own simply misses the map layer.
+      const key = item.mode[0] ?? "";
       return enviriaIconMap[key] || item.icon;
     };
 

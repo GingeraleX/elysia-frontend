@@ -32,7 +32,7 @@ const BarDisplay: React.FC<BarDisplayProps> = ({ result }) => {
 
     for (let i = 0; i < x_labels.length; i++) {
       const dataPoint: Record<string, string | number | null> = {
-        [x_axis_label]: x_labels[i],
+        [x_axis_label]: x_labels[i] ?? null,
       };
 
       // Add all y-axis series data

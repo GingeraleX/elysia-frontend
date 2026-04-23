@@ -119,22 +119,29 @@ function convertTables(text: string): string {
       .replace(/^\||\|$/g, "")
       .split("|")
       .map((cell) => cell.trim());
+  /** The line at `index`, or null past the end — this walk is index-driven. */
+  const lineAt = (index: number): string | null => lines[index] ?? null;
 
   while (i < lines.length) {
-    if (isRow(lines[i]) && i + 1 < lines.length && isDivider(lines[i + 1])) {
-      const header = cells(lines[i]);
+    const line = lineAt(i);
+    if (line === null) break;
+    const following = lineAt(i + 1);
+    if (isRow(line) && following !== null && isDivider(following)) {
+      const header = cells(line);
       out.push(header.join("\t"));
       i += 2;
-      while (i < lines.length && isRow(lines[i])) {
-        const row = cells(lines[i]);
+      let rowLine = lineAt(i);
+      while (rowLine !== null && isRow(rowLine)) {
+        const row = cells(rowLine);
         // Pad/truncate so every row has the header's column count.
         while (row.length < header.length) row.push("");
         out.push(row.slice(0, header.length).join("\t"));
         i++;
+        rowLine = lineAt(i);
       }
       continue;
     }
-    out.push(lines[i]);
+    out.push(line);
     i++;
   }
 

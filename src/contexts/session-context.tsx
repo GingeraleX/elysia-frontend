@@ -105,7 +105,9 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
 
       // Fallback: Extract user_id from JWT token payload
       try {
-        const payload = JSON.parse(atob(authToken.split(".")[1]));
+        const encodedPayload = authToken.split(".")[1];
+        if (!encodedPayload) return deviceId;
+        const payload = JSON.parse(atob(encodedPayload));
         if (payload.userId) {
           return payload.userId;
         }

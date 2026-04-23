@@ -28,6 +28,8 @@
    scroll position — can re-stack the page mid-read.
    ──────────────────────────────────────────────────────────── */
 
+import { at } from "@/lib/narrow";
+
 export type BlobBeat = {
   /** vw offset from viewport centre */
   x: number;
@@ -140,30 +142,10 @@ export function blobStoryForWidth(w: number): BlobAnchor[] {
     beats = BEATS_MOBILE;
   } else if (w <= TABLET_BP) {
     // mobile → tablet
-    const t = (w - MOBILE_BP) / (TABLET_BP - MOBILE_BP);
-    beats = BEATS_MOBILE.map((m, i) => {
-      const d = BEATS_TABLET[i];
-      return {
-        x: lerp(m.x, d.x, t),
-        y: lerp(m.y, d.y, t),
-        scale: lerp(m.scale, d.scale, t),
-        opacity: lerp(m.opacity, d.opacity, t),
-        immerse: lerp(m.immerse, d.immerse, t),
-      };
-    });
+    beats = mixTiers(BEATS_MOBILE, BEATS_TABLET, (w - MOBILE_BP) / (TABLET_BP - MOBILE_BP));
   } else if (w <= DESKTOP_BP) {
     // tablet → desktop
-    const t = (w - TABLET_BP) / (DESKTOP_BP - TABLET_BP);
-    beats = BEATS_TABLET.map((m, i) => {
-      const d = BEATS_DESKTOP[i];
-      return {
-        x: lerp(m.x, d.x, t),
-        y: lerp(m.y, d.y, t),
-        scale: lerp(m.scale, d.scale, t),
-        opacity: lerp(m.opacity, d.opacity, t),
-        immerse: lerp(m.immerse, d.immerse, t),
-      };
-    });
+    beats = mixTiers(BEATS_TABLET, BEATS_DESKTOP, (w - TABLET_BP) / (DESKTOP_BP - TABLET_BP));
   } else {
     beats = BEATS_DESKTOP;
   }
@@ -171,8 +153,23 @@ export function blobStoryForWidth(w: number): BlobAnchor[] {
   return BLOB_KEYS.map((anchor, i) => ({
     key: anchor.key,
     at: anchor.at,
-    beat: beats[i],
+    beat: at(beats, i, `beat for "${anchor.key}"`),
   }));
+}
+
+/** Two authored tiers blended by `t`; they are parallel by construction, so a
+    missing beat means a tier lost an entry. */
+function mixTiers(from: readonly BlobBeat[], to: readonly BlobBeat[], t: number): BlobBeat[] {
+  return from.map((start, i) => {
+    const end = at(to, i, "target tier beat");
+    return {
+      x: lerp(start.x, end.x, t),
+      y: lerp(start.y, end.y, t),
+      scale: lerp(start.scale, end.scale, t),
+      opacity: lerp(start.opacity, end.opacity, t),
+      immerse: lerp(start.immerse, end.immerse, t),
+    };
+  });
 }
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

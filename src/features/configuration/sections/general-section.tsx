@@ -38,8 +38,9 @@ function useGroupedTimezones() {
   return useMemo(() => {
     const groups: Record<string, { value: string; label: string }[]> = {};
     for (const tz of TIMEZONES) {
-      if (!groups[tz.region]) groups[tz.region] = [];
-      groups[tz.region].push({ value: tz.value, label: tz.label });
+      const bucket = groups[tz.region] ?? [];
+      bucket.push({ value: tz.value, label: tz.label });
+      groups[tz.region] = bucket;
     }
     return groups;
   }, []);

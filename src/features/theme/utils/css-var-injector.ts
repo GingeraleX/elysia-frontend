@@ -48,6 +48,9 @@ function shiftLightness(hsl: string, delta: number): string {
   const parts = hsl.match(/^(\d+)\s+(\d+)%\s+(\d+)%$/);
   if (!parts) return hsl;
   const [, h, s, l] = parts.map(Number);
+  // Three capture groups and a digit-only pattern: a miss here means the regex
+  // and the destructuring drifted apart, so leave the colour as it came in.
+  if (h === undefined || s === undefined || l === undefined) return hsl;
   const newL = Math.min(100, Math.max(0, l + delta));
   return `${h} ${s}% ${newL}%`;
 }
@@ -121,7 +124,7 @@ function applyTypography(typo: TypographyConfig, layoutPreset: string): void {
         removeFontLink("theme-font-text-google");
       }
       const stack = FONT_STACKS[typo.fontFamily];
-      if (stack !== null) {
+      if (typeof stack === "string") {
         body.style.setProperty("--font-text", stack);
       } else {
         body.style.removeProperty("--font-text"); // revert to Next.js default
@@ -150,7 +153,7 @@ function applyTypography(typo: TypographyConfig, layoutPreset: string): void {
         removeFontLink("theme-font-mono-google");
       }
       const stack = MONO_STACKS[typo.monoFontFamily];
-      if (stack !== null) {
+      if (typeof stack === "string") {
         body.style.setProperty("--font-mono", stack);
       } else {
         body.style.removeProperty("--font-mono");

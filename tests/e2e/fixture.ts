@@ -61,7 +61,12 @@ function parseEnvFile(path: string): Record<string, string> {
     const out: Record<string, string> = {};
     for (const line of readFileSync(path, "utf8").split("\n")) {
       const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
-      if (match) out[match[1]] = match[2].replace(/^["']|["']$/g, "");
+      if (match) {
+        const [, key, value] = match;
+        if (key !== undefined && value !== undefined) {
+          out[key] = value.replace(/^["']|["']$/g, "");
+        }
+      }
     }
     return out;
   } catch {

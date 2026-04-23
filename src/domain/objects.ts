@@ -124,10 +124,7 @@ export type UserConfig = {
 
 /** Fields whose `null` is meaningful to the UI ("fall back to the sibling default"). */
 type NullableSetting =
-  | "MODEL_API_BASE"
-  | "LOCAL_MODEL_API_BASE"
-  | "CLOUD_OCR_MODEL"
-  | "LOCAL_OCR_MODEL";
+  "MODEL_API_BASE" | "LOCAL_MODEL_API_BASE" | "CLOUD_OCR_MODEL" | "LOCAL_OCR_MODEL";
 
 /**
  * After `withDefaults` (`src/lib/queries/config.ts`) every key is copied from a

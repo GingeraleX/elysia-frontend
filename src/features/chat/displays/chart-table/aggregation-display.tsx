@@ -100,9 +100,8 @@ const AggregationDisplay: React.FC<AggregationDisplayProps> = ({ aggregation }) 
               }
 
               // Process groups if they exist for this field value
-              if (field.groups && aggValue.field && field.groups[aggValue.field]) {
-                const groupData = field.groups[aggValue.field];
-
+              const groupData = field.groups?.[aggValue.field ?? ""];
+              if (groupData) {
                 for (const [groupFieldName, groupField] of Object.entries(groupData)) {
                   for (const groupValue of groupField.values) {
                     const columnName = `${groupFieldName}_${groupValue.aggregation}`;

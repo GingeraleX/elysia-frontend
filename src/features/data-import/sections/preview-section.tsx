@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { Button } from "../../../components/ui/button";
+import { at } from "@/lib/narrow";
 import type { EmbedderSelection, ImportRecord } from "../types";
 
 interface PreviewSectionProps {
@@ -18,7 +19,7 @@ export default function PreviewSection({
   onProceed,
 }: PreviewSectionProps) {
   const columns = useMemo(
-    () => (filePreviewData?.length ? Object.keys(filePreviewData[0]) : []),
+    () => (filePreviewData?.length ? Object.keys(at(filePreviewData, 0, "preview row")) : []),
     [filePreviewData],
   );
 

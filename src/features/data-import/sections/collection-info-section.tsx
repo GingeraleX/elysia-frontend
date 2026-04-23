@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { BiCheckCircle } from "react-icons/bi";
+import { at } from "@/lib/narrow";
 import type { EmbedderSelection, ImportRecord } from "../types";
 
 interface CollectionInfoSectionProps {
@@ -18,7 +19,10 @@ export default function CollectionInfoSection({
   selectedEmbedder,
 }: CollectionInfoSectionProps) {
   const columns = useMemo(
-    () => (filePreviewData && filePreviewData.length > 0 ? Object.keys(filePreviewData[0]) : []),
+    () =>
+      filePreviewData && filePreviewData.length > 0
+        ? Object.keys(at(filePreviewData, 0, "preview row"))
+        : [],
     [filePreviewData],
   );
 
@@ -26,7 +30,7 @@ export default function CollectionInfoSection({
     if (!filePreviewData || filePreviewData.length === 0) return {};
 
     const types: { [key: string]: string } = {};
-    const sample = filePreviewData[0];
+    const sample = at(filePreviewData, 0, "preview row");
 
     for (const [key, value] of Object.entries(sample)) {
       types[key] =

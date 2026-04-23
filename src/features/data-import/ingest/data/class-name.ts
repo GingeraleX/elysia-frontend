@@ -28,5 +28,5 @@ export function sanitizeClassName(raw: string, now: number): string {
     .replace(/^[_0-9]+/, "") // strip leading underscores/digits
     .slice(0, MAX_CLASS_NAME);
   if (!name) return `${FALLBACK_PREFIX}${now}`;
-  return name[0].toUpperCase() + name.slice(1);
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }

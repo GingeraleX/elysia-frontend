@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { LogOut, Settings, Sun, Moon } from "lucide-react";
+import { at } from "@/lib/narrow";
 import { useLocalization } from "@/contexts/localization-context";
 import { useTheme } from "@/features/theme/theme-context";
 
@@ -17,6 +18,10 @@ const MODE_LABELS: Record<ColorMode, string> = {
   dark: "Dark",
   light: "Light",
 };
+
+/** The mode after `mode` in the cycle — the list is authored, so it is never short. */
+const modeAfter = (mode: ColorMode): ColorMode =>
+  at(MODE_CYCLE, (MODE_CYCLE.indexOf(mode) + 1) % MODE_CYCLE.length, "next colour mode");
 
 /**
  * UserProfile Component — avatar bubble + dropdown with:
@@ -49,8 +54,7 @@ export function UserProfile({
   const colorMode: ColorMode = theme.colors.mode;
 
   const cycleColorMode = useCallback(() => {
-    const next = MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length];
-    setColorMode(next);
+    setColorMode(modeAfter(colorMode));
   }, [colorMode, setColorMode]);
 
   // ── Outside-click close ──────────────────────────────────────────────────
@@ -138,14 +142,14 @@ export function UserProfile({
             <button
               onClick={cycleColorMode}
               className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
-              title={`Switch to ${MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length]} mode`}
+              title={`Switch to ${modeAfter(colorMode)} mode`}
             >
               <span className="flex items-center gap-3">
                 {MODE_ICONS[colorMode]}
                 <span>{MODE_LABELS[colorMode]} mode</span>
               </span>
               <span className="text-xs text-secondary/60">
-                → {MODE_LABELS[MODE_CYCLE[(MODE_CYCLE.indexOf(colorMode) + 1) % MODE_CYCLE.length]]}
+                → {MODE_LABELS[modeAfter(colorMode)]}
               </span>
             </button>
 

@@ -20,7 +20,9 @@ const UserMessageDisplay: React.FC<UserMessageDisplayProps> = ({
   const [nounSpans, setNounSpans] = useState<[number, number][]>([]);
   const [entitySpans, setEntitySpans] = useState<[number, number][]>([]);
 
-  const text = payload && payload[0];
+  // A message with no first segment has no text to highlight; "" carries that
+  // through the renderers, which all treat an empty string as "nothing".
+  const text = payload[0] ?? "";
 
   useEffect(() => {
     if (NER != null) {

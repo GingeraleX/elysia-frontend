@@ -111,7 +111,7 @@ const MetadataMappingsEditor: React.FC<MetadataMappingsEditorProps> = ({
                   {(Object.keys(mappingTypes[group] || {}) as string[]).map((subkey: string) => (
                     <div key={subkey} className="flex flex-row gap-2 items-center">
                       <Select
-                        value={mappingsDraft[group][subkey] || "none"}
+                        value={mappingsDraft[group]?.[subkey] || "none"}
                         onValueChange={(value) =>
                           onMappingChange(group, subkey, value === "none" ? "" : value)
                         }

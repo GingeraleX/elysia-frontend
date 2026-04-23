@@ -222,9 +222,10 @@ export default function FilesPage() {
             {/* Group entries by collection */}
             {Object.entries(
               fileEntries.reduce(
-                (acc, entry) => {
-                  if (!acc[entry.collection]) acc[entry.collection] = [];
-                  acc[entry.collection].push(entry);
+                (acc, item) => {
+                  const bucket = acc[item.collection] ?? [];
+                  bucket.push(item);
+                  acc[item.collection] = bucket;
                   return acc;
                 },
                 {} as Record<string, FileEntry[]>,

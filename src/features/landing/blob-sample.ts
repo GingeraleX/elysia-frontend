@@ -7,6 +7,7 @@
  * endpoints, and an entity that swings past the section it is heading for reads
  * as a bug. Opacity and immerse are clamped to 0..1 for the same reason.
  */
+import { at } from "@/lib/narrow";
 import { spline, type BlobBeat } from "./blob-story";
 import type { StoryStop } from "./blob-stops";
 
@@ -23,14 +24,21 @@ export function sampleStops(
 ): BlobBeat {
   const last = stops.length - 1;
   if (last < 0) return fallback;
-  if (pos <= stops[0].stop) return stops[0].beat;
-  if (pos >= stops[last].stop) return stops[last].beat;
+  const first = at(stops, 0, "first stop");
+  const finalStop = at(stops, last, "last stop");
+  if (pos <= first.stop) return first.beat;
+  if (pos >= finalStop.stop) return finalStop.beat;
 
   let i = 0;
-  while (i < last - 1 && pos > stops[i + 1].stop) i++;
+  while (i < last - 1 && pos > at(stops, i + 1, "next stop").stop) i++;
 
-  const knot = (j: number) => stops[Math.max(0, Math.min(last, j))];
-  const [k0, k1, k2, k3] = [knot(i - 1), knot(i), knot(i + 1), knot(i + 2)];
+  // The clamp keeps every knot inside the array, so a miss here is a bug in the
+  // walk above rather than a short list.
+  const knot = (j: number): StoryStop => at(stops, Math.max(0, Math.min(last, j)), "spline knot");
+  const k0 = knot(i - 1);
+  const k1 = knot(i);
+  const k2 = knot(i + 1);
+  const k3 = knot(i + 2);
   const along = (get: (b: BlobBeat) => number) =>
     spline(
       get(k0.beat),

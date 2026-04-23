@@ -7,6 +7,8 @@
  * thin wrapper over this.
  */
 
+import { at } from "@/lib/narrow";
+
 export const MAX_HISTORY = 20;
 
 export interface History<S> {
@@ -37,7 +39,7 @@ export function commit<S>(state: History<S>, next: S): History<S> {
 
 export function undo<S>(state: History<S>): History<S> {
   if (state.past.length === 0) return state;
-  const previous = state.past[state.past.length - 1];
+  const previous = at(state.past, state.past.length - 1, "previous snapshot");
   return {
     past: state.past.slice(0, -1),
     present: previous,
@@ -47,7 +49,7 @@ export function undo<S>(state: History<S>): History<S> {
 
 export function redo<S>(state: History<S>): History<S> {
   if (state.future.length === 0) return state;
-  const next = state.future[0];
+  const next = at(state.future, 0, "next snapshot");
   return {
     past: [...state.past, state.present].slice(-MAX_HISTORY),
     present: next,

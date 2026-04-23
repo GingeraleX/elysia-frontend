@@ -197,7 +197,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
                     return (
                       <button
                         key={id}
-                        ref={id === views[0].id ? firstSegmentRef : undefined}
+                        ref={id === views[0]?.id ? firstSegmentRef : undefined}
                         type="button"
                         onClick={() => onSelectMode(id)}
                         disabled={disabled}

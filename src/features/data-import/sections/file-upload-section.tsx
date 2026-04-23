@@ -4,6 +4,7 @@ import React, { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import { MdCloudUpload, MdError } from "react-icons/md";
 import { Collection } from "@/domain/objects";
+import { at } from "@/lib/narrow";
 import type { ImportRecord } from "../types";
 
 interface FileUploadSectionProps {
@@ -32,7 +33,9 @@ export default function FileUploadSection({
         const text = await file.text();
         const lines = text.split("\n").filter((l) => l.trim());
         if (lines.length < 2) throw new Error("CSV must have headers and at least one row");
-        const headers = lines[0].split(",").map((h) => h.trim());
+        const headers = at(lines, 0, "csv header row")
+          .split(",")
+          .map((h) => h.trim());
         return lines.slice(1, 11).map((line) => {
           const values = line.split(",").map((v) => v.trim());
           const obj: Record<string, string> = {};
@@ -103,7 +106,8 @@ export default function FileUploadSection({
       e.preventDefault();
       setIsDragging(false);
       const files = e.dataTransfer.files;
-      if (files.length > 0) handleFile(files[0]);
+      const dropped = files.item(0);
+      if (dropped) handleFile(dropped);
     },
     [handleFile],
   );
@@ -111,7 +115,8 @@ export default function FileUploadSection({
   const handleFileInput = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.currentTarget.files;
-      if (files?.length) handleFile(files[0]);
+      const chosen = files?.item(0);
+      if (chosen) handleFile(chosen);
     },
     [handleFile],
   );

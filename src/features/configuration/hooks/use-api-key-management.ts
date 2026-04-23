@@ -99,8 +99,10 @@ export function useApiKeyManagement(
       const match = trimmedLine.match(/^([^=]+)=(.+)$/);
 
       if (match) {
-        const key = match[1].trim();
-        let value = match[2].trim();
+        const [, rawKey, rawValue] = match;
+        if (rawKey === undefined || rawValue === undefined) return;
+        const key = rawKey.trim();
+        let value = rawValue.trim();
 
         // Remove quotes if they exist
         if (

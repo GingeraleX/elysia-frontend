@@ -58,9 +58,13 @@ export function buildBlobStops({
     entry.stop = lerp(geo, (k / span) * maxScroll, SPREAD);
   });
 
-  if (stops.length > 0) {
-    stops[0].stop = 0;
-    stops[stops.length - 1].stop = maxScroll;
+  // Pin the ends to the scroll range. No anchors mounted is a real state (a
+  // section that has not rendered yet), so this stays a guard, not a throw.
+  const firstStop = stops[0];
+  const finalStop = stops[stops.length - 1];
+  if (firstStop !== undefined && finalStop !== undefined) {
+    firstStop.stop = 0;
+    finalStop.stop = maxScroll;
   }
 
   return stops;

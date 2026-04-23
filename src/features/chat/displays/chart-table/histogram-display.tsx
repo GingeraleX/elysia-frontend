@@ -33,9 +33,9 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
     }
 
     // Extract distribution arrays from all series
-    const series = dataKeys.map((key) => ({
+    const series = Object.entries(data).map(([key, value]) => ({
       key,
-      distribution: data[key].distribution,
+      distribution: value.distribution,
     }));
 
     // Find the range of all values across all distributions

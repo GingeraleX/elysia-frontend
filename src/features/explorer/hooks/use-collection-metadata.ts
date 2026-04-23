@@ -42,7 +42,7 @@ export function useCollectionMetadata({ collection, id }: UseCollectionMetadataP
     const items = Array.from({ length: maxLength }, (_, i) =>
       Object.keys(columns).reduce(
         (obj, fieldKey) => {
-          obj[fieldKey] = columns[fieldKey][i] || "";
+          obj[fieldKey] = columns[fieldKey]?.[i] || "";
           return obj;
         },
         {} as Record<string, string>,

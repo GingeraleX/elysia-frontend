@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ConversationContext } from "../../contexts/conversation-context";
+import { at } from "@/lib/narrow";
 import {
   Message,
   ReasoningTextPayload,
@@ -119,7 +120,7 @@ const ReasoningTab = ({ variant = "dock" }: ReasoningTabProps) => {
     const entries = Object.entries(conversation?.queries ?? {});
     if (entries.length === 0) return "";
     entries.sort((a, b) => a[1].index - b[1].index);
-    return entries[entries.length - 1][0];
+    return at(entries, entries.length - 1, "latest query")[0];
   }, [conversation]);
 
   // Auto-scroll to bottom when new entries appear

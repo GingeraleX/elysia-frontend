@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocalization } from "@/contexts/localization-context";
+import { at } from "@/lib/narrow";
 import dynamic from "next/dynamic";
 import {
   blobStoryForWidth,
@@ -188,7 +189,11 @@ export function BlobEntity() {
 
   /* ── Sample the story at a scroll offset of the real scroller ─ */
   const sampleStory = (pos: number): BlobBeat =>
-    sampleStops(stopsRef.current, pos, blobStoryForWidth(window.innerWidth)[0].beat);
+    sampleStops(
+      stopsRef.current,
+      pos,
+      at(blobStoryForWidth(window.innerWidth), 0, "opening beat").beat,
+    );
 
   /* ── Drive it. Reads scroll inside the frame loop: zero React re-renders.
         Delayed start: the tick loop waits 1600ms for the layout to settle

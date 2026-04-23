@@ -17,7 +17,8 @@ const ThreadPreviewCard: React.FC<ThreadPreviewCardProps> = ({ thread, handleOpe
     uniqueAuthors.length > 3 ? `${uniqueAuthors[0]} & others` : uniqueAuthors.join(", ");
   const threadLength = thread.messages.length;
 
-  const formatDate = (date: string) => {
+  const formatDate = (date: string | undefined) => {
+    if (date === undefined) return "";
     const dateObj = new Date(date);
     return dateObj.toLocaleDateString("en-US", {
       year: "numeric",
@@ -43,10 +44,10 @@ const ThreadPreviewCard: React.FC<ThreadPreviewCardProps> = ({ thread, handleOpe
         <div className="flex flex-col gap-1">
           <div className="flex flex-row gap-1 justify-between">
             <p className="text-primary text-sm font-bold">{authorsTitle}</p>
-            <p className="text-secondary text-xs">{formatDate(thread.messages[0].timestamp)}</p>
+            <p className="text-secondary text-xs">{formatDate(thread.messages[0]?.timestamp)}</p>
           </div>
           <p className="text-primary text-xs overflow-hidden text-ellipsis line-clamp-1">
-            {thread.ELYSIA_SUMMARY || thread.messages[0].content}
+            {thread.ELYSIA_SUMMARY || thread.messages[0]?.content}
           </p>
         </div>
       </div>

@@ -58,9 +58,10 @@ export default function Home() {
   useEffect(() => {
     const type = searchParams.get("type");
     if (type) {
-      if (type in queries) {
-        setCurrentQuery(queries[type as keyof typeof queries]);
-      }
+      // An unknown ?type= is a URL a reader can type, so it selects nothing
+      // rather than throwing.
+      const selected = queries[type];
+      if (selected !== undefined) setCurrentQuery(selected);
     }
     // queries is a stable module-level map; reselect only when the route changes
     // eslint-disable-next-line react-hooks/exhaustive-deps

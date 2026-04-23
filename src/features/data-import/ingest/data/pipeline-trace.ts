@@ -89,15 +89,15 @@ export function traceCounters(
   warningCount: number,
 ): TraceCounters & { warnings: string } {
   const done = logs.find((log) => log.type === "done");
-  const stored = done?.summary.match(/total=(\d+)/);
-  const elapsed = done?.summary.match(/duration=([\d.]+)s/);
+  const storedCount = done?.summary.match(/total=(\d+)/)?.[1];
+  const elapsedSeconds = done?.summary.match(/duration=([\d.]+)s/)?.[1];
   const records = logs.filter((log) => log.type === "record").length;
 
   return {
     filesSent: logs.some((log) => log.type === "ws_open") ? String(fileCount) : "—",
     records: records ? String(records) : "—",
-    stored: stored ? stored[1] : done ? "?" : "—",
-    duration: elapsed ? `${elapsed[1]}s` : done ? "?" : null,
+    stored: storedCount ?? (done ? "?" : "—"),
+    duration: elapsedSeconds === undefined ? (done ? "?" : null) : `${elapsedSeconds}s`,
     warnings: warningCount ? String(warningCount) : "0",
   };
 }

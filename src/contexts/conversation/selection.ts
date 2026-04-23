@@ -16,6 +16,7 @@
  *    the address with the newest one instead of showing an empty pane.
  */
 
+import { at } from "@/lib/narrow";
 import { type TreeEntry } from "./trees";
 
 export type SelectionOutcome =
@@ -87,10 +88,14 @@ export function resolveSelection(input: SelectionInput): SelectionOutcome {
   const entries = Object.entries(input.previews);
   if (entries.length === 0) return { kind: "stay", reason: "no-previews" };
 
-  const newest = entries.sort(
-    ([, a], [, b]) =>
-      new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime(),
-  )[0][0];
+  const newest = at(
+    entries.sort(
+      ([, a], [, b]) =>
+        new Date(b.last_update_time).getTime() - new Date(a.last_update_time).getTime(),
+    ),
+    0,
+    "newest conversation",
+  )[0];
 
   const requested = input.conversationParam;
   if (!requested) {

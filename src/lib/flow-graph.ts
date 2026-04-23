@@ -1,5 +1,6 @@
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { Query } from "@/domain/chat";
+import { at } from "@/lib/narrow";
 
 /**
  * Helpers that map a conversation's turns onto the flow view.
@@ -60,7 +61,8 @@ export function buildFlowTurns(
 
 /** The node a turn's traversal ends on — the last hop's target. */
 export function answerLeafOf(edges: EdgePayload[]): string | null {
-  return edges.length > 0 ? edges[edges.length - 1].to : null;
+  if (edges.length === 0) return null;
+  return at(edges, edges.length - 1, "last hop").to;
 }
 
 /**
@@ -70,7 +72,8 @@ export function answerLeafOf(edges: EdgePayload[]): string | null {
  */
 export function reasoningForNode(edges: EdgePayload[], nodeId: string): string | undefined {
   for (let i = edges.length - 1; i >= 0; i--) {
-    if (edges[i].to === nodeId) return edges[i].reasoning;
+    const hop = at(edges, i, "hop");
+    if (hop.to === nodeId) return hop.reasoning;
   }
   return undefined;
 }

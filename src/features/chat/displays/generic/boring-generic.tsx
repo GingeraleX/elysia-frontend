@@ -11,7 +11,7 @@ const BoringGenericDisplay: React.FC<BoringGenericDisplayProps> = ({ payload }) 
     <div className="w-full max-w-full min-w-0 flex flex-col justify-start items-start">
       <DataTable
         data={payload}
-        header={payload[0]}
+        header={payload[0] ?? {}}
         stickyHeaders={true}
         maxHeight="30vh"
         wrapCells

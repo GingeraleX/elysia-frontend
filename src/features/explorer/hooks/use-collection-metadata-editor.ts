@@ -161,7 +161,7 @@ export function useCollectionMetadataEditor({
   const handleAddSubkey = (group: string) => {
     let newSubkey = "new_key";
     let i = 1;
-    while (mappingsDraft[group][newSubkey]) {
+    while (mappingsDraft[group]?.[newSubkey]) {
       newSubkey = `new_key${i++}`;
     }
     setMappingsDraft((prev) => ({

@@ -44,30 +44,27 @@ export default function Home() {
     // Create a map to group data by date
     const groupedData = new Map<string, ChartData>();
 
-    for (const timestamp in metadata.feedback_by_date) {
+    for (const [timestamp, day] of Object.entries(metadata.feedback_by_date)) {
       const date = new Date(timestamp);
       const displayDate = date.toLocaleDateString();
       // Use ISO date string for consistent sorting
-      const sortableDate = date.toISOString().split("T")[0];
+      const sortableDate = date.toISOString().split("T")[0] ?? "";
+      // Same day, same bucket: the running totals are the previous bucket or,
+      // on the first sighting of the day, zeros.
+      const existing = groupedData.get(sortableDate) ?? {
+        day: displayDate, // Use formatted date for display
+        count: 0,
+        positive: 0,
+        negative: 0,
+        very_positive: 0,
+      };
 
-      if (!groupedData.has(sortableDate)) {
-        groupedData.set(sortableDate, {
-          day: displayDate, // Use formatted date for display
-          count: 0,
-          positive: 0,
-          negative: 0,
-          very_positive: 0,
-        });
-      }
-
-      const existing = groupedData.get(sortableDate)!;
-      const data = metadata.feedback_by_date[timestamp];
       groupedData.set(sortableDate, {
         ...existing,
-        count: existing.count + data.count,
-        positive: existing.positive + data.positive,
-        negative: existing.negative + data.negative,
-        very_positive: existing.very_positive + data.superpositive,
+        count: existing.count + day.count,
+        positive: existing.positive + day.positive,
+        negative: existing.negative + day.negative,
+        very_positive: existing.very_positive + day.superpositive,
       });
     }
 

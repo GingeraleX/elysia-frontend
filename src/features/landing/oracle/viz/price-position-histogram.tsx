@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocalization } from "@/contexts/localization-context";
+import { at } from "@/lib/narrow";
 import { PRICE_HISTOGRAM_COUNTS, PRICE_HISTOGRAM_WIN_RATE } from "./datasets";
 
 /** 06 · histogram_chart — ten bins, and the cliff no price book ever saw. */
@@ -77,7 +78,7 @@ export function PricePositionHistogram() {
         className="chart-pop absolute h-[7px] w-[7px] rounded-full border-[1.5px] border-error bg-background"
         style={{
           left: `${(((CLIFF + 0.5) * BIN) / 300) * 100}%`,
-          top: `${FLOOR - (PRICE_HISTOGRAM_WIN_RATE[CLIFF] / 100) * 64}px`,
+          top: `${FLOOR - (at(PRICE_HISTOGRAM_WIN_RATE, CLIFF, "cliff win rate") / 100) * 64}px`,
           transform: "translate(-50%, -50%)",
           animationDelay: "1.45s",
         }}

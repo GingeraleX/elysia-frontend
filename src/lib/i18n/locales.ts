@@ -63,7 +63,10 @@ export function pickLocaleFromAcceptLanguage(header: string | null): Locale | nu
     .map((part) => {
       const [tag, ...params] = part.trim().split(";");
       const qParam = params.find((p) => p.trim().startsWith("q="));
-      const q = qParam ? Number.parseFloat(qParam.split("=")[1]) : 1;
+      // No q parameter at all means "most preferred"; a present-but-unparsable
+      // one is treated as an explicit zero below.
+      const qPart = qParam?.split("=")[1];
+      const q = qPart === undefined ? 1 : Number.parseFloat(qPart);
       return { tag, q: Number.isFinite(q) ? q : 0 };
     })
     .sort((a, b) => b.q - a.q);

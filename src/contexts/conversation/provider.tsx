@@ -484,7 +484,9 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
     const conversation = conversations.find((c) => c.id === conversationId);
     if (!conversation || conversation.error) return;
 
-    if (feedbackAction(conversation.queries[queryId].feedback, feedback) === "retract") {
+    // No stored vote and no vote are the same thing to the reducer.
+    const currentVote = conversation.queries[queryId]?.feedback ?? null;
+    if (feedbackAction(currentVote, feedback) === "retract") {
       await removeFeedback.mutateAsync({
         userId: id || "",
         conversationId,

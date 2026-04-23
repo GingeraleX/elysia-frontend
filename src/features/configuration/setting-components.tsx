@@ -6,6 +6,7 @@ import { Checkbox } from "../../components/ui/checkbox";
 import React from "react";
 import { IoAdd } from "react-icons/io5";
 import { motion } from "framer-motion";
+import { at } from "@/lib/narrow";
 
 export const SettingCard: React.FC<{
   children: React.ReactNode;
@@ -130,7 +131,9 @@ export const SettingToggle: React.FC<{
         {/* Dynamic Options */}
         {labels.map((label, index) => {
           const icon = icons[index];
-          const key = keys[index];
+          // `keys` is `values` or `labels`, both authored per option, so the index
+          // always resolves to the key this button drives.
+          const key = at(keys, index, "option key");
           const isSelected = value === key;
 
           return (

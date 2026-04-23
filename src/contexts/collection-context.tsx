@@ -198,7 +198,7 @@ export const CollectionProvider = ({ children }: { children: React.ReactNode }) 
     if (collections.length > 0) {
       const names = collections.map((c) => c.name.replace(/_+/g, " ").trim());
       return [
-        t("chat.starters.collectionContents", { label: names[0] }),
+        t("chat.starters.collectionContents", { label: names[0] ?? "" }),
         t("chat.starters.summarizeSources"),
         t("chat.starters.importedData"),
         t("chat.starters.knowledgeOverview"),
