@@ -87,20 +87,22 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
   }, [messages]);
 
   useEffect(() => {
-    if (showFeedbackNotification) {
-      // Start fade out after 4 seconds
-      const fadeTimer = setTimeout(() => {}, 4000);
+    // Nothing to time out when there is no notification: an early exit keeps the
+    // "returns a cleanup" path the only one the effect has.
+    if (!showFeedbackNotification) return;
 
-      // Disable notification after fade out (7 seconds total)
-      const disableTimer = setTimeout(() => {
-        disableFeedbackNotification();
-      }, 7000);
+    // Start fade out after 4 seconds
+    const fadeTimer = setTimeout(() => {}, 4000);
 
-      return () => {
-        clearTimeout(fadeTimer);
-        clearTimeout(disableTimer);
-      };
-    }
+    // Disable notification after fade out (7 seconds total)
+    const disableTimer = setTimeout(() => {
+      disableFeedbackNotification();
+    }, 7000);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(disableTimer);
+    };
   }, [showFeedbackNotification, disableFeedbackNotification]);
 
   return (

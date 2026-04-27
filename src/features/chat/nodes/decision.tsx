@@ -32,17 +32,18 @@ function DecisionNode({ data, onNodeClick, selected }: DecisionNodeProps) {
       }
     };
 
-    if (opened) {
-      updateTooltipPosition();
-      // Update position on scroll/zoom
-      window.addEventListener("resize", updateTooltipPosition);
-      window.addEventListener("scroll", updateTooltipPosition);
+    // Closed node: no listener, so the effect has one path and no cleanup.
+    if (!opened) return;
 
-      return () => {
-        window.removeEventListener("resize", updateTooltipPosition);
-        window.removeEventListener("scroll", updateTooltipPosition);
-      };
-    }
+    updateTooltipPosition();
+    // Update position on scroll/zoom
+    window.addEventListener("resize", updateTooltipPosition);
+    window.addEventListener("scroll", updateTooltipPosition);
+
+    return () => {
+      window.removeEventListener("resize", updateTooltipPosition);
+      window.removeEventListener("scroll", updateTooltipPosition);
+    };
   }, [opened]);
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {

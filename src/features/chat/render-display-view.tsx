@@ -101,6 +101,10 @@ const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
         return <ThreadView thread={payload as ThreadPayload} />;
       case "document":
         return <DocumentView document={payload as DocumentPayload} />;
+      default:
+        // `type` arrives as a string from the turn payload; a display this view
+        // has no renderer for shows nothing rather than returning undefined.
+        return null;
     }
   };
 
