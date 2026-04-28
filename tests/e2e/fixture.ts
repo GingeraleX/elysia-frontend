@@ -34,9 +34,16 @@ export interface Fixture {
 }
 
 /**
- * The tenancy refusal needs an id that really is an account; a hardcoded one
- * silently weakens to "guest scope" on any other database. Read it instead, and
- * let the caller skip that single assertion when there is none.
+ * The account id the refusal case names.
+ *
+ * The probe imports the application's own client, not `@prisma/client`: Prisma 7
+ * generates into `backend/generated/prisma`, so the package entry point is an
+ * empty stub. Probing through it failed on every machine, which read as "this
+ * database has no accounts" and silently skipped the only E2E case that
+ * exercises the tenancy refusal.
+ *
+ * Query logging goes to stdout, so the id is the last non-empty line rather
+ * than the whole output.
  */
 async function firstAccountId(): Promise<string | undefined> {
   try {
@@ -44,14 +51,29 @@ async function firstAccountId(): Promise<string | undefined> {
       cmd: [
         "bun",
         "-e",
-        'import { PrismaClient } from "@prisma/client"; const p = new PrismaClient(); const u = await p.user.findFirst({ select: { id: true } }); console.log(u?.id ?? ""); await p.$disconnect();',
+        'import prisma from "./src/infrastructure/persistence/prisma"; const u = await prisma.user.findFirst({ select: { id: true } }); console.log(u?.id ?? ""); await prisma.$disconnect();',
       ],
       cwd: backendDir,
+      env: { ...process.env, NODE_ENV: "test" },
       timeout: 20_000,
     });
-    const id = probe.stdout.toString().trim();
+    const lines = probe.stdout
+      .toString()
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    const id = lines.at(-1) ?? "";
+    if (probe.exitCode !== 0) {
+      // A probe that cannot reach the client is not a database without
+      // accounts: say which one it was instead of skipping quietly.
+      console.warn(`[e2e] account probe failed: ${probe.stderr.toString().trim().slice(0, 300)}`);
+      return undefined;
+    }
     return id.length > 0 ? id : undefined;
-  } catch {
+  } catch (error) {
+    console.warn(
+      `[e2e] account probe failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return undefined;
   }
 }
