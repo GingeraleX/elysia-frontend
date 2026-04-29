@@ -12,7 +12,7 @@
     "assemble": "cross-env NEXT_PUBLIC_IS_STATIC=true next build --webpack && chmod +x export.sh && ./export.sh",
     "assemble:clean": "rm -rf .next out && cross-env NEXT_PUBLIC_IS_STATIC=true next build --webpack && chmod +x export.sh && ./export.sh",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

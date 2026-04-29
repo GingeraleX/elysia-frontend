@@ -8,7 +8,8 @@
 
 import { describe, expect, it } from "bun:test";
 import type { BlobBeat } from "./blob-story";
-import { sampleStops, type StoryStop } from "./blob-sample";
+import { sampleStops } from "./blob-sample";
+import type { StoryStop } from "./blob-stops";
 
 const beat = (over: Partial<BlobBeat>): BlobBeat => ({
   x: 0,

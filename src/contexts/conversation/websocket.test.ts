@@ -19,7 +19,7 @@ const frame = (type: MessageType, overrides: Partial<Message> = {}): Message => 
   conversation_id: "c1",
   query_id: "q1",
   user_id: "u1",
-  payload: { type: "response", metadata: {}, objects: [] },
+  payload: { type: "response", metadata: null, objects: [] },
   ...overrides,
 });
 
@@ -44,14 +44,19 @@ describe("websocketIntent", () => {
   });
 
   it("defaults a status frame that carries no text at all", () => {
-    expect(websocketIntent(frame("status", { payload: {} }))).toMatchObject({ text: "" });
+    // The declaration says a status payload has `text`; the socket has sent one
+    // without it. Build the frame legally, then take the field away — the same
+    // shape as the wrong-type case below, and the reason `stringField` exists.
+    const bare = frame("status", { payload: { text: "" } });
+    Reflect.deleteProperty(bare.payload, "text");
+    expect(websocketIntent(bare)).toMatchObject({ text: "" });
   });
 
   it("drops a field whose type the socket lied about", () => {
     // The payload arrives as JSON: the declaration says `title` is a string, and
     // the declaration is a promise the server has broken before. A number would
     // reach the sidebar and be rendered or formatted as if it were a name.
-    const lied = frame("title", { payload: { title: "Tax questions" } });
+    const lied = frame("title", { payload: { title: "Tax questions", error: "" } });
     Reflect.set(lied.payload, "title", 7);
     expect(websocketIntent(lied)).toMatchObject({ title: "" });
   });
@@ -143,7 +148,7 @@ describe("websocketIntent", () => {
     // A result card is final the moment it arrives: the reasoning pulse would
     // otherwise animate over a table.
     const card = frame("text", {
-      payload: { type: "text", metadata: {}, objects: [] },
+      payload: { type: "text", metadata: null, code: null, objects: [] },
     });
     expect(isLiveChunk(card)).toBe(false);
     const intent = websocketIntent(card);

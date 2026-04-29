@@ -46,7 +46,7 @@ const stored = (type: string) => ({
 let conversationId = 0;
 
 /** Run the query through TanStack so `queryFn` gets a real context. */
-async function fetchTranscript(): Promise<{ rebuild: Array<{ type: string }>; error?: string }> {
+async function fetchTranscript() {
   conversationId += 1;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return client.fetchQuery(conversationQuery("u-1", `c-${conversationId}`));

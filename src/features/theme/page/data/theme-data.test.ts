@@ -228,7 +228,10 @@ describe("component switches", () => {
     const booleans = Object.entries(DEFAULT_THEME.components)
       .filter(([, value]) => typeof value === "boolean")
       .map(([key]) => key);
-    expect(COMPONENT_TOGGLE_FIELDS.map((field) => field.key).sort()).toEqual(booleans.sort());
+    // Widened to `string[]` on purpose: `Object.entries` yields string keys, and
+    // the assertion is about the membership of two sets, not about the union.
+    const declared: string[] = COMPONENT_TOGGLE_FIELDS.map((field) => field.key);
+    expect(declared.sort()).toEqual(booleans.sort());
   });
 });
 

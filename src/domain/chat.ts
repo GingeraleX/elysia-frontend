@@ -108,7 +108,13 @@ export type Message = {
     | SuggestionPayload
     | UserPromptPayload
     | SelfHealingErrorPayload
-    | MergedSelfHealingErrorPayload;
+    | MergedSelfHealingErrorPayload
+    // The backend's own housekeeping frames. `websocketIntent` routes both, and
+    // the renderer highlights the entities from `ner`, but neither was in the
+    // union — so a title/ner frame was unrepresentable and the `ner` branch had
+    // to assert the payload instead of narrowing it.
+    | TitlePayload
+    | NERPayload;
 };
 
 export type SelfHealingErrorPayload = {

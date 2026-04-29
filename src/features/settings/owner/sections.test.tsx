@@ -29,7 +29,8 @@ import { OwnerAccessNotice, OwnerLoadingNotice } from "./notice";
 import OwnerSaveBar from "./save-bar";
 import ScalingTab from "./scaling-tab";
 import SystemTab from "./system-tab";
-import OwnerTabNav, { type OwnerTabEntry } from "./tab-nav";
+import OwnerTabNav from "./tab-nav";
+import type { OwnerTabEntry } from "./tabs";
 import UsersTab from "./users-tab";
 
 /** The rendered markup, for assertions about attributes rather than prose. */
