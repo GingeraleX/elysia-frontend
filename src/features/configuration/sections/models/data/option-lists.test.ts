@@ -8,6 +8,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { at } from "@/lib/narrow";
 import {
   CLOUD_EMBEDDING_MODELS,
   CLOUD_EXTRACTION_MODELS,
@@ -37,11 +38,11 @@ describe("the hardcoded model lists", () => {
 
   it("uses the local encoder the settings default to", () => {
     // LOCAL_EMBED_MODEL falls back to this exact alias in the settings type.
-    expect(LOCAL_EMBEDDING_MODELS[0].value).toBe("Xenova/all-MiniLM-L6-v2");
+    expect(at(LOCAL_EMBEDDING_MODELS).value).toBe("Xenova/all-MiniLM-L6-v2");
   });
 
   it("uses the cloud embedder the settings default to", () => {
-    expect(CLOUD_EMBEDDING_MODELS[0].value).toBe("gemini-embedding-001");
+    expect(at(CLOUD_EMBEDDING_MODELS).value).toBe("gemini-embedding-001");
   });
 
   it("offers the alias the OCR slot seeds itself with", () => {

@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { at } from "@/lib/narrow";
 import { SPREAD, type BlobBeat } from "./blob-story";
 import { buildBlobStops, retargetStops, type StoryStop } from "./blob-stops";
 
@@ -113,7 +114,7 @@ describe("buildBlobStops", () => {
       docHeight,
     });
     // k=1: geo = 100 + 50 - 400 → clamped to 0 at blend time; even = 800.
-    expect(clumped[1].stop).toBeCloseTo(0 + (800 - 0) * SPREAD, 10);
+    expect(at(clumped, 1).stop).toBeCloseTo(0 + (800 - 0) * SPREAD, 10);
   });
 
   it("pins the first beat to the top and the last to the bottom", () => {
@@ -129,10 +130,10 @@ describe("buildBlobStops", () => {
       viewportHeight: 800,
       docHeight: 4000,
     });
-    expect(stops[0].stop).toBe(0);
+    expect(at(stops).stop).toBe(0);
     // Without the pin this is lerp(2800, 3200, SPREAD) = 3080, and the spline
     // would never return the CTA beat at the bottom of the page.
-    expect(stops[stops.length - 1].stop).toBe(3200);
+    expect(at(stops, stops.length - 1).stop).toBe(3200);
   });
 
   it("never returns a negative or out-of-range stop", () => {
@@ -171,6 +172,6 @@ describe("retargetStops", () => {
   it("leaves a key with no beat in the tier alone", () => {
     const stops: StoryStop[] = [{ key: "hero", beat: beat(1), stop: 0 }];
     retargetStops(stops, []);
-    expect(stops[0].beat.x).toBe(1);
+    expect(at(stops).beat.x).toBe(1);
   });
 });

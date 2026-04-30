@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, mock } from "bun:test";
+import { at } from "@/lib/narrow";
 
 /**
  * The list call's refusal path.
@@ -70,7 +71,7 @@ describe("getCollectionsResult", () => {
 
     expect(result.error).toBeNull();
     expect(result.collections.map((c) => c.name)).toEqual(["Invoices"]);
-    expect(result.collections[0].total).toBe(3);
+    expect(at(result.collections).total).toBe(3);
     expect(listCalls).toEqual(["user-a"]);
   });
 

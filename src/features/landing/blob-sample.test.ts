@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { at } from "@/lib/narrow";
 import type { BlobBeat } from "./blob-story";
 import { sampleStops } from "./blob-sample";
 import type { StoryStop } from "./blob-stops";
@@ -20,8 +21,8 @@ const beat = (over: Partial<BlobBeat>): BlobBeat => ({
   ...over,
 });
 
-const stops = (beats: BlobBeat[], at = [0, 100, 200, 300]): StoryStop[] =>
-  beats.map((b, i) => ({ key: `k${i}`, beat: b, stop: at[i] }));
+const stops = (beats: BlobBeat[], offsets = [0, 100, 200, 300]): StoryStop[] =>
+  beats.map((b, i) => ({ key: `k${i}`, beat: b, stop: at(offsets, i, "stop offset") }));
 
 const FALLBACK = beat({ x: -1, y: -1 });
 

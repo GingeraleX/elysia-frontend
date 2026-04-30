@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { at } from "@/lib/narrow";
 import {
   BEATS_DESKTOP,
   BEATS_MOBILE,
@@ -69,8 +70,9 @@ describe("blobStoryForWidth", () => {
   it("interpolates rather than jumps between tiers", () => {
     const mid = blobStoryForWidth((MOBILE_BP + TABLET_BP) / 2);
     for (let i = 0; i < KEYS.length; i += 1) {
-      const [lo, hi] = [BEATS_MOBILE[i], BEATS_TABLET[i]].map((b) => b.x);
-      const value = mid[i].beat.x;
+      const lo = at(BEATS_MOBILE, i).x;
+      const hi = at(BEATS_TABLET, i).x;
+      const value = at(mid, i).beat.x;
       expect(value).toBeGreaterThanOrEqual(Math.min(lo, hi));
       expect(value).toBeLessThanOrEqual(Math.max(lo, hi));
     }
@@ -79,11 +81,11 @@ describe("blobStoryForWidth", () => {
   it("keeps the viewport ranges monotone in meaning across the whole range", () => {
     // a wider window never produces a smaller hero scale than a narrower one
     // inside a single band; the CTA is the one beat that grows instead
-    expect(blobStoryForWidth(600)[0].beat.scale).toBeLessThanOrEqual(
-      blobStoryForWidth(900)[0].beat.scale,
+    expect(at(blobStoryForWidth(600)).beat.scale).toBeLessThanOrEqual(
+      at(blobStoryForWidth(900)).beat.scale,
     );
-    expect(blobStoryForWidth(1100)[4].beat.scale).toBeLessThanOrEqual(
-      blobStoryForWidth(1300)[4].beat.scale,
+    expect(at(blobStoryForWidth(1100), 4).beat.scale).toBeLessThanOrEqual(
+      at(blobStoryForWidth(1300), 4).beat.scale,
     );
   });
 });

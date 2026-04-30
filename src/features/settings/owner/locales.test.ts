@@ -32,6 +32,7 @@ import sv from "@locales/sv.json";
 import zh from "@locales/zh.json";
 import { ADVERTISED_LOCALES, LOCALES } from "@/lib/i18n/locales";
 import { MESSAGE_MAP, SUPPORTED_LANGUAGES } from "@/contexts/localization-context";
+import { entry } from "@/lib/narrow";
 
 const BUNDLES: Record<string, unknown> = { de, en, es, fr, it: it_, ja, nl, pt, sv, zh };
 
@@ -119,14 +120,18 @@ describe("the keys the owner page asks for", () => {
 });
 
 describe("the settings.owner subtree", () => {
-  const english = new Set(leaves((en as Record<string, { owner?: unknown }>).settings.owner));
+  const english = new Set(
+    leaves(entry(en as Record<string, { owner?: unknown }>, "settings").owner),
+  );
 
   it("has the same keys in every locale as it does in English", () => {
     // Both directions: a locale missing a key falls back to English, and a locale
     // carrying a key English dropped is dead copy no one will notice.
     const drift: string[] = [];
     for (const [locale, bundle] of Object.entries(BUNDLES)) {
-      const local = new Set(leaves((bundle as Record<string, { owner?: unknown }>).settings.owner));
+      const local = new Set(
+        leaves(entry(bundle as Record<string, { owner?: unknown }>, "settings").owner),
+      );
       for (const key of english) if (!local.has(key)) drift.push(`${locale} missing ${key}`);
       for (const key of local) if (!english.has(key)) drift.push(`${locale} extra   ${key}`);
     }

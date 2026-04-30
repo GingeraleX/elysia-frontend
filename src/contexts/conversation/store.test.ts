@@ -18,6 +18,7 @@ import { describe, expect, it } from "bun:test";
 import { type Message, type Query } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { type Conversation } from "../../components/types";
+import { at, entry } from "@/lib/narrow";
 import {
   allEnabled,
   appendMessages,
@@ -105,7 +106,7 @@ describe("withStatus / withAllStatuses", () => {
   it("sets the status of the matching conversation only", () => {
     const before = list(conversation(), bystander);
     const after = withStatus(before, "c1", "Searching…");
-    expect(after[0].current).toBe("Searching…");
+    expect(at(after).current).toBe("Searching…");
     expect(after[1]).toBe(bystander);
   });
 
@@ -125,8 +126,8 @@ describe("withStatus / withAllStatuses", () => {
 describe("withName", () => {
   it("renames the matching conversation", () => {
     const after = withName(list(conversation(), bystander), "c1", "Renamed");
-    expect(after[0].name).toBe("Renamed");
-    expect(after[1].name).toBe("Two");
+    expect(at(after).name).toBe("Renamed");
+    expect(at(after, 1).name).toBe("Two");
   });
 });
 
@@ -135,8 +136,8 @@ describe("appendMessages", () => {
     const before = list(conversation({ initialized: false, queries: { q1: query() } }));
     const { conversations, appended } = appendMessages(before, "c1", "q1", [message()]);
     expect(appended).toBe(true);
-    expect(conversations[0].initialized).toBe(true);
-    expect(conversations[0].queries.q1.messages).toHaveLength(1);
+    expect(at(conversations).initialized).toBe(true);
+    expect(entry(at(conversations).queries, "q1").messages).toHaveLength(1);
   });
 
   it("keeps existing messages in order", () => {
@@ -144,7 +145,7 @@ describe("appendMessages", () => {
       conversation({ queries: { q1: query({ messages: [message({ id: "first" })] }) } }),
     );
     const after = appendMessages(before, "c1", "q1", [message({ id: "second" })]).conversations;
-    expect(after[0].queries.q1.messages.map((m) => m.id)).toEqual(["first", "second"]);
+    expect(entry(at(after).queries, "q1").messages.map((m) => m.id)).toEqual(["first", "second"]);
   });
 
   it("reports a frame for an unknown turn instead of inventing one", () => {
@@ -154,21 +155,21 @@ describe("appendMessages", () => {
     const { conversations, appended } = appendMessages(before, "c1", "ghost", [message()]);
     expect(appended).toBe(false);
     expect(conversations[0]).toBe(before[0]);
-    expect(conversations[0].queries).toEqual({});
+    expect(at(conversations).queries).toEqual({});
   });
 });
 
 describe("collections", () => {
   it("replaces the map wholesale", () => {
     const after = withEnabledCollections(list(conversation(), bystander), "c1", { Z: false });
-    expect(after[0].enabled_collections).toEqual({ Z: false });
+    expect(at(after).enabled_collections).toEqual({ Z: false });
     expect(after[1]).toBe(bystander);
   });
 
   it("flips one collection and keeps the rest", () => {
     const before = list(conversation({ enabled_collections: { A: true, B: false } }));
     const after = toggleCollection(before, "c1", "B");
-    expect(after[0].enabled_collections).toEqual({ A: true, B: true });
+    expect(at(after).enabled_collections).toEqual({ A: true, B: true });
   });
 
   it("turns an enabled collection off, so the toggle is not one-way", () => {
@@ -187,20 +188,20 @@ describe("collections", () => {
     // The remembered map is what made this wrong: "Docs" was in it, "Imported" was not.
     const before = list(conversation({ enabled_collections: { Docs: false } }));
     const after = applyAllCollections(before, "c1", ["Docs", "Imported"], true);
-    expect(after[0].enabled_collections).toEqual({ Docs: true, Imported: true });
+    expect(at(after).enabled_collections).toEqual({ Docs: true, Imported: true });
   });
 
   it("select-none turns every known name off", () => {
     const before = list(conversation({ enabled_collections: { Docs: true } }));
     const after = applyAllCollections(before, "c1", ["Docs", "Imported"], false);
-    expect(after[0].enabled_collections).toEqual({ Docs: false, Imported: false });
+    expect(at(after).enabled_collections).toEqual({ Docs: false, Imported: false });
   });
 
   it("seeds only the conversations that have no map", () => {
     const seeded = conversation({ id: "c1", enabled_collections: {} });
     const alreadySet = conversation({ id: "c2", enabled_collections: { B: false } });
     const after = withSeededCollections(list(seeded, alreadySet), ["A", "B"]);
-    expect(after[0].enabled_collections).toEqual({ A: true, B: true });
+    expect(at(after).enabled_collections).toEqual({ A: true, B: true });
     expect(after[1]).toBe(alreadySet);
   });
 });
@@ -219,8 +220,8 @@ describe("flow view", () => {
   it("stores the graph on the turn, not in the transcript", () => {
     const before = list(conversation({ queries: { q1: query() } }));
     const after = withGraph(before, "c1", "q1", graph);
-    expect(after[0].queries.q1.graph).toBe(graph);
-    expect(after[0].queries.q1.messages).toEqual([]);
+    expect(entry(at(after).queries, "q1").graph).toBe(graph);
+    expect(entry(at(after).queries, "q1").messages).toEqual([]);
   });
 
   it("resets the traversal on the first hop of a turn", () => {
@@ -228,27 +229,27 @@ describe("flow view", () => {
       conversation({ queries: { q1: query({ edges: [hop({ from: "old", to: "old" })] }) } }),
     );
     const after = withEdge(before, "c1", "q1", hop({ reset_tree: true }));
-    expect(after[0].queries.q1.edges).toHaveLength(1);
-    expect(after[0].queries.q1.edges?.[0].from).toBe("a");
+    expect(entry(at(after).queries, "q1").edges).toHaveLength(1);
+    expect(at(entry(at(after).queries, "q1").edges ?? []).from).toBe("a");
   });
 
   it("appends later hops", () => {
     const before = list(conversation({ queries: { q1: query({ edges: [hop()] }) } }));
     const after = withEdge(before, "c1", "q1", hop({ to: "c" }));
-    expect(after[0].queries.q1.edges).toHaveLength(2);
+    expect(entry(at(after).queries, "q1").edges).toHaveLength(2);
   });
 
   it("appends onto a turn saved before the flow protocol existed", () => {
     // `edges` is optional on a transcript persisted by an older build.
     const before = list(conversation({ queries: { q1: query({ edges: undefined }) } }));
-    expect(withEdge(before, "c1", "q1", hop()).at(0)?.queries.q1.edges).toHaveLength(1);
+    expect(entry(at(withEdge(before, "c1", "q1", hop())).queries, "q1").edges).toHaveLength(1);
   });
 });
 
 describe("withQuery", () => {
   it("adds the turn under its own id", () => {
     const after = withQuery(list(conversation(), bystander), "c1", query({ id: "q9" }));
-    expect(Object.keys(after[0].queries)).toEqual(["q9"]);
+    expect(Object.keys(at(after).queries)).toEqual(["q9"]);
     expect(after[1]).toBe(bystander);
   });
 });
@@ -259,8 +260,8 @@ describe("withFinished / withStreamEnded", () => {
   it("closes the turn and stamps the end", () => {
     const before = list(conversation({ queries: { q1: query() } }));
     const after = withFinished(before, "c1", "q1", ended);
-    expect(after[0].queries.q1.finished).toBe(true);
-    expect(after[0].queries.q1.query_end).toBe(ended);
+    expect(entry(at(after).queries, "q1").finished).toBe(true);
+    expect(entry(at(after).queries, "q1").query_end).toBe(ended);
   });
 
   it("clears a streaming flag left over from persistence", () => {
@@ -270,13 +271,15 @@ describe("withFinished / withStreamEnded", () => {
       conversation({ queries: { q1: query({ messages: [message({ streamed: true })] }) } }),
     );
     const after = withFinished(before, "c1", "q1", ended);
-    expect(after[0].queries.q1.messages[0].streamed).toBe(false);
+    expect(at(entry(at(after).queries, "q1").messages).streamed).toBe(false);
   });
 
   it("keeps messages that were not streaming by identity", () => {
     const settled = message({ id: "settled" });
     const before = list(conversation({ queries: { q1: query({ messages: [settled] }) } }));
-    expect(withStreamEnded(before, "c1", "q1", ended)[0].queries.q1.messages[0]).toBe(settled);
+    expect(at(entry(at(withStreamEnded(before, "c1", "q1", ended)).queries, "q1").messages)).toBe(
+      settled,
+    );
   });
 
   it("closes the stream without finishing the turn", () => {
@@ -285,9 +288,9 @@ describe("withFinished / withStreamEnded", () => {
       conversation({ queries: { q1: query({ messages: [message({ streamed: true })] }) } }),
     );
     const after = withStreamEnded(before, "c1", "q1", ended);
-    expect(after[0].queries.q1.finished).toBe(false);
-    expect(after[0].queries.q1.query_end).toBe(ended);
-    expect(after[0].queries.q1.messages[0].streamed).toBe(false);
+    expect(entry(at(after).queries, "q1").finished).toBe(false);
+    expect(entry(at(after).queries, "q1").query_end).toBe(ended);
+    expect(at(entry(at(after).queries, "q1").messages).streamed).toBe(false);
   });
 });
 
@@ -296,17 +299,17 @@ describe("withNER / withFeedback", () => {
 
   it("stores the entities on the turn", () => {
     const after = withNER(list(conversation({ queries: { q1: query() } })), "c1", "q1", ner);
-    expect(after[0].queries.q1.NER).toEqual(ner);
+    expect(entry(at(after).queries, "q1").NER).toEqual(ner);
   });
 
   it("sets feedback", () => {
     const after = withFeedback(list(conversation({ queries: { q1: query() } })), "c1", "q1", 1);
-    expect(after[0].queries.q1.feedback).toBe(1);
+    expect(entry(at(after).queries, "q1").feedback).toBe(1);
   });
 
   it("clears feedback with null, which is what a retraction stores", () => {
     const before = list(conversation({ queries: { q1: query({ feedback: -1 }) } }));
-    expect(withFeedback(before, "c1", "q1", null)[0].queries.q1.feedback).toBeNull();
+    expect(entry(at(withFeedback(before, "c1", "q1", null)).queries, "q1").feedback).toBeNull();
   });
 });
 
@@ -315,7 +318,7 @@ describe("errors", () => {
     const first = conversation();
     const after = withError(list(first, bystander), "c2");
     expect(after[0]).toBe(first);
-    expect(after[1].error).toBe(true);
+    expect(at(after, 1).error).toBe(true);
   });
 
   it("marks every conversation for a session-level failure", () => {
@@ -355,8 +358,8 @@ describe("buildQuery", () => {
     });
     expect(built.query).toBe("why is the sky blue?");
     expect(built.messages).toHaveLength(1);
-    expect(built.messages[0].type).toBe("User");
-    expect(built.messages[0].payload).toEqual({
+    expect(at(built.messages).type).toBe("User");
+    expect(at(built.messages).payload).toEqual({
       type: "text",
       metadata: {},
       code: { language: "", title: "", text: "" },
@@ -402,7 +405,7 @@ describe("buildQuery", () => {
       messages: [message({ id: "answer" })],
       index: 3,
     });
-    expect(built.messages.map((m) => m.id)).toEqual([built.messages[0].id, "answer"]);
+    expect(built.messages.map((m) => m.id)).toEqual([at(built.messages).id, "answer"]);
     expect(built.index).toBe(3);
   });
 
@@ -414,7 +417,7 @@ describe("buildQuery", () => {
       userId: "u1",
       conversations: [],
     };
-    expect(buildQuery(args).messages[0].id).not.toBe(buildQuery(args).messages[0].id);
+    expect(at(buildQuery(args).messages).id).not.toBe(at(buildQuery(args).messages).id);
   });
 });
 

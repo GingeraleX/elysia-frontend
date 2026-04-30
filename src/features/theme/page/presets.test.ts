@@ -11,6 +11,7 @@ import { describe, expect, it } from "bun:test";
 import { BUILT_IN_PRESETS } from "@/features/theme/utils/theme-presets";
 import { DEFAULT_THEME } from "@/features/theme/utils/theme-defaults";
 import type { TenantTheme } from "@/domain/theme";
+import { at } from "@/lib/narrow";
 import {
   applyPresetSections,
   CUSTOM_PRESETS_KEY,
@@ -75,7 +76,7 @@ describe("readPresets", () => {
 
 describe("resolveActivePresetName", () => {
   it("lights the built-in a tenant is already on", () => {
-    const known = BUILT_IN_PRESETS[0].name;
+    const known = at(BUILT_IN_PRESETS).name;
     expect(resolveActivePresetName(known, [])).toBe(known);
   });
 

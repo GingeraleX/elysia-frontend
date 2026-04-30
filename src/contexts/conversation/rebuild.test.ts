@@ -11,6 +11,7 @@ import { describe, expect, it } from "bun:test";
 import { type Message, type UserPromptPayload } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
 import { type RebuildEntry } from "@/lib/flow-graph";
+import { at, entry } from "@/lib/narrow";
 import {
   flowByQuery,
   isRoleFormat,
@@ -85,8 +86,8 @@ describe("normaliseRebuild", () => {
 
   it("invents a query id only when the turn has none, and shares it", () => {
     const messages = normaliseRebuild([roleTurn("assistant", "a")], "c1", "u1");
-    expect(messages[0].query_id).toBeTruthy();
-    expect(messages[0].query_id).toBe(messages[1].query_id);
+    expect(at(messages).query_id).toBeTruthy();
+    expect(at(messages).query_id).toBe(at(messages, 1).query_id);
   });
 
   it("keeps the turn order", () => {
@@ -111,7 +112,7 @@ describe("normaliseRebuild", () => {
 
   it("defaults empty content to an empty string", () => {
     const messages = normaliseRebuild([{ role: "user" }], "c1", "u1");
-    expect((messages[0].payload as UserPromptPayload).prompt).toBe("");
+    expect((at(messages).payload as UserPromptPayload).prompt).toBe("");
   });
 });
 
@@ -197,8 +198,8 @@ describe("rebuildQueries", () => {
     // Not from the store's counter: a replayed conversation is built while it is
     // still absent from the list, so every lookup would answer zero.
     const queries = rebuildQueries(messages, flowByQuery([]), "c1", "u1");
-    expect(queries.q1.index).toBe(0);
-    expect(queries.q2.index).toBe(1);
+    expect(entry(queries, "q1").index).toBe(0);
+    expect(entry(queries, "q2").index).toBe(1);
   });
 
   it("attaches each turn's flow snapshot", () => {
@@ -211,21 +212,21 @@ describe("rebuildQueries", () => {
       "c1",
       "u1",
     );
-    expect(queries.q1.graph).toBe(graph);
-    expect(queries.q2.edges).toEqual([edge]);
+    expect(entry(queries, "q1").graph).toBe(graph);
+    expect(entry(queries, "q2").edges).toEqual([edge]);
   });
 
   it("defaults the flow to an empty picture, not to undefined", () => {
     // The renderer reads `edges` directly; undefined would crash it.
     const queries = rebuildQueries(messages, new Map(), "c1", "u1");
-    expect(queries.q1.graph).toBeNull();
-    expect(queries.q1.edges).toEqual([]);
+    expect(entry(queries, "q1").graph).toBeNull();
+    expect(entry(queries, "q1").edges).toEqual([]);
   });
 
   it("keeps the prompt text on the turn", () => {
     const queries = rebuildQueries(messages, new Map(), "c1", "u1");
-    expect(queries.q1.query).toBe("first");
-    expect(queries.q1.messages[0].type).toBe("User");
+    expect(entry(queries, "q1").query).toBe("first");
+    expect(at(entry(queries, "q1").messages).type).toBe("User");
   });
 });
 

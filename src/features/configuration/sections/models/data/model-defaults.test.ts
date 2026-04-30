@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { entry } from "@/lib/narrow";
 import {
   ALIAS_DEFAULT_CTX,
   ALIAS_DEFAULT_TEMP,
@@ -43,13 +44,13 @@ describe("the max-context table", () => {
   it("never exceeds what the selector can express", () => {
     const ladder = new Set(CTX_OPTIONS.map((option) => option.v));
     for (const alias of aliases(ALIAS_MAX_CTX)) {
-      expect(ladder.has(ALIAS_MAX_CTX[alias])).toBe(true);
+      expect(ladder.has(entry(ALIAS_MAX_CTX, alias))).toBe(true);
     }
   });
 
   it("always allows the alias's own default", () => {
     for (const alias of aliases(ALIAS_MAX_CTX)) {
-      expect(ALIAS_MAX_CTX[alias]).toBeGreaterThanOrEqual(ALIAS_DEFAULT_CTX[alias]);
+      expect(entry(ALIAS_MAX_CTX, alias)).toBeGreaterThanOrEqual(entry(ALIAS_DEFAULT_CTX, alias));
     }
   });
 });
@@ -58,7 +59,7 @@ describe("the default-context table", () => {
   it("only offers sizes the selector can express", () => {
     const ladder = new Set(CTX_OPTIONS.map((option) => option.v));
     for (const alias of aliases(ALIAS_DEFAULT_CTX)) {
-      expect(ladder.has(ALIAS_DEFAULT_CTX[alias])).toBe(true);
+      expect(ladder.has(entry(ALIAS_DEFAULT_CTX, alias))).toBe(true);
     }
   });
 

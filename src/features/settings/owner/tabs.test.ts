@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { at } from "@/lib/narrow";
 import en from "@locales/en.json";
 import type { Translate } from "./labels";
 import { OWNER_TABS, ownerTabs } from "./tabs";
@@ -69,6 +70,6 @@ describe("OWNER_TABS", () => {
     // The language can change without a remount, so the label cannot be baked
     // into the tab list at module load.
     const shout: Translate = (key) => key.toUpperCase();
-    expect(ownerTabs(shout)[0].label).toBe("SETTINGS.OWNER.TABS.SYSTEM");
+    expect(at(ownerTabs(shout)).label).toBe("SETTINGS.OWNER.TABS.SYSTEM");
   });
 });

@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { at } from "@/lib/narrow";
 import { ANSWER_CPS, QUESTION_CPS, typedSegments } from "./typed";
 
 const PARTS = ["Il margine è ", "negativo di 2,1k€", " su Nordwind."];
@@ -31,8 +32,8 @@ describe("typedSegments", () => {
   });
 
   it("holds a part empty until the previous ones are finished", () => {
-    const [lead, highlight] = typedSegments(PARTS[0].length, PARTS);
-    expect(lead).toBe(PARTS[0]);
+    const [lead, highlight] = typedSegments(at(PARTS).length, PARTS);
+    expect(lead).toBe(at(PARTS));
     expect(highlight).toBe("");
   });
 
