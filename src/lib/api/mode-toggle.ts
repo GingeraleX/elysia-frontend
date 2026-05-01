@@ -1,3 +1,5 @@
+import { isSlotKey, isStackMode } from "@enviria/contracts";
+import type { SlotSwapResult, StackMode } from "@enviria/contracts";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 
@@ -64,8 +66,12 @@ export async function toggleMode(mode: SystemMode): Promise<ModeToggleResponse> 
 // ── GPU Stack Mode (conversation | ingestion | big_brain) ─────────────────────
 // Controls which models are loaded on the local GPU.
 
-export type StackMode =
-  "conversation" | "ingestion" | "ingestion-full" | "ocr-solo" | "big_brain" | "flash";
+/**
+ * The mode vocabulary is the contract's, so the modes this client offers, the
+ * modes it accepts from the backend and the modes the runtime can start are one
+ * list. Re-exported here because every feature imports it from this module.
+ */
+export type { SlotSwapResult, StackMode } from "@enviria/contracts";
 
 /**
  * Optional model override aliases to pass to start_agents.sh env vars.
@@ -153,15 +159,9 @@ function asStackModeSetResponse(value: unknown, requested: StackMode): StackMode
   const mode = row.stack_mode;
   return {
     success: row.success === true,
-    stack_mode:
-      mode === "conversation" ||
-      mode === "ingestion" ||
-      mode === "ingestion-full" ||
-      mode === "ocr-solo" ||
-      mode === "big_brain" ||
-      mode === "flash"
-        ? mode
-        : requested,
+    // `isStackMode` instead of a second hand-written list: a mode this build does
+    // not know falls back to what was asked, and the list cannot go stale here.
+    stack_mode: isStackMode(mode) ? mode : requested,
     spawned: typeof row.spawned === "boolean" ? row.spawned : undefined,
     scripts_configured:
       typeof row.scripts_configured === "boolean" ? row.scripts_configured : undefined,
@@ -182,7 +182,7 @@ function asApplyModelConfigResponse(value: unknown): ApplyModelConfigResponse {
         if (!entry || typeof entry !== "object") return [];
         const swap = entry as Record<string, unknown>;
         const slot = swap.slot;
-        if (slot !== "flash" && slot !== "brain" && slot !== "ocr") return [];
+        if (!isSlotKey(slot)) return [];
         return [
           {
             slot,
@@ -216,12 +216,6 @@ export async function setStackMode(
 // ── Per-slot model apply ───────────────────────────────────────────────────
 // Called when the user changes a model in Settings → Offline (Local) tab.
 // Only changed slots are restarted; env.local is updated for persistence.
-
-export interface SlotSwapResult {
-  slot: "flash" | "brain" | "ocr";
-  spawned: boolean;
-  message: string;
-}
 
 export interface ApplyModelConfigResponse {
   success: boolean;
