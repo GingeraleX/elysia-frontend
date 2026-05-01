@@ -57,7 +57,7 @@ import {
 } from "./store";
 import { collectTrees } from "./trees";
 import { resolveSelection } from "./selection";
-import { websocketIntent } from "./websocket";
+import { dispatchFrame } from "./frame-dispatch";
 import {
   flowByQuery,
   lastFlow,
@@ -527,55 +527,28 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
 
   /**
    * Route one socket frame. The decoder decides what the frame means
-   * (`conversation/websocket`); this is the only place that knows which setter
-   * or API call an intent turns into.
+   * (`conversation/websocket`); `dispatchFrame` decides which setter or API call
+   * that turns into, including the order a failure has to run in.
    */
   const handleWebsocketMessage = (message: Message | null | undefined) => {
-    const intent = websocketIntent(message);
-    if (intent.kind === "ignore") return;
-    if (process.env.NODE_ENV === "development") {
-      console.log("Handling message type:", message?.type);
-    }
-
-    switch (intent.kind) {
-      case "status":
-        setConversationStatus(intent.text, intent.conversationId);
-        return;
-      case "title":
-        setConversationTitle(intent.title, intent.conversationId);
-        return;
-      case "ner":
-        updateNERForQuery(intent.conversationId, intent.queryId, intent.ner);
-        return;
-      case "completed":
-        setConversationStatus("", intent.conversationId);
-        finishQuery(intent.conversationId, intent.queryId);
-        addSuggestionToConversation(intent.conversationId, intent.queryId, intent.userId);
-        return;
-      case "graph":
-        // Stored on the query, then stop: graph/edge never enter the transcript.
-        setGraphForQuery(intent.conversationId, intent.queryId, intent.graph);
-        return;
-      case "edge":
-        addEdgeToQuery(intent.conversationId, intent.queryId, intent.edge);
-        return;
-      case "stream_end":
-        // The marker carries no text, so it must not become a transcript entry —
-        // it only closes the stream it terminates.
-        endAnswerStream(intent.conversationId, intent.queryId);
-        return;
-      case "failure":
-        handleConversationError(intent.conversationId);
-        finishQuery(intent.conversationId, intent.queryId);
-        setConversationStatus("", intent.conversationId);
-        if (intent.rateLimited) enableRateLimitDialog();
-        // Fall through: the failure is also shown as a card in the transcript.
-        addMessageToConversation([intent.message], intent.conversationId, intent.queryId);
-        return;
-      case "append":
-        addMessageToConversation([intent.message], intent.conversationId, intent.queryId);
-        return;
-    }
+    dispatchFrame(message, {
+      setStatus: setConversationStatus,
+      setTitle: (title, conversationId) => {
+        void setConversationTitle(title, conversationId);
+      },
+      updateNER: updateNERForQuery,
+      finish: finishQuery,
+      addSuggestion: (conversationId, queryId, userId) => {
+        void addSuggestionToConversation(conversationId, queryId, userId);
+      },
+      setGraph: setGraphForQuery,
+      addEdge: addEdgeToQuery,
+      endStream: endAnswerStream,
+      markError: handleConversationError,
+      append: (message, conversationId, queryId) =>
+        addMessageToConversation([message], conversationId, queryId),
+      rateLimited: enableRateLimitDialog,
+    });
   };
 
   const startNewConversation = async () => {
