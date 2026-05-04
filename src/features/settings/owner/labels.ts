@@ -14,7 +14,9 @@
 import type { AdminUser } from "@/lib/api/admin-users";
 
 /** The subset of the localization hook these helpers need. */
-export type Translate = (key: string, params?: Record<string, string | number>) => string;
+import type { Translate } from "@/contexts/localization-context";
+
+export type { Translate } from "@/contexts/localization-context";
 
 /**
  * The approval state a row shows.

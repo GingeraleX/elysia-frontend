@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import type { PresetNode } from "@/lib/api/presets";
+import type { PresetDraft as PresetDraftData } from "@/lib/api/presets";
 import {
   commit as commitHistory,
   initialHistory,
@@ -21,11 +21,12 @@ import {
 
 export { MAX_HISTORY } from "@/lib/preset-history";
 
-export interface PresetDraftState {
-  name: string;
-  nodes: Record<string, PresetNode>;
-  edges: [string, string][];
-}
+/**
+ * The draft being edited: the same shape `POST /presets` takes. Declared as an
+ * alias rather than a second interface so a new field on the wire is a compile
+ * error here instead of a field this editor silently drops.
+ */
+export type PresetDraftState = PresetDraftData;
 
 export interface PresetDraft {
   present: PresetDraftState | null;

@@ -58,6 +58,16 @@ export interface LocalizationPreferences {
 
 export type Messages = Record<string, unknown>;
 
+/**
+ * The shape of a translation function.
+ *
+ * Two features declared their own copy: the owner screens needed parameters
+ * (`{count}`), the theme section took only a key. A one-argument function is
+ * assignable to this wider type, so one declaration serves both — and the copy
+ * in the theme feature was narrower than the translator the provider hands out.
+ */
+export type Translate = (key: string, params?: Record<string, string | number>) => string;
+
 // Flat dot-notation key accessor, e.g. "settings.localization.title"
 type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
 

@@ -10,7 +10,9 @@
 
 import { useLocalization } from "@/contexts/localization-context";
 
-export type Translate = (key: string) => string;
+import type { Translate } from "@/contexts/localization-context";
+
+export type { Translate } from "@/contexts/localization-context";
 
 /**
  * The translation, or `fallback` when the key did not resolve.
