@@ -7,43 +7,14 @@
  * No chart library — pure CSS flex segments with smooth transitions.
  */
 import React from "react";
+import type { PlanResult, Remediation } from "@enviria/contracts";
 import { useLocalization } from "@/contexts/localization-context";
 
-// ── Types from ResourcePlanner ───────────────────────────────────────────────
-
-interface SlotResult {
-  slot: string;
-  model: string;
-  label: string;
-  weightGb: number;
-  kvGb: number;
-  totalGb: number;
-  ctx: number;
-  runtime: string;
-  defaultTemp: number;
-}
-
-export interface Remediation {
-  action: "reduce_ctx" | "unload_slot";
-  slot: string;
-  newCtx?: number;
-  savingsGb: number;
-  message: string;
-  shortLabel?: string;
-}
-
-export interface PlanResult {
-  fits: boolean;
-  gpuGb: number;
-  safetyPct: number;
-  budgetGb: number;
-  usedGb: number;
-  kvGb: number;
-  totalGb: number;
-  freeGb: number;
-  perSlot: SlotResult[];
-  remediations: Remediation[];
-}
+// The plan's shape is the planner's, not a second copy of it: this bar renders
+// exactly the fields `POST /api/custom/plan-stack` returns, and while the two
+// were declared separately the local one had already drifted (a `string` slot,
+// an optional label). Re-exported because the memory card imports them here.
+export type { PlanResult, Remediation, SlotPlan } from "@enviria/contracts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
