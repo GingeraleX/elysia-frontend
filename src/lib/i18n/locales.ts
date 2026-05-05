@@ -1,13 +1,18 @@
 /**
- * Canonical locale list.
+ * Locale routing: which locale a request is in, and which one it should be.
  *
- * Deliberately free of React and of JSON imports so it can be used from
- * middleware, from server components and from client components alike.
+ * The set itself is the contract's (`@enviria/contracts/locale`), imported by
+ * its own subpath so the edge middleware — this module's heaviest caller — does
+ * not pull the package's TypeBox schemas into its bundle. The backend's `Locale`
+ * union derives from the same tuple, which is what makes adding a language a
+ * compile error in both applications at once instead of a silent drift.
+ *
+ * Still free of React and of JSON imports, so middleware, server components and
+ * client components can all use it.
  */
+import { isLocale, LOCALES, type Locale } from "@enviria/contracts/locale";
 
-export const LOCALES = ["en", "it", "de", "fr", "es", "pt", "ja", "nl", "sv", "zh"] as const;
-
-export type Locale = (typeof LOCALES)[number];
+export { isLocale, LOCALES, type Locale };
 
 /** Locale served at the bare URL ("/"). Others live at "/{locale}". */
 export const DEFAULT_LOCALE: Locale = "en";
@@ -38,10 +43,6 @@ export const ADVERTISED_LOCALES: readonly Locale[] = ["en", "it"];
 
 export function isAdvertisedLocale(locale: Locale): boolean {
   return ADVERTISED_LOCALES.includes(locale);
-}
-
-export function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }
 
 /** "it-IT", "IT", "pt_BR" → "pt". Returns null when unsupported. */
