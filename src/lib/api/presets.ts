@@ -10,22 +10,20 @@
  * something to pick.
  */
 
+import type { PresetGraph, PresetNode } from "@enviria/contracts";
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 
-export interface PresetNode {
-  id: string;
-  name: string;
-  description: string | null;
-  instruction: string | null;
-  is_branch: boolean;
-  is_root: boolean;
-}
-
-export interface PresetGraph {
-  nodes: Record<string, PresetNode>;
-  edges: [string, string][];
-}
+/**
+ * The graph is the contract's: `PresetGraph` is the stored form of the
+ * `GraphPayload` the canvas renders, and `PresetNode` is its `GraphNode`.
+ *
+ * Re-exported because the editor, the draft hook and the memory of this module
+ * all import the names from here. One rule travels with the shape and is *not*
+ * expressible in it: a node's `id` is the key it is stored under — the backend
+ * normalises it and rejects a mismatch, so `asNode` below does the same.
+ */
+export type { PresetGraph, PresetNode } from "@enviria/contracts";
 
 export interface PresetSummary {
   id: string;
@@ -114,12 +112,22 @@ function bool(value: unknown, fallback = false): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
 
-function asNode(value: unknown): PresetNode | null {
+/**
+ * One node, identified by the key it is stored under.
+ *
+ * A graph is `Record<nodeId, node>`, and the backend normalises every node to
+ * `id: key` — it rejects a body whose `id` disagrees with its key and fills in
+ * the key when `id` is absent. Taking the id from the body here instead gave the
+ * editor two graphs it could display but never save: a node with no `id` was
+ * dropped while its edges stayed (so saving failed with `unknown_endpoint`), and
+ * a node with a stale `id` was kept as written (so saving failed with
+ * `invalid_node`). The key wins, which is also the only thing the edge list
+ * refers to.
+ */
+function asNode(key: string, value: unknown): PresetNode | null {
   if (!isRecord(value)) return null;
-  const id = str(value.id);
-  if (!id) return null;
   return {
-    id,
+    id: key,
     name: str(value.name),
     description: nullableStr(value.description),
     instruction: nullableStr(value.instruction),
@@ -139,7 +147,7 @@ function asGraph(value: unknown): PresetGraph {
   const nodes: Record<string, PresetNode> = {};
   if (isRecord(value) && isRecord(value.nodes)) {
     for (const [key, raw] of Object.entries(value.nodes)) {
-      const node = asNode(raw);
+      const node = asNode(key, raw);
       if (node) nodes[key] = node;
     }
   }
@@ -147,7 +155,10 @@ function asGraph(value: unknown): PresetGraph {
     isRecord(value) && Array.isArray(value.edges)
       ? value.edges.map(asEdge).filter((edge): edge is [string, string] => edge !== null)
       : [];
-  return { nodes, edges };
+  // An edge whose endpoint is not a node we kept would make the editor render a
+  // connection to nothing, and the backend reject the save with
+  // `unknown_endpoint`. Dropping it keeps the graph internally consistent.
+  return { nodes, edges: edges.filter(([from, to]) => nodes[from] && nodes[to]) };
 }
 
 export function asPresetSummary(value: unknown): PresetSummary {

@@ -73,17 +73,34 @@ describe("preset decoders", () => {
     expect(summary.node_count).toBe(0);
   });
 
-  it("drops a node without an id and an edge that is not a string pair", () => {
+  it("takes a node's id from its key, which is what the backend stores", () => {
     const detail = asPresetDetail({
       id: "p1",
       graph: {
-        nodes: { a: { id: "a", name: "Start" }, broken: { name: "No id" } },
+        nodes: { a: { id: "a", name: "Start" }, b: { name: "No id in the body" } },
         edges: [["a", "b"], ["a"], [1, 2]],
       },
     });
 
-    expect(Object.keys(detail.graph.nodes)).toEqual(["a"]);
+    // The key is the id: this case used to drop `b` for having no `id`, which left
+    // the graph with an edge to a node that had silently vanished. The backend
+    // fills the id in from the key on write, so the reader does the same.
+    expect(Object.keys(detail.graph.nodes)).toEqual(["a", "b"]);
+    expect(detail.graph.nodes.b?.id).toBe("b");
+    // The edge resolves now; the malformed pair and the non-string pair go.
     expect(detail.graph.edges).toEqual([["a", "b"]]);
+  });
+
+  it("drops an edge whose endpoint is not a node the decoder kept", () => {
+    // Previously kept: an edge to nothing renders as a connection with no target,
+    // and saving the graph is refused with `unknown_endpoint` — a code naming a
+    // node the editor never showed.
+    const detail = asPresetDetail({
+      id: "p1",
+      graph: { nodes: { a: { id: "a", name: "Start" } }, edges: [["a", "missing"]] },
+    });
+
+    expect(detail.graph.edges).toEqual([]);
   });
 
   it("builds a graph even when the payload has none", () => {
