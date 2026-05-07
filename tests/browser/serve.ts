@@ -192,6 +192,10 @@ const backend = spawn({
     // create and reuse, instead of depending on (or promoting) the production
     // account that owns the developer's database.
     OWNER_EMAILS: "e2e-owner@enviria.test",
+    // CORS is an allow-list now: the suite serves the app from its own port, so
+    // that origin has to be named or the browser refuses every API response
+    // while curl to the same URL keeps working.
+    ALLOWED_ORIGINS: `http://127.0.0.1:${APP_PORT},http://localhost:${APP_PORT}`,
     NO_COLOR: "1",
   },
   stdout: "inherit",
