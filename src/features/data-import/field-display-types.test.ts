@@ -45,19 +45,21 @@ describe("detectFieldDisplayTypes", () => {
     expect(detectFieldDisplayTypes(["createdAt"], [])).toEqual({ createdAt: "text" });
   });
 
-  it("keeps the pre-extraction defect: hyphenated and spaced `created` spellings classify as text", () => {
-    // The backend's own field-display heuristic was found wrong in the same
-    // way and fixed by comparing the JOINED segments rather than the raw
-    // name (`collections-import/field-display-types.ts`, 5f10104-era
-    // checkpoint). The frontend copy still uses the raw `lower ===
-    // "created_at"` equality guard, so `created-at` and `created at` reach
-    // neither EVENT_WORDS nor the special case and fall through to text.
-    // Pinned as current behaviour so the fix lands as its own checkpoint
-    // rather than sneaking inside the extraction.
-    expect(detectFieldDisplayTypes(["created_at", "created-at", "created at"], [])).toEqual({
+  it("classifies every spelling of created_at / updated_at the same way", () => {
+    // The pre-fix copy compared the raw lower-cased string against the
+    // literal "created_at", so "created-at" and "created at" fell through
+    // the whole ladder to text even though the header obviously names a
+    // timestamp. The backend's copy already joins the segments before the
+    // equality guard; this checkpoint aligns the frontend with it, so all
+    // three spellings resolve identically and a CSV with hyphenated
+    // headers no longer renders its date column as plain text.
+    expect(
+      detectFieldDisplayTypes(["created_at", "created-at", "created at", "CREATED.AT"], []),
+    ).toEqual({
       created_at: "event",
-      "created-at": "text",
-      "created at": "text",
+      "created-at": "event",
+      "created at": "event",
+      "CREATED.AT": "event",
     });
   });
 

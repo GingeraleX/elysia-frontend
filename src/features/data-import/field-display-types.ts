@@ -130,7 +130,12 @@ const NUMERIC_WORDS = [
  *   1. name-keyword match, walked in a fixed order — image, link, person,
  *      event, product, document, numeric;
  *   2. exact-name special cases `created_at` and `updated_at`, which fall
- *      under event even though neither word is in EVENT_WORDS;
+ *      under event even though neither word is in EVENT_WORDS; the guard
+ *      compares the JOINED segments (underscore separator) so a CSV header
+ *      spelled "created-at" or "created at" hits the same arm — the
+ *      raw-name comparison silently dropped those spellings until this
+ *      checkpoint, matching what the backend's copy of this heuristic
+ *      already does;
  *   3. sample-value sniffing — every sample numeric, or the first ten
  *      contain a `.png`/`.jpg`/etc URL, or any sample is an http URL;
  *   4. anything that survives the above is `text`.
@@ -148,6 +153,11 @@ export function detectFieldDisplayTypes(
     const lower = field.toLowerCase();
     const segments = lower.split(/[_\-\s.]+/).filter(Boolean);
     const hasSeg = (keywords: readonly string[]) => segments.some((s) => keywords.includes(s));
+    // The same joined form, so the two names that are only special as a pair
+    // (`created_at` is a date, `created_by` is a person) match whatever
+    // separator the header used. Mirrors the backend copy at
+    // `presentation/routes/collections-import/field-display-types.ts`.
+    const joined = segments.join("_");
     const samples = sampleRecords
       .map((r) => String(r[field] ?? ""))
       .filter(Boolean)
@@ -165,7 +175,7 @@ export function detectFieldDisplayTypes(
       result[field] = "person";
       continue;
     }
-    if (hasSeg(EVENT_WORDS) || lower === "created_at" || lower === "updated_at") {
+    if (hasSeg(EVENT_WORDS) || joined === "created_at" || joined === "updated_at") {
       result[field] = "event";
       continue;
     }
