@@ -33,6 +33,7 @@ import { Separator } from "../../components/ui/separator";
 import { ToastContext } from "../../contexts/toast-context";
 import { downloadFileRecords } from "@/lib/api/download-file-records";
 import { deleteFileRecords } from "@/lib/api/delete-file-records";
+import { resolveGlobalVectorizer } from "./resolve-global-vectorizer";
 
 const DataExplorer = () => {
   const searchParams = useSearchParams();
@@ -152,53 +153,7 @@ const DataExplorer = () => {
     metadata: MetadataPayload | null,
     col?: typeof collection,
   ) => {
-    // Priority 1: actual runtime embedding model stored in metadata_json during ingestion.
-    // This is always accurate — it records which model actually produced the vectors.
-    const targetCol = col ?? collection;
-    if (targetCol?.metadata_json) {
-      try {
-        const meta = JSON.parse(targetCol.metadata_json);
-        if (meta.embedder_model) {
-          // Derive a human-readable provider label from the model name
-          const modelStr: string = meta.embedder_model;
-          let providerLabel = "local";
-          if (modelStr.includes("gemini")) providerLabel = "google";
-          else if (modelStr.includes("openai") || modelStr.includes("text-embedding"))
-            providerLabel = "openai";
-          else if (modelStr.includes("cohere")) providerLabel = "cohere";
-          else if (
-            modelStr.includes("nomic") ||
-            modelStr.includes("mxbai") ||
-            modelStr.includes("bge") ||
-            modelStr.includes("all-mini")
-          )
-            providerLabel = "local";
-          setGlobalVectorizer({ vectorizer: providerLabel, model: modelStr });
-          return;
-        }
-      } catch {
-        /* ignore */
-      }
-    }
-
-    // Priority 2: Weaviate schema vectorizer (set at class-creation time).
-    // Only used when metadata_json has no embedder_model (older collections).
-    if (vectorizer?.global?.model && vectorizer.global.vectorizer) {
-      setGlobalVectorizer({
-        vectorizer: vectorizer.global.vectorizer,
-        model: vectorizer.global.model,
-      });
-    } else if (
-      metadata?.metadata?.vectorizer?.vectorizer &&
-      metadata?.metadata?.vectorizer?.model
-    ) {
-      setGlobalVectorizer({
-        vectorizer: metadata.metadata.vectorizer.vectorizer,
-        model: metadata.metadata.vectorizer.model,
-      });
-    } else {
-      setGlobalVectorizer(null);
-    }
+    setGlobalVectorizer(resolveGlobalVectorizer(vectorizer, metadata, col ?? collection));
   };
 
   useEffect(() => {
