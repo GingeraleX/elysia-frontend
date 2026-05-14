@@ -13,6 +13,7 @@ import { FaWaveSquare } from "react-icons/fa6";
 import { TbGeometry, TbGauge } from "react-icons/tb";
 import { useState } from "react";
 import { useLocalization } from "@/contexts/localization-context";
+import { SliderRow } from "./globe-controls/rows";
 
 interface GlobeControlsPanelProps {
   settings: GlobeSettings;
@@ -104,21 +105,15 @@ export default function GlobeControlsPanel({
                 </p>
               </div>
               <div className="space-y-2">
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.timeFreq", "Time Frequency")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="2"
-                    step="0.01"
-                    value={settings.timeFrequency}
-                    onChange={(e) => updateSetting("timeFrequency", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.timeFrequency}</span>
-                </div>
+                <SliderRow
+                  settingKey="timeFrequency"
+                  label={c("settings.theme.blobSection.ctrl.timeFreq", "Time Frequency")}
+                  min={0}
+                  max={2}
+                  step={0.01}
+                  value={settings.timeFrequency}
+                  onChange={(v) => updateSetting("timeFrequency", v)}
+                />
               </div>
             </div>
 
@@ -132,40 +127,24 @@ export default function GlobeControlsPanel({
                 </p>
               </div>
               <div className="space-y-2">
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.frequency", "Frequency")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="10"
-                    step="0.001"
-                    value={settings.distortionFrequency}
-                    onChange={(e) =>
-                      updateSetting("distortionFrequency", parseFloat(e.target.value))
-                    }
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.distortionFrequency}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.strength", "Strength")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="10"
-                    step="0.001"
-                    value={settings.distortionStrength}
-                    onChange={(e) =>
-                      updateSetting("distortionStrength", parseFloat(e.target.value))
-                    }
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.distortionStrength}</span>
-                </div>
+                <SliderRow
+                  settingKey="distortionFrequency"
+                  label={c("settings.theme.blobSection.ctrl.frequency", "Frequency")}
+                  min={0}
+                  max={10}
+                  step={0.001}
+                  value={settings.distortionFrequency}
+                  onChange={(v) => updateSetting("distortionFrequency", v)}
+                />
+                <SliderRow
+                  settingKey="distortionStrength"
+                  label={c("settings.theme.blobSection.ctrl.strength", "Strength")}
+                  min={0}
+                  max={10}
+                  step={0.001}
+                  value={settings.distortionStrength}
+                  onChange={(v) => updateSetting("distortionStrength", v)}
+                />
               </div>
             </div>
 
@@ -179,40 +158,24 @@ export default function GlobeControlsPanel({
                 </p>
               </div>
               <div className="space-y-2">
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.frequency", "Frequency")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="5"
-                    step="0.001"
-                    value={settings.displacementFrequency}
-                    onChange={(e) =>
-                      updateSetting("displacementFrequency", parseFloat(e.target.value))
-                    }
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.displacementFrequency}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.strength", "Strength")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.001"
-                    value={settings.displacementStrength}
-                    onChange={(e) =>
-                      updateSetting("displacementStrength", parseFloat(e.target.value))
-                    }
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.displacementStrength}</span>
-                </div>
+                <SliderRow
+                  settingKey="displacementFrequency"
+                  label={c("settings.theme.blobSection.ctrl.frequency", "Frequency")}
+                  min={0}
+                  max={5}
+                  step={0.001}
+                  value={settings.displacementFrequency}
+                  onChange={(v) => updateSetting("displacementFrequency", v)}
+                />
+                <SliderRow
+                  settingKey="displacementStrength"
+                  label={c("settings.theme.blobSection.ctrl.strength", "Strength")}
+                  min={0}
+                  max={1}
+                  step={0.001}
+                  value={settings.displacementStrength}
+                  onChange={(v) => updateSetting("displacementStrength", v)}
+                />
               </div>
             </div>
 
