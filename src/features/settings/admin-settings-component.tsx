@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { AdminSettings } from "@/domain/settings";
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
 import { useLocalization } from "@/contexts/localization-context";
+import { ADMIN_TABS, mergePasswordPolicy, type AdminTabId } from "./admin/form";
 
 interface AdminSettingsProps {
   settings: AdminSettings | null;
@@ -21,9 +22,7 @@ export default function AdminSettingsComponent({
 }: AdminSettingsProps) {
   const [editingGeneral, setEditingGeneral] = useState(false);
   const [formData, setFormData] = useState<Partial<AdminSettings>>(settings || {});
-  const [activeTab, setActiveTab] = useState<
-    "general" | "knowledge" | "permissions" | "billing" | "security" | "compliance"
-  >("general");
+  const [activeTab, setActiveTab] = useState<AdminTabId>("general");
   const { t } = useLocalization();
 
   if (!isAdmin) {
@@ -55,23 +54,11 @@ export default function AdminSettingsComponent({
 
   // passwordPolicy is a fully-required object on AdminSettings, so a partial
   // edit merges onto explicit defaults instead of spreading a maybe-undefined.
-  const policy = (updates: Partial<AdminSettings["passwordPolicy"]>) => ({
-    minLength: 8,
-    requireUppercase: false,
-    requireNumbers: false,
-    requireSpecialChars: false,
-    ...formData.passwordPolicy,
-    ...updates,
-  });
+  // The pure merge lives in `./admin/form.ts` with its characterization tests.
+  const policy = (updates: Partial<AdminSettings["passwordPolicy"]>) =>
+    mergePasswordPolicy(formData.passwordPolicy, updates);
 
-  const tabs = [
-    { id: "general", label: t("settings.admin.tabs.general"), icon: "🏢" },
-    { id: "knowledge", label: t("settings.admin.tabs.knowledge"), icon: "📚" },
-    { id: "permissions", label: t("settings.admin.tabs.permissions"), icon: "🔐" },
-    { id: "billing", label: t("settings.admin.tabs.billing"), icon: "💳" },
-    { id: "security", label: t("settings.admin.tabs.security"), icon: "🛡️" },
-    { id: "compliance", label: t("settings.admin.tabs.compliance"), icon: "✅" },
-  ] as const;
+  const tabs = ADMIN_TABS.map((tab) => ({ id: tab.id, label: t(tab.labelKey), icon: tab.icon }));
 
   return (
     <div className="flex flex-col gap-6 w-full h-full p-6">
