@@ -31,14 +31,7 @@ import {
 import { useLocalization } from "@/contexts/localization-context";
 import { entry } from "@/lib/narrow";
 import { usePresetDraft } from "./use-preset-draft";
-
-const slug = (raw: string): string =>
-  raw
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 48);
+import { patchNodePreservingRoot, removeNodeAndItsEdges, slug } from "./graph-rules";
 
 const PresetEditor: React.FC = () => {
   const { t } = useLocalization();
@@ -191,34 +184,14 @@ const PresetEditor: React.FC = () => {
 
   const patchNode = useCallback(
     (id: string, patch: Partial<PresetNode>) => {
-      commit((current) => {
-        const node = current.nodes[id];
-        if (!node) return current;
-        const nodes = { ...current.nodes };
-        if (patch.is_root === true) {
-          // Exactly one root: promoting a node demotes the previous one.
-          for (const [key, candidate] of Object.entries(nodes)) {
-            if (candidate.is_root) nodes[key] = { ...candidate, is_root: false };
-          }
-        }
-        nodes[id] = { ...node, ...patch };
-        return { ...current, nodes };
-      });
+      commit((current) => patchNodePreservingRoot(current, id, patch));
     },
     [commit],
   );
 
   const removeNode = useCallback(
     (id: string) => {
-      commit((current) => {
-        const nodes = { ...current.nodes };
-        delete nodes[id];
-        return {
-          ...current,
-          nodes,
-          edges: current.edges.filter(([from, to]) => from !== id && to !== id),
-        };
-      });
+      commit((current) => removeNodeAndItsEdges(current, id));
     },
     [commit],
   );
