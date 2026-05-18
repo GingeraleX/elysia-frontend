@@ -58,6 +58,7 @@ const BlobPreviewCanvas = dynamic(() => import("@/features/threejs/blob-preview-
 import { Separator } from "../ui/separator";
 
 import SettingsSubMenu from "./settings-sub-menu";
+import { enviriaIconKeyFor, splitEnviriaColumns } from "./nav-rules";
 import { RouterContext } from "../../contexts/router-context";
 import { CollectionContext } from "../../contexts/collection-context";
 import { SessionContext } from "../../contexts/session-context";
@@ -176,8 +177,7 @@ const SidebarComponent: React.FC = () => {
 
   // ── Enviria layout variant ──────────────────────────────────────────────────
   if (isEnviria) {
-    const primaryItems = items.slice(0, Math.ceil(items.length / 2));
-    const secondaryItems = items.slice(Math.ceil(items.length / 2));
+    const { primary: primaryItems, secondary: secondaryItems } = splitEnviriaColumns(items);
 
     // Map items to lucide-react icons for enviria visual consistency
     const enviriaIconMap: Record<string, React.ReactNode> = {
@@ -189,8 +189,7 @@ const SidebarComponent: React.FC = () => {
 
     const getEnviriaIcon = (item: (typeof items)[number]) => {
       // A mode with no key of its own simply misses the map layer.
-      const key = item.mode[0] ?? "";
-      return enviriaIconMap[key] || item.icon;
+      return enviriaIconMap[enviriaIconKeyFor(item)] || item.icon;
     };
 
     const renderEnviriaItem = (item: (typeof items)[number], idx: number) => {

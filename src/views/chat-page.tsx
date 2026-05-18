@@ -26,6 +26,7 @@ import { CollectionContext } from "../contexts/collection-context";
 import TreeSettingsView from "../features/configuration/tree-settings-view";
 import { useLocalization } from "@/contexts/localization-context";
 import { getStarters } from "@/lib/api/get-starters";
+import { canSendQuery, nextDisplacement, nextDistortion } from "./chat-page-rules";
 import dynamic from "next/dynamic";
 
 const AbstractSphereScene = dynamic(() => import("@/features/threejs/abstract-sphere"), {
@@ -62,13 +63,11 @@ export default function ChatPage() {
   const queryCountRef = useRef(0);
 
   const addDisplacement = (value: number) => {
-    displacementStrength.current += value;
-    displacementStrength.current = Math.min(displacementStrength.current, 0.1);
+    displacementStrength.current = nextDisplacement(displacementStrength.current, value);
   };
 
   const addDistortion = (value: number) => {
-    distortionStrength.current += value;
-    distortionStrength.current = Math.min(distortionStrength.current, 0.3);
+    distortionStrength.current = nextDistortion(distortionStrength.current, value);
   };
 
   const [randomPrompts, setRandomPrompts] = useState<string[]>([]);
@@ -79,7 +78,7 @@ export default function ChatPage() {
   const startersKeyRef = useRef("");
 
   const handleSendQuery = async (query: string, route: string = "", mimick: boolean = false) => {
-    if (query.trim() === "" || currentStatus !== "") return;
+    if (!canSendQuery(query, currentStatus)) return;
     const trimmedQuery = query.trim();
     const query_id = uuidv4();
 
