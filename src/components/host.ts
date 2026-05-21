@@ -44,7 +44,7 @@ export const host = IS_PROXY_MODE
     ? getBackendUrl()
     : "";
 
-export const public_path = process.env.NEXT_PUBLIC_IS_STATIC !== "true" ? "/" : "/static/";
+export const publicPath = process.env.NEXT_PUBLIC_IS_STATIC !== "true" ? "/" : "/static/";
 
 // WebSocket base URL — called client-side only.
 export const getWebsocketHost = () => {

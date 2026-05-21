@@ -22,7 +22,7 @@ import SidebarComponent from "./navigation/sidebar-component";
 import { SidebarTrigger } from "./ui/sidebar";
 import { PageLoader } from "./loading/loading-spinner";
 import { FullScreenLoader } from "./loading/full-screen-loader";
-import { public_path } from "./host";
+import { publicPath } from "./host";
 import { resolveBrandName } from "@/domain/config/brand";
 
 // ⚡ Dynamic imports - load only the page user needs
@@ -253,7 +253,7 @@ function MobileHeader() {
         {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={wl.logoUrl || `${public_path}logo.svg`}
+          src={wl.logoUrl || `${publicPath}logo.svg`}
           alt={resolveBrandName(wl)}
           className="w-5 h-5"
         />

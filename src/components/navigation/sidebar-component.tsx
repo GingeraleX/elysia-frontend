@@ -30,7 +30,7 @@ import { CgFileDocument } from "react-icons/cg";
 
 import { FaGithub } from "react-icons/fa";
 
-import { public_path } from "@/components/host";
+import { publicPath } from "@/components/host";
 import { useTheme } from "@/features/theme/theme-context";
 import { useGlobeSettingsBridge } from "@/features/theme/hooks/use-globe-settings-bridge";
 import { UserProfile } from "../../features/auth/user-profile";
@@ -279,7 +279,7 @@ const SidebarComponent: React.FC = () => {
                   {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={wl.logoUrl || `${public_path}logo.svg`}
+                    src={wl.logoUrl || `${publicPath}logo.svg`}
                     alt={resolveBrandName(wl)}
                     className="relative h-3.5 w-3.5"
                   />
@@ -388,7 +388,7 @@ const SidebarComponent: React.FC = () => {
             {/* Tenant-supplied brand logo (dynamic remote/data URL) — cannot use next/image */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={wl.logoUrl || `${public_path}logo.svg`}
+              src={wl.logoUrl || `${publicPath}logo.svg`}
               alt={resolveBrandName(wl)}
               className="w-5 h-5 stext-primary"
             />
@@ -496,7 +496,7 @@ const SidebarComponent: React.FC = () => {
                 {/* Tenant-supplied attribution logo (dynamic remote/data URL) — cannot use next/image */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={wl.poweredByLogoUrl || wl.logoUrl || `${public_path}logo.svg`}
+                  src={wl.poweredByLogoUrl || wl.logoUrl || `${publicPath}logo.svg`}
                   alt=""
                   aria-hidden
                   className="h-4 w-4 shrink-0 object-contain"

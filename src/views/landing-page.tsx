@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { useTheme } from "@/features/theme/theme-context";
-import { public_path } from "@/components/host";
+import { publicPath } from "@/components/host";
 import { resolveBrandName } from "@/domain/config/brand";
 import { EnviriaBackdrop } from "@/features/landing/enviria-backdrop";
 import { BlobEntity } from "@/features/landing/blob-entity";
@@ -32,7 +32,7 @@ export default function LandingPage() {
   const { theme } = useTheme();
   const wl = theme.whiteLabel;
   const brandName = resolveBrandName(wl);
-  const logoUrl = wl.logoUrl || `${public_path}logo.svg`;
+  const logoUrl = wl.logoUrl || `${publicPath}logo.svg`;
 
   /* Sign-in is a different document now — the workspace at "/app", addressed
      with ?page=login — instead of a view swapped inside this one. The landing

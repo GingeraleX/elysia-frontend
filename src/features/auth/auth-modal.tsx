@@ -19,7 +19,7 @@ import { useState } from "react";
 import { useLocalization } from "@/contexts/localization-context";
 import { useTheme } from "@/features/theme/theme-context";
 import { useGlobeSettingsBridge } from "@/features/theme/hooks/use-globe-settings-bridge";
-import { public_path } from "@/components/host";
+import { publicPath } from "@/components/host";
 import { resolveBrandName } from "@/domain/config/brand";
 
 const BlobPreviewCanvas = dynamic(() => import("@/features/threejs/blob-preview-canvas"), {
@@ -58,7 +58,7 @@ export function AuthModal() {
      white-label is cosmetic. */
   const wl = theme.whiteLabel;
   const brandName = resolveBrandName(wl);
-  const logoUrl = wl?.logoUrl || `${public_path}logo.svg`;
+  const logoUrl = wl?.logoUrl || `${publicPath}logo.svg`;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
