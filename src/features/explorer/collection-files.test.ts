@@ -2,11 +2,11 @@
  * collection-files.test.ts — the source-file list hiding in metadata_json.
  *
  * The files view used to parse `collection.metadata_json` inside an IIFE in
- * the JSX, so none of it was reachable from a unit test. These cases pin the
- * semantics the inline code had, verbatim: a malformed or absent JSON blob is
- * an empty list rather than a crash, and a missing or undateable timestamp
- * keeps the text the old code produced. Nothing here is hardened — that is a
- * separate commit with its own proof.
+ * the JSX, so none of it was reachable from a unit test. The first block
+ * covers the accept path and the empty cases; the second block covers the
+ * shape boundary, which is the fix for a real crash — a non-array
+ * `source_files` used to be cast to `string[]` and reach `sourceFiles.map(…)`.
+ * The last block is `formatIngestDate`, whose dead `catch` is the other half.
  */
 
 import { describe, expect, it } from "bun:test";
@@ -43,18 +43,63 @@ describe("parseSourceFiles", () => {
     });
   });
 
-  it("carries whatever ingested_at holds, without validating it", () => {
-    // Pinned as-is: the inline version took the field un-checked, so a stamp
-    // of the wrong kind reaches formatDate rather than being dropped here.
+  it("drops an ingested_at that is not a string", () => {
     expect(parseSourceFiles(JSON.stringify({ source_files: ["a"] })).ingestedAt).toBeUndefined();
+    // A string reaches the formatter un-validated: whether it parses is
+    // formatIngestDate's question, not this reader's.
     expect(parseSourceFiles(JSON.stringify({ ingested_at: "not-a-date" })).ingestedAt).toBe(
       "not-a-date",
     );
+    expect(
+      parseSourceFiles(JSON.stringify({ ingested_at: 1749400000000 })).ingestedAt,
+    ).toBeUndefined();
   });
 
   it("returns the list the blob declared", () => {
     const parsed = parseSourceFiles(JSON.stringify({ source_files: ["a", "b"] }));
     expect(parsed.files).toEqual(["a", "b"]);
+  });
+});
+
+describe("parseSourceFiles — the shape boundary", () => {
+  // A non-array `source_files` used to be cast to `string[]` and reach the
+  // renderer, where `sourceFiles.map(…)` is a TypeError on a string — the
+  // whole explorer crashed on one malformed metadata blob instead of showing
+  // no files. A non-string entry would also have gone out over the wire to the
+  // delete and download endpoints.
+  it("is an empty list when source_files is a bare string", () => {
+    expect(parseSourceFiles(JSON.stringify({ source_files: "a.pdf" }))).toEqual({
+      files: [],
+      ingestedAt: undefined,
+    });
+  });
+
+  it("is an empty list when source_files is an object", () => {
+    expect(parseSourceFiles(JSON.stringify({ source_files: { name: "a.pdf" } }))).toEqual({
+      files: [],
+      ingestedAt: undefined,
+    });
+  });
+
+  it("keeps only the string entries of an array", () => {
+    expect(
+      parseSourceFiles(JSON.stringify({ source_files: ["a.pdf", 1, null, "b.docx"] })).files,
+    ).toEqual(["a.pdf", "b.docx"]);
+  });
+
+  it("never returns something the renderer cannot map over", () => {
+    for (const blob of [
+      { source_files: "a.pdf" },
+      { source_files: 3 },
+      { source_files: { length: 2 } },
+      { source_files: [1, 2] },
+      { source_files: true },
+    ]) {
+      const parsed = parseSourceFiles(JSON.stringify(blob));
+      expect(Array.isArray(parsed.files)).toBe(true);
+      // The exact call the panel makes on every entry.
+      expect(parsed.files.every((f) => typeof f === "string")).toBe(true);
+    }
   });
 });
 
