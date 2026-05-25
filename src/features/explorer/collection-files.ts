@@ -3,7 +3,8 @@
  *
  * Extracted from the files view, which used to do this parsing inline in an
  * IIFE inside the JSX and therefore had no unit-reachable surface. A missing
- * or unparsable blob is an empty list rather than a crash.
+ * or unparsable blob is an empty list rather than a crash, and a missing or
+ * unreadable timestamp is an em dash rather than the words "Invalid Date".
  *
  * `source_files` is narrowed rather than asserted: the renderer maps over the
  * list and hands every entry to the delete and download endpoints, so anything
@@ -51,12 +52,18 @@ export function parseSourceFiles(metadataJson: string | null | undefined): Colle
   }
 }
 
-/** Locale-formatted ingest date; an absent stamp renders as an em dash. */
+/**
+ * Locale-formatted ingest date.
+ *
+ * An absent OR an unreadable stamp renders as the same em dash. The old
+ * version wrapped the call in a `catch` returning "—", but `new Date("…")`
+ * does not throw — it returns an Invalid Date, and `toLocaleDateString()` on
+ * that returns the string "Invalid Date". The catch was dead code and the
+ * column showed the words, so the invalidity is now tested for directly.
+ */
 export function formatIngestDate(iso?: string): string {
   if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleDateString();
-  } catch {
-    return "—";
-  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString();
 }

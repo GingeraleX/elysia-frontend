@@ -6,7 +6,8 @@
  * covers the accept path and the empty cases; the second block covers the
  * shape boundary, which is the fix for a real crash — a non-array
  * `source_files` used to be cast to `string[]` and reach `sourceFiles.map(…)`.
- * The last block is `formatIngestDate`, whose dead `catch` is the other half.
+ * The last block is `formatIngestDate`, which used to rely on a `catch` that
+ * could never fire.
  */
 
 import { describe, expect, it } from "bun:test";
@@ -117,11 +118,31 @@ describe("formatIngestDate", () => {
     expect(formatIngestDate(iso).length).toBeGreaterThan(0);
   });
 
-  it("does not throw on an unparseable stamp", () => {
-    // new Date("…") yields an Invalid Date, and toLocaleDateString() on it
-    // returns the string "Invalid Date" rather than throwing — the inline
-    // try/catch was therefore dead code. Pinned, not fixed, by this move.
+  it("renders an unparseable stamp as an em dash, not as the literal Invalid Date", () => {
+    // The defect: `new Date("…")` does not throw, it yields an Invalid Date,
+    // and toLocaleDateString() on it returns the STRING "Invalid Date" — so
+    // the catch that was written to answer "—" never ran and the UI showed
+    // the words. Absence of a date and an unreadable date now render alike.
     expect(() => formatIngestDate("yesterday afternoon")).not.toThrow();
-    expect(formatIngestDate("yesterday afternoon")).toBe("Invalid Date");
+    for (const unreadable of ["yesterday afternoon", "", "not-a-date", "2026-13-45"]) {
+      expect(formatIngestDate(unreadable)).toBe("—");
+    }
+  });
+
+  it("treats a numeric epoch sent as a string as unreadable", () => {
+    // V8 does not parse "1749400000000" as a date (isNaN(getTime())), so this
+    // used to render the words "Invalid Date" as well. It now says what it
+    // means: there is no readable stamp. A caller that has a real epoch
+    // should pass the number, which parseSourceFiles already rejects.
+    expect(formatIngestDate("1749400000000")).toBe("—");
+  });
+
+  it("renders every real ISO instant the backend writes", () => {
+    // The accept path must survive the fix: these are the two shapes
+    // ingested_at actually holds.
+    expect(formatIngestDate("2026-11-06T10:00:00.000Z")).toBe(
+      new Date("2026-11-06T10:00:00.000Z").toLocaleDateString(),
+    );
+    expect(formatIngestDate("2026-01-02")).not.toBe("—");
   });
 });
