@@ -231,7 +231,17 @@ const buildEnv: Record<string, string> = {
 };
 delete buildEnv.PORT;
 
-/** Skip the build when neither sources nor the baked public env changed. */
+/**
+ * Skip the build when neither sources nor the baked public env changed.
+ *
+ * `src/**` MUST be in this list. Since the 0.8.6 restructure every module the
+ * bundle reads lives under `src/` and `app/` holds only Next-reserved routing
+ * files, so a glob over the old top-level directories reports "nothing
+ * changed" after any real edit and the suite silently asserts against a stale
+ * bundle — it stays green while testing code that is no longer in the tree.
+ * Observed: three deliberate mutations to `src/features/threejs/` were all
+ * missed until `src` was added here.
+ */
 async function needsBuild(): Promise<boolean> {
   const stamp = Bun.file(`${frontendDir}/.next/BUILD_ID`);
   if (!(await stamp.exists())) return true;
@@ -248,9 +258,9 @@ async function needsBuild(): Promise<boolean> {
   if (previous !== fingerprint) return true;
   const builtAt = (await stamp.stat()).mtimeMs;
   const listed = await Array.fromAsync(
-    new Bun.Glob("{app,lib,components,hooks,public,locales}/**/*").scan({ cwd: frontendDir }),
+    new Bun.Glob("{src,app,lib,components,hooks,public,locales}/**/*").scan({ cwd: frontendDir }),
   );
-  const extras = ["package.json", "next.config.js", "tailwind.config.ts", "tsconfig.json"];
+  const extras = ["package.json", "next.config.js", "tsconfig.json", "postcss.config.mjs"];
   for (const rel of [...listed, ...extras]) {
     const file = Bun.file(`${frontendDir}/${rel}`);
     if (await file.exists()) {
