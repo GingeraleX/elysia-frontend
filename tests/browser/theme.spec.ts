@@ -107,3 +107,53 @@ test("the extracted palette table reaches the screen in order", async ({ page })
   // module of its own and must be there even while closed.
   await expect(page.getByText("Advanced settings", { exact: true })).toBeVisible();
 });
+
+/**
+ * The Blob / 3D section is where the shared slider and color rows live, and
+ * nothing above it proves they mount: the unit suite has no DOM, and the two
+ * tests in this file only see the section LINK, not its content. A panel that
+ * throws on import, a row that lost its label or a readout slot that renders
+ * the raw number are all invisible to `tsc`.
+ *
+ * A guest cannot click. The workspace wraps the whole editor in
+ * `pointer-events-none`, which makes Playwright's actionability hit-test fail,
+ * but a dispatched bubbling MouseEvent still reaches the handler React
+ * attaches at the root. The curtain is a UI affordance for read-only
+ * visitors, not a boundary the test has to respect.
+ */
+test("the globe controls mount every shared row, with both readout shapes", async ({ page }) => {
+  await openThemeEditor(page);
+
+  // A programmatic click, dispatched so it bubbles to React's root listener.
+  // `el.click()` is not available here: the locator's element type is the
+  // union `HTMLElement | SVGElement`, and SVGElement has no click method.
+  await page
+    .getByText("Blob / 3D Element", { exact: true })
+    .first()
+    .evaluate((node) => node.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+
+  // The panel is mounted when its own readouts are on screen. "Live preview"
+  // is not a usable signal: the section renders it twice, once in the mobile
+  // sticky box (`block lg:hidden`) and once in the desktop one, so the first
+  // match is deliberately hidden at this viewport. The frame cap says one
+  // thing and nothing else on the page says it.
+  await expect(page.getByText("60+ (display refresh)", { exact: true })).toBeVisible();
+
+  // 16 range rows and 4 color rows, all of them the extracted sub-components.
+  // Only one section is mounted at a time (`key={activeSection}` plus the
+  // conditional arms), and the two previews are canvases, so a page-wide count
+  // is the blob panel's own.
+  await expect(page.locator('input[type="range"]')).toHaveCount(16);
+  await expect(page.locator('input[type="color"]')).toHaveCount(4);
+
+  // The other row that does NOT mirror the raw number: the pixel-ratio cap
+  // formats it. Defaults are 1 and 60.
+  await expect(page.getByText("1.00\u00d7", { exact: true })).toBeVisible();
+
+  // The noise sliders are inert until surface grain is on, and say so.
+  await expect(page.getByText(/Surface grain is off/)).toBeVisible();
+  await expect(page.locator('input[type="range"][disabled]')).toHaveCount(2);
+
+  // A row whose translation key failed to resolve would print the key itself.
+  await expect(page.getByText(/settings\.theme\./)).toHaveCount(0);
+});

@@ -10,12 +10,17 @@
  * know anything about the localization context. Extracted here so a
  * change to the row shape is one edit, not fifteen.
  *
+ * Two rows do not mirror the raw number: the pixel-ratio cap formats it
+ * and the frame cap explains what "60 or more" means. Those pass a
+ * `readout` instead of getting their own copy of the row.
+ *
  * `ColorRow` is the same pattern for the color-picker inputs and
  * their "transparent" toggle button. The transparent toggle only
  * appears for `backgroundColor` in the panel today, but keeping the
  * control generic means a future color field can opt in by passing
  * the extra prop.
  */
+import type { ReactNode } from "react";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 
@@ -30,6 +35,8 @@ export interface SliderRowProps<K extends string> {
   disabled?: boolean;
   /** The GlobeSettings key this row writes; carried so a change is one call, not a lambda per row. */
   settingKey: K;
+  /** What to show under the slider. Defaults to the raw value. */
+  readout?: ReactNode;
 }
 
 /** A labelled range slider that writes a numeric setting through `onChange`. */
@@ -41,6 +48,7 @@ export function SliderRow<K extends string>({
   value,
   onChange,
   disabled,
+  readout,
 }: SliderRowProps<K>) {
   return (
     <div>
@@ -55,7 +63,7 @@ export function SliderRow<K extends string>({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="w-full"
       />
-      <span className="text-xs text-gray-300">{value}</span>
+      <span className="text-xs text-gray-300">{readout ?? value}</span>
     </div>
   );
 }

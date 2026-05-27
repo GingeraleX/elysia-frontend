@@ -1,6 +1,5 @@
 import { GlobeSettings, noiseSamplesPerVertex, vertexCountFor } from "./globe-config";
 import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 
 import { IoIosWarning } from "react-icons/io";
@@ -13,7 +12,7 @@ import { FaWaveSquare } from "react-icons/fa6";
 import { TbGeometry, TbGauge } from "react-icons/tb";
 import { useState } from "react";
 import { useLocalization } from "@/contexts/localization-context";
-import { SliderRow } from "./globe-controls/rows";
+import { SliderRow, ColorRow } from "./globe-controls/rows";
 
 interface GlobeControlsPanelProps {
   settings: GlobeSettings;
@@ -189,103 +188,46 @@ export default function GlobeControlsPanel({
                 </p>
               </div>
               <div className="space-y-2">
-                {/* Base Body Color */}
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.bodyColor", "Blob Body Color")}
-                  </Label>
-                  <Input
-                    type="color"
-                    value={settings.baseColor ?? "#191919"}
-                    onChange={(e) => updateSetting("baseColor", e.target.value)}
-                    className="w-full h-8"
-                  />
-                </div>
-                {/* Background Color */}
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.bgColor", "Background Color")}
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="color"
-                      value={
-                        settings.backgroundColor === "transparent"
-                          ? "#000000"
-                          : settings.backgroundColor || "#000000"
-                      }
-                      onChange={(e) => updateSetting("backgroundColor", e.target.value)}
-                      disabled={settings.backgroundColor === "transparent"}
-                      className="w-full h-8"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateSetting(
-                          "backgroundColor",
-                          settings.backgroundColor === "transparent" ? "#000000" : "transparent",
-                        )
-                      }
-                      className={`text-xs px-2 py-1 rounded border whitespace-nowrap ${settings.backgroundColor === "transparent" ? "bg-accent/20 border-accent text-accent" : "border-foreground text-secondary hover:text-primary"}`}
-                    >
-                      {settings.backgroundColor === "transparent"
-                        ? `✓ ${c("settings.theme.blobSection.ctrl.transparent", "transparent")}`
-                        : c("settings.theme.blobSection.ctrl.transparent", "transparent")}
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.lightAColor", "Light A Color")}
-                  </Label>
-                  <Input
-                    type="color"
-                    value={settings.lightAColor}
-                    onChange={(e) => updateSetting("lightAColor", e.target.value)}
-                    className="w-full h-8"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.lightAIntensity", "Light A Intensity")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="10"
-                    step="0.001"
-                    value={settings.lightAIntensity}
-                    onChange={(e) => updateSetting("lightAIntensity", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.lightAIntensity}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.lightBColor", "Light B Color")}
-                  </Label>
-                  <Input
-                    type="color"
-                    value={settings.lightBColor}
-                    onChange={(e) => updateSetting("lightBColor", e.target.value)}
-                    className="w-full h-8"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.lightBIntensity", "Light B Intensity")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="10"
-                    step="0.001"
-                    value={settings.lightBIntensity}
-                    onChange={(e) => updateSetting("lightBIntensity", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.lightBIntensity}</span>
-                </div>
+                <ColorRow
+                  label={c("settings.theme.blobSection.ctrl.bodyColor", "Blob Body Color")}
+                  value={settings.baseColor ?? "#191919"}
+                  onChange={(v) => updateSetting("baseColor", v)}
+                />
+                <ColorRow
+                  label={c("settings.theme.blobSection.ctrl.bgColor", "Background Color")}
+                  value={settings.backgroundColor}
+                  onChange={(v) => updateSetting("backgroundColor", v)}
+                  transparentSentinel="transparent"
+                  transparentLabel={c("settings.theme.blobSection.ctrl.transparent", "transparent")}
+                />
+                <ColorRow
+                  label={c("settings.theme.blobSection.ctrl.lightAColor", "Light A Color")}
+                  value={settings.lightAColor}
+                  onChange={(v) => updateSetting("lightAColor", v)}
+                />
+                <SliderRow
+                  settingKey="lightAIntensity"
+                  label={c("settings.theme.blobSection.ctrl.lightAIntensity", "Light A Intensity")}
+                  min={0}
+                  max={10}
+                  step={0.001}
+                  value={settings.lightAIntensity}
+                  onChange={(v) => updateSetting("lightAIntensity", v)}
+                />
+                <ColorRow
+                  label={c("settings.theme.blobSection.ctrl.lightBColor", "Light B Color")}
+                  value={settings.lightBColor}
+                  onChange={(v) => updateSetting("lightBColor", v)}
+                />
+                <SliderRow
+                  settingKey="lightBIntensity"
+                  label={c("settings.theme.blobSection.ctrl.lightBIntensity", "Light B Intensity")}
+                  min={0}
+                  max={10}
+                  step={0.001}
+                  value={settings.lightBIntensity}
+                  onChange={(v) => updateSetting("lightBIntensity", v)}
+                />
               </div>
             </div>
 
@@ -299,51 +241,33 @@ export default function GlobeControlsPanel({
                 </p>
               </div>
               <div className="space-y-2">
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.fresnelOffset", "Offset")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="-1"
-                    max="1"
-                    step="0.001"
-                    value={settings.fresnelOffset}
-                    onChange={(e) => updateSetting("fresnelOffset", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.fresnelOffset}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.fresnelMultiplier", "Multiplier")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="5"
-                    step="0.001"
-                    value={settings.fresnelMultiplier}
-                    onChange={(e) => updateSetting("fresnelMultiplier", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.fresnelMultiplier}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.fresnelPower", "Power")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="15"
-                    step="0.001"
-                    value={settings.fresnelPower}
-                    onChange={(e) => updateSetting("fresnelPower", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.fresnelPower}</span>
-                </div>
+                <SliderRow
+                  settingKey="fresnelOffset"
+                  label={c("settings.theme.blobSection.ctrl.fresnelOffset", "Offset")}
+                  min={-1}
+                  max={1}
+                  step={0.001}
+                  value={settings.fresnelOffset}
+                  onChange={(v) => updateSetting("fresnelOffset", v)}
+                />
+                <SliderRow
+                  settingKey="fresnelMultiplier"
+                  label={c("settings.theme.blobSection.ctrl.fresnelMultiplier", "Multiplier")}
+                  min={0}
+                  max={5}
+                  step={0.001}
+                  value={settings.fresnelMultiplier}
+                  onChange={(v) => updateSetting("fresnelMultiplier", v)}
+                />
+                <SliderRow
+                  settingKey="fresnelPower"
+                  label={c("settings.theme.blobSection.ctrl.fresnelPower", "Power")}
+                  min={0}
+                  max={15}
+                  step={0.001}
+                  value={settings.fresnelPower}
+                  onChange={(v) => updateSetting("fresnelPower", v)}
+                />
               </div>
             </div>
 
@@ -365,38 +289,26 @@ export default function GlobeControlsPanel({
                 </p>
               )}
               <div className="space-y-2">
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.strength", "Strength")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="10"
-                    step="0.01"
-                    value={settings.noiseStrength}
-                    disabled={!settings.surfaceNoise}
-                    onChange={(e) => updateSetting("noiseStrength", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.noiseStrength}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.frequency", "Frequency")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0"
-                    max="5"
-                    step="0.01"
-                    value={settings.noiseFrequency}
-                    disabled={!settings.surfaceNoise}
-                    onChange={(e) => updateSetting("noiseFrequency", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.noiseFrequency}</span>
-                </div>
+                <SliderRow
+                  settingKey="noiseStrength"
+                  label={c("settings.theme.blobSection.ctrl.strength", "Strength")}
+                  min={0}
+                  max={10}
+                  step={0.01}
+                  value={settings.noiseStrength}
+                  disabled={!settings.surfaceNoise}
+                  onChange={(v) => updateSetting("noiseStrength", v)}
+                />
+                <SliderRow
+                  settingKey="noiseFrequency"
+                  label={c("settings.theme.blobSection.ctrl.frequency", "Frequency")}
+                  min={0}
+                  max={5}
+                  step={0.01}
+                  value={settings.noiseFrequency}
+                  disabled={!settings.surfaceNoise}
+                  onChange={(v) => updateSetting("noiseFrequency", v)}
+                />
               </div>
             </div>
 
@@ -422,36 +334,24 @@ export default function GlobeControlsPanel({
               </div>
 
               <div className="space-y-2">
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.subdivX", "Subdivision X")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="1"
-                    max="3000"
-                    step="1"
-                    value={settings.subdivisionX}
-                    onChange={(e) => updateSetting("subdivisionX", parseInt(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.subdivisionX}</span>
-                </div>
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.subdivY", "Subdivision Y")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="1"
-                    max="3000"
-                    step="1"
-                    value={settings.subdivisionY}
-                    onChange={(e) => updateSetting("subdivisionY", parseInt(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">{settings.subdivisionY}</span>
-                </div>
+                <SliderRow
+                  settingKey="subdivisionX"
+                  label={c("settings.theme.blobSection.ctrl.subdivX", "Subdivision X")}
+                  min={1}
+                  max={3000}
+                  step={1}
+                  value={settings.subdivisionX}
+                  onChange={(v) => updateSetting("subdivisionX", v)}
+                />
+                <SliderRow
+                  settingKey="subdivisionY"
+                  label={c("settings.theme.blobSection.ctrl.subdivY", "Subdivision Y")}
+                  min={1}
+                  max={3000}
+                  step={1}
+                  value={settings.subdivisionY}
+                  onChange={(v) => updateSetting("subdivisionY", v)}
+                />
               </div>
             </div>
 
@@ -509,43 +409,31 @@ export default function GlobeControlsPanel({
                   />
                 </div>
 
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.pixelRatio", "Pixel ratio cap")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="0.5"
-                    max="2"
-                    step="0.25"
-                    value={settings.maxPixelRatio}
-                    onChange={(e) => updateSetting("maxPixelRatio", parseFloat(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">
-                    {(settings.maxPixelRatio ?? 1).toFixed(2)}×
-                  </span>
-                </div>
+                <SliderRow
+                  settingKey="maxPixelRatio"
+                  label={c("settings.theme.blobSection.ctrl.pixelRatio", "Pixel ratio cap")}
+                  min={0.5}
+                  max={2}
+                  step={0.25}
+                  value={settings.maxPixelRatio}
+                  onChange={(v) => updateSetting("maxPixelRatio", v)}
+                  readout={`${(settings.maxPixelRatio ?? 1).toFixed(2)}×`}
+                />
 
-                <div>
-                  <Label className="text-xs">
-                    {c("settings.theme.blobSection.ctrl.maxFps", "Frame cap")}
-                  </Label>
-                  <Input
-                    type="range"
-                    min="15"
-                    max="120"
-                    step="5"
-                    value={settings.maxFps}
-                    onChange={(e) => updateSetting("maxFps", parseInt(e.target.value))}
-                    className="w-full"
-                  />
-                  <span className="text-xs text-gray-300">
-                    {settings.maxFps >= 60
+                <SliderRow
+                  settingKey="maxFps"
+                  label={c("settings.theme.blobSection.ctrl.maxFps", "Frame cap")}
+                  min={15}
+                  max={120}
+                  step={5}
+                  value={settings.maxFps}
+                  onChange={(v) => updateSetting("maxFps", v)}
+                  readout={
+                    settings.maxFps >= 60
                       ? `${settings.maxFps}+ (${c("settings.theme.blobSection.ctrl.vsync", "display refresh")})`
-                      : `${settings.maxFps} fps`}
-                  </span>
-                </div>
+                      : `${settings.maxFps} fps`
+                  }
+                />
 
                 <div className="border border-foreground/40 rounded p-2 text-xs text-secondary">
                   <span className="text-primary font-semibold">
