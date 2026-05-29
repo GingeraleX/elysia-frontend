@@ -6,6 +6,8 @@ import { AdminSettings } from "@/domain/settings";
 import { MdEdit, MdSave, MdClose } from "react-icons/md";
 import { useLocalization } from "@/contexts/localization-context";
 import { ADMIN_TABS, mergePasswordPolicy, type AdminTabId } from "./admin/form";
+import { AdminFieldList } from "./admin/field-controls";
+import type { AdminFlagField, AdminNumberField } from "./admin/fields";
 
 interface AdminSettingsProps {
   settings: AdminSettings | null;
@@ -57,6 +59,15 @@ export default function AdminSettingsComponent({
   // The pure merge lives in `./admin/form.ts` with its characterization tests.
   const policy = (updates: Partial<AdminSettings["passwordPolicy"]>) =>
     mergePasswordPolicy(formData.passwordPolicy, updates);
+
+  // Draft writes for the table-driven controls. The spread is exactly the one
+  // the eighteen copied cards used, so an edit still changes only the key it
+  // names — and the draft is still the same whole-object snapshot in state.
+  const editNumber = (key: AdminNumberField, value: number) =>
+    setFormData({ ...formData, [key]: value });
+
+  const editFlag = (key: AdminFlagField, value: boolean) =>
+    setFormData({ ...formData, [key]: value });
 
   const tabs = ADMIN_TABS.map((tab) => ({ id: tab.id, label: t(tab.labelKey), icon: tab.icon }));
 
@@ -177,210 +188,48 @@ export default function AdminSettingsComponent({
         {/* KNOWLEDGE TAB */}
         {activeTab === "knowledge" && (
           <div className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Max Knowledge Base Size (GB)
-                </span>
-                <input
-                  type="number"
-                  value={formData.maxKnowledgeBaseSize || 0}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      maxKnowledgeBaseSize: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Max Collections Per User
-                </span>
-                <input
-                  type="number"
-                  value={formData.maxCollectionsPerUser || 0}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      maxCollectionsPerUser: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
+            <AdminFieldList
+              tab="knowledge"
+              draft={formData}
+              onEditNumber={editNumber}
+              onEditFlag={editFlag}
+            />
           </div>
         )}
 
         {/* PERMISSIONS TAB */}
         {activeTab === "permissions" && (
           <div className="space-y-4">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.allowExternalDataSources || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      allowExternalDataSources: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Allow External Data Sources
-                </span>
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.allowCustomIntegrations || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      allowCustomIntegrations: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Allow Custom Integrations
-                </span>
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.allowPublicCollections || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      allowPublicCollections: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Allow Public Collections
-                </span>
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.requireTwoFactor || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      requireTwoFactor: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Require Two-Factor Authentication
-                </span>
-              </label>
-            </div>
+            <AdminFieldList
+              tab="permissions"
+              draft={formData}
+              onEditNumber={editNumber}
+              onEditFlag={editFlag}
+            />
           </div>
         )}
 
         {/* BILLING TAB */}
         {activeTab === "billing" && (
           <div className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Monthly Token Limit
-                </span>
-                <input
-                  type="number"
-                  value={formData.monthlyTokenLimit || 0}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      monthlyTokenLimit: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Storage Quota (GB)
-                </span>
-                <input
-                  type="number"
-                  value={formData.storageQuota || 0}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      storageQuota: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  API Calls Limit
-                </span>
-                <input
-                  type="number"
-                  value={formData.apiCallsLimit || 0}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      apiCallsLimit: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
+            <AdminFieldList
+              tab="billing"
+              draft={formData}
+              onEditNumber={editNumber}
+              onEditFlag={editFlag}
+            />
           </div>
         )}
 
         {/* SECURITY TAB */}
         {activeTab === "security" && (
           <div className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Session Timeout (minutes)
-                </span>
-                <input
-                  type="number"
-                  value={formData.sessionTimeout || 30}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      sessionTimeout: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
+            <AdminFieldList
+              tab="security"
+              draft={formData}
+              onEditNumber={editNumber}
+              onEditFlag={editFlag}
+            />
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
               <label className="block mb-4">
@@ -460,68 +309,12 @@ export default function AdminSettingsComponent({
         {/* COMPLIANCE TAB */}
         {activeTab === "compliance" && (
           <div className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.auditLogging || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      auditLogging: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Enable Audit Logging
-                </span>
-              </label>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Log all tenant activities for compliance
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Data Retention (days)
-                </span>
-                <input
-                  type="number"
-                  value={formData.retentionDays || 90}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      retentionDays: parseInt(e.target.value),
-                    })
-                  }
-                  className="mt-2 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </label>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={formData.gdprCompliant || false}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      gdprCompliant: e.target.checked,
-                    })
-                  }
-                  className="w-5 h-5 rounded cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  GDPR Compliant
-                </span>
-              </label>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Enforce GDPR compliance requirements
-              </p>
-            </div>
+            <AdminFieldList
+              tab="compliance"
+              draft={formData}
+              onEditNumber={editNumber}
+              onEditFlag={editFlag}
+            />
           </div>
         )}
       </motion.div>
