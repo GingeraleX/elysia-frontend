@@ -31,6 +31,7 @@ import { StackModeCard } from "./models/stack-mode-card";
 import { modelOptionsFor } from "./models/data/catalog";
 import { modeTone } from "./models/data/mode-tone";
 import { retuneForModel, seedCtx, seedGpuMemGb, seedTemp } from "./models/data/slot-tuning";
+import { applyOverrides, remediationIntent, type SlotTuning } from "./models/data/stack-intent";
 
 interface ModelsSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -139,6 +140,10 @@ export default function ModelsSection({
   // Ref used to reset pendingChanges after a successful Apply without extra renders
   const pendingRef = useRef(false);
 
+  // The six tuning values as one object, so "Apply" and the ▶ force-start send
+  // the same payload from the same source (see data/stack-intent.ts).
+  const tuning: SlotTuning = { flashTemp, brainTemp, ocrTemp, flashCtx, brainCtx, ocrCtx };
+
   // ── VRAM plan state — driven by POST /api/custom/plan-stack ──────────────
   const [planResult, setPlanResult] = useState<PlanResult | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
@@ -225,19 +230,7 @@ export default function ModelsSection({
   // Full stack restart is only triggered by the mode slider (StackModeSlider).
   async function handleApply() {
     if (stackBooting || stackSwitching || slotApplying) return;
-    const settings = currentUserConfig?.settings;
-    const overrides: ModelOverrides = {
-      base_model: settings?.LOCAL_BASE_MODEL || undefined,
-      complex_model: settings?.LOCAL_COMPLEX_MODEL || undefined,
-      ocr_model: settings?.LOCAL_OCR_MODEL || undefined,
-      flash_temperature: flashTemp,
-      brain_temperature: brainTemp,
-      ocr_temperature: ocrTemp,
-      flash_ctx: flashCtx,
-      brain_ctx: brainCtx,
-      ocr_ctx: ocrCtx,
-    };
-    const ok = await applyModels(overrides);
+    const ok = await applyModels(applyOverrides(currentUserConfig?.settings, tuning));
     if (ok) {
       setPendingChanges(false);
       pendingRef.current = false;
@@ -257,40 +250,29 @@ export default function ModelsSection({
    * - unload_slot: deselect the slot's model (set to ""), then apply.
    */
   async function handleApplyRemediation(r: Remediation) {
-    if (r.action === "reduce_ctx" && r.newCtx) {
-      if (r.slot === "flash") setFlashCtx(r.newCtx);
-      else if (r.slot === "brain") setBrainCtx(r.newCtx);
-      else if (r.slot === "ocr") setOcrCtx(r.newCtx);
+    const intent = remediationIntent(r);
+    if (intent?.kind === "ctx") {
+      // Which piece of state a slot's context lives in is the panel's own
+      // business; what the remediation MEANS is the module's.
+      if (intent.slot === "flash") setFlashCtx(intent.ctx);
+      else if (intent.slot === "brain") setBrainCtx(intent.ctx);
+      else setOcrCtx(intent.ctx);
       markPending();
-    } else if (r.action === "unload_slot") {
-      if (r.slot === "flash") {
-        onUpdateSettings("LOCAL_BASE_MODEL", "");
-        markPending();
-      } else if (r.slot === "brain") {
-        onUpdateSettings("LOCAL_COMPLEX_MODEL", "");
-        markPending();
-      } else if (r.slot === "ocr") {
-        onUpdateSettings("LOCAL_OCR_MODEL", "");
-        markPending();
-      }
+    } else if (intent?.kind === "unload") {
+      onUpdateSettings(intent.settingsKey, "");
+      markPending();
     }
+    // A null intent still applies, exactly as the chain did: the user clicked
+    // Apply on a suggestion this panel cannot carry out, and the stack should
+    // still settle on the values it does hold.
     await handleApply();
   }
 
   /** Force-restart the stack from the status card's ▶ button. */
   async function handleForceStart() {
-    const settings = currentUserConfig?.settings;
     await switchStack(stackMode, {
       force: true,
-      base_model: settings?.LOCAL_BASE_MODEL || undefined,
-      complex_model: settings?.LOCAL_COMPLEX_MODEL || undefined,
-      ocr_model: settings?.LOCAL_OCR_MODEL || undefined,
-      flash_temperature: flashTemp,
-      brain_temperature: brainTemp,
-      ocr_temperature: ocrTemp,
-      flash_ctx: flashCtx,
-      brain_ctx: brainCtx,
-      ocr_ctx: ocrCtx,
+      ...applyOverrides(currentUserConfig?.settings, tuning),
     });
   }
 
