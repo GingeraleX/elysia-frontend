@@ -9,10 +9,10 @@
  * between copies — a new quota field meant copying a card and hoping the
  * fallback and the parse matched the other seven.
  *
- * The rules are pinned here exactly as the JSX wrote them. Two of them are
- * defects (`||` hides a legitimate 0, and an emptied input writes NaN), and
- * they stay as they are: a behaviour-preserving extraction that quietly
- * "improves" a rule makes the move unprovable. Each fix is its own commit.
+ * The rules are pinned here rather than written into JSX. The writer used to
+ * hand NaN to the draft and the reader still hides a legitimate 0: the first is
+ * fixed, the second is the next commit (a behaviour-preserving extraction that
+ * quietly "improved" either one would have made the move unprovable).
  */
 import type { AdminSettings } from "@/domain/settings";
 import type { AdminTabId } from "./form";
@@ -189,14 +189,21 @@ export function readFlagField(draft: Partial<AdminSettings>, field: FlagFieldSpe
 /**
  * What a typed number input writes into the draft.
  *
+ * Always a finite number. An emptied box reports "" and a browser reports
+ * something unparsable for stray text; both used to become NaN, which is NOT a
+ * number in JSON — `JSON.stringify` writes it as null, the route's body schema
+ * is `t.Optional(t.Number())` (absent is allowed, null is not), so a single
+ * cleared field failed validation for the whole PATCH and no field saved while
+ * the form still displayed its fallback as if nothing were wrong.
+ *
  * `Number.parseInt(raw, 10)` where the JSX said `parseInt(raw)`: the radix is
  * stated rather than inferred, which is equivalent for every value an
- * `<input type="number">` can report — it yields "" for anything it cannot
- * parse, so no prefixed form (0x10) can reach this function. An emptied field
- * still becomes NaN; that is the pinned defect, not this function's business.
+ * `<input type="number">` can report, since it reports "" for anything it
+ * cannot parse and no prefixed form can reach this function.
  */
 export function parseNumberInput(raw: string): number {
-  return Number.parseInt(raw, 10);
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) ? value : 0;
 }
 
 /** What a checkbox writes into the draft. */

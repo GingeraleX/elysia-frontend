@@ -1,15 +1,16 @@
 /**
  * fields.test.ts — the admin console's control table.
  *
- * Written BEFORE the extraction, against rules that today exist only as
- * eighteen copies inside admin-settings-component.tsx's JSX. The table is what
- * makes them assertable: which fields the console offers, on which tab, what
- * each one shows when the draft has never carried a value, and what a typed
- * string becomes on the way into the draft.
+ * The table is what makes these rules assertable: which fields the console
+ * offers, on which tab, what each one shows when the draft has never carried a
+ * value, and what a typed string becomes on the way into the draft. Before
+ * ./fields.ts they existed only as eighteen copies of the same JSX.
  *
- * The `||` display rule and the `parseInt` read rule are pinned exactly as the
- * component writes them today — including the NaN case, which is a real defect
- * and deliberately NOT fixed inside a structural commit.
+ * The display and parse rules are pinned here as one pair: the reader answers
+ * the draft value or the field's fallback, and the writer never produces a
+ * value the reader cannot show. Each rule was copied into eighteen cards before
+ * this module existed, so both were untestable — and the writer's NaN was
+ * silently hidden by the reader's `||` until the two were named apart.
  */
 
 import { describe, expect, it } from "bun:test";
@@ -111,9 +112,10 @@ describe("readNumberField — what the input shows", () => {
     expect(readNumberField({ sessionTimeout: 0 }, requireNumberField("sessionTimeout"))).toBe(30);
   });
 
-  it("shows the fallback for a NaN the read rule let into the draft", () => {
-    // Pinned as-is: clearing the field writes NaN, and NaN || 30 is 30, so the
-    // input re-displays 30 while the draft still holds NaN.
+  it("shows the fallback for a NaN a draft could only carry from elsewhere", () => {
+    // Since the write rule refuses NaN, no user input puts NaN here; the case
+    // stays because the reader must still be total for a value arriving from
+    // anywhere else (a hand-built draft, a future field, a test fixture).
     expect(readNumberField({ sessionTimeout: NaN }, requireNumberField("sessionTimeout"))).toBe(30);
   });
 });
@@ -136,16 +138,29 @@ describe("parseNumberInput — what a typed string becomes", () => {
     expect(parseNumberInput("0")).toBe(0);
   });
 
-  it("is NaN for an empty input and for non-numeric text", () => {
-    // Pinned as-is, the defect the extraction makes visible: a number input
-    // emptied in the browser reports "", and parseInt("") is NaN — which then
-    // serialises to null in the PUT body while the field shows its fallback.
-    expect(Number.isNaN(parseNumberInput(""))).toBe(true);
-    expect(Number.isNaN(parseNumberInput("abc"))).toBe(true);
+  it("never hands a NaN to the draft, whatever the input reports", () => {
+    // The defect this closes: `parseInt("")` is NaN, a number input that has
+    // been cleared reports exactly "", and the whole draft is PATCHed as one
+    // body — so the NaN reached the wire as `sessionTimeout: null`, failed
+    // `t.Optional(t.Number())`, and NO field saved while the form still showed
+    // its fallback number as if nothing had happened.
+    // An unparseable field now answers 0: a number the schema accepts, so one
+    // cleared field no longer poisons the other twelve. The reader still shows
+    // the fallback for that 0 until its own defect is fixed in the next commit
+    // — see "shows the fallback for a zero".
+    for (const raw of ["", "   ", "abc", "12abc", "--", "Infinity"]) {
+      expect(Number.isFinite(parseNumberInput(raw))).toBe(true);
+    }
+    expect(parseNumberInput("")).toBe(0);
+    expect(parseNumberInput("abc")).toBe(0);
   });
 
   it("stops at the first non-digit rather than rejecting", () => {
     expect(parseNumberInput("12abc")).toBe(12);
+  });
+
+  it("is negative-safe, because a timeout can be zero but not a garbage number", () => {
+    expect(parseNumberInput("-5")).toBe(-5);
   });
 });
 
