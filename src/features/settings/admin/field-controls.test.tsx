@@ -55,20 +55,23 @@ describe("NumberFieldControl", () => {
     );
   });
 
-  it("shows the fallback for an untouched draft, and the SAME fallback for a zero", () => {
-    // Both cases go through readNumberField's `||`. An inline `?? 30` would
-    // render 0 here and a bare `draft[key]` would render nothing, so this pair
-    // is what proves the control delegates to the rule.
+  it("shows the fallback for an untouched draft and the real 0 for a zero", () => {
+    // Both go through readNumberField. An inline `|| fallback` renders 30 for
+    // a zero draft; an inline `?? fallback` leaks NaN for a NaN draft; the bare
+    // `draft[key]` renders nothing at all. This trio is what proves the control
+    // delegates to the rule instead of re-implementing it.
     expect(numberControl(numberField("sessionTimeout"), {})).toContain('value="30"');
     expect(numberControl(numberField("sessionTimeout"), { sessionTimeout: 0 })).toContain(
+      'value="0"',
+    );
+    expect(numberControl(numberField("sessionTimeout"), { sessionTimeout: NaN })).toContain(
       'value="30"',
     );
   });
 
   it("never renders NaN into the value attribute", () => {
-    // parseInt("") is NaN and an emptied number field writes exactly that; the
-    // display rule turns it into the fallback, which is the only reason the
-    // defect below is invisible on screen.
+    // The writer refuses NaN now, so this only reaches the reader through a
+    // draft built elsewhere — which is exactly why the reader stays total.
     const html = numberControl(numberField("retentionDays"), { retentionDays: NaN });
     expect(html).toContain('value="90"');
     expect(html).not.toContain("NaN");

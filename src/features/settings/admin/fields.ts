@@ -9,10 +9,10 @@
  * between copies — a new quota field meant copying a card and hoping the
  * fallback and the parse matched the other seven.
  *
- * The rules are pinned here rather than written into JSX. The writer used to
- * hand NaN to the draft and the reader still hides a legitimate 0: the first is
- * fixed, the second is the next commit (a behaviour-preserving extraction that
- * quietly "improved" either one would have made the move unprovable).
+ * The rules are pinned here rather than written into JSX. Both used to be
+ * defects — the writer handed NaN to the draft and the reader hid a legitimate
+ * 0 — and each was fixed in its own commit, because a behaviour-preserving
+ * extraction that quietly "improved" them would have made the move unprovable.
  */
 import type { AdminSettings } from "@/domain/settings";
 import type { AdminTabId } from "./form";
@@ -174,11 +174,19 @@ export function flagFieldsFor(tab: AdminTabId): readonly FlagFieldSpec[] {
   return FLAG_FIELDS.filter((field) => field.tab === tab);
 }
 
-/** What the number input displays: the draft value, or the field's fallback. */
+/**
+ * What the number input displays.
+ *
+ * The draft value when it is a finite number, otherwise the field's fallback.
+ * The rule used to be `draft[key] || fallback`, and 0 is falsy: a tenant with a
+ * real session timeout of 0, or a quota cleared to 0, saw the fallback (30, 90)
+ * in the field while the draft held 0 — the form displayed a number it was not
+ * going to save, and saving again could not make the two agree. Finiteness is
+ * what makes a value worth showing; truthiness is not.
+ */
 export function readNumberField(draft: Partial<AdminSettings>, field: NumberFieldSpec): number {
-  // `||`, as every copy of this JSX wrote it: a 0 or a NaN in the draft falls
-  // through to the literal.
-  return draft[field.key] || field.fallback;
+  const value = draft[field.key];
+  return typeof value === "number" && Number.isFinite(value) ? value : field.fallback;
 }
 
 /** What the checkbox displays: the draft value, or unchecked. */
