@@ -8,7 +8,7 @@
  *   WebSocket      → ws(s)://window.location.host/ws/
  *   Works with cloudflared, .local, direct IP — no URL baked in.
  *
- * DIRECT MODE (NEXT_PUBLIC_BACKEND_URL=http://...) ← local dev / run.ps1
+ * DIRECT MODE (NEXT_PUBLIC_BACKEND_URL=http://...) ← local dev / run.sh
  *   Both HTTP and WS use the explicit configured URL.
  *
  * STATIC MODE (NEXT_PUBLIC_IS_STATIC=true)         ← legacy static export

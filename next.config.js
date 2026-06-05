@@ -79,7 +79,7 @@ const nextConfig = {
   },
   // Standalone output: produces .next/standalone/ — a self-contained Node.js
   // server with no Next.js CLI or full node_modules needed.
-  // Used by the Docker image (frontend/Dockerfile) and build.ps1 -DockerBuild.
+  // Used by the Docker image (frontend/Dockerfile) and build.sh --export.
   // Safe for dev: `next dev` and `next start` are unaffected.
   output: "standalone",
 };

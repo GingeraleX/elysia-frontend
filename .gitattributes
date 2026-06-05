@@ -4,11 +4,6 @@
 # clone in agreement.
 * text=auto eol=lf
 
-# Windows-only helpers: PowerShell 5.1 and cmd.exe still expect CRLF.
-*.ps1  text eol=crlf
-*.bat  text eol=crlf
-*.cmd  text eol=crlf
-
 # Never run through the text pipeline.
 *.png     binary
 *.jpg     binary

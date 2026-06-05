@@ -7,7 +7,7 @@
  * 1. DEFAULT_BRAND_NAME — the deployment-wide default. Set once as
  *    DEFAULT_BRAND_NAME in the monorepo root .env and handed to this build as
  *    NEXT_PUBLIC_DEFAULT_BRAND_NAME (Next inlines NEXT_PUBLIC_* at build time,
- *    so the frontend cannot read the root file itself — run.ps1, build.ps1 and
+ *    so the frontend cannot read the root file itself — run.sh, build.sh and
  *    the Docker build args propagate it). This is what the UI says when no
  *    tenant brand is known: server-rendered metadata, JSON-LD, the 404 page,
  *    llms.txt, and every `brandName || DEFAULT` in the shell.
