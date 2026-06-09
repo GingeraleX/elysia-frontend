@@ -15,12 +15,13 @@ node_modules/
 # and reproducible installs need the lockfile in the repo.
 
 # Environment Variables (CRITICAL - NEVER COMMIT!)
+# Catch-all plus explicit re-inclusion of the *.example templates. The old list
+# named variants one by one, so .env.development was still committable when the
+# 2026-11 secret audit checked it.
 .env
-.env.local
-.env.*.local
-.env.production
-.env.test
+.env.*
 !.env.example
+!.env.*.example
 !.env.sample
 
 # Next.js Build
@@ -86,6 +87,27 @@ temp/
 
 # Misc
 *.pem
+# Key material, credential stores and database dumps are never source.
+# Escape hatch when one genuinely has to be committed: git add -f.
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+id_ed25519-sk*
+.netrc
+.pgpass
+*.kdbx
+*.jks
+*.keystore
+dump.sql
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
 
 
 
