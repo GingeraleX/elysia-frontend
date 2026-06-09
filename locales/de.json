@@ -428,6 +428,45 @@
                      "owner":  {
                                    "accessRequired":  "Eigentümerzugriff erforderlich",
                                    "accessRequiredDesc":  "Nur Systemeigentümer können auf Infrastruktureinstellungen zugreifen",
+                                   "system":  {
+                                                "title":  "Systemkonfiguration",
+                                                "description":  "Kernsystemeinstellungen und Versionierung",
+                                                "name":  "Systemname",
+                                                "version":  "Version",
+                                                "systemVersion":  "Systemversion",
+                                                "environment":  "Umgebung"
+                                   },
+                                   "environment":  {
+                                                "development":  "Entwicklung",
+                                                "staging":  "Staging",
+                                                "production":  "Produktion"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Wartungsmodus",
+                                                "active":  "🚧 Aktiv",
+                                                "placeholder":  "Wartungsnachricht..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "API-Endpunkt",
+                                                "wsEndpoint":  "WebSocket-Endpunkt",
+                                                "weaviateCluster":  "Weaviate-Cluster"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Neue Funktionen aktivieren",
+                                                "enableAnalytics":  "Analyse aktivieren",
+                                                "updateChannel":  "Update-Kanal"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Stabil",
+                                                "beta":  "Beta",
+                                                "dev":  "Entwicklung"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Debug",
+                                                "info":  "Info",
+                                                "warn":  "Warnung",
+                                                "error":  "Fehler"
+                                   },
                                    "tabs":  {
                                                 "system":  "System",
                                                 "infrastructure":  "Infrastruktur",
@@ -484,6 +523,7 @@
                                    "globalRateLimit":  "Globales Rate-Limit (Anf./min)",
                                    "userRateLimit":  "Benutzer-Rate-Limit (Anf./min)",
                                    "enableMonitoring":  "Monitoring aktivieren",
+                                   "enableAlerting":  "Benachrichtigungen aktivieren",
                                    "loggingLevel":  "Log-Ebene"
                                }
                  },
@@ -629,6 +669,7 @@
                  "viewEnvironmentTitle": "Umgebungsvorschau",
                  "viewEnvironmentTool": "Werkzeug",
                  "viewEnvironmentEmpty": "Keine Umgebungsdaten verfügbar",
+                 "collectionsRefused": "Sammlungen sind nicht verfügbar",
                  "viewEnvironmentItems": "{count} Datensätze",
                  "viewEnvironmentColumns": "{count} Spalten",
                  "selfHealingDetails":  "Details zur Selbstheilung",

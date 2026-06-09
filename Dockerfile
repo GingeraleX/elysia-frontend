@@ -1,7 +1,15 @@
 # =============================================================================
 # frontend/Dockerfile — Multi-stage Next.js standalone build
 #
-# Stage 1 (builder): bun install → next build (output: standalone)
+# BUILT FROM THE REPOSITORY ROOT:
+#   docker build -f frontend/Dockerfile -t enviria-frontend:latest .
+#
+# The context is the workspace, not `frontend/`, because `frontend/package.json`
+# depends on `@enviria/contracts: workspace:*` and the workspace has exactly one
+# lockfile. Next compiles that package's TypeScript source directly
+# (`transpilePackages` in next.config.js), so it has to be in the build context.
+#
+# Stage 1 (builder): workspace install → next build (output: standalone)
 #   All source code lives ONLY in this stage.
 #
 # Stage 2 (runner): minimal Node.js alpine with ONLY:
@@ -17,7 +25,7 @@
 # =============================================================================
 
 # ── Stage 1: Build ────────────────────────────────────────────────────────────
-FROM oven/bun:1 AS builder
+FROM oven/bun:1.4.4 AS builder
 WORKDIR /app
 
 # Proxy mode: frontend uses same-origin paths — no backend URL baked in.
@@ -45,11 +53,41 @@ ENV NEXT_PUBLIC_DEFAULT_BRAND_NAME=$NEXT_PUBLIC_DEFAULT_BRAND_NAME
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-COPY package.json bun.lock* package-lock.json* ./
-RUN bun install --frozen-lockfile
+# Only manifests here: the install layer stays cached until a package.json or
+# the workspace lockfile changes, not on every source edit.
+COPY package.json bun.lock ./
+COPY backend/package.json ./backend/
+COPY frontend/package.json ./frontend/
+COPY packages/contracts/package.json ./packages/contracts/
 
-# Copy full source (ONLY in this stage — discarded after build)
-COPY . .
+# Next type-checks the app during `next build`, and the Eden client is typed from
+# the backend's own route tree (`import type { App } from "../../backend/src/app"`).
+# That means the build needs the backend workspace's type dependencies too — with
+# only @enviria/frontend installed, `treaty<App>` degrades to Eden's "Please install
+# Elysia before using Eden" sentinel and every response field becomes a type error.
+# Dev deps included: `next build`, the webpack loaders and cross-env are all devDeps.
+RUN bun install --frozen-lockfile --filter=@enviria/frontend --filter=@enviria/backend
+
+# The shared contract package is TypeScript source that Next transpiles.
+COPY packages/contracts ./packages/contracts
+
+# Copy the app source (ONLY in this stage — discarded after build)
+COPY frontend ./frontend
+
+# `next build` type-checks against the backend's App type, so the backend's
+# sources have to be present for tsc to resolve them — nothing is bundled from
+# them, they are types only. Those types include the generated Prisma client
+# (`Prisma.UserUpdateInput` and friends), so it has to be generated here too.
+COPY backend/src ./backend/src
+COPY backend/prisma ./backend/prisma
+COPY backend/prisma.config.ts ./backend/prisma.config.ts
+COPY backend/tsconfig.json ./backend/
+ARG DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build"
+# Prisma 7 generates plain TypeScript into backend/generated and takes the
+# datasource URL from prisma.config.ts, so both have to be present here.
+RUN cd /app/backend && DATABASE_URL=$DATABASE_URL bunx prisma generate
+
+WORKDIR /app/frontend
 
 # Production build — use build:proxy which sets NEXT_PUBLIC_PROXY_MODE=true and
 # NEXT_PUBLIC_IS_STATIC=false, ensuring public_path="/" (no /static/ prefix).
@@ -67,20 +105,24 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs && \
     adduser  --system --uid 1001 nextjs
 
-# Standalone server — fully self-contained, no Next.js CLI, no full node_modules
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+# Standalone server — fully self-contained, no Next.js CLI, no full node_modules.
+# `outputFileTracingRoot` is the workspace root, so the traced tree is emitted
+# under `standalone/frontend/` with node_modules beside it, rooted at /app.
+COPY --from=builder --chown=nextjs:nodejs /app/frontend/.next/standalone ./
 
 # Static assets must live alongside the standalone server
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/frontend/.next/static ./frontend/.next/static
 
 # Public assets
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/frontend/public ./frontend/public
 
 USER nextjs
+
+# The server is the workspace member directory, not the image root.
+WORKDIR /app/frontend
 
 EXPOSE 3001
 ENV PORT=3001
 ENV HOSTNAME="0.0.0.0"
 
 CMD ["node", "server.js"]
-

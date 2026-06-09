@@ -398,18 +398,102 @@
                      "owner":  {
                                    "accessRequired":  "需要所有者访问权限",
                                    "accessRequiredDesc":  "只有系统所有者才能访问基础设施设置",
+                                   "system":  {
+                                                "title":  "系统配置",
+                                                "description":  "核心系统设置与版本管理",
+                                                "name":  "系统名称",
+                                                "version":  "版本",
+                                                "systemVersion":  "系统版本",
+                                                "environment":  "环境"
+                                   },
+                                   "environment":  {
+                                                "development":  "开发",
+                                                "staging":  "预发布",
+                                                "production":  "生产"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "维护模式",
+                                                "active":  "🚧 已启用",
+                                                "placeholder":  "维护提示信息..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "API 端点",
+                                                "wsEndpoint":  "WebSocket 端点",
+                                                "weaviateCluster":  "Weaviate 集群"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "启用新功能",
+                                                "enableAnalytics":  "启用分析",
+                                                "updateChannel":  "更新通道"
+                                   },
+                                   "channels":  {
+                                                "stable":  "稳定版",
+                                                "beta":  "测试版",
+                                                "dev":  "开发版"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "调试",
+                                                "info":  "信息",
+                                                "warn":  "警告",
+                                                "error":  "错误"
+                                   },
                                    "tabs":  {
                                                 "system":  "系统",
                                                 "infrastructure":  "基础设施",
                                                 "features":  "功能",
                                                 "scaling":  "扩展",
-                                                "monitoring":  "监控"
+                                                "monitoring":  "监控",
+                                                "users":  "用户与角色",
+                                                "models":  "模型"
                                             },
+                                   "models":  {
+                                                "title":  "模型库",
+                                                "description":  "本机可用的模型。下载会从 HuggingFace 获取数 GB 数据，且一次只运行一个；租户管理员只能看到已存在的模型。",
+                                                "reload":  "刷新",
+                                                "loading":  "加载中…",
+                                                "empty":  "未找到模型。",
+                                                "present":  "已就绪",
+                                                "missing":  "缺失",
+                                                "download":  "下载",
+                                                "evict":  "移除",
+                                                "downloading":  "下载中",
+                                                "failed":  "上次尝试失败",
+                                                "downloadStarted":  "已开始下载 {model}。",
+                                                "downloadFailed":  "无法开始下载",
+                                                "evictConfirm":  "移除模型？",
+                                                "evictConfirmBody":  "这将从磁盘删除 {model} 的权重。任何绑定到它的槽位在重新下载前都会失败。",
+                                                "evictDone":  "已移除 {model}。",
+                                                "evictFailed":  "无法移除模型",
+                                                "kindText":  "文本",
+                                                "kindVision":  "视觉",
+                                                "kindSnapshot":  "快照"
+                                   },
+                                   "users":  {
+                                                "title":  "用户与角色",
+                                                "description":  "系统中的所有账户。角色变更将在用户下次登录时生效。",
+                                                "loading":  "加载中…",
+                                                "reload":  "刷新",
+                                                "empty":  "未找到账户。",
+                                                "you":  "你",
+                                                "locked":  "超级管理员",
+                                                "roleUser":  "用户",
+                                                "roleAdmin":  "管理员",
+                                                "roleOwner":  "所有者",
+                                                "roleUpdated":  "已更新 {email} 的角色。",
+                                                "statusPending":  "等待审批",
+                                                "statusApproved":  "已批准",
+                                                "statusRejected":  "已拒绝",
+                                                "approve":  "批准",
+                                                "reject":  "拒绝",
+                                                "statusUpdated":  "已更新 {email} 的状态。",
+                                                "failedSave":  "无法更新角色"
+                                   },
                                    "maxTenants":  "最大租户数",
                                    "maxGlobalUsers":  "最大全局用户数",
                                    "globalRateLimit":  "全局速率限制（请求/分钟）",
                                    "userRateLimit":  "用户速率限制（请求/分钟）",
                                    "enableMonitoring":  "启用监控",
+                                   "enableAlerting":  "启用告警",
                                    "loggingLevel":  "日志级别"
                                }
                  },
@@ -551,6 +635,7 @@
                  "viewEnvironmentTitle": "环境预览",
                  "viewEnvironmentTool": "工具",
                  "viewEnvironmentEmpty": "没有可用的环境数据",
+                 "collectionsRefused": "集合不可用",
                  "viewEnvironmentItems": "{count} 条记录",
                  "viewEnvironmentColumns": "{count} 列",
                  "selfHealingDetails":  "自愈详情",

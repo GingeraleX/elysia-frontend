@@ -13,7 +13,7 @@ import {
   isDirty,
   redo,
   undo,
-} from "../app/lib/preset-history";
+} from "../src/lib/preset-history";
 
 interface Draft {
   name: string;

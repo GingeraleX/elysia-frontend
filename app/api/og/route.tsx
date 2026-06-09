@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 
-import { SITE_NAME, SITE_URL, pageTitle } from "@/app/config/site";
-import { DEFAULT_LOCALE, normalizeLocaleTag, type Locale } from "@/app/i18n/locales";
-import { createT } from "@/app/i18n/messages.server";
+import { SITE_NAME, SITE_URL, pageTitle } from "@/domain/config/site";
+import { DEFAULT_LOCALE, normalizeLocaleTag, type Locale } from "@/lib/i18n/locales";
+import { createT } from "@/lib/i18n/messages.server";
 
 /**
  * The generated social preview: /api/og?locale=xx
@@ -84,108 +84,105 @@ export function GET(request: Request) {
   ];
   // createT() hands the key back when neither the locale nor English has it, so
   // a placeholder could otherwise end up printed on the card.
-  const chips = Array.from(new Set(chipKeys.map((key) => t(key))))
-    .filter((value) => value.length > 0 && !value.includes("."));
+  const chips = Array.from(new Set(chipKeys.map((key) => t(key)))).filter(
+    (value) => value.length > 0 && !value.includes("."),
+  );
 
   const response = new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 72,
-          backgroundColor: BG,
-          backgroundImage: GLOW,
-          color: FG,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              display: "flex",
-              width: 56,
-              height: 56,
-              borderRadius: 16,
-              border: `2px solid ${ACCENT}`,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: ACCENT }}>
-              {SITE_NAME.slice(0, 1)}
-            </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>
-              {SITE_NAME}
-            </div>
-            <div style={{ display: "flex", fontSize: 20, color: MUTED }}>
-              {t("landing.tagline")}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 62,
-              fontWeight: 700,
-              lineHeight: 1.1,
-              letterSpacing: -2,
-              maxWidth: 1000,
-            }}
-          >
-            {pageTitle(locale)}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 28,
-              lineHeight: 1.4,
-              color: MUTED,
-              maxWidth: 940,
-            }}
-          >
-            {description}
-          </div>
-        </div>
-
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: 72,
+        backgroundColor: BG,
+        backgroundImage: GLOW,
+        color: FG,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
         <div
           style={{
             display: "flex",
+            width: 56,
+            height: 56,
+            borderRadius: 16,
+            border: `2px solid ${ACCENT}`,
             alignItems: "center",
-            justifyContent: "space-between",
-            gap: 24,
+            justifyContent: "center",
           }}
         >
-          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-            {chips.map((chip) => (
-              <div
-                key={chip}
-                style={{
-                  display: "flex",
-                  fontSize: 19,
-                  padding: "10px 20px",
-                  borderRadius: 999,
-                  border: "1px solid rgba(244,244,245,0.22)",
-                  color: FG,
-                }}
-              >
-                {chip}
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", fontSize: 22, color: ACCENT }}>
-            {SITE_URL.replace(/^https?:\/\//, "")}
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: ACCENT }}>
+            {SITE_NAME.slice(0, 1)}
           </div>
         </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }}>
+            {SITE_NAME}
+          </div>
+          <div style={{ display: "flex", fontSize: 20, color: MUTED }}>{t("landing.tagline")}</div>
+        </div>
       </div>
-    ),
-    { ...size }
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 62,
+            fontWeight: 700,
+            lineHeight: 1.1,
+            letterSpacing: -2,
+            maxWidth: 1000,
+          }}
+        >
+          {pageTitle(locale)}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 28,
+            lineHeight: 1.4,
+            color: MUTED,
+            maxWidth: 940,
+          }}
+        >
+          {description}
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 24,
+        }}
+      >
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+          {chips.map((chip) => (
+            <div
+              key={chip}
+              style={{
+                display: "flex",
+                fontSize: 19,
+                padding: "10px 20px",
+                borderRadius: 999,
+                border: "1px solid rgba(244,244,245,0.22)",
+                color: FG,
+              }}
+            >
+              {chip}
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", fontSize: 22, color: ACCENT }}>
+          {SITE_URL.replace(/^https?:\/\//, "")}
+        </div>
+      </div>
+    </div>,
+    { ...size },
   );
   response.headers.set("Cache-Control", CACHE_CONTROL);
   return response;

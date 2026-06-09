@@ -411,6 +411,45 @@
                      "owner":  {
                                    "accessRequired":  "Acesso de proprietário necessário",
                                    "accessRequiredDesc":  "Apenas proprietários do sistema podem acessar as configurações de infraestrutura",
+                                   "system":  {
+                                                "title":  "Configuração do sistema",
+                                                "description":  "Definições principais e gestão de versões",
+                                                "name":  "Nome do sistema",
+                                                "version":  "Versão",
+                                                "systemVersion":  "Versão do sistema",
+                                                "environment":  "Ambiente"
+                                   },
+                                   "environment":  {
+                                                "development":  "Desenvolvimento",
+                                                "staging":  "Staging",
+                                                "production":  "Produção"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Modo de manutenção",
+                                                "active":  "🚧 Ativo",
+                                                "placeholder":  "Mensagem de manutenção..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "Endpoint da API",
+                                                "wsEndpoint":  "Endpoint do WebSocket",
+                                                "weaviateCluster":  "Cluster Weaviate"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Ativar novos recursos",
+                                                "enableAnalytics":  "Ativar análises",
+                                                "updateChannel":  "Canal de atualização"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Estável",
+                                                "beta":  "Beta",
+                                                "dev":  "Desenvolvimento"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Depuração",
+                                                "info":  "Info",
+                                                "warn":  "Aviso",
+                                                "error":  "Erro"
+                                   },
                                    "tabs":  {
                                                 "system":  "Sistema",
                                                 "infrastructure":  "Infraestrutura",
@@ -467,6 +506,7 @@
                                    "globalRateLimit":  "Limite global (req/min)",
                                    "userRateLimit":  "Limite por usuário (req/min)",
                                    "enableMonitoring":  "Ativar monitoramento",
+                                   "enableAlerting":  "Ativar alertas",
                                    "loggingLevel":  "Nível de log"
                                }
                  },
@@ -612,6 +652,7 @@
                  "viewEnvironmentTitle": "Pré-visualização do ambiente",
                  "viewEnvironmentTool": "Ferramenta",
                  "viewEnvironmentEmpty": "Não existem dados de ambiente disponíveis",
+                 "collectionsRefused": "As coleções não estão disponíveis",
                  "viewEnvironmentItems": "{count} registos",
                  "viewEnvironmentColumns": "{count} colunas",
                  "selfHealingDetails":  "Detalhes da autocorreção",

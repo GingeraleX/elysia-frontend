@@ -663,6 +663,45 @@
     "owner": {
       "accessRequired": "Accesso Proprietario Richiesto",
       "accessRequiredDesc": "Solo i proprietari del sistema possono accedere alle impostazioni dell'infrastruttura",
+      "system": {
+        "title": "Configurazione di sistema",
+        "description": "Impostazioni principali e gestione delle versioni",
+        "name": "Nome del sistema",
+        "version": "Versione",
+        "systemVersion": "Versione del sistema",
+        "environment": "Ambiente"
+      },
+      "environment": {
+        "development": "Sviluppo",
+        "staging": "Staging",
+        "production": "Produzione"
+      },
+      "maintenance": {
+        "title": "Modalità manutenzione",
+        "active": "🚧 Attiva",
+        "placeholder": "Messaggio di manutenzione..."
+      },
+      "infrastructure": {
+        "apiEndpoint": "Endpoint API",
+        "wsEndpoint": "Endpoint WebSocket",
+        "weaviateCluster": "Cluster Weaviate"
+      },
+      "features": {
+        "enableNewFeatures": "Abilita nuove funzionalità",
+        "enableAnalytics": "Abilita analisi",
+        "updateChannel": "Canale di aggiornamento"
+      },
+      "channels": {
+        "stable": "Stabile",
+        "beta": "Beta",
+        "dev": "Sviluppo"
+      },
+      "logLevels": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Avviso",
+        "error": "Errore"
+      },
       "tabs": {
         "system": "Sistema",
         "infrastructure": "Infrastruttura",
@@ -719,6 +758,7 @@
       "globalRateLimit": "Limite Globale (req/min)",
       "userRateLimit": "Limite Utente (req/min)",
       "enableMonitoring": "Abilita Monitoraggio",
+      "enableAlerting": "Abilita avvisi",
       "loggingLevel": "Livello di Log"
     }
   },
@@ -868,6 +908,7 @@
     "viewEnvironmentTitle": "Anteprima ambiente",
     "viewEnvironmentTool": "Strumento",
     "viewEnvironmentEmpty": "Nessun dato disponibile nell'ambiente",
+    "collectionsRefused": "Le collezioni non sono disponibili",
     "viewEnvironmentItems": "{count} record",
     "viewEnvironmentColumns": "{count} colonne",
     "selfHealingDetails": "Dettagli dell'auto-riparazione",

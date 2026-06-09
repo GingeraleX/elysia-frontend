@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { isLocale } from "@/app/i18n/locales";
-import { readParams } from "@/app/i18n/server";
+import { isLocale } from "@/lib/i18n/locales";
+import { readParams } from "@/lib/i18n/server";
 
 /**
  * The locale segment.
@@ -20,7 +20,10 @@ import { readParams } from "@/app/i18n/server";
  * <title> is in Italian and whose body is in German.
  */
 
-type Params = { locale: string } | Promise<{ locale: string }>;
+// Next 16 always hands route params to a layout as a Promise; `readParams`
+// still accepts a plain object, which is what keeps the helper usable from
+// tests that call it directly.
+type Params = Promise<{ locale: string }>;
 
 export default async function LocaleLayout({
   children,

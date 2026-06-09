@@ -1,4 +1,4 @@
-import { llmsFullTxt } from "@/app/config/llms";
+import { llmsFullTxt } from "@/domain/config/llms";
 
 /**
  * https://…/llms-full.txt — the long-form companion linked from /llms.txt.

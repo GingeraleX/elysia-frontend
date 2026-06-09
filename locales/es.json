@@ -428,6 +428,45 @@
                      "owner":  {
                                    "accessRequired":  "Acceso de propietario requerido",
                                    "accessRequiredDesc":  "Solo los propietarios del sistema pueden acceder a la configuración de infraestructura",
+                                   "system":  {
+                                                "title":  "Configuración del sistema",
+                                                "description":  "Ajustes principales del sistema y control de versiones",
+                                                "name":  "Nombre del sistema",
+                                                "version":  "Versión",
+                                                "systemVersion":  "Versión del sistema",
+                                                "environment":  "Entorno"
+                                   },
+                                   "environment":  {
+                                                "development":  "Desarrollo",
+                                                "staging":  "Staging",
+                                                "production":  "Producción"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Modo de mantenimiento",
+                                                "active":  "🚧 Activo",
+                                                "placeholder":  "Mensaje de mantenimiento..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "Endpoint de la API",
+                                                "wsEndpoint":  "Endpoint del WebSocket",
+                                                "weaviateCluster":  "Clúster de Weaviate"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Activar nuevas funciones",
+                                                "enableAnalytics":  "Activar analíticas",
+                                                "updateChannel":  "Canal de actualización"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Estable",
+                                                "beta":  "Beta",
+                                                "dev":  "Desarrollo"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Depuración",
+                                                "info":  "Info",
+                                                "warn":  "Advertencia",
+                                                "error":  "Error"
+                                   },
                                    "tabs":  {
                                                 "system":  "Sistema",
                                                 "infrastructure":  "Infraestructura",
@@ -484,6 +523,7 @@
                                    "globalRateLimit":  "Límite global (req/min)",
                                    "userRateLimit":  "Límite por usuario (req/min)",
                                    "enableMonitoring":  "Activar monitoreo",
+                                   "enableAlerting":  "Activar alertas",
                                    "loggingLevel":  "Nivel de registro"
                                }
                  },
@@ -629,6 +669,7 @@
                  "viewEnvironmentTitle": "Vista previa del entorno",
                  "viewEnvironmentTool": "Herramienta",
                  "viewEnvironmentEmpty": "No hay datos de entorno disponibles",
+                 "collectionsRefused": "Las colecciones no están disponibles",
                  "viewEnvironmentItems": "{count} registros",
                  "viewEnvironmentColumns": "{count} columnas",
                  "selfHealingDetails":  "Detalles de la autocorrección",

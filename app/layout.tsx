@@ -2,17 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 import { Manrope, Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import { AuthProvider } from "./components/contexts/auth-context";
-import { SessionProvider } from "./components/contexts/session-context";
-import { ToastProvider } from "./components/contexts/toast-context";
-import { Toaster } from "@/components/ui/toaster";
+import { AuthProvider } from "../src/contexts/auth-context";
+import { SessionProvider } from "../src/contexts/session-context";
+import { ToastProvider } from "../src/contexts/toast-context";
+import { Toaster } from "../src/components/ui/toaster";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { ModeProvider } from "./components/contexts/mode-context";
-import { StackModeProvider } from "./components/contexts/stack-mode-context";
-import { LocalizationProvider } from "./components/contexts/localization-context";
-import { JsonLd } from "./components/json-ld";
-import { coreMetadata, jsonLdGraph } from "./config/site";
-import { DEFAULT_LOCALE, normalizeLocaleTag } from "./i18n/locales";
+import { ModeProvider } from "../src/contexts/mode-context";
+import { StackModeProvider } from "../src/contexts/stack-mode-context";
+import { LocalizationProvider } from "../src/contexts/localization-context";
+import { QueryProvider } from "../src/contexts/providers/query-provider";
+import { JsonLd } from "../src/components/json-ld";
+import { coreMetadata, jsonLdGraph } from "../src/domain/config/site";
+import { DEFAULT_LOCALE, normalizeLocaleTag } from "../src/lib/i18n/locales";
 
 const space_grotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -97,21 +98,23 @@ export default async function RootLayout({
         {/* Minimal providers - only auth needed for login screen */}
         {/* LocalizationProvider wraps ToastProvider so toast strings inside
             ToastProvider itself (e.g. analysis connection-lost) can use t() */}
-        <AuthProvider>
-          <LocalizationProvider initialLocale={locale}>
-            <ToastProvider>
-              <SessionProvider>
-              <ModeProvider>
-                <StackModeProvider>
-                  {/* Heavy providers wrapped conditionally in children */}
-                  {children}
-                </StackModeProvider>
-                <Toaster />
-              </ModeProvider>
-            </SessionProvider>
-            </ToastProvider>
-          </LocalizationProvider>
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <LocalizationProvider initialLocale={locale}>
+              <ToastProvider>
+                <SessionProvider>
+                  <ModeProvider>
+                    <StackModeProvider>
+                      {/* Heavy providers wrapped conditionally in children */}
+                      {children}
+                    </StackModeProvider>
+                    <Toaster />
+                  </ModeProvider>
+                </SessionProvider>
+              </ToastProvider>
+            </LocalizationProvider>
+          </AuthProvider>
+        </QueryProvider>
         <JsonLd data={jsonLdGraph(locale)} />
       </body>
     </html>

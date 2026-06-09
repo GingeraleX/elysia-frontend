@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { LandingScreen } from "@/app/components/landing-screen";
-import { pageMetadata } from "@/app/config/site";
-import { localeFromParam, readParams } from "@/app/i18n/server";
+import { LandingScreen } from "@/components/landing-screen";
+import { pageMetadata } from "@/domain/config/site";
+import { localeFromParam, readParams } from "@/lib/i18n/server";
 
 /**
  * The marketing page, one route per locale.
@@ -16,7 +16,9 @@ import { localeFromParam, readParams } from "@/app/i18n/server";
  * this route has one job and can render it unconditionally.
  */
 
-type Params = { locale: string } | Promise<{ locale: string }>;
+// Next 16 always hands route params to a page as a Promise; `readParams` still
+// accepts a plain object so tests can call it without one.
+type Params = Promise<{ locale: string }>;
 
 export async function generateMetadata({
   params,
@@ -25,9 +27,7 @@ export async function generateMetadata({
   return pageMetadata(localeFromParam(locale), { rest: "", use: "landing" });
 }
 
-export default async function LandingRoute({
-  params,
-}: Readonly<{ params: Params }>) {
+export default async function LandingRoute({ params }: Readonly<{ params: Params }>) {
   const { locale } = await readParams(params);
 
   // Keyed so a language switch, which is a document navigation, cannot be

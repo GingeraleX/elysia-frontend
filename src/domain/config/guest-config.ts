@@ -1,0 +1,134 @@
+/**
+ * Static guest configuration — shipped with the frontend bundle.
+ *
+ * When a user enters guest mode the Settings page uses these values
+ * immediately, without any backend call.  This guarantees the page
+ * renders instantly even when the backend is unreachable.
+ *
+ * The defaults mirror `backend/src/config/defaults.ts` so they stay
+ * in sync with what a freshly-registered user would receive.
+ */
+
+import type { UserConfig, BackendConfig, FrontendConfig, Settings } from "@/domain/objects";
+import type { ConfigListEntry, CorrectSettings } from "@/domain/payloads";
+
+// ── Settings ────────────────────────────────────────────────────────────────
+
+const GUEST_SETTINGS: Settings = {
+  API_KEYS: {},
+
+  // Active model — Arcanode is our own gateway, "auto" lets it pick the upstream
+  BASE_MODEL: "auto",
+  BASE_PROVIDER: "arcanode",
+  COMPLEX_MODEL: "auto",
+  COMPLEX_PROVIDER: "arcanode",
+
+  // Cloud
+  CLOUD_BASE_PROVIDER: "arcanode",
+  CLOUD_BASE_MODEL: "auto",
+  CLOUD_COMPLEX_PROVIDER: "arcanode",
+  CLOUD_COMPLEX_MODEL: "auto",
+
+  // Local / Offline
+  LOCAL_BASE_PROVIDER: "local",
+  LOCAL_BASE_MODEL: "gemini-1.5-flash",
+  LOCAL_COMPLEX_PROVIDER: "local",
+  LOCAL_COMPLEX_MODEL: "gemini-2.5-pro",
+  LOCAL_MODEL_API_BASE: "http://127.0.0.1:8090/v1",
+
+  // Ingestion / Embedding
+  CLOUD_EMBED_PROVIDER: "gemini",
+  CLOUD_EMBED_MODEL: "gemini-embedding-001",
+  LOCAL_EMBED_PROVIDER: "xenova",
+  LOCAL_EMBED_MODEL: "Xenova/all-MiniLM-L6-v2",
+  CLOUD_OCR_MODEL: null,
+  LOCAL_OCR_MODEL: null,
+
+  // Processing mode
+  PROCESSING_MODE: "cloud",
+  LOGGING_LEVEL: "INFO",
+  LOGGING_LEVEL_INT: 20,
+  MODEL_API_BASE: null,
+  SETTINGS_ID: "guest-default",
+  USE_FEEDBACK: false,
+
+  // Weaviate (local dev defaults)
+  WCD_URL: "",
+  WCD_API_KEY: "",
+  WEAVIATE_IS_LOCAL: true,
+  LOCAL_WEAVIATE_PORT: 8080,
+  LOCAL_WEAVIATE_GRPC_PORT: 50051,
+  WEAVIATE_IS_CUSTOM: false,
+  CUSTOM_HTTP_HOST: "",
+  CUSTOM_HTTP_PORT: 80,
+  CUSTOM_HTTP_SECURE: false,
+  CUSTOM_GRPC_HOST: "",
+  CUSTOM_GRPC_PORT: 50051,
+  CUSTOM_GRPC_SECURE: false,
+  // The backend sends both (default true); omitting them here would make the
+  // guest template a different shape from a real config.
+  BASE_USE_REASONING: true,
+  COMPLEX_USE_REASONING: true,
+};
+
+// ── Backend config ──────────────────────────────────────────────────────────
+
+const GUEST_BACKEND: BackendConfig = {
+  id: "guest-default",
+  name: "Guest Configuration",
+  style: "Informative, polite and friendly.",
+  agent_description:
+    "You search and query Weaviate to satisfy the user's query, providing a concise summary of the results.",
+  end_goal:
+    "You have satisfied the user's query, and provided a concise summary of the results. " +
+    "Or, you have exhausted all options available, or asked the user for clarification.",
+  branch_initialisation: "one_branch",
+  settings: GUEST_SETTINGS,
+};
+
+// ── Frontend config ─────────────────────────────────────────────────────────
+
+const GUEST_FRONTEND: FrontendConfig = {
+  save_trees_to_weaviate: true,
+  save_configs_to_weaviate: true,
+  tree_timeout: 10,
+  client_timeout: 3,
+  save_location_weaviate_is_local: true,
+  save_location_weaviate_is_custom: false,
+  save_location_wcd_url: "",
+  save_location_wcd_api_key: "",
+  save_location_local_weaviate_port: 8080,
+  save_location_local_weaviate_grpc_port: 50051,
+  save_location_custom_http_host: "",
+  save_location_custom_http_port: 80,
+  save_location_custom_http_secure: false,
+  save_location_custom_grpc_host: "",
+  save_location_custom_grpc_port: 50051,
+  save_location_custom_grpc_secure: false,
+};
+
+// ── Public exports ──────────────────────────────────────────────────────────
+
+/** Complete UserConfig used by guest mode — no backend call required. */
+export const GUEST_USER_CONFIG: UserConfig = {
+  backend: GUEST_BACKEND,
+  frontend: GUEST_FRONTEND,
+};
+
+/** Synthetic config-list entry so the sidebar renders one item. */
+export const GUEST_CONFIG_LIST_ENTRY: ConfigListEntry = {
+  config_id: "guest-default",
+  name: "Guest Configuration",
+  last_update_time: new Date().toISOString(),
+  default: true,
+};
+
+/** Correct-settings evaluation matching backend `checkSettings()`. */
+export const GUEST_CORRECT_SETTINGS: CorrectSettings = {
+  base_model: true,
+  base_provider: true,
+  complex_model: true,
+  complex_provider: true,
+  wcd_url: true, // WEAVIATE_IS_LOCAL = true
+  wcd_api_key: true, // WEAVIATE_IS_LOCAL = true
+};

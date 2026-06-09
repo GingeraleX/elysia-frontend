@@ -411,6 +411,45 @@
                      "owner":  {
                                    "accessRequired":  "Accès propriétaire requis",
                                    "accessRequiredDesc":  "Seuls les propriétaires du système peuvent accéder aux paramètres d\u0027infrastructure",
+                                   "system":  {
+                                                "title":  "Configuration du système",
+                                                "description":  "Réglages principaux et gestion des versions",
+                                                "name":  "Nom du système",
+                                                "version":  "Version",
+                                                "systemVersion":  "Version du système",
+                                                "environment":  "Environnement"
+                                   },
+                                   "environment":  {
+                                                "development":  "Développement",
+                                                "staging":  "Préproduction",
+                                                "production":  "Production"
+                                   },
+                                   "maintenance":  {
+                                                "title":  "Mode maintenance",
+                                                "active":  "🚧 Actif",
+                                                "placeholder":  "Message de maintenance..."
+                                   },
+                                   "infrastructure":  {
+                                                "apiEndpoint":  "Point de terminaison de l'API",
+                                                "wsEndpoint":  "Point de terminaison WebSocket",
+                                                "weaviateCluster":  "Cluster Weaviate"
+                                   },
+                                   "features":  {
+                                                "enableNewFeatures":  "Activer les nouvelles fonctionnalités",
+                                                "enableAnalytics":  "Activer les analyses",
+                                                "updateChannel":  "Canal de mise à jour"
+                                   },
+                                   "channels":  {
+                                                "stable":  "Stable",
+                                                "beta":  "Bêta",
+                                                "dev":  "Développement"
+                                   },
+                                   "logLevels":  {
+                                                "debug":  "Débogage",
+                                                "info":  "Info",
+                                                "warn":  "Avertissement",
+                                                "error":  "Erreur"
+                                   },
                                    "tabs":  {
                                                 "system":  "Système",
                                                 "infrastructure":  "Infrastructure",
@@ -467,6 +506,7 @@
                                    "globalRateLimit":  "Limite globale (req/min)",
                                    "userRateLimit":  "Limite utilisateur (req/min)",
                                    "enableMonitoring":  "Activer la supervision",
+                                   "enableAlerting":  "Activer les alertes",
                                    "loggingLevel":  "Niveau de journalisation"
                                }
                  },
@@ -612,6 +652,7 @@
                  "viewEnvironmentTitle": "Aperçu de l'environnement",
                  "viewEnvironmentTool": "Outil",
                  "viewEnvironmentEmpty": "Aucune donnée d'environnement disponible",
+                 "collectionsRefused": "Les collections ne sont pas disponibles",
                  "viewEnvironmentItems": "{count} enregistrements",
                  "viewEnvironmentColumns": "{count} colonnes",
                  "selfHealingDetails":  "Détails de l'auto-réparation",

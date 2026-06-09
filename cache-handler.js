@@ -15,4 +15,3 @@ module.exports = class CacheHandler {
 
   async revalidateTag(_tag) {}
 };
-

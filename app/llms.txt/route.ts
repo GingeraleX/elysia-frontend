@@ -1,4 +1,4 @@
-import { llmsTxt } from "@/app/config/llms";
+import { llmsTxt } from "@/domain/config/llms";
 
 /**
  * https://…/llms.txt — the entry point AI crawlers are pointed at by robots.txt.

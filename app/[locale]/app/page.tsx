@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { AppShell } from "@/app/components/app-shell";
-import { noIndexMetadata } from "@/app/config/site";
+import { AppShell } from "@/components/app-shell";
+import { noIndexMetadata } from "@/domain/config/site";
 
 /**
  * The workspace.

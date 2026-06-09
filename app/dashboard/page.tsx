@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { getServerLocale } from "@/app/i18n/server";
-import { appUrl } from "@/app/i18n/paths";
+import { getServerLocale } from "@/lib/i18n/server";
+import { appUrl } from "@/lib/i18n/paths";
 
 /**
  * Legacy entry point.
