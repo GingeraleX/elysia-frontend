@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["**/*.test.ts", "**/*.test.tsx", "tests/**/*.ts"],
+  "include": ["**/*.test.ts", "**/*.test.tsx", "tests/**/*.ts", "src/domain/glsl.d.ts"],
   "exclude": ["node_modules", ".next", "out"]
 }

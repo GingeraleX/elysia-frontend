@@ -25,18 +25,22 @@ export default defineConfig({
   workers: 1,
   reporter: process.env.CI === "true" ? "list" : "line",
   use: {
-    baseURL: "http://127.0.0.1:3391",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3391",
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
   },
-  webServer: {
-    command: "bun tests/browser/serve.ts",
-    url: "http://127.0.0.1:3391/en/app",
-    // Includes `next build`, which is the one-off cost that replaced the
-    // 281s dev compile.
-    timeout: 600_000,
-    reuseExistingServer: false,
-    stdout: "pipe",
-    stderr: "pipe",
-  },
+  // An explicit existing server avoids a second Next build during local GPU
+  // regression checks. CI still uses the self-hosted production fixture.
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: "bun tests/browser/serve.ts",
+        url: "http://127.0.0.1:3391/en/app",
+        // Includes `next build`, which is the one-off cost that replaced the
+        // 281s dev compile.
+        timeout: 600_000,
+        reuseExistingServer: false,
+        stdout: "pipe",
+        stderr: "pipe",
+      },
 });
