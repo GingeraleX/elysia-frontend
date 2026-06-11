@@ -14,47 +14,71 @@
  * STATIC MODE (NEXT_PUBLIC_IS_STATIC=true)         ← legacy static export
  *   HTTP → "" (same-origin), WS → window.location.host
  */
-const IS_PROXY_MODE = process.env.NEXT_PUBLIC_PROXY_MODE === "true";
 
-const getBackendUrl = (): string => {
-  if (IS_PROXY_MODE) return ""; // same-origin — nginx proxies to backend
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-  if (backendUrl && backendUrl !== "") return backendUrl;
+/**
+ * The modes are read when they are used, not when this module is loaded.
+ *
+ * The websocket rule below is the only place in the application that knows how
+ * a socket URL is put together, and a rule that cannot be exercised is a rule
+ * nobody can check: the test for it has to be able to say "this deployment"
+ * and get an answer.
+ */
+const isProxyMode = (): boolean => process.env.NEXT_PUBLIC_PROXY_MODE === "true";
+
+const isStaticMode = (): boolean => process.env.NEXT_PUBLIC_IS_STATIC === "true";
+
+/** The backend this application talks to, when it talks to one directly. */
+const backendUrl = (): string => {
+  const configured = process.env.NEXT_PUBLIC_BACKEND_URL;
+  if (configured && configured !== "") return configured;
   return "http://localhost:3000"; // dev fallback
 };
 
-const getWebSocketProtocol = (): string => {
-  if (typeof window === "undefined") return "ws";
-  return getBackendUrl().startsWith("https") ? "wss" : "ws";
-};
-
-const getHostFromUrl = (url: string): string => {
+/** That backend's origin, without the path the URL may carry. */
+const backendOrigin = (): string => {
+  const url = backendUrl();
   try {
-    return new URL(url).host;
+    const parsed = new URL(url);
+    return `${parsed.protocol}//${parsed.host}`;
   } catch {
-    return "localhost:3000";
+    return url;
   }
 };
 
 // `host` is prepended to every API fetch call.
 // In proxy mode it is "" so calls become relative paths that nginx routes.
-export const host = IS_PROXY_MODE
-  ? ""
-  : process.env.NEXT_PUBLIC_IS_STATIC !== "true"
-    ? getBackendUrl()
-    : "";
+export const host = isProxyMode() ? "" : !isStaticMode() ? backendUrl() : "";
 
-export const publicPath = process.env.NEXT_PUBLIC_IS_STATIC !== "true" ? "/" : "/static/";
+export const publicPath = !isStaticMode() ? "/" : "/static/";
 
-// WebSocket base URL — called client-side only.
-export const getWebsocketHost = () => {
-  // In proxy or static mode: derive from the current browser location so
-  // the same image works behind cloudflared, .local, or a direct IP.
-  if (process.env.NEXT_PUBLIC_IS_STATIC === "true" || IS_PROXY_MODE) {
-    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    return `${proto}//${window.location.host}/ws/`;
+/**
+ * Where a socket connects to in this deployment.
+ *
+ * Proxy and static mode: the browser's own location, so the same image works
+ * behind cloudflared, a .local name or a direct IP. Direct mode: the
+ * configured backend.
+ */
+function socketOrigin(): string {
+  if (!isProxyMode() && !isStaticMode()) return backendOrigin();
+  if (typeof window !== "undefined") {
+    return `${window.location.protocol}//${window.location.host}`;
   }
-  // Direct mode: use explicitly configured backend URL.
-  const url = getBackendUrl();
-  return `${getWebSocketProtocol()}://${getHostFromUrl(url)}/ws/`;
-};
+  return backendOrigin();
+}
+
+/**
+ * The websocket URL for a backend route.
+ *
+ * One rule for every socket in the application: the chat asks for "query", the
+ * import page asks for "process_collection". They used to build their own URL
+ * from two different bases — the chat from the browser's location, the import
+ * from the API host — and in proxy mode the API host is empty, so the import
+ * socket was opened with the relative URL "/ws/process_collection", which the
+ * browser refuses.
+ *
+ * `http` → `ws` and `https` → `wss` fall out of the same replacement, which is
+ * why it is one rule rather than a branch.
+ */
+export function websocketUrl(route: string): string {
+  return `${socketOrigin().replace(/^http/, "ws")}/ws/${route}`;
+}
