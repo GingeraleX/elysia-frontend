@@ -5,14 +5,15 @@ import { motion } from "framer-motion";
 import { useMode } from "@/contexts/mode-context";
 import { getModeStatus, SystemMode } from "@/lib/api/mode-toggle";
 import { ToastContext } from "@/contexts/toast-context";
-import { Cloud, HardDrive, Loader2 } from "lucide-react";
+import { Cloud, HardDrive } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
  * ModeToggle — Fast switch between Cloud (Online) and Local (Offline/Safe) mode.
  * Lives in the sidebar header, in the row beside the wordmark.
  *
- * Deliberately a tiny icon-only segmented control (~56×24px). Both layout
+ * Deliberately a tiny icon-only segmented control (24px buttons at the packaged
+ * 14px base, +1px per base-font tick). Both layout
  * presets now place it in a ROW next to the brand — the default one also carries
  * the collapse trigger there — so it must never claim the sidebar's width. The
  * old version carried w-full and two lines of label per option, which overlapped
@@ -73,7 +74,7 @@ export default function ModeToggle() {
         aria-label="Offline — Locale"
         title="Offline · Locale"
         className={cn(
-          "grid h-6 w-6 place-items-center rounded-[5px] border transition-colors",
+          "grid h-[calc(1rem_+_10px)] w-[calc(1rem_+_10px)] place-items-center rounded-[5px] border transition-colors",
           "disabled:cursor-not-allowed disabled:opacity-60",
           isLocal
             ? "border-accent/50 bg-accent/15 text-accent"
@@ -81,7 +82,7 @@ export default function ModeToggle() {
         )}
         whileTap={{ scale: switching ? 1 : 0.9 }}
       >
-        <HardDrive className="h-3.5 w-3.5" strokeWidth={2.2} />
+        <HardDrive className="h-[calc(1rem_-_1px)] w-[calc(1rem_-_1px)]" strokeWidth={2.2} />
       </motion.button>
 
       <motion.button
@@ -92,7 +93,7 @@ export default function ModeToggle() {
         aria-label="Online — Cloud"
         title="Online · Cloud"
         className={cn(
-          "grid h-6 w-6 place-items-center rounded-[5px] border transition-colors",
+          "grid h-[calc(1rem_+_10px)] w-[calc(1rem_+_10px)] place-items-center rounded-[5px] border transition-colors",
           "disabled:cursor-not-allowed disabled:opacity-60",
           !isLocal
             ? "border-highlight/50 bg-highlight/15 text-highlight"
@@ -100,11 +101,12 @@ export default function ModeToggle() {
         )}
         whileTap={{ scale: switching ? 1 : 0.9 }}
       >
-        {switching ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2.2} />
-        ) : (
-          <Cloud className="h-3.5 w-3.5" strokeWidth={2.2} />
-        )}
+        {/* The icon stays the icon: it dims while the switch is in flight
+            instead of becoming a spinner. */}
+        <Cloud
+          className={`h-[calc(1rem_-_1px)] w-[calc(1rem_-_1px)] ${switching ? "animate-pulse opacity-60" : ""}`}
+          strokeWidth={2.2}
+        />
       </motion.button>
     </div>
   );

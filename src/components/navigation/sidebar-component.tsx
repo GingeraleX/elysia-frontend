@@ -5,25 +5,12 @@ import React, { useContext, useEffect, useState } from "react";
 import { SocketContext } from "../../contexts/socket-context";
 import { AuthContext } from "../../contexts/auth-context";
 
-import { MdChatBubbleOutline } from "react-icons/md";
 import { GoDatabase } from "react-icons/go";
-import { AiOutlineExperiment } from "react-icons/ai";
-import { FaCircle } from "react-icons/fa6";
-import { MdOutlineSettingsInputComponent } from "react-icons/md";
-import { MdAdminPanelSettings } from "react-icons/md";
 import { IoIosWarning } from "react-icons/io";
-import {
-  MessageSquareText,
-  Database,
-  SlidersHorizontal,
-  FlaskConical,
-  AlertTriangle,
-  Loader2,
-} from "lucide-react";
+import { LuMessageSquareText } from "react-icons/lu";
 
 import HomeSubMenu from "@/components/navigation/home-sub-menu";
 import DataSubMenu from "@/components/navigation/data-sub-menu";
-import EvalSubMenu from "@/components/navigation/eval-sub-menu";
 import ModeToggle from "@/components/navigation/mode-toggle";
 
 import { CgFileDocument } from "react-icons/cg";
@@ -58,9 +45,11 @@ const BlobPreviewCanvas = dynamic(() => import("@/features/threejs/blob-preview-
 import { Separator } from "../ui/separator";
 
 import SettingsSubMenu from "./settings-sub-menu";
-import { enviriaIconKeyFor, splitEnviriaColumns } from "./nav-rules";
+import EnviriaNavRow from "./enviria-nav-row";
+import { enviriaIconKeyFor } from "./nav-rules";
 import { RouterContext } from "../../contexts/router-context";
 import { CollectionContext } from "../../contexts/collection-context";
+import { ConversationContext } from "../../contexts/conversation-context";
 import { SessionContext } from "../../contexts/session-context";
 import { resolveBrandName } from "@/domain/config/brand";
 import { useLocalization } from "@/contexts/localization-context";
@@ -80,18 +69,13 @@ const SidebarComponent: React.FC = () => {
   const { socketOnline } = useContext(SocketContext);
   const { changePage, currentPage } = useContext(RouterContext);
   const { collections, loadingCollections } = useContext(CollectionContext);
+  const { currentConversation } = useContext(ConversationContext);
   const { unsavedChanges, updateUnsavedChanges } = useContext(SessionContext);
   /* Guests run on the default cloud configuration (Arcanode / Auto). Letting
      them flip the toggle to "local" would point their messages at the GPU
      stack, which they have no access to. */
   const auth = useContext(AuthContext);
   const isGuest = auth?.isGuest ?? false;
-  /* The console is tenant-wide, so the entry point is offered only to the roles
-     that can use it. Read from AuthContext rather than useAuth() because the
-     sidebar also renders in trees without the provider. */
-  const role = auth?.user?.role;
-  const isAdmin = role === "ADMIN" || role === "OWNER";
-  const isOwner = role === "OWNER";
   const { t } = useLocalization();
   const { isMobile } = useSidebar();
   const { theme } = useTheme();
@@ -101,14 +85,20 @@ const SidebarComponent: React.FC = () => {
 
   const [items, setItems] = useState<NavItem[]>([]);
 
+  // Evaluation lives under Settings only (admin tier); the workspace menu no
+  // longer carries a top-level entry for it.
   useEffect(() => {
     const _items: NavItem[] = [
       {
         title: t("nav.chat"),
         mode: ["chat"],
-        icon: <MdChatBubbleOutline />,
+        icon: <LuMessageSquareText />,
         onClick: () => {
-          changePage("chat", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
+          // Keep the conversation the reader is in: dropping the param would
+          // let the URL-sync effect reopen the newest one — which, while an
+          // answer is streaming, is always the conversation still typing.
+          const params = currentConversation ? { conversation: currentConversation } : {};
+          changePage("chat", params, true, unsavedChanges, () => updateUnsavedChanges(false));
         },
       },
       {
@@ -125,66 +115,29 @@ const SidebarComponent: React.FC = () => {
           changePage("data", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
         },
       },
-      {
-        title: t("nav.settings"),
-        // "theme" is a sub-page of Settings: without it the parent item loses its
-        // active state as soon as the theme editor is open.
-        mode: ["settings", "elysia", "theme"],
-        icon: <MdOutlineSettingsInputComponent />,
-        onClick: () => {
-          changePage("settings", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
-        },
-      },
-      {
-        title: t("nav.evaluation"),
-        mode: ["eval", "feedback", "display"],
-        icon: <AiOutlineExperiment />,
-        onClick: () => {
-          changePage("eval", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
-        },
-      },
     ];
-    /* The super-admin console, appended rather than slotted in so the four
-       everyday rows keep their order (and the Enviria variant's ⌘1–⌘4 hints).
-       It is the only route into the User/Admin/Owner page: nothing else links
-       there, which is why that page had been unreachable. */
-    if (isAdmin) {
-      _items.push({
-        title: isOwner ? t("settings.ownerSettings") : t("settings.adminSettings"),
-        mode: ["admin"],
-        icon: <MdAdminPanelSettings />,
-        onClick: () => {
-          changePage("admin", {}, true, unsavedChanges, () => updateUnsavedChanges(false));
-        },
-      });
-    }
     setItems(_items);
     /* changePage/updateUnsavedChanges are re-created every render, so they stay
        out of the deps; t is not stable and must be in them, or the rows keep
        the previous language after a switch. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collections, unsavedChanges, isAdmin, isOwner, t]);
+  }, [collections, currentConversation, unsavedChanges, t]);
 
   const openNewTab = (url: string) => {
     window.open(url, "_blank");
   };
 
   const sidebarVariant =
-    theme.layout.sidebarVariant === "default"
-      ? "sidebar"
-      : (theme.layout.sidebarVariant as "floating" | "inset");
+    theme.layout.sidebarVariant === "default" ? "sidebar" : theme.layout.sidebarVariant;
   const isEnviria = theme.layout.layoutPreset === "enviria";
 
   // ── Enviria layout variant ──────────────────────────────────────────────────
   if (isEnviria) {
-    const { primary: primaryItems, secondary: secondaryItems } = splitEnviriaColumns(items);
-
-    // Map items to lucide-react icons for enviria visual consistency
+    // Same react-icons glyphs as the classic rows, sized for the Enviria tile:
+    // one pack across presets, and the chat bubble matches the thread header.
     const enviriaIconMap: Record<string, React.ReactNode> = {
-      chat: <MessageSquareText className="h-[15px] w-[15px]" strokeWidth={1.6} />,
-      data: <Database className="h-[15px] w-[15px]" strokeWidth={1.6} />,
-      settings: <SlidersHorizontal className="h-[15px] w-[15px]" strokeWidth={1.6} />,
-      eval: <FlaskConical className="h-[15px] w-[15px]" strokeWidth={1.6} />,
+      chat: <LuMessageSquareText className="h-[14px] w-[14px]" />,
+      data: <GoDatabase className="h-[14px] w-[14px]" />,
     };
 
     const getEnviriaIcon = (item: (typeof items)[number]) => {
@@ -192,71 +145,19 @@ const SidebarComponent: React.FC = () => {
       return enviriaIconMap[enviriaIconKeyFor(item)] || item.icon;
     };
 
-    const renderEnviriaItem = (item: (typeof items)[number], idx: number) => {
-      const active = item.mode.includes(currentPage);
-      const kbd = String(idx + 1);
-      return (
-        <SidebarMenuItem key={item.title}>
-          <button
-            type="button"
-            onClick={item.onClick}
-            aria-current={active ? "page" : undefined}
-            className={`group/nav relative flex w-full items-center gap-3 rounded-lg px-2 py-[7px] text-[13px] tracking-tight outline-none transition-all duration-200
-              ${
-                active
-                  ? "bg-foreground_alt/70 text-primary"
-                  : "text-secondary hover:bg-foreground_alt/40 hover:text-primary"
-              }
-              focus-visible:ring-2 focus-visible:ring-accent/50`}
-          >
-            {/* Glow trace bar (active) */}
-            <span
-              aria-hidden
-              className={`absolute left-[-4px] top-1/2 h-6 -translate-y-1/2 rounded-full transition-all duration-500 ease-out ${
-                active
-                  ? "w-[3px] opacity-100 shadow-[0_0_12px_2px_hsl(var(--accent)/0.7)]"
-                  : "w-0 opacity-0"
-              }`}
-              style={{
-                background: active ? "var(--grad-enviria)" : undefined,
-              }}
-            />
-
-            {/* Icon tile */}
-            <span
-              className={`relative grid h-[26px] w-[26px] place-items-center rounded-md transition-all duration-200 ${
-                active ? "text-accent" : "text-secondary group-hover/nav:text-primary"
-              }`}
-              style={{
-                background: active ? "hsl(var(--accent) / 0.12)" : "transparent",
-                boxShadow: active ? "inset 0 0 0 1px hsl(var(--accent) / 0.3)" : undefined,
-              }}
-            >
-              {item.loading ? (
-                <Loader2 className="h-[14px] w-[14px] animate-spin text-accent" strokeWidth={1.8} />
-              ) : item.warning ? (
-                <AlertTriangle className="h-[14px] w-[14px] text-warning" strokeWidth={1.8} />
-              ) : (
-                getEnviriaIcon(item)
-              )}
-            </span>
-
-            <span className="truncate text-left">{item.title}</span>
-
-            {/* Keyboard shortcut */}
-            <kbd
-              className={`absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-border/50 bg-background/60 px-1 font-mono-soft text-[9px] tracking-normal transition-opacity ${
-                active
-                  ? "text-secondary/80 opacity-90"
-                  : "text-secondary/70 opacity-0 group-hover/nav:opacity-100"
-              }`}
-            >
-              ⌘{kbd}
-            </kbd>
-          </button>
-        </SidebarMenuItem>
-      );
-    };
+    const renderEnviriaItem = (item: (typeof items)[number], idx: number) => (
+      <SidebarMenuItem key={item.title}>
+        <EnviriaNavRow
+          title={item.title}
+          icon={getEnviriaIcon(item)}
+          active={item.mode.includes(currentPage)}
+          onClick={item.onClick}
+          shortcut={String(idx + 1)}
+          warning={item.warning}
+          loading={item.loading}
+        />
+      </SidebarMenuItem>
+    );
 
     return (
       <Sidebar className="fade-in border-r border-border/40 bg-background_alt/45 backdrop-blur-2xl">
@@ -269,7 +170,11 @@ const SidebarComponent: React.FC = () => {
                 reported by the shell's bottom-right status line. */}
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2.5">
-                <div className="relative grid h-8 w-8 place-items-center">
+                {/* Brand mark frame rides the base font (+18px = the original
+                    32px at the packaged base), 1:1 per slider tick; the logo
+                    inside rides base +12px (3px inset — 1px clear of the inner
+                    surface) and row icons stay fixed. */}
+                <div className="relative grid h-[calc(1rem_+_18px)] w-[calc(1rem_+_18px)] place-items-center">
                   <div
                     aria-hidden
                     className="absolute inset-0 rounded-[9px] opacity-80"
@@ -281,14 +186,16 @@ const SidebarComponent: React.FC = () => {
                   <img
                     src={wl.logoUrl || `${publicPath}logo.svg`}
                     alt={resolveBrandName(wl)}
-                    className="relative h-3.5 w-3.5"
+                    className="relative h-[calc(1rem_+_12px)] w-[calc(1rem_+_12px)] object-contain"
                   />
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="font-display-italic text-[20px] text-primary">
+                  <span className="font-display-italic text-[length:var(--sidebar-brand-size,1.4286rem)] text-primary">
                     {resolveBrandName(wl)}
                   </span>
-                  <span className="font-mono-soft text-[9px] uppercase tracking-[0.26em] text-secondary/80 mt-0.5">
+                  {/* STUDIO sits 1px below Connected: base -5px at every slider
+                      position, independent of the eyebrow slider. */}
+                  <span className="font-mono-soft text-[length:calc(1rem_-_5px)] uppercase tracking-[0.26em] text-secondary/80 mt-0.5">
                     Studio
                   </span>
                 </div>
@@ -296,9 +203,12 @@ const SidebarComponent: React.FC = () => {
               {!isGuest && <ModeToggle />}
             </div>
 
-            {/* Server status pill */}
+            {/* Server status pill. SERVER, Connected and STUDIO are calc(1rem - px),
+                not rem ratios: the offset is a constant pixel delta, so each
+                base-font slider tick moves them exactly 1px (SERVER -4px,
+                Connected -3px, STUDIO -5px). */}
             <div className="flex items-center justify-between rounded-lg border border-border/40 bg-background/40 px-3 py-1.5 backdrop-blur-sm">
-              <span className="font-mono-soft text-[10px] uppercase tracking-[0.22em] text-secondary/80">
+              <span className="font-mono-soft text-[length:calc(1rem_-_4px)] uppercase tracking-[0.22em] text-secondary/80">
                 Server
               </span>
               <div className="flex items-center gap-1.5">
@@ -313,7 +223,7 @@ const SidebarComponent: React.FC = () => {
                   />
                 </span>
                 <span
-                  className={`text-[11px] font-medium ${
+                  className={`text-[length:calc(1rem_-_3px)] font-medium ${
                     socketOnline ? "text-accent" : "text-warning"
                   }`}
                 >
@@ -328,16 +238,7 @@ const SidebarComponent: React.FC = () => {
           <SidebarGroup className="px-1 py-2">
             <p className="eyebrow px-2 pb-2">{t("nav.workspace") || "Workspace"}</p>
             <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">{primaryItems.map(renderEnviriaItem)}</SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          <div className="mx-3 my-1 h-px bg-border/40" />
-
-          <SidebarGroup className="px-1 py-2">
-            <p className="eyebrow px-2 pb-2">{t("nav.tools") || "Strumenti"}</p>
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">{secondaryItems.map(renderEnviriaItem)}</SidebarMenu>
+              <SidebarMenu className="gap-0.5">{items.map(renderEnviriaItem)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
 
@@ -347,7 +248,7 @@ const SidebarComponent: React.FC = () => {
               <HomeSubMenu />
             </>
           )}
-          {(currentPage === "settings" || currentPage === "elysia" || currentPage === "theme") && (
+          {(currentPage === "settings" || currentPage === "elysia") && (
             <>
               <div className="mx-3 my-1 h-px bg-border/40" />
               <SettingsSubMenu />
@@ -360,7 +261,13 @@ const SidebarComponent: React.FC = () => {
           {showBlobInSidebar && (
             <div className="px-0 pb-1">
               <button
-                onClick={() => changePage("chat")}
+                onClick={() =>
+                  changePage(
+                    "chat",
+                    currentConversation ? { conversation: currentConversation } : {},
+                    true,
+                  )
+                }
                 className="h-28 w-full rounded-xl overflow-hidden opacity-90 hover:opacity-100 transition-opacity cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 title={t("nav.backToChat") || "Back to chat"}
                 aria-label={t("nav.backToChat") || "Back to chat"}
@@ -392,13 +299,18 @@ const SidebarComponent: React.FC = () => {
               alt={resolveBrandName(wl)}
               className="w-5 h-5 stext-primary"
             />
-            <p className="text-sm font-bold text-primary">{resolveBrandName(wl)}</p>
+            <p className="text-[length:var(--sidebar-brand-size,1.4286rem)] font-bold text-primary">
+              {resolveBrandName(wl)}
+            </p>
           </div>
           <div className="flex items-center justify-center gap-1 ml-3">
             {!isGuest && <ModeToggle />}
             {/* Desktop collapse toggle — hidden on mobile (MobileHeader has its own trigger) */}
             {!isMobile && (
-              <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-primary transition-colors" />
+              <SidebarTrigger
+                label={t("nav.toggleSidebar")}
+                className="h-7 w-7 text-muted-foreground hover:text-primary transition-colors"
+              />
             )}
           </div>
         </div>
@@ -422,7 +334,7 @@ const SidebarComponent: React.FC = () => {
                   >
                     <p className="flex items-center gap-2">
                       {item.loading ? (
-                        <FaCircle scale={0.2} className="text-lg pulsing_color" />
+                        <span className="animate-pulse opacity-60">{item.icon}</span>
                       ) : item.warning ? (
                         <IoIosWarning className="text-warning" />
                       ) : (
@@ -443,19 +355,20 @@ const SidebarComponent: React.FC = () => {
         {(currentPage === "data" || currentPage === "collection" || currentPage === "import") && (
           <DataSubMenu />
         )}
-        {(currentPage === "eval" || currentPage === "feedback" || currentPage === "display") && (
-          <EvalSubMenu />
-        )}
-        {(currentPage === "settings" || currentPage === "elysia" || currentPage === "theme") && (
-          <SettingsSubMenu />
-        )}
+        {(currentPage === "settings" || currentPage === "elysia") && <SettingsSubMenu />}
       </SidebarContent>
       <SidebarFooter>
         {/* 3D Blob sphere — shown only when enabled in theme; click to return to chat */}
         {showBlobInSidebar && (
           <div className="px-2 pb-1">
             <button
-              onClick={() => changePage("chat")}
+              onClick={() =>
+                changePage(
+                  "chat",
+                  currentConversation ? { conversation: currentConversation } : {},
+                  true,
+                )
+              }
               className="h-28 w-full rounded-xl overflow-hidden opacity-90 hover:opacity-100 transition-opacity cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title={t("nav.backToChat") || "Back to chat"}
               aria-label={t("nav.backToChat") || "Back to chat"}

@@ -22,6 +22,27 @@ export function canSendQuery(query: string, currentStatus: string): boolean {
 }
 
 /**
+ * The turn a stop would cancel: the newest one still running, or null.
+ *
+ * Derived rather than remembered. The id is generated when the question is
+ * sent and carried on every frame the turn produces, so the transcript already
+ * knows which turn is open — including after a reload, where a stored id would
+ * be gone and the button would have nothing to name.
+ */
+export function runningQueryId(
+  queries: Record<string, { index: number; finished: boolean }>,
+): string | null {
+  let running: string | null = null;
+  let newest = -1;
+  for (const [id, query] of Object.entries(queries)) {
+    if (query.finished || query.index <= newest) continue;
+    newest = query.index;
+    running = id;
+  }
+  return running;
+}
+
+/**
  * Blob displacement strength, incremented by `value` and clamped
  * against the upper bound.
  *
@@ -46,4 +67,37 @@ export function nextDistortion(
   max: number = MAX_DISTORTION,
 ): number {
   return Math.min(current + delta, max);
+}
+
+/** How much transcript is on screen: turns, and the messages they hold. */
+export interface TranscriptSize {
+  queries: number;
+  messages: number;
+}
+
+export function transcriptSize(
+  queries: Record<string, { messages: readonly unknown[] }>,
+): TranscriptSize {
+  const turns = Object.values(queries);
+  return {
+    queries: turns.length,
+    messages: turns.reduce((total, turn) => total + turn.messages.length, 0),
+  };
+}
+
+/**
+ * How the chat view answers a transcript update.
+ *
+ *  - `force`  — a new turn landed: always go to the bottom;
+ *  - `follow` — an existing turn grew (a streamed delta): follow only when the
+ *    reader is already near the bottom;
+ *  - `stay`   — nothing grew. A feedback vote replaces the query object without
+ *    adding a turn or a message, and must not move the reader's scroll position.
+ */
+export type ScrollPolicy = "force" | "follow" | "stay";
+
+export function scrollPolicy(previous: TranscriptSize, next: TranscriptSize): ScrollPolicy {
+  if (next.queries > previous.queries) return "force";
+  if (next.messages > previous.messages) return "follow";
+  return "stay";
 }

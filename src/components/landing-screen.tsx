@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import LandingPage from "@/views/landing-page";
 import { ThemeProvider } from "@/features/theme/theme-provider";
 import { useAuth } from "@/contexts/auth-context";
 import { useLocalization } from "@/contexts/localization-context";
+import { ToastContext } from "@/contexts/toast-context";
 import { appUrl } from "@/lib/i18n/paths";
+import { takeSignOutNotice, type SignOutKind } from "@/lib/session/signed-out";
 
 /**
  * The marketing page as its own document.
@@ -27,8 +29,42 @@ import { appUrl } from "@/lib/i18n/paths";
  */
 export function LandingScreen() {
   const { user, isLoading, isGuest } = useAuth();
-  const { prefs } = useLocalization();
+  const { prefs, t } = useLocalization();
+  const { showSuccessToast } = useContext(ToastContext);
   const router = useRouter();
+
+  // The sign-out happened one document ago, in the workspace. The landing page
+  // is where the user lands, so it is where the confirmation belongs: without
+  // it, arriving back here after "Log out" reads as "nothing happened" — the
+  // same page with the same links, as if the click had missed.
+  //
+  // The notice is read once and cleared where it is found, so a reload of this
+  // page does not repeat it. Only a notice that exists is stored, which is what
+  // keeps a double-mounted effect (StrictMode) from overwriting the first read
+  // with the empty second one.
+  const [signOutNotice, setSignOutNotice] = useState<SignOutKind | null>(null);
+
+  useEffect(() => {
+    const notice = takeSignOutNotice();
+    if (notice) setSignOutNotice(notice);
+  }, []);
+
+  // The toast goes out a beat after mount, and the beat is not cosmetic. The
+  // Toaster subscribes itself to the toast store in its own mount effect, and it
+  // is rendered after {children} in the root layout — so a dispatch from this
+  // component's mount effect lands in a store nobody is listening to yet, and
+  // the confirmation is never painted. ToastProvider defers its analysis toasts
+  // the same way for the same reason.
+  useEffect(() => {
+    if (!signOutNotice) return;
+
+    const timer = setTimeout(() => {
+      showSuccessToast(signOutNotice === "guest" ? t("auth.guestEnded") : t("auth.signedOut"));
+      setSignOutNotice(null);
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [signOutNotice, showSuccessToast, t]);
 
   useEffect(() => {
     if (isLoading) return;
