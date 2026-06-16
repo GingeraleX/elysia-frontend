@@ -1,4 +1,4 @@
-import type { EdgePayload, GraphPayload } from "@enviria/contracts";
+import type { EdgePayload, GraphPayload, QuotaPayload, TurnTrace } from "@enviria/contracts";
 import {
   TicketPayload,
   SingleMessagePayload,
@@ -51,6 +51,9 @@ export const MESSAGE_TYPES = [
   "decision",
   "status",
   "completed",
+  // The reader stopped the turn before it answered. A card in the transcript,
+  // not a failure: the `completed` behind it is what ends the turn.
+  "stopped",
   "warning",
   "training_update",
   // Flow-view protocol: the backend emits the available `graph` once per turn
@@ -72,6 +75,25 @@ const MESSAGE_TYPE_SET: ReadonlySet<string> = new Set<string>(MESSAGE_TYPES);
 export function isMessageType(value: unknown): value is MessageType {
   return typeof value === "string" && MESSAGE_TYPE_SET.has(value);
 }
+
+/**
+ * One entry of a persisted transcript.
+ *
+ * The backend persists a turn in the compact role format — `{ role, content,
+ * query_id }`, plus the flow snapshot the turn routed — and that is the shape
+ * every persisted conversation carries. A full `Message` is the older shape:
+ * conversations saved before the role format still carry one, and the replay
+ * reader understands both.
+ *
+ * The entry stays open on purpose: a role turn and a message carry different
+ * fields, and each reader narrows on the ones it needs.
+ */
+export type RebuildEntry = {
+  role?: string;
+  content?: string;
+  query_id?: string;
+  [key: string]: unknown;
+};
 
 export type Message = {
   type: MessageType;
@@ -114,8 +136,36 @@ export type Message = {
     // union — so a title/ner frame was unrepresentable and the `ner` branch had
     // to assert the payload instead of narrowing it.
     | TitlePayload
-    | NERPayload;
+    | NERPayload
+    | CompletedPayload
+    // The backend's thinking lines: a text message whose payload carries the
+    // reasoning flag and the segments the tool produced. The union was missing
+    // it, so every reader of a thinking line had to assert the payload rather
+    // than narrow it — and a line the backend really sends was unrepresentable.
+    | ReasoningTextPayload;
 };
+
+/**
+ * The backend's own frames: the handshake and the keep-alive.
+ *
+ * They are not messages: they carry no conversation, no turn and no payload,
+ * which is why they are not in `MESSAGE_TYPES` — a persisted transcript can
+ * never contain one. The socket hands them over as they arrive, and the frame
+ * decoder is what tells them apart from a message.
+ */
+export const TRANSPORT_FRAME_TYPES = ["connected", "heartbeat"] as const;
+
+export type TransportFrameType = (typeof TRANSPORT_FRAME_TYPES)[number];
+
+/** A frame the socket delivers that is not a message. */
+export type TransportFrame = {
+  type: TransportFrameType;
+  /** The handshake reports the server's state; the keep-alive carries nothing. */
+  status?: string;
+};
+
+/** What the socket hands over: a message, or one of the backend's own frames. */
+export type SocketFrame = Message | TransportFrame;
 
 export type SelfHealingErrorPayload = {
   error_message: string;
@@ -152,6 +202,19 @@ export type NERPayload = {
 export type TitlePayload = {
   title: string;
   error: string;
+};
+
+/**
+ * What the terminal frame of a turn carries.
+ *
+ * The trace is the turn's own account of itself, sent as it is persisted so the
+ * reasoning panel can explain the turn the moment it ends. It is optional
+ * because a turn that ended in failure never recorded one, and a backend that
+ * predates the trace sends none.
+ */
+export type CompletedPayload = {
+  error: string;
+  trace?: TurnTrace;
 };
 
 export type UserPromptPayload = {
@@ -244,8 +307,18 @@ export type SummaryPayload = {
   title: string;
 };
 
+/**
+ * The payload of a failure frame.
+ *
+ * `quota` is present when the failure was a refusal by a quota rather than an
+ * ordinary error: the limit, the moment it comes back and which counter
+ * tripped. It is the contracts' own shape, so the two ends cannot disagree
+ * about which quotas exist — and the reader that opens the upgrade dialog
+ * needs the quota as data, not as a sentence to take apart.
+ */
 export type ErrorPayload = {
   error: string;
+  quota?: QuotaPayload;
 };
 
 export type TextPayload = {
@@ -299,6 +372,17 @@ export const isReasoningEntry = (message: Message | null | undefined): boolean =
 export const isViewEnvironmentEntry = (message: Message | null | undefined): boolean =>
   message?.type === "view_environment";
 
+/**
+ * Whether the turn's latest hop is the Silkode tool node: the ERP read is in
+ * flight. Edges are emitted before the tool runs, and the answer leaf is a
+ * different node (`silkode_text_response`), so while the last edge targets the
+ * tool the chat holds a table-shaped skeleton. The deterministic ERP answer
+ * arrives as one complete frame, so the pending-fence skeleton never runs for
+ * it — without this the table lands all at once and the thread jumps.
+ */
+export const isErpReadInFlight = (edges: EdgePayload[] | undefined): boolean =>
+  edges?.[edges.length - 1]?.to === "silkode";
+
 export type Query = {
   id: string;
   query: string;
@@ -318,4 +402,11 @@ export type Query = {
    */
   graph?: GraphPayload | null;
   edges?: EdgePayload[];
+  /**
+   * The turn's structured trace: what was chosen, what was retrieved, how long
+   * each step took. Persisted beside the flow view, so the reasoning view can
+   * explain a turn that happened before the reload. Absent for a turn saved
+   * before the trace existed.
+   */
+  trace?: TurnTrace | null;
 };

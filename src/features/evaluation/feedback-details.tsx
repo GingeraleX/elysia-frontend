@@ -11,7 +11,7 @@ import { MdOutlineClose, MdInfo } from "react-icons/md";
 import { motion } from "framer-motion";
 
 // Import modern setting components
-import { SettingCard, SettingHeader, SettingGroup } from "../configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 
 export default function FeedbackDetails({
   feedbackData,
@@ -40,18 +40,16 @@ export default function FeedbackDetails({
       className="flex flex-col gap-6 w-full pb-8"
     >
       {/* Header Card */}
-      <SettingCard>
-        <SettingHeader
+      <Panel>
+        <PanelHeader
           icon={<MdInfo />}
-          className="bg-accent"
-          header="Feedback Details"
-          buttonIcon={<MdOutlineClose />}
-          buttonText="Close"
-          onClick={onClose}
+          iconClassName="bg-accent"
+          title="Feedback Details"
+          action={{ icon: <MdOutlineClose />, label: "Close", onClick: onClose }}
         />
 
         {/* Information Grid */}
-        <SettingGroup>
+        <PanelBody>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -120,11 +118,11 @@ export default function FeedbackDetails({
               <p className="text-primary text-sm">{feedbackItem.complex_lm_used ?? "—"}</p>
             </motion.div>
           </div>
-        </SettingGroup>
-      </SettingCard>
+        </PanelBody>
+      </Panel>
 
       {/* Content Tabs */}
-      <SettingCard>
+      <Panel>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -218,7 +216,7 @@ export default function FeedbackDetails({
             </TabsContent>
           </Tabs>
         </motion.div>
-      </SettingCard>
+      </Panel>
     </motion.div>
   );
 }
