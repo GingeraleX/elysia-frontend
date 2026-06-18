@@ -13,21 +13,26 @@ import { at } from "@/lib/narrow";
  * led into a node, and which nodes the traversal lit up.
  */
 
-/**
- * One entry of the persisted `rebuild` array. The backend stores either a
- * compact `{ role, content, query_id }` turn or a full `Message`, and both are
- * read loosely here — so the shape stays open and consumers narrow on `role`.
- * Assistant turns also carry the persisted `graph` / `edges` / `preset_id`.
- */
-export type RebuildEntry = {
-  role?: string;
-  content?: string;
-  query_id?: string;
-  [key: string]: unknown;
-};
-
 /** One turn of the flow view: the graph available that turn + the hops taken. */
 export type FlowTurn = {
+  /**
+   * The conversation's own id for the turn, or null for the available graph
+   * shown before the first answer.
+   *
+   * The flow is one page of the reasoning panel, and selecting a node selects
+   * that turn on every other page. Those pages address a turn by its query id,
+   * so the drawn turn has to carry it: its position in this list is not it,
+   * because turns that never routed are not drawn at all.
+   */
+  queryId: string | null;
+  /**
+   * The turn's position in the conversation, counting from zero.
+   *
+   * Not this list's own position: turns that never routed are not drawn, so
+   * the connector between two drawn turns has to read the number off the
+   * conversation rather than count the drawings.
+   */
+  index: number;
   name: string;
   graph: GraphPayload;
   edges: EdgePayload[];
@@ -44,17 +49,19 @@ export function buildFlowTurns(
   queries: { [key: string]: Query },
   initialGraph: GraphPayload | null,
 ): FlowTurn[] {
-  const turns = Object.values(queries)
-    .filter((q) => q.graph)
-    .sort((a, b) => a.index - b.index)
-    .map((q) => ({
-      name: q.query,
-      graph: q.graph as GraphPayload,
-      edges: q.edges ?? [],
+  const turns = Object.entries(queries)
+    .filter(([, query]) => query.graph)
+    .sort((a, b) => a[1].index - b[1].index)
+    .map(([queryId, query]) => ({
+      queryId,
+      index: query.index,
+      name: query.query,
+      graph: query.graph as GraphPayload,
+      edges: query.edges ?? [],
     }));
 
   if (turns.length === 0 && initialGraph) {
-    return [{ name: "", graph: initialGraph, edges: [] }];
+    return [{ queryId: null, index: 0, name: "", graph: initialGraph, edges: [] }];
   }
   return turns;
 }
@@ -86,6 +93,36 @@ export function traversedNodes(edges: EdgePayload[]): Set<string> {
     set.add(e.to);
   }
   return set;
+}
+
+/**
+ * The number of the hop that took an edge — the first hop of the turn is 1.
+ *
+ * Undefined for an edge the walk did not take: the flow view numbers the path
+ * that was walked, not the branches that were available.
+ */
+export function hopNumberForEdge(
+  edges: EdgePayload[],
+  from: string,
+  to: string,
+): number | undefined {
+  for (const [index, hop] of edges.entries()) {
+    if (hop.from === from && hop.to === to) return index + 1;
+  }
+  return undefined;
+}
+
+/**
+ * The hop at which the walk reached a node.
+ *
+ * The node the walk started at has no number: nothing reached it, the walk
+ * began there.
+ */
+export function hopNumberForNode(edges: EdgePayload[], nodeId: string): number | undefined {
+  for (const [index, hop] of edges.entries()) {
+    if (hop.to === nodeId) return index + 1;
+  }
+  return undefined;
 }
 
 /** The id of a graph's root node, or null when it has none. */

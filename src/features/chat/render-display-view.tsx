@@ -3,6 +3,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { DocumentPayload, ThreadPayload, TicketPayload } from "@/domain/displays";
 import { Button } from "../../components/ui/button";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 import { IoClose } from "react-icons/io5";
 import { ProductPayload } from "@/domain/displays";
 import ProductView from "./displays/product/product-view";
@@ -217,7 +218,7 @@ const RenderDisplayView: React.FC<RenderDisplayViewProps> = ({
       </motion.div>
       {loading && (
         <div className="w-full flex flex-col">
-          <p className="text-secondary shine">Loading...</p>
+          <LoadingIndicator size="sm" />
         </div>
       )}
       {showRawData ? (

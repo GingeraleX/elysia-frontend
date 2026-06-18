@@ -92,10 +92,11 @@ const RenderDisplay: React.FC<RenderDisplayProps> = ({
       );
     case "table":
     case "mapped":
+    case "generic":
       return (
         <BoringGenericDisplay
           key={`${keyBase}-boring-generic`}
-          payload={payload.objects as { [key: string]: string }[]}
+          payload={payload.objects as Record<string, unknown>[]}
         />
       );
     case "aggregation":
