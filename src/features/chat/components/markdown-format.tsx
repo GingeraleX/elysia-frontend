@@ -7,6 +7,8 @@ import { useContext } from "react";
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { ChatContext } from "../../../contexts/chat-context";
 import CitationBubble from "./citation-bubble";
+import { rehypeStableRule } from "./rehype-stable-rule";
+import { remarkDisableSetext } from "./remark-disable-setext";
 import { visit } from "unist-util-visit";
 import { Element, Root } from "hast";
 
@@ -193,6 +195,19 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
     td: ({ node: _node, ...props }: TableCellProps) => (
       <td className="whitespace-normal break-words px-3 py-2 align-top" {...props} />
     ),
+
+    // Code blocks: scroller, same containment as the table above.
+    //
+    // A fenced block keeps its line breaks, so one long line — a streamed JSON
+    // payload that fell back to code, or a genuine snippet — has no break point
+    // and pushed the whole chat column to the right. Bounding the block in its
+    // own scroll container keeps the conversation width stable no matter how
+    // long a line the model emits.
+    pre: ({ node: _node, ...props }: MarkdownElementProps<"pre">) => (
+      <div className="my-2 w-full max-w-full min-w-0 overflow-x-auto rounded-md">
+        <pre className="w-full" {...props} />
+      </div>
+    ),
   };
 
   const paragraph_class = `${
@@ -212,8 +227,10 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
   const code_class = `${
     variant === "primary" ? "prose-code:text-accent" : "prose-code:text-secondary"
   } prose-code:font-mono prose-code:text-sm prose-code:font-normal`;
+  // Margin and horizontal scroll live on the wrapper div in `components.pre`;
+  // these only paint the block itself.
   const pre_class =
-    "prose-pre:bg-background_alt prose-pre:p-4 prose-pre:text-sm prose-pre:font-light prose-pre:w-full prose-pre:overflow-x-auto prose-pre:my-2";
+    "prose-pre:bg-background_alt prose-pre:p-4 prose-pre:text-sm prose-pre:font-light";
 
   // TODO: Figure out how to add some stripy colors to the table
   const table_class =
@@ -230,8 +247,8 @@ const MarkdownFormat: React.FC<MarkdownFormatProps> = ({
       className={`markdown-container flex-grow justify-start items-start text-wrap prose max-w-none prose:w-full break-words min-w-0 ${paragraph_class} ${img_class} ${strong_class} ${a_class} ${heading_class} ${ol_class} ${ul_class} ${code_class} ${pre_class} ${table_class}`}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHighlight, rehypeCitations]}
+        remarkPlugins={[remarkGfm, remarkDisableSetext]}
+        rehypePlugins={[rehypeHighlight, rehypeCitations, rehypeStableRule]}
         components={components}
       >
         {processedText}

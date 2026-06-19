@@ -9,7 +9,7 @@ import { useLocalization } from "@/contexts/localization-context";
 
 interface SuggestionDisplayProps {
   payload: SuggestionPayload;
-  handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
+  handleSendQuery: (query: string) => void;
 }
 
 const SuggestionDisplay: React.FC<SuggestionDisplayProps> = ({ payload, handleSendQuery }) => {
@@ -31,7 +31,7 @@ const SuggestionDisplay: React.FC<SuggestionDisplayProps> = ({ payload, handleSe
             key={suggestion}
             onClick={() => {
               setClickedSuggestion(suggestion);
-              handleSendQuery(suggestion, "", false);
+              handleSendQuery(suggestion);
             }}
             className={`rounded-lg flex flex-col gap-3 w-full cursor-pointer transition-all duration-300 
             ${

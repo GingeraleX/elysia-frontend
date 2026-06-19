@@ -2,43 +2,58 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bug, MessageSquare, Settings2, Waypoints, X } from "lucide-react";
+import { MessageSquare, Settings2, X } from "lucide-react";
 import { TbBrain } from "react-icons/tb";
 import { useSidebar } from "../../components/ui/sidebar";
 import { useLocalization } from "@/contexts/localization-context";
 import { cn } from "@/lib/utils";
 
 /** Views the switcher can drive. Mirrors ChatPage's own mode union. */
-export type ChatViewMode = "chat" | "reasoning" | "flow" | "debug" | "settings";
+export type ChatViewMode = "chat" | "reasoning" | "settings";
 
 interface ChatModeBarProps {
   mode: ChatViewMode;
   onSelectMode: (mode: ChatViewMode) => void;
   /** Conversation title, shown centred in the bar when it is meaningful. */
   title?: string;
-  /** The tree view has nothing to draw before the first answer arrives. */
-  treeAvailable: boolean;
-  /** The reasoning view is empty until the backend has streamed a trace. */
+  /** The reasoning view is empty until there is a turn or a graph to explain. */
   reasoningAvailable: boolean;
   /** New trace entries arrived while another view is showing. */
   reasoningActivity?: boolean;
-  /** Chat config and debug both address a single conversation. */
+  /** Chat configuration addresses a single conversation. */
   conversationAvailable: boolean;
 }
 
-/** Animating to the bar's own height lets it dock; a transparent row sliding
- * down over the chat reads as an element that landed there by accident. */
-const BAR_HEIGHT = "3.5rem";
+/**
+ * How tall the bar is when it is docked.
+ *
+ * Exported because the view underneath has to leave exactly this much room.
+ * The bar floats, so a view that did not know its height started underneath it
+ * — measured at 4px of overlap on the comfortable density preset and 28px on a
+ * phone, which covered the turn picker outright. One constant, both sides.
+ */
+export const CHAT_MODE_BAR_HEIGHT = "3.5rem";
+
+/** The pull handle that rides the bar's lower edge. */
+const HANDLE_HEIGHT = "1.25rem";
 
 /**
- * The view switcher — chat / decision tree / chat config / debug.
+ * The room a docked bar takes from the top of the view beneath it.
+ *
+ * The handle hangs below the bar and is a control, so it counts: reserving the
+ * bar alone left the handle sitting on the first row of whatever it covered.
+ */
+export const CHAT_MODE_BAR_CLEARANCE = `calc(${CHAT_MODE_BAR_HEIGHT} + ${HANDLE_HEIGHT})`;
+
+/**
+ * The view switcher — chat / reasoning / chat config.
  *
  * It used to sit above the conversation full-time and was dropped during the
- * rebrand, which quietly made the tree view unreachable: nothing else sets
- * mode="flow". It comes back bound to the Alt key, so the row it costs is only
- * paid by whoever asks for it. Press Alt and it docks in, press it again and it
- * retracts; it floats over the conversation instead of pushing it down, so the
- * layout never jumps.
+ * rebrand, which quietly made the reasoning view unreachable: nothing else sets
+ * mode="reasoning". It comes back bound to the Alt key, so the row it costs is
+ * only paid by whoever asks for it. Press Alt and it docks in, press it again
+ * and it retracts; it floats over the conversation instead of pushing it down,
+ * so the layout never jumps.
  *
  * Layout follows the app-bar convention rather than a floating pill:
  *   - full-bleed across the page padding, one hairline against the content,
@@ -70,7 +85,6 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   mode,
   onSelectMode,
   title,
-  treeAvailable,
   reasoningAvailable,
   reasoningActivity = false,
   conversationAvailable,
@@ -79,7 +93,6 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   const { isMobile } = useSidebar();
   const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
-  const isDebugBuild = process.env.NODE_ENV === "development";
 
   // A drag leaves a click behind when the pointer is released, which would
   // toggle the bar a second time and undo the gesture. Set on dragStart, cleared
@@ -122,12 +135,12 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isMobile]);
 
-  // The tree, reasoning and debug views ship no chrome of their own, so the
-  // switcher is the only way out — it stays docked there. Chat and chat config
-  // retract it: on desktop Alt brings it back, on touch the pull handle does,
-  // and the config page has its own back row.
+  // The reasoning view ships no chrome of its own, so the switcher is the only
+  // way out — it stays docked there. Chat and chat config retract it: on desktop
+  // Alt brings it back, on touch the pull handle does, and the config page has
+  // its own back row.
   useEffect(() => {
-    setVisible(mode === "flow" || mode === "debug" || mode === "reasoning");
+    setVisible(mode === "reasoning");
   }, [mode]);
 
   // Conversations are created with this default name server-side, so it is
@@ -148,22 +161,6 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
       label: t("chat.reasoning"),
       disabled: !reasoningAvailable,
     },
-    {
-      id: "flow" as ChatViewMode,
-      icon: Waypoints,
-      label: t("chat.tree"),
-      disabled: !treeAvailable,
-    },
-    ...(isDebugBuild
-      ? [
-          {
-            id: "debug" as ChatViewMode,
-            icon: Bug,
-            label: t("chat.debug"),
-            disabled: !conversationAvailable,
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -177,14 +174,17 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             key="chat-mode-bar"
             id="chat-mode-bar"
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: BAR_HEIGHT, opacity: 1 }}
+            animate={{ height: CHAT_MODE_BAR_HEIGHT, opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={
               reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
             }
             className="pointer-events-auto overflow-hidden border-b border-border/60 bg-background/85 backdrop-blur-xl"
           >
-            <div className="grid h-14 grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-2 px-2 md:gap-3 md:px-4">
+            <div
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-2 px-2 md:gap-3 md:px-4"
+              style={{ height: CHAT_MODE_BAR_HEIGHT }}
+            >
               {/* Left — the views, then the way into chat config. */}
               <div className="flex min-w-0 items-center gap-1 justify-self-start">
                 <div
@@ -301,7 +301,7 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
         <div
           className="pointer-events-none absolute inset-x-0 flex justify-center transition-[top] ease-out"
           style={{
-            top: visible ? BAR_HEIGHT : "0px",
+            top: visible ? CHAT_MODE_BAR_HEIGHT : "0px",
             transitionDuration: reduceMotion ? "0ms" : "240ms",
           }}
         >
@@ -334,7 +334,8 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             aria-controls="chat-mode-bar"
             title={t("chat.switchView")}
             whileTap={{ scale: 0.94 }}
-            className="pointer-events-auto flex h-5 w-16 shrink-0 items-center justify-center rounded-b-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+            style={{ height: HANDLE_HEIGHT }}
+            className="pointer-events-auto flex w-16 shrink-0 items-center justify-center rounded-b-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
           >
             <span className="h-[3px] w-7 rounded-full bg-secondary/50" />
           </motion.button>

@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, GitBranch, Trash2, X, Sparkles } from "lucide-react";
-import { Button } from "../../components/ui/button";
+import { ArrowUp, Square } from "lucide-react";
 import { useSidebar } from "../../components/ui/sidebar";
 import { useLocalization } from "@/contexts/localization-context";
 import { getBrandName } from "@/domain/config/brand";
+import { useTheme } from "@/features/theme/theme-context";
 import PresetPicker from "./preset-picker";
 
 interface QueryInputProps {
-  handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
+  handleSendQuery: (query: string) => void;
+  /** End the turn that is running. The button becomes this while it is busy. */
+  onStop: () => void;
   query_length: number;
   currentStatus: string;
   addDisplacement: (value: number) => void;
@@ -20,6 +22,7 @@ interface QueryInputProps {
 
 const QueryInput: React.FC<QueryInputProps> = ({
   handleSendQuery,
+  onStop,
   query_length,
   currentStatus,
   addDisplacement,
@@ -27,13 +30,12 @@ const QueryInput: React.FC<QueryInputProps> = ({
   conversationId,
 }) => {
   const [query, setQuery] = useState("");
-  const [route, setRoute] = useState<string>("");
-  const [mimick, setMimick] = useState<boolean>(false);
-  const [showRoute, setShowRoute] = useState<boolean>(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [focused, setFocused] = useState(false);
   const { t } = useLocalization();
   const { isMobile, open } = useSidebar();
+  const { theme } = useTheme();
+  const isEnviria = theme.layout.layoutPreset === "enviria";
 
   /* The composer is position:fixed, so it is anchored to the viewport, while
      the conversation is centred inside the column that sits beside the
@@ -46,7 +48,7 @@ const QueryInput: React.FC<QueryInputProps> = ({
 
   const triggerQuery = (_query: string) => {
     if (_query.trim() === "" || isBusy) return;
-    handleSendQuery(_query, route, mimick);
+    handleSendQuery(_query);
     setQuery("");
   };
 
@@ -66,6 +68,10 @@ const QueryInput: React.FC<QueryInputProps> = ({
   }, [query]);
 
   const canSubmit = query.trim().length > 0 && !isBusy;
+  // A running turn makes the button a stop, and a stop is always available:
+  // leaving it disabled would strand the reader in front of an answer they
+  // cannot end. It stays a stop until the server says the turn is over.
+  const enabled = isBusy || canSubmit;
 
   return (
     <div
@@ -75,44 +81,6 @@ const QueryInput: React.FC<QueryInputProps> = ({
       {/* The phase used to be a pill on this edge of the screen. It now lives
           inside the conversation, where the answer arrives — see
           ChatStatusRow. Only the send control still reports the busy state. */}
-
-      {/* Route bar (dev only) */}
-      {showRoute && (
-        <div className="fade-in w-full flex items-center gap-2 rounded-xl border border-border/40 bg-background_alt/70 backdrop-blur px-3 py-2">
-          <GitBranch className="h-3.5 w-3.5 text-secondary shrink-0" strokeWidth={1.8} />
-          <input
-            className="flex-1 bg-transparent outline-none text-[12px] text-primary placeholder:text-secondary/60"
-            value={route}
-            placeholder={t("chat.enterRoute") || "Route: es. search/query/text_response"}
-            onChange={(e) => setRoute(e.target.value)}
-          />
-          <button
-            type="button"
-            onClick={() => setMimick(!mimick)}
-            className={`text-[11px] font-mono-soft tracking-wider px-2 py-1 rounded-md transition-colors ${
-              mimick ? "bg-accent/15 text-accent" : "text-secondary hover:bg-foreground_alt/40"
-            }`}
-          >
-            mimick
-          </button>
-          <button
-            type="button"
-            onClick={() => setRoute("")}
-            className="grid h-6 w-6 place-items-center rounded-md text-secondary hover:bg-foreground_alt/40 hover:text-primary"
-            aria-label="Pulisci route"
-          >
-            <Trash2 className="h-3 w-3" strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowRoute(false)}
-            className="grid h-6 w-6 place-items-center rounded-md text-secondary hover:bg-foreground_alt/40 hover:text-primary"
-            aria-label="Chiudi"
-          >
-            <X className="h-3 w-3" strokeWidth={1.8} />
-          </button>
-        </div>
-      )}
 
       {/* Composer */}
       <div
@@ -154,48 +122,36 @@ const QueryInput: React.FC<QueryInputProps> = ({
         {/* Bottom toolbar. Data sources and chat configuration used to live
             here as two unlabelled 32px icons inside the typing surface: the
             picker is now a card in the chat config page and the gear sits in
-            the view bar, so what is left is the dev route override and Send. */}
+            the view bar. The dev route override that also lived here was dead
+            plumbing — the backend ignores route/mimick since the Bun port —
+            so what is left is Send. */}
         <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
           <div className="flex items-center gap-1">
             {/* Which tree this conversation asks through. Renders nothing when
                 the tenant has only the canonical preset. */}
             <PresetPicker conversationId={conversationId} />
-            {process.env.NODE_ENV === "development" && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`h-8 w-8 ${
-                  showRoute && !route
-                    ? "text-primary"
-                    : route
-                      ? "text-accent"
-                      : "text-secondary/70 hover:text-primary"
-                }`}
-                onClick={() => setShowRoute(!showRoute)}
-                aria-label="Route avanzato"
-                title="Route (dev)"
-              >
-                <GitBranch className="h-3.5 w-3.5" strokeWidth={1.8} />
-              </Button>
-            )}
           </div>
 
           <div className="flex items-center gap-2">
-            <kbd className="hidden md:inline-flex items-center gap-1 font-mono-soft text-[10px] text-secondary/60 tracking-wider">
-              <span>↵</span>
-              <span>{t("chat.send") || "invia"}</span>
-            </kbd>
+            {/* Enter sends, and cannot send over a running turn, so the hint
+                goes while the button is a stop. */}
+            {!isBusy && (
+              <kbd className="hidden md:inline-flex items-center gap-1 font-mono-soft text-[10px] text-secondary/60 tracking-wider">
+                <span>↵</span>
+                <span>{t("chat.send") || "invia"}</span>
+              </kbd>
+            )}
             <button
               type="button"
-              onClick={() => triggerQuery(query)}
-              disabled={!canSubmit}
+              onClick={() => (isBusy ? onStop() : triggerQuery(query))}
+              disabled={!enabled}
               className={`relative grid h-9 w-9 place-items-center rounded-full transition-all duration-200 ${
-                canSubmit
+                enabled
                   ? "text-background"
                   : "bg-foreground_alt/40 text-secondary/50 cursor-not-allowed"
               }`}
               style={
-                canSubmit
+                enabled
                   ? {
                       background: "var(--grad-enviria)",
                       boxShadow:
@@ -203,10 +159,10 @@ const QueryInput: React.FC<QueryInputProps> = ({
                     }
                   : undefined
               }
-              aria-label="Invia"
+              aria-label={isBusy ? t("chat.stop") : t("chat.send")}
             >
               {isBusy ? (
-                <Sparkles className="h-4 w-4 animate-pulse" strokeWidth={1.8} />
+                <Square className="h-3.5 w-3.5" strokeWidth={2.2} fill="currentColor" />
               ) : (
                 <ArrowUp className="h-4 w-4" strokeWidth={2.2} />
               )}
@@ -215,10 +171,12 @@ const QueryInput: React.FC<QueryInputProps> = ({
         </div>
       </div>
 
-      <p className="hidden md:block font-mono-soft text-[10px] tracking-wider text-secondary/50 mt-1">
-        {t("chat.disclaimer") ||
-          `${getBrandName()} può commettere errori. Verifica le informazioni importanti.`}
-      </p>
+      {!isEnviria && (
+        <p className="hidden md:block font-mono-soft text-[10px] tracking-wider text-secondary/50 mt-1">
+          {t("chat.disclaimer") ||
+            `${getBrandName()} può commettere errori. Verifica le informazioni importanti.`}
+        </p>
+      )}
     </div>
   );
 };

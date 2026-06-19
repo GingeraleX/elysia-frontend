@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 
 import {
   Message,
@@ -15,6 +15,7 @@ import {
   MergedSelfHealingErrorPayload,
   countResultObjects,
   isReasoningEntry,
+  isErpReadInFlight,
 } from "@/domain/chat";
 
 import UserMessageDisplay from "./displays/system-messages/user-message-display";
@@ -25,6 +26,7 @@ import SummaryDisplay from "./displays/summary/summary-display";
 import CodeDisplay from "./components/view-code-button";
 import SourceDataSection from "./components/source-data-section";
 import FeedbackButtons from "./components/feedback-buttons";
+import { ErpApprovalCard } from "./components/erp-approval-card";
 import InfoMessageDisplay from "./displays/system-messages/info-message-display";
 import { SocketContext } from "../../contexts/socket-context";
 import RateLimitMessageDisplay from "./displays/system-messages/rate-limit-message-display";
@@ -34,10 +36,34 @@ import MergeDisplays from "./merge-displays";
 import RenderDisplayView from "./render-display-view";
 import CitationDisplay from "./displays/summary/citation-display";
 import { ChatContext } from "../../contexts/chat-context";
+import { ConversationContext } from "@/contexts/conversation/context";
 import CodeView from "./displays/query-code/code-view";
 import { DisplayProvider } from "../../contexts/display-context";
 import SelfHealingErrorDisplay from "./displays/system-messages/self-healing-error-display";
 import { useLocalization } from "@/contexts/localization-context";
+import { SkeletonText } from "@/components/loading/skeleton-text";
+import DisplaySkeleton from "./displays/generic/display-skeleton";
+
+/**
+ * The transcript entries this panel shows.
+ *
+ * The flow-view messages and the thinking lines the backend emits alongside
+ * them belong to the reasoning panel and the graph, not to the transcript.
+ * graph/edge are routed to per-query state and never reach here, but the guard
+ * stays so a stray packet cannot add an empty wrapper; reasoning entries are
+ * classified by the one shared predicate.
+ */
+function transcriptMessages(messages: Message[]): Message[] {
+  return messages.filter(
+    (message) =>
+      message.type !== "training_update" &&
+      message.type !== "user_prompt" &&
+      message.type !== "graph" &&
+      message.type !== "edge" &&
+      message.type !== "view_environment" &&
+      !isReasoningEntry(message),
+  );
+}
 
 interface RenderChatProps {
   messages: Message[];
@@ -54,7 +80,7 @@ interface RenderChatProps {
   updateFeedback: (conversationId: string, queryId: string, feedback: number) => void;
   addDisplacement: (value: number) => void;
   addDistortion: (value: number) => void;
-  handleSendQuery: (query: string, route?: string, mimick?: boolean) => void;
+  handleSendQuery: (query: string) => void;
   isLastQuery: boolean;
 }
 
@@ -74,11 +100,9 @@ const RenderChat: React.FC<RenderChatProps> = ({
   handleSendQuery,
   isLastQuery,
 }) => {
-  const [displayMessages, setDisplayMessages] = useState<Message[]>([]);
   const [collapsed, setCollapsed] = useState<boolean>(_collapsed);
   const { socketOnline } = useContext(SocketContext);
   const {
-    buildRefMap,
     currentView,
     currentPayload,
     currentResultPayload,
@@ -87,37 +111,31 @@ const RenderChat: React.FC<RenderChatProps> = ({
     handleResultPayloadChange,
   } = useContext(ChatContext);
   const { t } = useLocalization();
+  const { conversations } = useContext(ConversationContext);
 
-  const filterMessages = (_messages: Message[]) => {
-    return _messages.filter(
-      (message) =>
-        message.type !== "training_update" &&
-        message.type !== "user_prompt" &&
-        // The flow-view messages and the thinking lines the backend emits
-        // alongside them belong to the reasoning panel and the graph, not to the
-        // transcript. graph/edge are routed to per-query state and never reach
-        // here, but the guard stays so a stray packet cannot add an empty
-        // wrapper; reasoning entries are classified by the one shared predicate.
-        message.type !== "graph" &&
-        message.type !== "edge" &&
-        // The environment preview is reasoning evidence: it is rendered by the
-        // reasoning panel, and the transcript has no card for it.
-        message.type !== "view_environment" &&
-        !isReasoningEntry(message),
-    );
-  };
+  // An ERP read is answered deterministically in one frame, so the pending-fence
+  // skeleton never runs for it: while the walk sits on the Silkode hop, hold the
+  // table shape instead of text lines so the thread does not jump when it lands.
+  const erpReadInFlight = isErpReadInFlight(
+    conversations.find((conversation) => conversation.id === conversationID)?.queries[queryID]
+      ?.edges,
+  );
 
+  // Derived during render. Mirroring the filtered transcript into state needed
+  // an effect to keep it in step, and that effect stored a fresh array on every
+  // commit — a React update scheduled from inside a passive effect, which is
+  // what React counts as an update loop and eventually reports as
+  // "Maximum update depth exceeded" while an answer was streaming.
+  const displayMessages = useMemo(() => transcriptMessages(messages), [messages]);
+
+  // The blob reacts to the answer arriving. Refs only: nothing here may
+  // schedule a React update from inside an effect.
   useEffect(() => {
-    const filtered_messages = filterMessages(messages);
-    setDisplayMessages(filtered_messages);
     addDisplacement(0.1);
     addDistortion(0.08);
     if (process.env.NODE_ENV === "development") {
       console.log(messages);
     }
-    buildRefMap(filtered_messages);
-    // buildRefMap is stable; recompute only when messages or the blob setters change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, addDisplacement, addDistortion]);
 
   const processedOutputItems = React.useMemo(() => {
@@ -302,6 +320,16 @@ const RenderChat: React.FC<RenderChatProps> = ({
           {!collapsed && (
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-5">
+                {/* The answer has not arrived yet: the placeholder holds the
+                    shape of what is coming, so the thread does not jump when
+                    the first sentence lands. It leaves as soon as there is
+                    something to read. */}
+                {processedOutputItems.length === 0 && !finished &&
+                  (erpReadInFlight ? (
+                    <DisplaySkeleton type="table" />
+                  ) : (
+                    <SkeletonText lines={3} className="max-w-md" />
+                  ))}
                 {processedOutputItems.map((item, index) => {
                   const message =
                     item.type === "merged_result" ? item.originalMessage : (item as Message);
@@ -310,7 +338,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
                   return (
                     <DisplayProvider
                       key={`${index}-${message.id}-display-provider`}
-                      _payload={message.payload as ResultPayload}
+                      payload={message.payload as ResultPayload}
                     >
                       <div key={key} className="w-full flex">
                         {/* Merged Result Messages */}
@@ -389,7 +417,9 @@ const RenderChat: React.FC<RenderChatProps> = ({
                             />
                           )}
                         {item.type !== "merged_result" &&
-                          ["tree_timeout_error", "user_timeout_error"].includes(message.type) && (
+                          ["tree_timeout_error", "user_timeout_error", "stopped"].includes(
+                            message.type,
+                          ) && (
                             <InfoMessageDisplay
                               key={`${index}-${message.id}-info`}
                               info={(message.payload as TextPayload).text}
@@ -433,6 +463,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
                   updateFeedback={updateFeedback}
                 />
               )}
+              {finished && isLastQuery && <ErpApprovalCard conversationId={conversationID} />}
               {displayMessages
                 .filter((m) => m.type === "suggestion")
                 .map((message, index) => (

@@ -56,9 +56,12 @@ const DocumentDisplay: React.FC<DocumentDisplayProps> = ({
                   </div>
                 )}
               </div>
-              <h1 className="text-sm overflow-hidden text-ellipsis whitespace-nowrap pb-1">
+              {/* A paragraph, not a heading: this is the title of one card in a
+                  transcript, not a section of the page — and a heading would
+                  put it under the tenant's heading scale. */}
+              <p className="text-sm overflow-hidden text-ellipsis whitespace-nowrap pb-1">
                 {title}
-              </h1>
+              </p>
             </CardTitle>
           </Card>
         );
