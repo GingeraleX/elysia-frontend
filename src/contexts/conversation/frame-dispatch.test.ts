@@ -39,7 +39,9 @@ function recorder(): { calls: string[]; actions: FrameActions } {
       setStatus: (text, conversationId) => calls.push(`status:${text}:${conversationId}`),
       setTitle: (title, conversationId) => calls.push(`title:${title}:${conversationId}`),
       updateNER: (...args) => calls.push(`ner:${ids(...args)}`),
-      finish: (conversationId, queryId) => calls.push(`finish:${conversationId},${queryId}`),
+      finish: (conversationId, queryId, trace) =>
+        calls.push(`finish:${conversationId},${queryId},${trace ? "traced" : "untraced"}`),
+      refreshErpWrites: (conversationId) => calls.push(`refreshErpWrites:${conversationId}`),
       addSuggestion: (conversationId, queryId, userId) =>
         calls.push(`suggestion:${conversationId},${queryId},${userId}`),
       setGraph: () => calls.push("graph"),
@@ -48,6 +50,7 @@ function recorder(): { calls: string[]; actions: FrameActions } {
       markError: (conversationId) => calls.push(`error:${conversationId}`),
       append: () => calls.push("append"),
       rateLimited: () => calls.push("rateLimited"),
+      quotaExhausted: (quota) => calls.push(`quota:${quota.limit}`),
     },
   };
 }
@@ -70,20 +73,93 @@ describe("dispatchFrame", () => {
     const { calls, actions } = recorder();
     dispatchFrame(frame("completed", { user_id: "u9" }), actions);
     // Order matters: the row must stop saying "Processing…" before it is finished.
-    expect(calls).toEqual(["status::c1", "finish:c1,q1", "suggestion:c1,q1,u9"]);
+    expect(calls).toEqual([
+      "status::c1",
+      "finish:c1,q1,untraced",
+      "refreshErpWrites:c1",
+      "suggestion:c1,q1,u9",
+    ]);
+  });
+
+  it("re-reads the staged-write queue when a turn completes", () => {
+    // A turn can stage an ERP proposal the card has never seen: the queue was
+    // last read before the proposal existed, and nothing else re-reads it until
+    // a decision or a reload. Finishing the turn is the moment to look again.
+    const { calls, actions } = recorder();
+    dispatchFrame(frame("completed"), actions);
+    expect(calls).toContain("refreshErpWrites:c1");
+  });
+
+  it("finishes the turn with the trace it ended on", () => {
+    // The panel explains a turn from its trace, so the finish has to carry it:
+    // finishing without one left the explanation waiting for a reload.
+    const { calls, actions } = recorder();
+    dispatchFrame(
+      frame("completed", {
+        payload: { error: "", trace: { version: 1, duration_ms: 812, steps: [] } },
+      }),
+      actions,
+    );
+    expect(calls).toEqual([
+      "status::c1",
+      "finish:c1,q1,traced",
+      "refreshErpWrites:c1",
+      "suggestion:c1,q1,u1",
+    ]);
   });
 
   it("opens the rate-limit dialog before appending the failure card", () => {
     const { calls, actions } = recorder();
     dispatchFrame(frame("rate_limit_error"), actions);
     // The card is last, so nothing appended after it can overwrite it.
-    expect(calls).toEqual(["error:c1", "finish:c1,q1", "status::c1", "rateLimited", "append"]);
+    expect(calls).toEqual([
+      "error:c1",
+      "finish:c1,q1,untraced",
+      "refreshErpWrites:c1",
+      "status::c1",
+      "rateLimited",
+      "append",
+    ]);
   });
 
   it("does not open the dialog when the failure is not a rate limit", () => {
     const { calls, actions } = recorder();
     dispatchFrame(frame("error"), actions);
-    expect(calls).toEqual(["error:c1", "finish:c1,q1", "status::c1", "append"]);
+    expect(calls).toEqual([
+      "error:c1",
+      "finish:c1,q1,untraced",
+      "refreshErpWrites:c1",
+      "status::c1",
+      "append",
+    ]);
+  });
+
+  it("opens the upgrade dialog before appending the card of a refused quota", () => {
+    // The quota was exhausted: the dialog that offers the way forward opens,
+    // and it opens before the card is appended, so nothing that is appended
+    // after it can cover it.
+    const { calls, actions } = recorder();
+    dispatchFrame(
+      frame("error", {
+        payload: {
+          error: "guest_limit_reached",
+          quota: {
+            limit: 50,
+            resets_at: "2026-11-10T00:00:00.000Z",
+            scope: "device",
+          },
+        },
+      }),
+      actions,
+    );
+    expect(calls).toEqual([
+      "error:c1",
+      "finish:c1,q1,untraced",
+      "refreshErpWrites:c1",
+      "status::c1",
+      "quota:50",
+      "append",
+    ]);
   });
 
   it("closes the stream on the marker instead of appending it", () => {

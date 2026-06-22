@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from "bun:test";
 import { type Message, type Query } from "@/domain/chat";
-import type { EdgePayload, GraphPayload } from "@enviria/contracts";
+import type { EdgePayload, GraphPayload, TurnTrace } from "@enviria/contracts";
 import { type Conversation } from "../../components/types";
 import { at, entry } from "@/lib/narrow";
 import {
@@ -33,12 +33,14 @@ import {
   toggleCollection,
   withAllErrors,
   withAllStatuses,
+  withConversation,
   withEdge,
   withEnabledCollections,
   withError,
   withFeedback,
   withFinished,
   withGraph,
+  hasQuery,
   withName,
   withNER,
   withQuery,
@@ -154,8 +156,76 @@ describe("appendMessages", () => {
     const before = list(conversation({ queries: {} }));
     const { conversations, appended } = appendMessages(before, "c1", "ghost", [message()]);
     expect(appended).toBe(false);
+    expect(conversations).toBe(before);
     expect(conversations[0]).toBe(before[0]);
     expect(at(conversations).queries).toEqual({});
+  });
+});
+
+describe("list identity on no-op frames", () => {
+  // React bails out of a setState whose value is unchanged, so a transition
+  // that matches nothing must return the *same array*. Returning a fresh
+  // `.map()` result per orphan frame re-renders every consumer of the
+  // conversation list — which is how a flooded socket (the backend down,
+  // frames arriving for turns that never loaded) reached
+  // "Maximum update depth exceeded".
+  const before = list(conversation({ queries: { q1: query() } }), bystander);
+
+  it("appendMessages leaves the list alone when no conversation matches", () => {
+    expect(appendMessages(before, "ghost", "q1", [message()]).conversations).toBe(before);
+  });
+
+  it("query transitions leave the list alone for an unknown conversation or turn", () => {
+    expect(withGraph(before, "c1", "ghost", { nodes: {}, edges: [] })).toBe(before);
+    expect(withGraph(before, "ghost", "q1", { nodes: {}, edges: [] })).toBe(before);
+    expect(withFeedback(before, "ghost", "q1", 1)).toBe(before);
+    expect(withFinished(before, "ghost", "q1", new Date(), null)).toBe(before);
+  });
+
+  it("conversation transitions leave the list alone when the id does not match", () => {
+    expect(withStatus(before, "ghost", "Searching…")).toBe(before);
+    expect(withName(before, "ghost", "Renamed")).toBe(before);
+    expect(withError(before, "ghost")).toBe(before);
+    expect(withEnabledCollections(before, "ghost", { Z: true })).toBe(before);
+    expect(toggleCollection(before, "ghost", "Docs")).toBe(before);
+    expect(withQuery(before, "ghost", query({ id: "q9" }))).toBe(before);
+  });
+
+  it("session-wide transitions leave the list alone when nothing changed", () => {
+    // Every socket close clears the status and marks the session failed, over
+    // and over: a list that already carries those values must come back as the
+    // same array, or each close re-renders every consumer of the list.
+    expect(withAllStatuses(before, "")).toBe(before);
+    const failed = list(conversation({ error: true }), conversation({ id: "c2", error: true }));
+    expect(withAllErrors(failed)).toBe(failed);
+  });
+
+  it("session-wide transitions return a new list when something changed", () => {
+    expect(withAllStatuses(before, "Searching…")).not.toBe(before);
+    expect(withAllErrors(before)).not.toBe(before);
+  });
+
+  it("still returns a new array when something actually changed", () => {
+    expect(withStatus(before, "c1", "Searching…")).not.toBe(before);
+    expect(appendMessages(before, "c1", "q1", [message()]).conversations).not.toBe(before);
+  });
+});
+
+describe("hasQuery", () => {
+  // A socket can outlive the transcript it refers to: after a reload a frame
+  // can arrive for a turn that was never replayed. Follow-up generation used to
+  // ask the backend anyway, which bought an error for a card with nowhere to
+  // render.
+  const before = list(conversation({ queries: { q1: query() } }), bystander);
+
+  it("finds a turn that is in memory", () => {
+    expect(hasQuery(before, "c1", "q1")).toBe(true);
+  });
+
+  it("rejects an unknown turn, an unknown conversation and an empty list", () => {
+    expect(hasQuery(before, "c1", "ghost")).toBe(false);
+    expect(hasQuery(before, "ghost", "q1")).toBe(false);
+    expect(hasQuery([], "c1", "q1")).toBe(false);
   });
 });
 
@@ -256,12 +326,34 @@ describe("withQuery", () => {
 
 describe("withFinished / withStreamEnded", () => {
   const ended = new Date(1_700_000_000_000);
+  const trace: TurnTrace = {
+    version: 1,
+    duration_ms: 812,
+    steps: [{ kind: "route", tool: "query" }],
+  };
 
   it("closes the turn and stamps the end", () => {
     const before = list(conversation({ queries: { q1: query() } }));
-    const after = withFinished(before, "c1", "q1", ended);
+    const after = withFinished(before, "c1", "q1", ended, null);
     expect(entry(at(after).queries, "q1").finished).toBe(true);
     expect(entry(at(after).queries, "q1").query_end).toBe(ended);
+  });
+
+  it("adopts the trace the turn ended on", () => {
+    // The panel explains a turn from its trace, and a live turn had none until
+    // a reload rebuilt it from storage — so the page a reader opens on said the
+    // turn was still running long after the answer had arrived.
+    const before = list(conversation({ queries: { q1: query() } }));
+    const after = withFinished(before, "c1", "q1", ended, trace);
+    expect(entry(at(after).queries, "q1").trace).toEqual(trace);
+  });
+
+  it("keeps the trace it already had when the turn ends without one", () => {
+    // A turn that dies mid-answer sends a failure, not a completion, and a
+    // failure carries no trace. Closing it must not erase what it recorded.
+    const before = list(conversation({ queries: { q1: query({ trace }) } }));
+    const after = withFinished(before, "c1", "q1", ended, null);
+    expect(entry(at(after).queries, "q1").trace).toEqual(trace);
   });
 
   it("clears a streaming flag left over from persistence", () => {
@@ -270,7 +362,7 @@ describe("withFinished / withStreamEnded", () => {
     const before = list(
       conversation({ queries: { q1: query({ messages: [message({ streamed: true })] }) } }),
     );
-    const after = withFinished(before, "c1", "q1", ended);
+    const after = withFinished(before, "c1", "q1", ended, null);
     expect(at(entry(at(after).queries, "q1").messages).streamed).toBe(false);
   });
 
@@ -587,5 +679,26 @@ describe("lastSuggestions", () => {
 
   it("returns nothing before any suggestion arrived", () => {
     expect(lastSuggestions(list(conversation()), "c1")).toEqual([]);
+  });
+});
+
+describe("withConversation: adding a loaded conversation", () => {
+  it("adds a conversation the list does not hold", () => {
+    const before = list(conversation({ id: "c1" }));
+    const after = withConversation(before, conversation({ id: "c2" }));
+    expect(after.map((entry) => entry.id)).toEqual(["c1", "c2"]);
+  });
+
+  it("does not add the same conversation twice", () => {
+    // The address bar and the sidebar can ask for the same conversation; two
+    // copies of one transcript would show it twice.
+    const before = list(conversation({ id: "c1" }));
+    const after = withConversation(before, conversation({ id: "c1" }));
+    expect(after).toHaveLength(1);
+  });
+
+  it("hands back the same list when nothing changed, so React can bail out", () => {
+    const before = list(conversation({ id: "c1" }));
+    expect(withConversation(before, conversation({ id: "c1" }))).toBe(before);
   });
 });

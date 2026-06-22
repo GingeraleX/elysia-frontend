@@ -12,13 +12,25 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { CONVERSATION_PAGE_SIZE } from "@enviria/contracts";
 import { type SavedConversationPayload } from "@/domain/payloads";
-import { byRecency, collectTrees, latestPreviewId, UNTITLED } from "./trees";
+import {
+  byRecency,
+  collectTrees,
+  latestPreviewId,
+  mergePreviews,
+  readableTrees,
+  UNTITLED,
+  type TreeEntry,
+} from "./trees";
 
 const at = (iso: string) => new Date(iso).toISOString();
 
 const payload = (trees: SavedConversationPayload["trees"]): SavedConversationPayload => ({
   trees,
+  total: Object.keys(trees).length,
+  limit: CONVERSATION_PAGE_SIZE,
+  offset: 0,
   error: "",
 });
 
@@ -117,5 +129,117 @@ describe("latestPreviewId", () => {
 
   it("is null when there is nothing saved, so the caller can auto-create", () => {
     expect(latestPreviewId({})).toBeNull();
+  });
+});
+
+/**
+ * A page is filtered before it is merged, not deduplicated on its own.
+ *
+ * The list arrives fifty rows at a time now. Running the duplicate cleanup on
+ * one page would call an untitled row the newest of its page and keep it, while
+ * the twin on the page before it had already been deleted — so the merge has to
+ * happen between the two steps.
+ */
+describe("readableTrees", () => {
+  it("keeps every untitled row a page carries, for the merge to judge", () => {
+    const trees = readableTrees(
+      payload({
+        c1: { title: UNTITLED, last_update_time: at("2026-01-01") },
+        c2: { title: UNTITLED, last_update_time: at("2026-01-02") },
+      }),
+    );
+    expect(Object.keys(trees)).toEqual(["c1", "c2"]);
+  });
+
+  it("drops the rows the sidebar cannot render", () => {
+    const trees = readableTrees(
+      payload({
+        empty: { title: "", last_update_time: at("2026-01-01") },
+        missing: null,
+        real: { title: "Tax", last_update_time: at("2026-01-01") },
+      }),
+    );
+    expect(Object.keys(trees)).toEqual(["real"]);
+  });
+
+  it("reads an absent payload as nothing rather than throwing", () => {
+    expect(readableTrees(undefined)).toEqual({});
+  });
+});
+
+/**
+ * Folding a page into what the sidebar already shows.
+ *
+ * The case with history: deleting a conversation reloads the first page, and
+ * the reload used to merge into previews that still held every later page. The
+ * rows stayed on screen while the counter went back to counting from fifty, so
+ * the sidebar offered to load conversations the reader was already looking at.
+ */
+describe("mergePreviews", () => {
+  const row = (title: string): TreeEntry => ({ title, last_update_time: at("2026-11-13") });
+
+  it("extends the list with a later page", () => {
+    const merged = mergePreviews(
+      { c1: row("First") },
+      {
+        trees: { c2: row("Second") },
+        previouslyRead: { c1: row("First") },
+        replacing: false,
+        doomed: [],
+      },
+    );
+    expect(Object.keys(merged)).toEqual(["c1", "c2"]);
+  });
+
+  it("drops the rows a later page had added when the first page is read again", () => {
+    const merged = mergePreviews(
+      { c1: row("First"), c2: row("Second page") },
+      {
+        trees: { c1: row("First") },
+        previouslyRead: { c1: row("First"), c2: row("Second page") },
+        replacing: true,
+        doomed: [],
+      },
+    );
+    expect(Object.keys(merged)).toEqual(["c1"]);
+  });
+
+  it("keeps a conversation made in this tab and not yet saved", () => {
+    const merged = mergePreviews(
+      { c1: row("First"), draft: row(UNTITLED) },
+      {
+        trees: { c1: row("First") },
+        previouslyRead: { c1: row("First") },
+        replacing: true,
+        doomed: [],
+      },
+    );
+    expect(Object.keys(merged)).toEqual(["draft", "c1"]);
+  });
+
+  it("takes the server's title over the one on screen", () => {
+    const merged = mergePreviews(
+      { c1: row("Renamed here") },
+      {
+        trees: { c1: row("Renamed on the server") },
+        previouslyRead: { c1: row("Renamed here") },
+        replacing: true,
+        doomed: [],
+      },
+    );
+    expect(merged.c1?.title).toBe("Renamed on the server");
+  });
+
+  it("drops the duplicates the cleanup condemned", () => {
+    const merged = mergePreviews(
+      { c1: row(UNTITLED), old: row(UNTITLED) },
+      {
+        trees: { c1: row(UNTITLED) },
+        previouslyRead: { c1: row(UNTITLED), old: row(UNTITLED) },
+        replacing: false,
+        doomed: ["old"],
+      },
+    );
+    expect(Object.keys(merged)).toEqual(["c1"]);
   });
 });

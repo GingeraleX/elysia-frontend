@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { resolveSelection, type SelectionInput } from "./selection";
+import { outcomeKey, resolveSelection, type SelectionInput } from "./selection";
 
 const at = (iso: string) => new Date(iso).toISOString();
 
@@ -149,5 +149,31 @@ describe("resolveSelection: an address that names a conversation", () => {
 
   it("prefers the requested conversation over the newest one", () => {
     expect(resolveSelection(input({ conversationParam: "older" }))).toMatchObject({ id: "older" });
+  });
+});
+
+describe("outcomeKey: telling one decision from the same decision again", () => {
+  it("gives the same key to the same decision", () => {
+    const once = resolveSelection(input({ conversationParam: "older" }));
+    const twice = resolveSelection(input({ conversationParam: "older" }));
+    expect(outcomeKey(once)).toBe(outcomeKey(twice));
+  });
+
+  it("tells two conversations apart", () => {
+    const older = resolveSelection(input({ conversationParam: "older" }));
+    const newest = resolveSelection(input({ conversationParam: "newest" }));
+    expect(outcomeKey(older)).not.toBe(outcomeKey(newest));
+  });
+
+  it("tells a decision apart from doing nothing", () => {
+    const stay = resolveSelection(input({ onWorkspace: false }));
+    const show = resolveSelection(input({ conversationParam: "older" }));
+    expect(outcomeKey(stay)).not.toBe(outcomeKey(show));
+  });
+
+  it("tells a redirect apart from the conversation it redirects to", () => {
+    const redirect = resolveSelection(input({ conversationParam: "deleted" }));
+    const show = resolveSelection(input({ conversationParam: "newest" }));
+    expect(outcomeKey(redirect)).not.toBe(outcomeKey(show));
   });
 });

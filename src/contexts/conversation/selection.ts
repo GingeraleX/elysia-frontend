@@ -124,3 +124,28 @@ export function resolveSelection(input: SelectionInput): SelectionOutcome {
     replaceUrl: false,
   };
 }
+
+/**
+ * The identity of an outcome: two outcomes with the same key are the same
+ * decision.
+ *
+ * The effect that reconciles the address with the saved conversations runs
+ * again on every re-render the URL, the previews or the current conversation
+ * changes. It has to be able to tell "the same decision again" from "a new
+ * decision", or it starts the load it has just started — which appends the
+ * conversation twice and replays its frames twice.
+ *
+ * The key names the conversation, not whether its transcript is in memory: the
+ * decision for a conversation is the same whether it is opened or loaded, and
+ * the two are told apart by the conversation itself being in the list.
+ */
+export function outcomeKey(outcome: SelectionOutcome): string {
+  switch (outcome.kind) {
+    case "stay":
+      return `stay:${outcome.reason}`;
+    case "redirect":
+      return `redirect:${outcome.id}`;
+    case "show":
+      return `show:${outcome.id}`;
+  }
+}

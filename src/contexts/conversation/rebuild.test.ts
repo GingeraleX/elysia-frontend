@@ -8,9 +8,8 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { type Message, type UserPromptPayload } from "@/domain/chat";
+import { type Message, type RebuildEntry, type UserPromptPayload } from "@/domain/chat";
 import type { EdgePayload, GraphPayload } from "@enviria/contracts";
-import { type RebuildEntry } from "@/lib/flow-graph";
 import { at, entry } from "@/lib/narrow";
 import {
   flowByQuery,
@@ -132,6 +131,27 @@ describe("flowByQuery", () => {
   it("ignores a turn with no query id, since there is nothing to attach it to", () => {
     expect(flowByQuery([{ role: "assistant", content: "a", graph }]).size).toBe(0);
   });
+
+  it("keeps the trace the turn persisted", () => {
+    // The trace is what makes a turn explainable after a reload, so it is read
+    // from the same entry as the flow rather than from a second pass.
+    const flows = flowByQuery([
+      {
+        role: "assistant",
+        content: "a",
+        query_id: "q1",
+        trace: { version: 1, duration_ms: 10, steps: [{ kind: "route", tool: "query" }] },
+      },
+    ]);
+    expect(flows.get("q1")?.trace?.steps[0]?.tool).toBe("query");
+  });
+
+  it("leaves a turn without a trace alone", () => {
+    // A conversation saved before the trace existed: not an error, just no
+    // trace to offer.
+    const flows = flowByQuery([{ role: "assistant", content: "a", query_id: "q1" }]);
+    expect(flows.get("q1")?.trace).toBeUndefined();
+  });
 });
 
 describe("lastFlow", () => {
@@ -227,6 +247,46 @@ describe("rebuildQueries", () => {
     const queries = rebuildQueries(messages, new Map(), "c1", "u1");
     expect(entry(queries, "q1").query).toBe("first");
     expect(at(entry(queries, "q1").messages).type).toBe("User");
+  });
+
+  it("attaches the persisted trace, so a reloaded turn is still explainable", () => {
+    const queries = rebuildQueries(
+      messages,
+      flowByQuery([
+        {
+          role: "assistant",
+          content: "a1",
+          query_id: "q1",
+          trace: { version: 1, duration_ms: 10, steps: [{ kind: "route", tool: "query" }] },
+        },
+      ]),
+      "c1",
+      "u1",
+    );
+    expect(entry(queries, "q1").trace?.steps[0]?.tool).toBe("query");
+  });
+
+  it("gives a turn with no trace an empty one, not undefined", () => {
+    const queries = rebuildQueries(messages, new Map(), "c1", "u1");
+    expect(entry(queries, "q1").trace).toBeNull();
+  });
+
+  it("carries the rating the reader cast on the turn", () => {
+    // The rating is stored with the turn, so a reloaded turn shows it again: a
+    // vote the reader cannot see is a vote they are not sure they cast.
+    const queries = rebuildQueries(messages, new Map(), "c1", "u1", { q1: 1 });
+    expect(entry(queries, "q1").feedback).toBe(1);
+  });
+
+  it("leaves a turn the reader did not rate without a rating", () => {
+    const queries = rebuildQueries(messages, new Map(), "c1", "u1", { q1: 1 });
+    expect(entry(queries, "q2").feedback).toBeNull();
+  });
+
+  it("keeps a negative rating at zero rather than dropping it", () => {
+    // Zero is a rating ("disliked"), not the absence of one.
+    const queries = rebuildQueries(messages, new Map(), "c1", "u1", { q2: 0 });
+    expect(entry(queries, "q2").feedback).toBe(0);
   });
 });
 

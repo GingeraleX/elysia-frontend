@@ -10,9 +10,9 @@
  */
 
 import { createContext } from "react";
-import { type Message, type NERPayload } from "@/domain/chat";
+import { type Message, type NERPayload, type SocketFrame } from "@/domain/chat";
 import { type SavedTreeData } from "@/domain/payloads";
-import type { EdgePayload, GraphPayload } from "@enviria/contracts";
+import type { EdgePayload, GraphPayload, TurnTrace } from "@enviria/contracts";
 import { type Conversation } from "../../components/types";
 
 export interface ConversationContextValue {
@@ -24,7 +24,7 @@ export interface ConversationContextValue {
   setCreatingNewConversation: (creatingNewConversation: boolean) => void;
   loadingConversations: boolean;
   addConversation: (user_id: string) => Promise<Conversation | null>;
-  removeConversation: (conversation_id: string) => void;
+  removeConversation: (conversation_id: string) => Promise<void>;
   selectConversation: (id: string) => void;
   setConversationStatus: (status: string, conversationId: string) => void;
   handleConversationError: (conversationId: string) => void;
@@ -37,7 +37,7 @@ export interface ConversationContextValue {
   setGraphForQuery: (conversationId: string, queryId: string, graph: GraphPayload) => void;
   addEdgeToQuery: (conversationId: string, queryId: string, edge: EdgePayload) => void;
   addQueryToConversation: (conversationId: string, query: string, query_id: string) => void;
-  finishQuery: (conversationId: string, queryId: string) => void;
+  finishQuery: (conversationId: string, queryId: string, trace: TurnTrace | null) => void;
   updateNERForQuery: (conversationId: string, queryId: string, NER: NERPayload) => void;
   updateFeedbackForQuery: (conversationId: string, queryId: string, feedback: number) => void;
   setAllConversationStatuses: (status: string) => void;
@@ -47,8 +47,13 @@ export interface ConversationContextValue {
   handleAllConversationsError: () => void;
   conversationPreviews: { [key: string]: SavedTreeData };
   addSuggestionToConversation: (conversationId: string, queryId: string, user_id: string) => void;
-  loadConversationsFromDB: () => void;
-  handleWebsocketMessage: (message: Message) => void;
+  /** Read the next page of the history. A no-op when the whole list is read. */
+  loadMoreConversations: () => void;
+  /** How many saved conversations the server says have not been read yet. */
+  remainingConversations: number;
+  /** Whether a page after the first is being read right now. */
+  loadingMoreConversations: boolean;
+  handleWebsocketMessage: (message: SocketFrame) => void;
   loadingConversation: boolean;
   /** Suggestions for the active conversation's last completed query. */
   currentSuggestions: string[];
@@ -69,7 +74,7 @@ export const defaultConversationContext: ConversationContextValue = {
   startNewConversation: () => {},
   conversationPreviews: {},
   addConversation: () => Promise.resolve(null),
-  removeConversation: () => {},
+  removeConversation: () => Promise.resolve(),
   selectConversation: () => {},
   setConversationStatus: () => {},
   setAllConversationStatuses: () => {},
@@ -88,7 +93,9 @@ export const defaultConversationContext: ConversationContextValue = {
   handleAllConversationsError: () => {},
   addSuggestionToConversation: () => {},
   getAllEnabledCollections: () => [],
-  loadConversationsFromDB: () => {},
+  loadMoreConversations: () => {},
+  remainingConversations: 0,
+  loadingMoreConversations: false,
   currentSuggestions: [],
   renameConversation: () => Promise.resolve(),
 };
