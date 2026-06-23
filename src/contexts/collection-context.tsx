@@ -8,6 +8,7 @@ import { AuthContext } from "./auth-context";
 import { deleteCollectionMetadata } from "@/lib/api/delete-collection-metadata";
 import { ToastContext } from "./toast-context";
 import { useLocalization } from "./localization-context";
+import { createRequestOrder } from "./collection/collection-request-order";
 // example_prompts removed — replaced by context-aware generation in getRandomPrompts
 
 export const CollectionContext = createContext<{
@@ -39,6 +40,14 @@ export const CollectionProvider = ({ children }: { children: React.ReactNode }) 
   const [loadingCollections, setLoadingCollections] = useState(false);
   const toastRef = useRef({ showErrorToast, showSuccessToast });
   const lastFetchedIdRef = useRef<string | null>(null);
+  /**
+   * The order the list's answers arrive in.
+   *
+   * Two fetches are in flight at once whenever the account changes, and the
+   * older one can resolve last — which used to write an empty list over a
+   * populated one. Only the newest answer is applied.
+   */
+  const requestOrderRef = useRef(createRequestOrder());
 
   // Keep toast functions in ref so effect doesn't depend on them
   useEffect(() => {
@@ -51,19 +60,33 @@ export const CollectionProvider = ({ children }: { children: React.ReactNode }) 
   // read the showcase tenant's collections instead.
   const fetchCollectionsInternal = async () => {
     if (!isGuest && !id) {
-      console.log(`[CollectionContext] fetchCollectionsInternal called but id is empty`);
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[CollectionContext] fetchCollectionsInternal called but id is empty`);
+      }
       return;
     }
 
+    // Every fetch is numbered, and only the newest answer is applied.
+    const requestId = requestOrderRef.current.begin();
+
     setLoadingCollections(true);
     try {
-      console.log(
-        isGuest
-          ? `[CollectionContext] Calling guest showcase collections API`
-          : `[CollectionContext] Calling getCollections API for id: ${id}`,
-      );
+      if (process.env.NODE_ENV === "development") {
+        console.log(
+          isGuest
+            ? `[CollectionContext] Calling guest showcase collections API`
+            : `[CollectionContext] Calling getCollections API for id: ${id}`,
+        );
+      }
       const result = isGuest ? await getGuestCollectionsResult() : await getCollectionsResult(id);
-      console.log(`[CollectionContext] Received ${result.collections.length} collections`);
+      if (!requestOrderRef.current.isCurrent(requestId)) {
+        // A newer fetch has started: this answer belongs to an identity the
+        // workspace has already left, and applying it would empty the list.
+        return;
+      }
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[CollectionContext] Received ${result.collections.length} collections`);
+      }
       setCollections(result.collections);
       setCollectionsError(result.error);
       if (result.error) {
@@ -72,16 +95,23 @@ export const CollectionProvider = ({ children }: { children: React.ReactNode }) 
         console.warn(`[CollectionContext] collections refused: ${result.error}`);
       }
       if (result.collections.length > 0) {
-        toastRef.current.showSuccessToast(`${result.collections.length} Collections Loaded`);
-      } else {
+        toastRef.current.showSuccessToast(
+          t("collections.loaded", { count: result.collections.length }),
+        );
+      } else if (process.env.NODE_ENV === "development") {
         console.log(`[CollectionContext] No collections found for user`);
       }
     } catch (error) {
+      if (!requestOrderRef.current.isCurrent(requestId)) return;
       console.error(`[CollectionContext] Error fetching collections:`, error);
       setCollectionsError("request_failed");
-      toastRef.current.showErrorToast("Failed to load collections", String(error));
+      toastRef.current.showErrorToast(t("collections.failedLoad"), String(error));
     } finally {
-      setLoadingCollections(false);
+      // The loading flag belongs to the newest fetch; a stale one must not
+      // clear it while the current one is still running.
+      if (requestOrderRef.current.isCurrent(requestId)) {
+        setLoadingCollections(false);
+      }
     }
   };
 
@@ -97,16 +127,23 @@ export const CollectionProvider = ({ children }: { children: React.ReactNode }) 
     if (!isGuest && !id) {
       setCollections([]);
       lastFetchedIdRef.current = null;
+      // The identity is gone: an answer still in flight must not repopulate
+      // the list that was just cleared with it.
+      requestOrderRef.current.invalidate();
       return;
     }
 
     const fetchKey = isGuest ? "guest" : id;
     if (!flagChanged && lastFetchedIdRef.current === fetchKey) {
-      console.log(`[CollectionContext] Skipping duplicate fetch for: ${fetchKey}`);
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[CollectionContext] Skipping duplicate fetch for: ${fetchKey}`);
+      }
       return;
     }
 
-    console.log(`[CollectionContext] Fetching collections for: ${fetchKey}`);
+    if (process.env.NODE_ENV === "development") {
+      console.log(`[CollectionContext] Fetching collections for: ${fetchKey}`);
+    }
     lastFetchedIdRef.current = fetchKey;
     fetchCollectionsInternal();
     // fetchCollectionsInternal is stable; refetch only when the user/guest/flag changes

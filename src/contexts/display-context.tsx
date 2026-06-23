@@ -1,48 +1,30 @@
 "use client";
 
-import { createContext, useEffect, useState } from "react";
+import { createContext } from "react";
 import { ResultPayload } from "@/domain/chat";
 
 export const DisplayContext = createContext<{
   currentCollectionName: string;
-  handleCollectionNameChange: (collection_name: string) => void;
-  payload: ResultPayload | null;
 }>({
   currentCollectionName: "",
-  handleCollectionNameChange: () => {},
-  payload: null,
 });
 
 export const DisplayProvider = ({
   children,
-  _payload,
+  payload,
 }: {
   children: React.ReactNode;
-  _payload: ResultPayload | null;
+  payload: ResultPayload | null;
 }) => {
-  const [currentCollectionName, setCurrentCollectionName] = useState<string>("");
-
-  const [payload, setPayload] = useState<ResultPayload | null>(_payload);
-
-  const handleCollectionNameChange = (collection_name: string) => {
-    setCurrentCollectionName(collection_name || "");
-  };
-
-  useEffect(() => {
-    if (_payload && _payload.metadata?.collection_name) {
-      setCurrentCollectionName(_payload.metadata?.collection_name || "");
-    }
-    setPayload(_payload);
-  }, [_payload]);
+  // Read off the payload during render. Both this and the payload itself were
+  // mirrored into state by an effect keyed on `payload`, whose identity is new
+  // on every streamed chunk: each chunk then scheduled an update from inside
+  // the passive-effect flush, which is the counter React reports as "Maximum
+  // update depth exceeded" while an answer is being written.
+  const currentCollectionName = payload?.metadata?.collection_name ?? "";
 
   return (
-    <DisplayContext.Provider
-      value={{
-        currentCollectionName,
-        handleCollectionNameChange,
-        payload,
-      }}
-    >
+    <DisplayContext.Provider value={{ currentCollectionName }}>
       {children}
     </DisplayContext.Provider>
   );

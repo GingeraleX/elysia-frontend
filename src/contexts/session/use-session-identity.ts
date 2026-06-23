@@ -18,6 +18,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDeviceId } from "@/hooks/get-device-id";
+import { readStoredSession } from "@/contexts/auth/session-change";
 import { resolveUserId } from "./resolve-user-id";
 
 export interface SessionIdentity {
@@ -56,15 +57,10 @@ export function useSessionIdentity(handlers: {
 
     const token = window.localStorage.getItem("auth_token");
     const storedUserId = window.localStorage.getItem("user_id");
-    const guestFlag = window.localStorage.getItem("guest_mode");
-    const isAuth = !!token;
-    const guestMode = !isAuth && guestFlag === "true";
-
-    // A token that arrives while the guest flag is set is authoritative:
-    // the caller signed in, so the guest cookie must go.
-    if (isAuth && guestFlag === "true") {
-      window.localStorage.removeItem("guest_mode");
-    }
+    // The credential outranks the guest flag, and the stale flag is cleared.
+    // AuthContext reads the same rule on the same event, so neither listener's
+    // place in the registration order can decide who the caller is.
+    const guestMode = readStoredSession() === "guest";
 
     if (guestMode && !isGuestModeRef.current) {
       isGuestModeRef.current = true;

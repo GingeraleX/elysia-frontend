@@ -10,6 +10,7 @@
  * added before the hook that owns it.
  */
 import { createContext } from "react";
+import type { QuotaPayload } from "@enviria/contracts";
 import type { UserConfig } from "@/domain/objects";
 import type { ConfigListEntry, CorrectSettings } from "@/domain/payloads";
 import type { SidebarMode } from "./derive-mode";
@@ -19,6 +20,18 @@ export interface SessionContextValue {
   id: string | null;
   showRateLimitDialog: boolean;
   enableRateLimitDialog: () => void;
+  /**
+   * The quota a turn was refused by, when one was.
+   *
+   * It is the quota itself and not a flag: the dialog that answers the refusal
+   * has to say which limit ran out, how big it is and when it comes back, and
+   * a flag carries none of that.
+   */
+  upgradeQuota: QuotaPayload | null;
+  /** Opens the dialog that offers the way past an exhausted quota. */
+  enableUpgradeDialog: (quota: QuotaPayload) => void;
+  /** Closes it again. */
+  dismissUpgradeDialog: () => void;
   userConfig: UserConfig | null;
   savingConfig: boolean;
   fetchCurrentConfig: () => void;
@@ -41,16 +54,24 @@ export interface SessionContextValue {
 }
 
 /**
- * Defaults a component can render against before `SessionProvider`
- * mounts — the SSR shape. The `mode: "home"` and the empty-string id
- * mirror what a first paint used to see; `id: null` on the type stays
- * because the hook genuinely has no user before `resolveUserId` lands.
+ * The value a consumer sees before `SessionProvider` mounts — the SSR
+ * shape — and the base an isolated inspector provider builds on. The
+ * `mode: "home"` and the empty-string id mirror what a first paint used
+ * to see; `id: null` on the type stays because the hook genuinely has no
+ * user before `resolveUserId` lands.
+ *
+ * Exported so `TenantConfigProvider` can spread it and override only the
+ * config fields it owns, rather than restating thirty defaults that would
+ * drift from this one the moment a field is added.
  */
-export const SessionContext = createContext<SessionContextValue>({
+export const sessionContextDefaults: SessionContextValue = {
   mode: "home",
   id: "",
   showRateLimitDialog: false,
   enableRateLimitDialog: () => {},
+  upgradeQuota: null,
+  enableUpgradeDialog: () => {},
+  dismissUpgradeDialog: () => {},
   userConfig: null,
   savingConfig: false,
   fetchCurrentConfig: () => {},
@@ -70,4 +91,6 @@ export const SessionContext = createContext<SessionContextValue>({
   fetchConversationFlag: false,
   updateUnsavedChanges: () => {},
   unsavedChanges: false,
-});
+};
+
+export const SessionContext = createContext<SessionContextValue>(sessionContextDefaults);

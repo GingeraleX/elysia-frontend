@@ -2,14 +2,52 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
+import { getSessionProbe } from "@/lib/api/get-session";
+import {
+  clearStoredAccount,
+  clearStoredSession,
+  writeStoredSession,
+  type SessionUser,
+} from "@/lib/auth";
 import { documentLocale, localePath } from "@/lib/i18n/paths";
+import { rememberSignOut, type SignOutKind } from "@/lib/session/signed-out";
+import { decideRestoredSession } from "./auth/session-restoration";
+import { isSessionChange, readStoredSession } from "./auth/session-change";
 
-interface User {
-  id: string;
-  email: string;
-  role: string;
-  tenantId: string;
-  tenantName?: string;
+/**
+ * The identity the app believes the caller to be.
+ *
+ * A copy of the stored session, reconciled with the server on every load: the
+ * account row is the authority, and `GET /auth/session` is what says which
+ * account the token belongs to.
+ */
+type User = SessionUser;
+
+/**
+ * The identity the cache holds, as it stands.
+ *
+ * Used when the server could not be reached: the token may still be good, and
+ * the workspace shows its own error rather than signing the user out.
+ */
+function storedUser(): User {
+  return {
+    id: localStorage.getItem("user_id") || "",
+    email: localStorage.getItem("user_email") || "",
+    role: localStorage.getItem("user_role") || "MEMBER",
+    tenantId: localStorage.getItem("tenant_id") || "",
+    tenantName: storedTenantName(),
+  };
+}
+
+/**
+ * The tenant name the cache holds.
+ *
+ * The backend does not report it — `GET /auth/session` describes the account,
+ * not the tenant's display name — so the cached one is carried over rather
+ * than lost when the identity is adopted.
+ */
+function storedTenantName(): string | undefined {
+  return localStorage.getItem("tenant_name") ?? undefined;
 }
 
 interface LoginResponse {
@@ -31,6 +69,7 @@ interface AuthContextType {
     email: string,
     password: string,
     companyName?: string,
+    inviteToken?: string,
   ) => Promise<{ pending: boolean; message: string }>;
   logout: () => void;
   continueAsGuest: () => void;
@@ -43,28 +82,81 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isGuest, setIsGuest] = useState(false);
 
-  // Check if user is already logged in
+  // Restore the session, and check it with the server before the workspace
+  // is shown. Restored again whenever another tab changes the credential: the
+  // workspace can be open twice, and the tab that did not sign in would
+  // otherwise go on naming a guest while its data moved to the account.
   useEffect(() => {
-    const token = localStorage.getItem("auth_token");
-    const guestMode = localStorage.getItem("guest_mode");
+    let cancelled = false;
+    // The probe whose answer is still wanted. Two tabs can change the session
+    // while a question is in flight, and the answers arrive in whatever order
+    // the server sends them: only the last question describes the session the
+    // browser is holding now.
+    let latest = 0;
 
-    if (guestMode === "true") {
-      setIsGuest(true);
+    const restore = async () => {
+      const run = ++latest;
+      const session = readStoredSession();
+
+      if (session !== "account") {
+        setIsGuest(session === "guest");
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      setIsGuest(false);
+
+      // A token in storage is a claim, not a fact: it can be expired, revoked,
+      // or belong to an account that is no longer approved. The cache used to
+      // be trusted outright, and the workspace then refused every read inside
+      // itself ("not authenticated") while looking signed in. The server is
+      // asked now, before anything is shown.
+      const decision = decideRestoredSession(await getSessionProbe());
+      if (cancelled || run !== latest) return;
+
+      if (decision.kind === "adopt") {
+        // The server's identity wins over the cached one: the cache can hold
+        // the id of a previous account, and that id is what the workspace
+        // then reads tenant data with. Writing it back is what makes the two
+        // ids in the log converge on one.
+        const user: User = { ...decision.user, tenantName: storedTenantName() };
+        writeStoredSession(user);
+        setUser(user);
+        setIsLoading(false);
+        return;
+      }
+
+      if (decision.kind === "discard") {
+        // Not a session. It is thrown away and the workspace renders its
+        // sign-in screen — the invalid login is discarded and the user is
+        // taken straight to login, with no logout click required.
+        clearStoredSession();
+        apiClient.clearAuthToken();
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      // The server could not be reached: the token may still be good, so it
+      // is kept and the workspace shows its own error instead.
+      setUser(storedUser());
       setIsLoading(false);
-    } else if (token) {
-      // User is logged in
-      const userData = {
-        id: localStorage.getItem("user_id") || "",
-        email: localStorage.getItem("user_email") || "",
-        role: localStorage.getItem("user_role") || "MEMBER",
-        tenantId: localStorage.getItem("tenant_id") || "",
-        tenantName: localStorage.getItem("tenant_name") ?? undefined,
-      };
-      setUser(userData);
-      setIsLoading(false);
-    } else {
-      setIsLoading(false);
-    }
+    };
+
+    void restore();
+
+    // Only the two keys that decide who the caller is. A sign-in writes five
+    // more beside them, and each would be another probe for the same answer.
+    const onStorage = (event: StorageEvent) => {
+      if (isSessionChange(event.key)) void restore();
+    };
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -77,16 +169,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response.access_token) {
         localStorage.setItem("auth_token", response.access_token);
-        localStorage.setItem("user_id", response.user.id);
-        localStorage.setItem("user_email", response.user.email);
-        localStorage.setItem("user_role", response.user.role);
-        localStorage.setItem("tenant_id", response.user.tenantId);
-        localStorage.setItem("tenant_name", response.user.tenantName || "");
+        // The backend answers `null` for an account that has no tenant yet;
+        // the session speaks "" for it, so a tenant id is never the string
+        // "null".
+        const user: User = { ...response.user, tenantId: response.user.tenantId ?? "" };
+        writeStoredSession(user);
         localStorage.removeItem("guest_mode");
 
         apiClient.setAuthToken(response.access_token);
 
-        setUser(response.user);
+        setUser(user);
         setIsGuest(false);
 
         // Soft redirect to chat page (no full reload).
@@ -109,12 +201,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string,
     companyName?: string,
+    inviteToken?: string,
   ): Promise<{ pending: boolean; message: string }> => {
     setIsLoading(true);
     try {
       const response = await apiClient.request<RegisterResponse>("/auth/register", {
         method: "POST",
-        body: { email, password, company_name: companyName },
+        body: {
+          email,
+          password,
+          company_name: companyName,
+          ...(inviteToken ? { invite_token: inviteToken } : {}),
+        },
       });
 
       // Public signups now land in PENDING and cannot authenticate until a
@@ -137,14 +235,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("user_id");
-    localStorage.removeItem("user_email");
-    localStorage.removeItem("user_role");
-    localStorage.removeItem("tenant_id");
-    localStorage.removeItem("tenant_name");
-    localStorage.removeItem("guest_mode");
+    // What the sign-out was: an account signing out, or a guest leaving guest
+    // mode. The landing page says so in its own words.
+    const kind: SignOutKind = isGuest ? "guest" : "account";
+
+    clearStoredSession();
     apiClient.clearAuthToken();
+    // The landing page is a different document, so the confirmation that the
+    // sign-out happened travels in the tab's own storage. The landing page's
+    // address stays canonical: a `?signedOut=1` on the marketing page would be
+    // copied, shared and indexed.
+    rememberSignOut(kind);
+
+    // The workspace is on its way out. The sign-in screen must not render in
+    // between: the user clicked "Log out" and would watch the login form
+    // appear and vanish again on the way to the landing page.
+    setIsLoading(true);
     setUser(null);
     setIsGuest(false);
 
@@ -160,8 +266,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const continueAsGuest = () => {
+    // A guest is not a signed-in account: the credential is dropped, so the
+    // guest's requests carry no token and the server answers them in the
+    // guest scope. The session identity layer already reads "guest" as "no
+    // token", so a token left behind made the guest run as the previous
+    // account — and an expired one made the next tenant-scoped call answer
+    // 401, which the shared 401 policy answers by throwing the guest out to
+    // the sign-in screen.
+    clearStoredAccount();
+    apiClient.clearAuthToken();
+
     localStorage.setItem("guest_mode", "true");
     setIsGuest(true);
+    // The account is gone, so the identity the workspace carries is the
+    // guest's, not the one that was signed in a moment ago.
+    setUser(null);
 
     // Soft redirect to chat page (no full reload)
     if (typeof window !== "undefined") {
