@@ -1,5 +1,5 @@
 import { api } from "@/lib/eden";
-import { asApiError, isRecord } from "@/lib/queries/eden";
+import { asApiError, edenDelete, isRecord } from "@/lib/queries/eden";
 
 export interface DeleteFileRecordsResult {
   success: boolean;
@@ -15,7 +15,7 @@ export async function deleteFileRecords(
   collectionName: string,
   sourceFilename: string,
 ): Promise<DeleteFileRecordsResult> {
-  const { data, error } = await api.api.files.records.delete({
+  const { data, error } = await edenDelete(api.api.files.records, {
     query: { collection_name: collectionName, source_filename: sourceFilename },
   });
   const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};

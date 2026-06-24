@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { asAdminSettings, asUserSettings } from "@/lib/queries/settings";
+import { asUserSettings } from "@/lib/queries/settings";
 import { asPresetDetail, asPresetSummary } from "@/lib/api/presets";
 import { asTenantTheme } from "@/lib/queries/theme";
 import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
@@ -22,44 +22,45 @@ describe("settings decoders", () => {
   it("reads the `settings` object out of the response envelope", () => {
     const settings = asUserSettings({
       success: true,
-      settings: { id: "u1", firstName: "Ada", language: "fr" },
+      settings: { userId: "u1", name: "Ada", email: "ada@example.com" },
     });
 
-    expect(settings.id).toBe("u1");
-    expect(settings.firstName).toBe("Ada");
-    expect(settings.language).toBe("fr");
+    expect(settings.userId).toBe("u1");
+    expect(settings.name).toBe("Ada");
+    expect(settings.email).toBe("ada@example.com");
   });
 
   it("does not read top-level fields, which is what the old cast effectively did", () => {
     // The route answers `{ success, settings }`. A payload shape without the
     // envelope is not a settings object, so every field must fall back.
-    const settings = asUserSettings({ firstName: "Ada", language: "fr" });
+    const settings = asUserSettings({ name: "Ada", email: "ada@example.com" });
 
-    expect(settings.firstName).toBe("");
-    expect(settings.language).toBe("en");
+    expect(settings.name).toBeNull();
+    expect(settings.email).toBe("");
+  });
+
+  it("keeps a null profile field null rather than inventing a string", () => {
+    // name/avatarUrl are nullable on the wire: an account that never set them
+    // reads as null so the UI shows a placeholder, not an empty-string name.
+    const settings = asUserSettings({ settings: { name: null, avatarUrl: null } });
+
+    expect(settings.name).toBeNull();
+    expect(settings.avatarUrl).toBeNull();
   });
 
   it("falls back per field when the envelope or a literal is unusable", () => {
     const settings = asUserSettings({
-      settings: { language: "klingon", theme: "sepia", emailNotifications: "yes" },
+      settings: { digestFrequency: "hourly", emailNotifications: "yes", avatarUrl: 42 },
     });
 
-    expect(settings.language).toBe("en");
-    expect(settings.theme).toBe("dark");
+    expect(settings.digestFrequency).toBe("weekly");
     expect(settings.emailNotifications).toBe(true);
+    expect(settings.avatarUrl).toBeNull();
   });
 
   it("survives a response that is not an object at all", () => {
-    expect(asUserSettings(null).timezone).toBe("UTC");
+    expect(asUserSettings(null).email).toBe("");
     expect(asUserSettings("ok").digestFrequency).toBe("weekly");
-  });
-
-  it("defaults the nested password policy of the admin tier", () => {
-    const settings = asAdminSettings({ settings: { passwordPolicy: { minLength: 12 } } });
-
-    expect(settings.passwordPolicy.minLength).toBe(12);
-    expect(settings.passwordPolicy.requireUppercase).toBe(true);
-    expect(settings.maxUsersPerTenant).toBe(100);
   });
 });
 
@@ -71,6 +72,16 @@ describe("preset decoders", () => {
     expect(summary.schema_version).toBe(0);
     expect(summary.editable).toBe(false);
     expect(summary.node_count).toBe(0);
+  });
+
+  it("normalizes a timestamp that Eden revived into a Date", () => {
+    const summary = asPresetSummary({
+      created_at: new Date("2026-11-09T12:17:20.047Z"),
+      updated_at: new Date("2026-11-09T12:17:21.047Z"),
+    });
+
+    expect(summary.created_at).toBe("2026-11-09T12:17:20.047Z");
+    expect(summary.updated_at).toBe("2026-11-09T12:17:21.047Z");
   });
 
   it("takes a node's id from its key, which is what the backend stores", () => {
@@ -135,6 +146,17 @@ describe("theme decoder", () => {
     // An unknown font is not copied through; it lands on the packaged default.
     expect(theme?.typography.fontFamily).toBe(DEFAULT_THEME.typography.fontFamily);
   });
+
+  it("normalizes theme timestamps that Eden revived into Dates", () => {
+    const theme = asTenantTheme({
+      name: "Acme",
+      created_at: new Date("2026-11-09T12:17:20.047Z"),
+      updated_at: new Date("2026-11-09T12:17:21.047Z"),
+    });
+
+    expect(theme?.created_at).toBe("2026-11-09T12:17:20.047Z");
+    expect(theme?.updated_at).toBe("2026-11-09T12:17:21.047Z");
+  });
 });
 
 describe("config decoders", () => {
@@ -142,7 +164,7 @@ describe("config decoders", () => {
     const config = asFrontendConfig({ tree_timeout: "5000", save_trees_to_weaviate: false });
 
     // A string where a number is declared is rejected rather than passed on.
-    expect(config?.tree_timeout).toBe(30_000);
+    expect(config?.tree_timeout).toBe(300_000);
     expect(config?.save_trees_to_weaviate).toBe(false);
   });
 

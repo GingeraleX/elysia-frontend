@@ -3,10 +3,11 @@ import {
   Collection,
   BackendConfig,
   FrontendConfig,
+  LocalEndpoint,
   MetadataCollection,
   ModelProvider,
 } from "@/domain/objects";
-import { Message } from "./chat";
+import { RebuildEntry } from "./chat";
 
 export type BasePayload = {
   error?: string | null;
@@ -54,8 +55,19 @@ export type ModelsPayload = BasePayload & {
   models: { [key: string]: ModelProvider };
 };
 
+/**
+ * One page of the sidebar's history.
+ *
+ * `total` is the whole history, not this page of it: it is what tells the
+ * sidebar there is more to read. The list used to arrive unbounded and the
+ * store answered with its own default page, so a conversation past that page
+ * was written and never shown.
+ */
 export type SavedConversationPayload = BasePayload & {
   trees: { [key: string]: SavedTreeData | null };
+  total: number;
+  limit: number;
+  offset: number;
 };
 
 export type SavedTreeData = {
@@ -64,7 +76,21 @@ export type SavedTreeData = {
 };
 
 export type ConversationPayload = BasePayload & {
-  rebuild: Message[];
+  /**
+   * The persisted transcript, as the backend wrote it.
+   *
+   * Not `Message[]`: the route answers with the compact role turns the backend
+   * persists, and the replay reader is what turns them back into messages.
+   */
+  rebuild: RebuildEntry[];
+  /**
+   * The ratings the reader cast on this conversation's turns, by query id.
+   *
+   * A rating is stored with the turn it was cast on, so the transcript read
+   * carries it back: a reloaded chat that shows no rating on an answer the
+   * reader rated is a chat that lost their vote.
+   */
+  feedback: Record<string, number>;
 };
 
 export type ConfigListPayload = BasePayload & {
@@ -82,6 +108,8 @@ export type ConfigListEntry = {
 export type ConfigPayload = BasePayload & {
   config: BackendConfig | null;
   frontend_config: FrontendConfig | null;
+  /** The local endpoint in force, and where it came from; absent when not reported. */
+  local_endpoint?: LocalEndpoint | null;
   warnings: string[];
 };
 

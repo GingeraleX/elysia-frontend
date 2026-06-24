@@ -110,9 +110,29 @@ export type Toast = {
   };
 };
 
+/**
+ * The local endpoint the backend actually calls, and where each half came from.
+ *
+ * The panel shows this next to the tenant's own field because the two can
+ * differ: a tenant that configured nothing still gets an endpoint, and the only
+ * honest answer is the one in force together with where it came from.
+ */
+export type LocalEndpoint = {
+  /** The normalised `/v1` base every local call is made at. */
+  base: string;
+  /** The chat-completions URL every local call is made at. */
+  url: string;
+  /** Whether the base came from the tenant, the environment, or the default. */
+  source: "settings" | "environment" | "default";
+  /** Whether the credential came from the tenant, the environment, or the default. */
+  key_source: "settings" | "environment" | "default";
+};
+
 export type UserConfig = {
   backend: BackendConfig | null;
   frontend: FrontendConfig | null;
+  /** The endpoint in force, as the backend reports it; absent when it reported none. */
+  local_endpoint?: LocalEndpoint | null;
 };
 
 /**
@@ -124,12 +144,17 @@ export type UserConfig = {
 
 /** Fields whose `null` is meaningful to the UI ("fall back to the sibling default"). */
 type NullableSetting =
-  "MODEL_API_BASE" | "LOCAL_MODEL_API_BASE" | "CLOUD_OCR_MODEL" | "LOCAL_OCR_MODEL";
+  | "MODEL_API_BASE"
+  | "LOCAL_MODEL_API_BASE"
+  | "CLOUD_OCR_MODEL"
+  | "LOCAL_OCR_MODEL"
+  | "CLOUD_RERANK_MODEL"
+  | "LOCAL_RERANK_MODEL";
 
 /**
  * After `withDefaults` (`src/lib/queries/config.ts`) every key is copied from a
  * template whose strings are `""`, so a nullable string on the wire is a plain
- * string here — except the four where the template itself holds `null`.
+ * string here — except the six where the template itself holds `null`.
  */
 export type Settings = {
   [K in keyof WireSettings]: K extends NullableSetting

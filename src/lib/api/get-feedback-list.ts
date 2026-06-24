@@ -1,8 +1,9 @@
 import { api } from "@/lib/eden";
+import { authHeaders } from "@/lib/auth-headers";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import type { Action, FeedbackItem, TaskCompleted } from "@/components/types";
 import type { DebugMessage } from "@/features/debugging/types";
-import { list, mapOf } from "@/lib/queries/narrow";
+import { list, mapOf, iso } from "@/lib/queries/narrow";
 
 export type FeedbackFilterValue = "all" | "positive" | "negative" | "very_positive";
 
@@ -47,7 +48,9 @@ const normalizeItem = (item: RawFeedbackItem): FeedbackItem => ({
   conversation_id: textOf(item.conversation_id),
   user_id: textOf(item.user_id),
   feedback: numberOf(item.feedback),
-  feedback_date: textOf(item.feedback_date),
+  // Eden revives ISO strings into Date objects; iso() reads both forms back to
+  // the wire string, where a string-only read would drop the date to "".
+  feedback_date: iso(item.feedback_date),
   user_prompt: textOf(item.user_prompt),
   time_taken_seconds: numberOf(item.time_taken_seconds),
   base_lm_used: textOf(item.base_lm_used, "—"),
@@ -67,8 +70,10 @@ const normalizeItem = (item: RawFeedbackItem): FeedbackItem => ({
  * records are not a tenant collection, so the generic /collections viewer
  * cannot see them (and hides guest votes behind its membership gate).
  *
- * The backend scopes the list to the caller's tenant automatically; `scope:
- * "all"` asks for every tenant and is only honoured for OWNER accounts.
+ * The backend scopes the list to the caller's tenant — read from the bearer
+ * token these headers carry — automatically; `scope: "all"` asks for every
+ * tenant and is only honoured for OWNER accounts. Without the token the list
+ * would fall back to the showcase tenant and disagree with the admin summary.
  */
 export async function getFeedbackList(
   page_number: number,
@@ -89,6 +94,7 @@ export async function getFeedbackList(
         filter,
         ...(scope === "all" ? { scope: "all" } : {}),
       },
+      headers: authHeaders(),
     });
     if (error) return emptyPayload(asApiError(error).message);
     if (!isRecord(payload)) return emptyPayload("Malformed feedback list");

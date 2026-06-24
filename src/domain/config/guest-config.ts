@@ -34,7 +34,10 @@ const GUEST_SETTINGS: Settings = {
   LOCAL_BASE_MODEL: "gemini-1.5-flash",
   LOCAL_COMPLEX_PROVIDER: "local",
   LOCAL_COMPLEX_MODEL: "gemini-2.5-pro",
-  LOCAL_MODEL_API_BASE: "http://127.0.0.1:8090/v1",
+  // The default local endpoint: the gatekeeper door, the same one the backend
+  // falls back to (see `domain/config/defaults.ts` on the server). The old
+  // :8090 temp_router does not exist on any deployment.
+  LOCAL_MODEL_API_BASE: "http://127.0.0.1:8189/v1",
 
   // Ingestion / Embedding
   CLOUD_EMBED_PROVIDER: "gemini",
@@ -43,6 +46,9 @@ const GUEST_SETTINGS: Settings = {
   LOCAL_EMBED_MODEL: "Xenova/all-MiniLM-L6-v2",
   CLOUD_OCR_MODEL: null,
   LOCAL_OCR_MODEL: null,
+  // The re-ranker is opt-in, and a guest has no tenant to turn it on for.
+  CLOUD_RERANK_MODEL: null,
+  LOCAL_RERANK_MODEL: null,
 
   // Processing mode
   PROCESSING_MODE: "cloud",
@@ -65,10 +71,19 @@ const GUEST_SETTINGS: Settings = {
   CUSTOM_GRPC_HOST: "",
   CUSTOM_GRPC_PORT: 50051,
   CUSTOM_GRPC_SECURE: false,
-  // The backend sends both (default true); omitting them here would make the
-  // guest template a different shape from a real config.
-  BASE_USE_REASONING: true,
-  COMPLEX_USE_REASONING: true,
+  // Thinking capture is opt-in; the backend defaults both to false. Omitting
+  // them here would make the guest template a different shape from a real
+  // config.
+  BASE_USE_REASONING: false,
+  COMPLEX_USE_REASONING: false,
+  // The raw-turn audit and the self-reflection are tenant capabilities: both
+  // are off unless the tenant turns them on, and a guest has no tenant to turn
+  // them on for.
+  RAW_AUDIT_ENABLED: false,
+  REFLECTION_ENABLED: false,
+  // A guest has one conversation and no account to recall across, so the wider
+  // scope stays off.
+  CROSS_SESSION_RECALL: false,
 };
 
 // ── Backend config ──────────────────────────────────────────────────────────
@@ -91,8 +106,8 @@ const GUEST_BACKEND: BackendConfig = {
 const GUEST_FRONTEND: FrontendConfig = {
   save_trees_to_weaviate: true,
   save_configs_to_weaviate: true,
-  tree_timeout: 10,
-  client_timeout: 3,
+  tree_timeout: 300_000,
+  client_timeout: 30_000,
   save_location_weaviate_is_local: true,
   save_location_weaviate_is_custom: false,
   save_location_wcd_url: "",

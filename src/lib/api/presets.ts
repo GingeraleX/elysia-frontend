@@ -12,7 +12,9 @@
 
 import type { PresetGraph, PresetNode } from "@enviria/contracts";
 import { api } from "@/lib/eden";
-import { asApiError, isRecord } from "@/lib/queries/eden";
+import { authHeaders, localeHeaders } from "@/lib/auth-headers";
+import { asApiError, edenDelete, isRecord } from "@/lib/queries/eden";
+import { iso } from "@/lib/queries/narrow";
 
 /**
  * The graph is the contract's: `PresetGraph` is the stored form of the
@@ -169,8 +171,9 @@ export function asPresetSummary(value: unknown): PresetSummary {
     is_default: bool(record.is_default),
     schema_version: num(record.schema_version),
     author_id: str(record.author_id),
-    created_at: str(record.created_at),
-    updated_at: str(record.updated_at),
+    // Server-managed timestamps, which Eden's reviver hands over as `Date`.
+    created_at: iso(record.created_at),
+    updated_at: iso(record.updated_at),
     node_count: num(record.node_count),
     edge_count: num(record.edge_count),
     editable: bool(record.editable),
@@ -229,19 +232,6 @@ function asIssues(value: unknown): PresetIssue[] {
 }
 
 export const CANONICAL_PRESET_ID = "canonical";
-
-function authHeaders(): HeadersInit {
-  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
-
-function localeHeaders(): HeadersInit {
-  const lang = typeof window !== "undefined" ? localStorage.getItem("language") : null;
-  return lang ? { "Accept-Language": lang } : {};
-}
 
 const EMPTY_LIST: PresetListResult = {
   presets: [],
@@ -311,7 +301,7 @@ export async function getPreset(
 }
 
 export async function createPreset(
-  draft: PresetDraft & { is_default?: boolean },
+  draft: PresetDraft & { is_default?: boolean; tenant_id?: string },
 ): Promise<PresetMutationResult> {
   const { data, error } = await api.presets.post(draft, {
     headers: { ...authHeaders(), ...localeHeaders() },
@@ -329,9 +319,13 @@ export async function updatePreset(
   return mutationResult(data, error, "Update preset failed");
 }
 
-export async function deletePreset(presetId: string): Promise<{ error: string; message: string }> {
-  const { error } = await api.presets({ id: presetId }).delete({
-    headers: { ...authHeaders(), ...localeHeaders() },
+export async function deletePreset(
+  presetId: string,
+  tenantId?: string,
+): Promise<{ error: string; message: string }> {
+  const { error } = await edenDelete(api.presets({ id: presetId }), {
+    headers: localeHeaders(),
+    ...(tenantId ? { query: { tenant_id: tenantId } } : {}),
   });
   if (error) return { error: asApiError(error).message, message: "" };
   return { error: "", message: "" };
@@ -339,10 +333,15 @@ export async function deletePreset(presetId: string): Promise<{ error: string; m
 
 export async function setDefaultPreset(
   presetId: string,
+  tenantId?: string,
 ): Promise<{ error: string; message: string }> {
-  const { error } = await api
-    .presets({ id: presetId })
-    .default.post({}, { headers: { ...authHeaders(), ...localeHeaders() } });
+  const { error } = await api.presets({ id: presetId }).default.post(
+    {},
+    {
+      headers: { ...authHeaders(), ...localeHeaders() },
+      ...(tenantId ? { query: { tenant_id: tenantId } } : {}),
+    },
+  );
   if (error) return { error: asApiError(error).message, message: "" };
   return { error: "", message: "" };
 }
