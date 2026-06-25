@@ -1,9 +1,18 @@
 "use client";
 
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/eden";
+import { authHeaders } from "@/lib/auth-headers";
 import { asApiError, isRecord } from "./eden";
-import type { AdminSettings, OwnerSettings, UserSettings } from "@/domain/settings";
+import { bool, nullableStr, oneOf, rec, str } from "./narrow";
+import {
+  DIGEST_VALUES,
+  LOG_LEVEL_VALUES,
+  type DeploymentSettings,
+  type DeploymentSettingsUpdate,
+  type UserSettings,
+  type UserSettingsUpdate,
+} from "@/domain/settings";
 
 /**
  * Settings reads, decoded rather than asserted.
@@ -14,168 +23,67 @@ import type { AdminSettings, OwnerSettings, UserSettings } from "@/domain/settin
  * was `undefined`. The decoders below take `data.settings`, copy the fields the
  * routes actually send, and fall back per field, so a missing one is a default
  * rather than a lie.
+ *
+ * Two tiers. The personal profile (`/settings/user/:userId`) is the account's
+ * name, avatar and notification preferences; the deployment tier
+ * (`/settings/owner`) is the logging policy the whole backend filters through,
+ * writable by an owner and persisted. Real users and models keep their own API
+ * clients.
  */
 
-const LANGUAGE = ["en", "es", "fr", "de", "ja", "zh"] as const;
-const THEME = ["light", "dark", "auto"] as const;
-const DIGEST = ["none", "daily", "weekly", "monthly"] as const;
-const PRIVACY = ["strict", "normal", "loose"] as const;
-const FONT_SIZE = ["small", "normal", "large"] as const;
-const ENVIRONMENT = ["development", "staging", "production"] as const;
-const LOG_LEVEL = ["debug", "info", "warn", "error"] as const;
-const UPDATE_CHANNEL = ["stable", "beta", "dev"] as const;
-
-function str(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function num(value: unknown, fallback: number): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function bool(value: unknown, fallback: boolean): boolean {
-  return typeof value === "boolean" ? value : fallback;
-}
-
-/** ISO strings and Date objects both land here; unusable input becomes the epoch. */
-function date(value: unknown): Date {
-  const parsed = typeof value === "string" || typeof value === "number" ? new Date(value) : null;
-  return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date(0);
-}
-
-function strArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
-    : [];
-}
-
-/** One of a fixed set, without the cast an `includes` check would need. */
-function oneOf<const T extends readonly string[]>(
-  value: unknown,
-  allowed: T,
-  fallback: T[number],
-): T[number] {
-  for (const candidate of allowed) if (candidate === value) return candidate;
-  return fallback;
-}
-
-function record(value: unknown): Record<string, unknown> {
-  return isRecord(value) ? value : {};
-}
-
-/** The `settings` object out of the envelope, or an empty record. */
 function settingsOf(data: unknown): Record<string, unknown> {
-  const envelope = record(data);
+  const envelope = rec(data);
   return isRecord(envelope.settings) ? envelope.settings : {};
 }
 
 export function asUserSettings(data: unknown): UserSettings {
   const s = settingsOf(data);
   return {
-    id: str(s.id),
     userId: str(s.userId),
-    tenantId: str(s.tenantId),
-    firstName: str(s.firstName),
-    lastName: str(s.lastName),
-    avatar: typeof s.avatar === "string" ? s.avatar : undefined,
-    bio: typeof s.bio === "string" ? s.bio : undefined,
-    language: oneOf(s.language, LANGUAGE, "en"),
-    theme: oneOf(s.theme, THEME, "dark"),
-    timezone: str(s.timezone, "UTC"),
+    name: nullableStr(s.name),
+    email: str(s.email),
+    avatarUrl: nullableStr(s.avatarUrl),
     emailNotifications: bool(s.emailNotifications, true),
     pushNotifications: bool(s.pushNotifications, true),
-    digestFrequency: oneOf(s.digestFrequency, DIGEST, "weekly"),
-    dataPrivacy: oneOf(s.dataPrivacy, PRIVACY, "normal"),
-    shareAnalytics: bool(s.shareAnalytics, true),
-    reducedMotion: bool(s.reducedMotion, false),
-    highContrast: bool(s.highContrast, false),
-    fontSize: oneOf(s.fontSize, FONT_SIZE, "normal"),
-    createdAt: date(s.createdAt),
-    updatedAt: date(s.updatedAt),
+    digestFrequency: oneOf(s.digestFrequency, DIGEST_VALUES, "weekly"),
   };
 }
 
-export function asAdminSettings(data: unknown): AdminSettings {
-  const s = settingsOf(data);
-  const policy = record(s.passwordPolicy);
-  return {
-    id: str(s.id),
-    tenantId: str(s.tenantId),
-    tenantName: str(s.tenantName, "Default Tenant"),
-    tenantLogo: typeof s.tenantLogo === "string" ? s.tenantLogo : undefined,
-    maxKnowledgeBaseSize: num(s.maxKnowledgeBaseSize, 100),
-    maxUsersPerTenant: num(s.maxUsersPerTenant, 100),
-    maxCollectionsPerUser: num(s.maxCollectionsPerUser, 50),
-    allowExternalDataSources: bool(s.allowExternalDataSources, true),
-    allowCustomIntegrations: bool(s.allowCustomIntegrations, true),
-    allowPublicCollections: bool(s.allowPublicCollections, false),
-    requireTwoFactor: bool(s.requireTwoFactor, false),
-    monthlyTokenLimit: num(s.monthlyTokenLimit, 1_000_000),
-    storageQuota: num(s.storageQuota, 100),
-    apiCallsLimit: num(s.apiCallsLimit, 1_000_000),
-    maxConcurrentRequests: num(s.maxConcurrentRequests, 100),
-    enabledFeatures: strArray(s.enabledFeatures),
-    disabledFeatures: strArray(s.disabledFeatures),
-    betaFeatures: bool(s.betaFeatures, false),
-    ipWhitelist: Array.isArray(s.ipWhitelist) ? strArray(s.ipWhitelist) : undefined,
-    sessionTimeout: num(s.sessionTimeout, 60),
-    passwordPolicy: {
-      minLength: num(policy.minLength, 8),
-      requireUppercase: bool(policy.requireUppercase, true),
-      requireNumbers: bool(policy.requireNumbers, true),
-      requireSpecialChars: bool(policy.requireSpecialChars, true),
-    },
-    auditLogging: bool(s.auditLogging, true),
-    retentionDays: num(s.retentionDays, 90),
-    gdprCompliant: bool(s.gdprCompliant, true),
-    createdAt: date(s.createdAt),
-    updatedAt: date(s.updatedAt),
-    updatedBy: str(s.updatedBy),
-  };
-}
-
-export function asOwnerSettings(data: unknown): OwnerSettings {
+export function asDeploymentSettings(data: unknown): DeploymentSettings {
   const s = settingsOf(data);
   return {
-    id: str(s.id),
-    systemName: str(s.systemName, "Enviria"),
+    loggingLevel: oneOf(s.loggingLevel, LOG_LEVEL_VALUES, "info"),
+    enableDetailedLogging: bool(s.enableDetailedLogging, false),
     systemVersion: str(s.systemVersion),
-    environment: oneOf(s.environment, ENVIRONMENT, "production"),
-    apiEndpoint: str(s.apiEndpoint),
-    wsEndpoint: str(s.wsEndpoint),
-    weaviateCluster: str(s.weaviateCluster),
-    databaseUrl: str(s.databaseUrl),
-    maintenanceMode: bool(s.maintenanceMode, false),
-    maintenanceMessage: typeof s.maintenanceMessage === "string" ? s.maintenanceMessage : undefined,
-    enableNewFeatures: bool(s.enableNewFeatures, false),
-    enableAnalytics: bool(s.enableAnalytics, true),
-    globalRateLimit: num(s.globalRateLimit, 1000),
-    userRateLimit: num(s.userRateLimit, 100),
-    maxTenants: num(s.maxTenants, 100),
-    maxUsersGlobal: num(s.maxUsersGlobal, 10_000),
-    monitoringEnabled: bool(s.monitoringEnabled, true),
-    loggingLevel: oneOf(s.loggingLevel, LOG_LEVEL, "info"),
-    alertingEnabled: bool(s.alertingEnabled, false),
-    alertEmail: typeof s.alertEmail === "string" ? s.alertEmail : undefined,
-    autoUpdate: bool(s.autoUpdate, false),
-    updateChannel: oneOf(s.updateChannel, UPDATE_CHANNEL, "stable"),
-    createdAt: date(s.createdAt),
-    updatedAt: date(s.updatedAt),
-    updatedBy: str(s.updatedBy),
+    environment: str(s.environment),
   };
 }
 
 export const settingsKeys = {
   user: (userId: string) => ["settings", "user", userId] as const,
-  admin: (tenantId: string) => ["settings", "admin", tenantId] as const,
-  owner: ["settings", "owner"] as const,
+  deployment: (ownerId: string, targetUserId?: string) =>
+    targetUserId
+      ? (["settings", "owner", "deployment", ownerId, targetUserId] as const)
+      : (["settings", "owner", "deployment", ownerId] as const),
 };
+
+/**
+ * The request options for a deployment-tier call. With no target the call edits
+ * the caller's own tenant logging policy, as it always was; naming an account
+ * adds `?user_id=`, which the backend resolver turns into that account's tenant
+ * for an OWNER only — the per-tenant inspector.
+ */
+function deploymentRequestOptions(targetUserId?: string) {
+  return targetUserId
+    ? { headers: authHeaders(), query: { user_id: targetUserId } }
+    : { headers: authHeaders() };
+}
 
 export function userSettingsQuery(userId: string) {
   return queryOptions({
     queryKey: settingsKeys.user(userId),
     queryFn: async () => {
-      const { data, error } = await api.settings.user({ userId }).get();
+      const { data, error } = await api.settings.user({ userId }).get({ headers: authHeaders() });
       if (error) throw asApiError(error);
       return asUserSettings(data);
     },
@@ -183,44 +91,44 @@ export function userSettingsQuery(userId: string) {
   });
 }
 
-export function adminSettingsQuery(tenantId: string) {
-  return queryOptions({
-    queryKey: settingsKeys.admin(tenantId),
-    queryFn: async () => {
-      const { data, error } = await api.settings.admin({ tenantId }).get();
-      if (error) throw asApiError(error);
-      return asAdminSettings(data);
-    },
-    staleTime: 60_000,
-  });
+/**
+ * The shared profile source: the Profile section and the avatar circle read one
+ * cache, so a saved name or avatar updates both. Disabled without a user id —
+ * a guest has no account row to read.
+ */
+export function useProfileQuery(userId: string | undefined) {
+  return useQuery({ ...userSettingsQuery(userId ?? ""), enabled: Boolean(userId) });
 }
 
 /**
- * The deployment tier. Owner-only on the backend, so callers gate it by role
- * rather than firing it and swallowing a 403.
+ * The deployment's logging policy, as the backend is running it.
  *
- * It had no read at all: `useSettings` loaded user and admin settings and left
- * `ownerSettings` null forever, so the owner page could only ever render its
- * "still loading" notice.
+ * No retry: a 403 is an answer, not a transient failure, and asking three more
+ * times only asks the backend to refuse the same caller again. No stale time
+ * either — the panel is the one place that must not show a level the process has
+ * already moved past.
  */
-export function ownerSettingsQuery() {
+export function deploymentSettingsQuery(ownerId: string, targetUserId?: string) {
   return queryOptions({
-    queryKey: settingsKeys.owner,
+    queryKey: settingsKeys.deployment(ownerId, targetUserId),
     queryFn: async () => {
-      const { data, error } = await api.settings.owner.get();
+      const { data, error } = await api.settings.owner.get(deploymentRequestOptions(targetUserId));
       if (error) throw asApiError(error);
-      return asOwnerSettings(data);
+      return asDeploymentSettings(data);
     },
-    staleTime: 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 }
 
-/** Three tiers, three writes: personal, tenant, deployment. */
+/** The personal profile write. */
 export function useUpdateUserSettings(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (updates: Partial<UserSettings>) => {
-      const { data, error } = await api.settings.user({ userId }).patch(updates);
+    mutationFn: async (updates: UserSettingsUpdate) => {
+      const { data, error } = await api.settings
+        .user({ userId })
+        .patch(updates, { headers: authHeaders() });
       if (error) throw asApiError(error);
       return asUserSettings(data);
     },
@@ -230,30 +138,23 @@ export function useUpdateUserSettings(userId: string) {
   });
 }
 
-export function useUpdateAdminSettings(tenantId: string) {
+/**
+ * The deployment write. The response is the authority: the backend persists
+ * first and applies second, so what it answers is what the process now runs at.
+ */
+export function useUpdateDeploymentSettings(ownerId: string, targetUserId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (updates: Partial<AdminSettings>) => {
-      const { data, error } = await api.settings.admin({ tenantId }).patch(updates);
+    mutationFn: async (updates: DeploymentSettingsUpdate) => {
+      const { data, error } = await api.settings.owner.patch(
+        updates,
+        deploymentRequestOptions(targetUserId),
+      );
       if (error) throw asApiError(error);
-      return asAdminSettings(data);
+      return asDeploymentSettings(data);
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData(settingsKeys.admin(tenantId), updated);
-    },
-  });
-}
-
-export function useUpdateOwnerSettings() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (updates: Partial<OwnerSettings>) => {
-      const { data, error } = await api.settings.owner.patch(updates);
-      if (error) throw asApiError(error);
-      return asOwnerSettings(data);
-    },
-    onSuccess: (updated) => {
-      queryClient.setQueryData(settingsKeys.owner, updated);
+      queryClient.setQueryData(settingsKeys.deployment(ownerId, targetUserId), updated);
     },
   });
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { conversationPageRequest } from "@enviria/contracts";
 import { api } from "@/lib/eden";
 import { authHeaders } from "@/lib/auth-headers";
-import { asApiError, isRecord } from "./eden";
-import { list, mapOf, nullableStr, rec, str, stringPair } from "./narrow";
+import { asApiError, edenDelete, isRecord } from "./eden";
+import { iso, list, mapOf, nullableStr, num, rec, str, stringPair } from "./narrow";
 import type { GraphNode, GraphPayload } from "@enviria/contracts";
 import type {
   ConversationPayload,
@@ -12,30 +13,33 @@ import type {
   SavedConversationPayload,
   SavedTreeData,
 } from "@/domain/payloads";
-import { isMessageType, type Message } from "@/domain/chat";
+import { isMessageType, type RebuildEntry } from "@/domain/chat";
 
 /**
  * One persisted transcript entry, or nothing.
  *
- * The backend wrote these rows from the same `Message` shape this module
- * imports, so what a reader can check is the discriminator: a `type` outside
- * {@link MESSAGE_TYPES} is something no renderer branch claims, and passing it
- * through as a `Message` (which is what `data as unknown as ConversationPayload`
- * did) handed the transcript elements that could only fail later.
+ * The backend persists a turn in the compact role format — `{ role, content,
+ * query_id }` — and that is the shape every persisted conversation carries. A
+ * full `Message` is the older shape, and the replay reader understands both, so
+ * both have to survive this boundary: a reader that keeps only the message
+ * shape silently empties every conversation the backend has ever written.
  *
- * The `payload` union behind that discriminator stays unchecked on purpose: it
- * is twelve response shapes, and re-declaring them here is the drift the
- * contracts package exists to prevent. The renderer switches on the same `type`
- * before reading a payload, so a mismatch renders an empty card.
+ * Which roles are worth showing is the replay reader's decision —
+ * `conversation/rebuild` skips a role it does not know — so this only decides
+ * the shape of a row.
  */
-function isStoredMessage(value: unknown): value is Message {
-  return isRecord(value) && isMessageType(value.type);
+function isRebuildEntry(value: unknown): value is RebuildEntry {
+  if (!isRecord(value)) return false;
+  // A persisted turn: the role format the backend writes.
+  if (typeof value.role === "string") return true;
+  // A full Message: the older persisted shape.
+  return isMessageType(value.type);
 }
 
 /** One sidebar row: a conversation whose title and timestamp the list renders. */
 function asSavedTree(value: unknown): SavedTreeData | null {
   if (!isRecord(value)) return null;
-  return { title: str(value.title), last_update_time: str(value.last_update_time) };
+  return { title: str(value.title), last_update_time: iso(value.last_update_time) };
 }
 
 /** One graph node, field by field, so a renamed label cannot reach the canvas. */
@@ -69,33 +73,45 @@ function asGraphPayload(value: unknown): GraphPayload | null {
 
 export const conversationKeys = {
   list: (userId: string) => ["conversations", userId] as const,
+  /** One page of the list. The list key above is its prefix, so one
+   * invalidation reaches every page a reader has loaded. */
+  page: (userId: string, offset: number) => ["conversations", userId, offset] as const,
   detail: (userId: string, conversationId: string) =>
     ["conversation", userId, conversationId] as const,
 };
 
 /**
- * Saved conversations for one caller.
+ * One page of a caller's saved conversations, newest first.
  *
  * The backend answers with a bare `Response`, so the payload is narrowed here
  * once instead of at every call site. A failure keeps the old contract: an
- * empty list plus the message, so the sidebar renders rather than throwing.
+ * empty page plus the message, so the sidebar renders rather than throwing.
+ *
+ * The page is part of the key, not a parameter the cache ignores: two pages of
+ * one history are two different answers, and a cache that served the first for
+ * the second would show the reader the same fifty rows forever.
  */
-export function savedConversationsQuery(userId: string) {
+export function savedConversationsQuery(userId: string, offset = 0) {
+  const page = conversationPageRequest({ offset });
   return queryOptions({
-    queryKey: conversationKeys.list(userId),
+    queryKey: conversationKeys.page(userId, page.offset),
     queryFn: async (): Promise<SavedConversationPayload> => {
-      const { data, error } = await api
-        .db({ user_id: userId })
-        .saved_trees.get({ headers: authHeaders() });
+      const { data, error } = await api.db({ user_id: userId }).saved_trees.get({
+        query: { limit: page.limit, offset: page.offset },
+        headers: authHeaders(),
+      });
+      const empty = { trees: {}, total: 0, ...page };
       if (error) {
-        return { trees: {}, error: asApiError(error).message };
+        return { ...empty, error: asApiError(error).message };
       }
       if (!isRecord(data) || !isRecord(data.trees)) {
-        return { trees: {}, error: "" };
+        return { ...empty, error: "" };
       }
       return {
         ...(typeof data.error === "string" ? { error: data.error } : {}),
         trees: mapOf(data.trees, (tree) => (tree === null ? null : asSavedTree(tree))),
+        total: num(data.total),
+        ...page,
       } satisfies SavedConversationPayload;
     },
     staleTime: 10_000,
@@ -113,17 +129,22 @@ export function conversationQuery(userId: string, conversationId: string) {
       if (error) {
         return {
           rebuild: [],
+          feedback: {},
           error: `Error fetching saved conversation ${conversationId}: ${asApiError(error).message}`,
         };
       }
       if (!isRecord(data) || !Array.isArray(data.rebuild)) {
-        return { rebuild: [], error: "" };
+        return { rebuild: [], feedback: {}, error: "" };
       }
-      // Elements that are not messages are dropped rather than asserted: a
-      // persisted row that lost its `type` cannot be rendered anyway, and a
-      // dropped entry is a missing card, not a broken transcript.
+      // Rows that are neither a persisted turn nor a message are dropped rather
+      // than asserted: the reader used to hand the whole envelope over as
+      // `data as unknown as ConversationPayload`, so a number or a malformed row
+      // went straight into the transcript and failed later, at render time.
       return {
-        rebuild: data.rebuild.filter(isStoredMessage),
+        rebuild: data.rebuild.filter(isRebuildEntry),
+        // The ratings the reader cast, by turn. Zero is a rating, so only a
+        // value that is not a number is dropped.
+        feedback: mapOf(data.feedback, (value) => (typeof value === "number" ? value : null)),
         ...(typeof data.error === "string" ? { error: data.error } : {}),
       };
     },
@@ -193,10 +214,9 @@ export function useDeleteConversation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { userId: string; conversationId: string }) => {
-      const { data, error } = await api
-        .db({ user_id: input.userId })
-        .delete_tree({ conversation_id: input.conversationId })
-        .delete({ headers: authHeaders() });
+      const { data, error } = await edenDelete(
+        api.db({ user_id: input.userId }).delete_tree({ conversation_id: input.conversationId }),
+      );
       if (error) throw asApiError(error);
       return data;
     },

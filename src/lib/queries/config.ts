@@ -15,6 +15,7 @@
 import type {
   BackendConfig,
   GroupMetadataField,
+  LocalEndpoint,
   MetadataField,
   Model,
   FrontendConfig,
@@ -23,7 +24,8 @@ import type {
   ModelProvider,
   Settings,
 } from "@/domain/objects";
-import { bool, list, mapOf, nullableStr, num, rec, str, strArray } from "./narrow";
+import { RAW_AUDIT_TTL_DEFAULT_MINUTES } from "@enviria/contracts";
+import { bool, list, mapOf, maybeOneOf, nullableStr, num, rec, str, strArray } from "./narrow";
 import { isRecord } from "./eden";
 
 /**
@@ -39,6 +41,13 @@ function withDefaults<T extends Record<string, unknown>>(template: T, value: unk
     const fallback = template[key];
     if (isRecord(fallback)) {
       if (isRecord(incoming)) out[key] = { ...fallback, ...incoming };
+      continue;
+    }
+    // A null template means "the tenant chose nothing yet", so a string is what
+    // the tenant chose and has to survive. Dropping it made the pickers for
+    // the OCR and re-ranker models read "off" whatever the tenant had saved.
+    if (fallback === null) {
+      if (incoming === null || typeof incoming === "string") out[key] = incoming;
       continue;
     }
     // Same primitive kind only: a string never becomes a number or a boolean.
@@ -69,6 +78,10 @@ export const EMPTY_SETTINGS: Settings = {
   LOCAL_EMBED_MODEL: "",
   CLOUD_OCR_MODEL: null,
   LOCAL_OCR_MODEL: null,
+  // The re-ranker is opt-in: it costs one extra call per collection per turn,
+  // so null means the search order stands.
+  CLOUD_RERANK_MODEL: null,
+  LOCAL_RERANK_MODEL: null,
   PROCESSING_MODE: "cloud",
   LOGGING_LEVEL: "info",
   LOGGING_LEVEL_INT: 0,
@@ -87,16 +100,35 @@ export const EMPTY_SETTINGS: Settings = {
   CUSTOM_GRPC_HOST: "",
   CUSTOM_GRPC_PORT: 50051,
   CUSTOM_GRPC_SECURE: false,
-  // The backend always sends these two (default true); the template used to omit
-  // them, so the decoder silently dropped them from every config it built.
-  BASE_USE_REASONING: true,
-  COMPLEX_USE_REASONING: true,
+  // Thinking capture is opt-in: it costs tokens and latency, and the raw chain
+  // of thought can hold the tenant's own documents. The backend defaults both
+  // to false, and the template used to omit them, so the decoder silently
+  // dropped them from every config it built.
+  BASE_USE_REASONING: false,
+  COMPLEX_USE_REASONING: false,
+  // The raw-turn audit is a tenant capability, off unless the tenant turns it
+  // on. The template used to omit it, so the decoder dropped it from every
+  // config it built and the toggle in the agent section always read "off",
+  // whatever the tenant had saved.
+  RAW_AUDIT_ENABLED: false,
+  // The retention the backend applies when the tenant saved none. The template
+  // has to carry the key, or the decoder drops the tenant's saved value and the
+  // field always shows the default.
+  RAW_AUDIT_TTL_MINUTES: RAW_AUDIT_TTL_DEFAULT_MINUTES,
+  // The self-reflection costs one model call per turn, so it is off unless the
+  // tenant turns it on. The template used to omit it, so the decoder dropped it
+  // from every config it built and the toggle always read "off".
+  REFLECTION_ENABLED: false,
+  // Recall across the reader's other conversations is opt-in: the narrow scope
+  // is the default, and widening it is the reader's choice. The template used to
+  // omit it, so the decoder dropped it and both toggles always read "off".
+  CROSS_SESSION_RECALL: false,
 };
 
 export const EMPTY_FRONTEND_CONFIG: FrontendConfig = {
   save_trees_to_weaviate: true,
   save_configs_to_weaviate: true,
-  tree_timeout: 30_000,
+  tree_timeout: 300_000,
   client_timeout: 30_000,
   save_location_weaviate_is_local: true,
   save_location_wcd_url: "",
@@ -133,6 +165,23 @@ export function asBackendConfig(value: unknown): BackendConfig | null {
     id: nullableStr(value.id),
     settings: asSettings(value.settings),
   };
+}
+
+/** Where the backend resolved a value from. */
+const ENDPOINT_SOURCES = ["settings", "environment", "default"] as const;
+
+/**
+ * The endpoint the backend reports as in force, or null when it reported none.
+ *
+ * An unrecognised provenance is dropped rather than guessed: a source the panel
+ * cannot name is a source it must not display as if it knew it.
+ */
+export function asLocalEndpoint(value: unknown): LocalEndpoint | null {
+  if (!isRecord(value)) return null;
+  const source = maybeOneOf(value.source, ENDPOINT_SOURCES);
+  const keySource = maybeOneOf(value.key_source, ENDPOINT_SOURCES);
+  if (!source || !keySource) return null;
+  return { base: str(value.base), url: str(value.url), source, key_source: keySource };
 }
 
 function asModel(value: unknown): Model | null {
