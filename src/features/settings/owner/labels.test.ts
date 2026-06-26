@@ -103,19 +103,21 @@ describe("badge tones", () => {
     const rejected = statusTone("REJECTED");
     const waiting = statusTone("PENDING");
     expect(new Set([approved, rejected, waiting]).size).toBe(3);
-    expect(approved).toContain("emerald");
-    expect(rejected).toContain("red");
-    expect(waiting).toContain("amber");
+    // Theme tokens, not palette steps: a tenant that re-themes the application
+    // re-themes these badges with it.
+    expect(approved).toContain("accent");
+    expect(rejected).toContain("error");
+    expect(waiting).toContain("warning");
   });
 
   it("shows an unknown state as waiting, not as approved", () => {
-    // The badge is green only for a state this page can name.
+    // The badge is the accent only for a state this page can name.
     expect(statusTone("SUSPENDED")).toBe(statusTone("PENDING"));
   });
 
   it("distinguishes a model on disk from one that is missing", () => {
-    expect(presenceTone(true)).toContain("emerald");
-    expect(presenceTone(false)).toContain("gray");
+    expect(presenceTone(true)).toContain("accent");
+    expect(presenceTone(false)).toContain("text-secondary");
     expect(presenceTone(true)).not.toBe(presenceTone(false));
   });
 });

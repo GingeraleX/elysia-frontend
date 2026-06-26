@@ -1,17 +1,40 @@
 /**
- * Users & Roles: every account across the system, with the approval gate.
+ * Users & Roles: every account across the system, nested under its approver.
  *
  * A PENDING account can register but not sign in, so the row has to say so —
  * otherwise it reads as a normal account that is broken. The super-admin
  * allowlist row and the signed-in owner's own row are read-only here.
+ *
+ * Accounts are grouped under the admin who approved them (the owner's "users
+ * inside their admins"), each group a collapsible Panel. The surface is the
+ * shared kit (Panel, Notice, EmptyState, StatusPill, Button) and theme tokens
+ * only, so it re-themes with the rest of the application.
  */
 
 "use client";
 
+import { useContext, useState } from "react";
+import {
+  IoChevronDownOutline,
+  IoChevronForwardOutline,
+  IoHelpCircleOutline,
+  IoPeopleOutline,
+  IoPersonOutline,
+  IoRefreshOutline,
+  IoSettingsOutline,
+  IoShieldCheckmarkOutline,
+} from "react-icons/io5";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Notice } from "@/components/ui/notice";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
+import { StatusPill } from "@/components/ui/status";
 import type { AdminRole, AdminStatus, AdminUser } from "@/lib/api/admin-users";
 import { useLocalization } from "@/contexts/localization-context";
+import { RouterContext } from "@/contexts/router-context";
 import { roleLabel, statusLabel, statusOf, statusTone } from "./labels";
 import { readRole, userRow } from "./users";
+import { groupUsers, type UserGroup } from "./user-groups";
 
 interface UsersTabProps {
   users: AdminUser[];
@@ -37,106 +60,199 @@ export default function UsersTab({
   changeUserStatus,
 }: UsersTabProps) {
   const { t } = useLocalization();
+  const { changePage } = useContext(RouterContext);
+  // Jump straight into this account's tenant configuration, carrying the target
+  // user id the inspector loads. Same destination the Configuration selector
+  // writes, so the two entry points stay in sync.
+  const inspect = (userId: string) =>
+    changePage("settings", { section: "configuration", tenant: userId });
+  // Groups start expanded: an owner opening the page should see the accounts,
+  // not a wall of collapsed headers they have to click through.
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const toggle = (key: string) => setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+  const groups = groupUsers(users);
+
   return (
-    <div className="space-y-4">
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 flex justify-between items-center gap-4">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {t("settings.owner.users.title")}
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            {t("settings.owner.users.description")}
-          </p>
-        </div>
-        <button
-          onClick={loadUsers}
-          disabled={usersLoading}
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-800/40 transition-colors disabled:opacity-50"
-        >
-          {usersLoading ? t("settings.owner.users.loading") : t("settings.owner.users.reload")}
-        </button>
-      </div>
+    <div className="flex flex-col gap-4">
+      <Panel>
+        <PanelHeader
+          icon={<IoPeopleOutline />}
+          iconClassName="bg-accent"
+          title={t("settings.owner.users.title")}
+          action={{
+            label: usersLoading
+              ? t("settings.owner.users.loading")
+              : t("settings.owner.users.reload"),
+            icon: <IoRefreshOutline />,
+            onClick: loadUsers,
+          }}
+        />
+        <p className="text-sm text-secondary">{t("settings.owner.users.description")}</p>
+      </Panel>
 
       {usersError ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-sm text-red-600 dark:text-red-400">
-          {usersError}
-        </div>
+        <Notice tone="error">{usersError}</Notice>
       ) : !usersLoading && users.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
-          {t("settings.owner.users.empty")}
-        </div>
+        <EmptyState title={t("settings.owner.users.empty")} />
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
-          {users.map((u) => {
-            const row = userRow(u, authUserId);
-            const status = statusOf(u);
-            return (
-              <div key={u.id} className="p-4 flex items-center gap-4 flex-wrap">
-                <div className="flex-1 min-w-[200px]">
-                  <p className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-2 flex-wrap">
-                    {u.email}
-                    {row.isSelf && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-                        {t("settings.owner.users.you")}
-                      </span>
-                    )}
-                    {u.locked && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
-                        {t("settings.owner.users.locked")}
-                      </span>
-                    )}
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${statusTone(status)}`}>
-                      {statusLabel(t, status)}
-                    </span>
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
-                    {u.name ? `${u.name} · ` : ""}
-                    {u.tenantId ?? "—"}
-                  </p>
-                </div>
-                {/* Approval gate. Re-approving a rejected account is allowed;
-                rejecting an approved one is not offered here — that is a
-                lockout, not a signup decision. */}
-                {row.canApprove && (
-                  <button
-                    onClick={() => changeUserStatus(u, "APPROVED")}
-                    disabled={savingStatusId === u.id}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
-                  >
-                    {t("settings.owner.users.approve")}
-                  </button>
-                )}
-                {row.canReject && (
-                  <button
-                    onClick={() => changeUserStatus(u, "REJECTED")}
-                    disabled={savingStatusId === u.id}
-                    className="px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50"
-                  >
-                    {t("settings.owner.users.reject")}
-                  </button>
-                )}
-                {row.readOnly ? (
-                  // Super-admin & own account: role is immutable from here
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {roleLabel(t, u.role)}
+        groups.map((group) => {
+          const open = !collapsed[group.key];
+          return (
+            <Panel key={group.key}>
+              <button
+                type="button"
+                onClick={() => toggle(group.key)}
+                aria-expanded={open}
+                className="flex w-full items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 rounded-lg"
+              >
+                <span className="text-secondary">
+                  {open ? <IoChevronDownOutline /> : <IoChevronForwardOutline />}
+                </span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent">
+                  <GroupIcon kind={group.kind} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-primary">
+                    <GroupTitle group={group} />
                   </span>
-                ) : (
-                  <select
-                    value={u.role}
-                    disabled={savingRoleId === u.id}
-                    onChange={(e) => changeUserRole(u, readRole(e.target.value))}
-                    className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
-                  >
-                    <option value="USER">{t("settings.owner.users.roleUser")}</option>
-                    <option value="ADMIN">{t("settings.owner.users.roleAdmin")}</option>
-                    {/* OWNER is intentionally not offered — it belongs to the
-                    OWNER_EMAILS allowlist and the backend refuses it */}
-                  </select>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                  {group.kind === "admin" && group.admin && (
+                    <span className="block truncate text-xs text-secondary">
+                      {roleLabel(t, group.admin.role)}
+                      {group.admin.name ? ` · ${group.admin.name}` : ""}
+                    </span>
+                  )}
+                </span>
+                <StatusPill
+                  label={t("settings.owner.users.groupCount", { count: group.members.length })}
+                />
+              </button>
+
+              {open && (
+                <PanelBody className="mt-3 gap-0 divide-y divide-border/50 border-t border-border/50 pt-1">
+                  {group.members.map((u) => (
+                    <AccountRow
+                      key={u.id}
+                      user={u}
+                      authUserId={authUserId}
+                      savingRoleId={savingRoleId}
+                      savingStatusId={savingStatusId}
+                      changeUserRole={changeUserRole}
+                      changeUserStatus={changeUserStatus}
+                      onInspect={inspect}
+                    />
+                  ))}
+                </PanelBody>
+              )}
+            </Panel>
+          );
+        })
+      )}
+    </div>
+  );
+}
+
+function GroupIcon({ kind }: { kind: UserGroup["kind"] }) {
+  if (kind === "allowlist") return <IoShieldCheckmarkOutline />;
+  if (kind === "unassigned") return <IoHelpCircleOutline />;
+  return <IoPersonOutline />;
+}
+
+function GroupTitle({ group }: { group: UserGroup }) {
+  const { t } = useLocalization();
+  if (group.kind === "allowlist") return <>{t("settings.owner.users.groupAllowlist")}</>;
+  if (group.kind === "unassigned") return <>{t("settings.owner.users.groupUnassigned")}</>;
+  return <>{group.admin?.email ?? group.adminEmail}</>;
+}
+
+interface AccountRowProps {
+  user: AdminUser;
+  authUserId: string | undefined;
+  savingRoleId: string | null;
+  savingStatusId: string | null;
+  changeUserRole: (user: AdminUser, role: AdminRole) => void;
+  changeUserStatus: (user: AdminUser, status: AdminStatus) => void;
+  onInspect: (userId: string) => void;
+}
+
+function AccountRow({
+  user: u,
+  authUserId,
+  savingRoleId,
+  savingStatusId,
+  changeUserRole,
+  changeUserStatus,
+  onInspect,
+}: AccountRowProps) {
+  const { t } = useLocalization();
+  const row = userRow(u, authUserId);
+  const status = statusOf(u);
+  return (
+    <div className="flex flex-wrap items-center gap-4 py-3 first:pt-2 last:pb-0">
+      <div className="min-w-[200px] flex-1">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-primary">
+          {u.email}
+          {row.isSelf && <StatusPill label={t("settings.owner.users.you")} />}
+          {u.locked && (
+            <StatusPill
+              label={t("settings.owner.users.locked")}
+              className="border-error/40 bg-error/10 text-error"
+            />
+          )}
+          <StatusPill label={statusLabel(t, status)} className={statusTone(status)} />
+        </p>
+        <p className="mt-0.5 truncate text-xs text-secondary">
+          {u.name ? `${u.name} · ` : ""}
+          {u.tenantId ?? "—"}
+        </p>
+      </div>
+      {row.canInspect && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onInspect(u.id)}
+          aria-label={t("settings.owner.users.inspect")}
+        >
+          <IoSettingsOutline />
+          {t("settings.owner.users.inspect")}
+        </Button>
+      )}
+      {/* Approval gate. Re-approving a rejected account is allowed; rejecting an
+      approved one is not offered here — that is a lockout, not a signup decision. */}
+      {row.canApprove && (
+        <Button
+          variant="accept"
+          size="sm"
+          onClick={() => changeUserStatus(u, "APPROVED")}
+          disabled={savingStatusId === u.id}
+        >
+          {t("settings.owner.users.approve")}
+        </Button>
+      )}
+      {row.canReject && (
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={() => changeUserStatus(u, "REJECTED")}
+          disabled={savingStatusId === u.id}
+        >
+          {t("settings.owner.users.reject")}
+        </Button>
+      )}
+      {row.readOnly ? (
+        // Super-admin & own account: role is immutable from here
+        <span className="text-sm font-medium text-secondary">{roleLabel(t, u.role)}</span>
+      ) : (
+        <select
+          value={u.role}
+          disabled={savingRoleId === u.id}
+          onChange={(e) => changeUserRole(u, readRole(e.target.value))}
+          className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
+        >
+          <option value="USER">{t("settings.owner.users.roleUser")}</option>
+          <option value="ADMIN">{t("settings.owner.users.roleAdmin")}</option>
+          {/* OWNER is intentionally not offered — it belongs to the OWNER_EMAILS
+          allowlist and the backend refuses it */}
+        </select>
       )}
     </div>
   );

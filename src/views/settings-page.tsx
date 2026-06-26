@@ -6,26 +6,35 @@ import { getModels } from "@/lib/api/get-models";
 import { SessionContext } from "../contexts/session-context";
 import { ModelProvider } from "../domain/objects";
 import { useAuth } from "../contexts/auth-context";
-import { useLocalization } from "../contexts/localization-context";
-import { MdLock } from "react-icons/md";
+import { GuestReadOnlyCurtain } from "@/components/guest-read-only-curtain";
 
 // Custom hooks
 import { useConfigState } from "../features/configuration/hooks/use-config-state";
 import { useConfigValidation } from "../features/configuration/hooks/use-config-validation";
 import { useApiKeyManagement } from "../features/configuration/hooks/use-api-key-management";
+import { useSectionRail } from "../features/configuration/hooks/use-section-rail";
 
 // Components
 import ConfigSidebar, { DesktopConfigSidebar } from "../features/configuration/config-sidebar";
 import ConfigNameEditor from "../features/configuration/config-name-editor";
 import ConfigActions from "../features/configuration/config-actions";
-import GeneralSection from "../features/configuration/sections/general-section";
+import ConfigSectionRail, { type RailSection } from "../features/configuration/config-section-rail";
+import {
+  CONFIG_SECTION_IDS,
+  CONFIG_SECTION_META,
+  sectionElementId,
+  type ConfigSectionId,
+} from "../features/configuration/sections-meta";
 import WeaviateSection from "../features/configuration/sections/weaviate-section";
 import StorageSection from "../features/configuration/sections/storage-section";
 import AgentSection from "../features/configuration/sections/agent-section";
 import ModelsSection from "../features/configuration/sections/models-section";
 import ApiKeysSection from "../features/configuration/sections/api-keys-section";
 import PresetsSection from "../features/configuration/sections/presets-section";
+import IntegrationsSection from "../features/settings/owner/integrations-section";
+import DeploymentSection from "../features/settings/owner/deployment-section";
 import EnvImportModal from "../features/configuration/env-import-modal";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 
 // Utilities
 import {
@@ -33,21 +42,32 @@ import {
   copyWeaviateValuesToStorage,
 } from "../features/configuration/utils/config-utils";
 import { ToastContext } from "../contexts/toast-context";
+import { useLocalization } from "../contexts/localization-context";
 
 /**
- * Main Settings Page Component - Refactored for better maintainability
+ * The configuration editor: one saved stack, then the settings that save alone.
  *
- * This component orchestrates the entire configuration interface, including:
- * - Configuration selection and management (sidebar/mobile dropdown)
- * - Config name editing with validation
- * - Save/cancel/delete actions with proper state management
- * - Multiple configuration sections (Weaviate, Storage, Agent, Models, API Keys)
- * - Environment file import functionality
+ * This component orchestrates the whole interface — the stack picker (sidebar on
+ * the desktop, dropdown on mobile), the name editor, save/cancel/delete, the
+ * panels and the environment-file import. The panels stay stacked on one scroll
+ * rather than becoming subpages, because a configuration is read as a whole; the
+ * rail above them is what makes a long scroll navigable, and it carries each
+ * panel's outstanding-issue count so the owner can see what still needs them
+ * without scrolling to find out.
  *
- * The component uses custom hooks for state management and validation,
- * and breaks down the UI into focused, reusable components.
+ * ERP/CRM and Deployment are the last two panels rather than subpages of their
+ * own: an owner setting up an installation reads them in the same pass as the
+ * stack. They keep their own Save, because they write different records — the
+ * boundary above them and the rule in the rail both say so.
+ *
+ * State and validation live in the hooks; the panels are focused components.
+ *
+ * `inspecting` is true when an OWNER is editing another tenancy through the
+ * isolated `TenantConfigProvider`. The stack panels read the scoped session and
+ * save the target's record; the separately-saving panels and the deployment-wide
+ * GPU controls are hidden, because those still belong to the caller.
  */
-export default function Home() {
+export default function ConfigurationEditor({ inspecting = false }: { inspecting?: boolean }) {
   const {
     id,
     userConfig,
@@ -104,7 +124,32 @@ export default function Home() {
     getWeaviateIssues,
     getModelsIssues,
     getApiKeysIssues,
-  } = useConfigValidation(currentUserConfig, currentFrontendConfig, modelsData);
+  } = useConfigValidation(currentUserConfig, currentFrontendConfig, modelsData, t);
+
+  // Read once, so the rail's count and the panel's warning card are the same
+  // list rather than two calls that could disagree.
+  const weaviateIssues = getWeaviateIssues();
+  const modelsIssues = getModelsIssues();
+  const apiKeysIssues = getApiKeysIssues();
+
+  const { setScrollContainer, activeId, jumpTo } = useSectionRail(CONFIG_SECTION_IDS);
+
+  // Agent and Presets have nothing to validate, so they report no status at all.
+  const issueCounts: Partial<Record<ConfigSectionId, number>> = {
+    weaviate: weaviateIssues.length,
+    storage: getStorageIssues.length,
+    models: modelsIssues.length,
+    apiKeys: apiKeysIssues.length,
+  };
+
+  const railSections: RailSection[] = CONFIG_SECTION_IDS.map((id) => ({
+    id,
+    label: t(CONFIG_SECTION_META[id].labelKey),
+    icon: CONFIG_SECTION_META[id].icon,
+    iconClassName: CONFIG_SECTION_META[id].iconClassName,
+    issues: issueCounts[id],
+    savesSeparately: CONFIG_SECTION_META[id].savesSeparately,
+  }));
 
   // API key management
   const { addAPIKey, addAllMissingAPIKeys, removeAPIKey, updateAPIKeys, parseEnvContent } =
@@ -263,15 +308,7 @@ export default function Home() {
           eats pointer events. The banner is lifted out of flow and pinned ABOVE
           the frost (z-30 over z-20) so it stays crisp: crisp text on a frosted
           curtain, rather than blurred text floating over a blurred page. */}
-      {isGuest && (
-        <>
-          <div aria-hidden className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl" />
-          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
-            <MdLock className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-sm font-medium text-accent">{t("settings.guestReadOnly")}</p>
-          </div>
-        </>
-      )}
+      {isGuest && <GuestReadOnlyCurtain />}
 
       <div
         className={`flex flex-col w-full gap-4 min-h-0 items-start justify-start h-full fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}
@@ -364,83 +401,115 @@ export default function Home() {
               </motion.div>
             )}
 
-            {/* Scrollable Configuration Sections */}
+            {/* The rail is pinned here, outside the scroll container, so it can
+                never cover the panel it points at. */}
             {userConfig ? (
-              <div
-                className={`flex flex-col gap-6 overflow-y-auto pb-8 flex-1 min-h-0 fade-in transition-opacity mb-8 ${
-                  loadingConfig ? "opacity-70" : "opacity-100"
-                }`}
-              >
-                <div className="flex flex-col gap-2">
-                  {/* General Settings + Localization */}
-                  <GeneralSection />
+              <>
+                <ConfigSectionRail sections={railSections} activeId={activeId} onJump={jumpTo} />
 
-                  {/* Weaviate Cluster Configuration */}
-                  <WeaviateSection
-                    currentUserConfig={currentUserConfig}
-                    currentFrontendConfig={currentFrontendConfig}
-                    weaviateIssues={getWeaviateIssues()}
-                    wcdUrlValid={currentValidation.wcd_url}
-                    wcdApiKeyValid={currentValidation.wcd_api_key}
-                    customWeaviateHttpHostValid={currentValidation.custom_weaviate_http_host}
-                    customWeaviateGrpcHostValid={currentValidation.custom_weaviate_grpc_host}
-                    onUpdateSettings={updateSettingsFields}
-                    onUpdateFrontend={updateFrontendFields}
-                  />
+                {/* Scrollable Configuration Sections */}
+                <div
+                  ref={setScrollContainer}
+                  className={`flex flex-col gap-6 overflow-y-auto pt-4 pb-8 flex-1 min-h-0 fade-in transition-opacity mb-8 ${
+                    loadingConfig ? "opacity-70" : "opacity-100"
+                  }`}
+                >
+                  <div className="flex flex-col gap-2">
+                    <div id={sectionElementId("weaviate")}>
+                      <WeaviateSection
+                        currentUserConfig={currentUserConfig}
+                        weaviateIssues={weaviateIssues}
+                        wcdUrlValid={currentValidation.wcd_url}
+                        wcdApiKeyValid={currentValidation.wcd_api_key}
+                        customWeaviateHttpHostValid={currentValidation.custom_weaviate_http_host}
+                        customWeaviateGrpcHostValid={currentValidation.custom_weaviate_grpc_host}
+                        onUpdateSettings={updateSettingsFields}
+                      />
+                    </div>
 
-                  {/* Elysia Storage Configuration */}
-                  <StorageSection
-                    currentFrontendConfig={currentFrontendConfig}
-                    storageIssues={getStorageIssues}
-                    shouldHighlightUseSameCluster={shouldHighlight}
-                    onUpdateFrontend={updateFrontendFields}
-                    onCopyWeaviateValues={copyWeaviateValuesToConfigStorage}
-                    customStorageHttpHostValid={currentValidation.custom_storage_http_host}
-                    customStorageGrpcHostValid={currentValidation.custom_storage_grpc_host}
-                  />
+                    <div id={sectionElementId("storage")}>
+                      <StorageSection
+                        currentFrontendConfig={currentFrontendConfig}
+                        storageIssues={getStorageIssues}
+                        shouldHighlightUseSameCluster={shouldHighlight}
+                        onUpdateFrontend={updateFrontendFields}
+                        onCopyWeaviateValues={copyWeaviateValuesToConfigStorage}
+                        customStorageHttpHostValid={currentValidation.custom_storage_http_host}
+                        customStorageGrpcHostValid={currentValidation.custom_storage_grpc_host}
+                      />
+                    </div>
 
-                  {/* Agent Configuration */}
-                  <AgentSection
-                    currentUserConfig={currentUserConfig}
-                    onUpdateFields={updateFields}
-                    onUpdateSettings={updateSettingsFields}
-                  />
+                    <div id={sectionElementId("agent")}>
+                      <AgentSection
+                        currentUserConfig={currentUserConfig}
+                        currentFrontendConfig={currentFrontendConfig}
+                        onUpdateFields={updateFields}
+                        onUpdateSettings={updateSettingsFields}
+                        onUpdateFrontend={updateFrontendFields}
+                      />
+                    </div>
 
-                  {/* Models Configuration — includes Online/Offline mode tab switcher */}
-                  <ModelsSection
-                    currentUserConfig={currentUserConfig}
-                    modelsData={modelsData}
-                    loadingModels={loadingModels}
-                    modelsIssues={getModelsIssues()}
-                    missingApiKeys={getMissingApiKeys}
-                    baseProviderValid={currentValidation.base_provider}
-                    baseModelValid={currentValidation.base_model}
-                    complexProviderValid={currentValidation.complex_provider}
-                    complexModelValid={currentValidation.complex_model}
-                    onUpdateSettings={updateSettingsFields}
-                    onUpdateConfig={setCurrentUserConfig}
-                    setChangedConfig={setChangedConfig}
-                  />
+                    {/* Includes the Online/Offline mode tab switcher. */}
+                    <div id={sectionElementId("models")}>
+                      <ModelsSection
+                        currentUserConfig={currentUserConfig}
+                        localEndpoint={userConfig?.local_endpoint}
+                        modelsData={modelsData}
+                        loadingModels={loadingModels}
+                        modelsIssues={modelsIssues}
+                        missingApiKeys={getMissingApiKeys}
+                        baseProviderValid={currentValidation.base_provider}
+                        baseModelValid={currentValidation.base_model}
+                        complexProviderValid={currentValidation.complex_provider}
+                        complexModelValid={currentValidation.complex_model}
+                        onUpdateSettings={updateSettingsFields}
+                        onUpdateConfig={setCurrentUserConfig}
+                        setChangedConfig={setChangedConfig}
+                        inspecting={inspecting}
+                      />
+                    </div>
 
-                  {/* API Keys Configuration */}
-                  <ApiKeysSection
-                    currentUserConfig={currentUserConfig}
-                    apiKeysIssues={getApiKeysIssues()}
-                    onAddAPIKey={addAPIKey}
-                    onAddAllMissingAPIKeys={addAllMissingAPIKeys}
-                    onUpdateAPIKeys={updateAPIKeys}
-                    onRemoveAPIKey={removeAPIKey}
-                    onOpenEnvModal={() => setIsEnvModalOpen(true)}
-                  />
+                    <div id={sectionElementId("apiKeys")}>
+                      <ApiKeysSection
+                        currentUserConfig={currentUserConfig}
+                        apiKeysIssues={apiKeysIssues}
+                        onAddAPIKey={addAPIKey}
+                        onAddAllMissingAPIKeys={addAllMissingAPIKeys}
+                        onUpdateAPIKeys={updateAPIKeys}
+                        onRemoveAPIKey={removeAPIKey}
+                        onOpenEnvModal={() => setIsEnvModalOpen(true)}
+                      />
+                    </div>
 
-                  {/* Decision graph presets — authoring for OWNER/ADMIN; the
-                      backend enforces the same rule on every write. */}
-                  <PresetsSection />
+                    {/* Decision graph presets — authoring for OWNER/ADMIN; the
+                        backend enforces the same rule on every write. While
+                        inspecting, the panel targets the inspected tenant. */}
+                    <div id={sectionElementId("presets")}>
+                      <PresetsSection />
+                    </div>
+
+                    {/* Everything above is one record saved by the bar at the
+                        top. These two write a record each, so the boundary says
+                        it before the first of them rather than leaving an owner
+                        to press the wrong Save and wonder why nothing changed. */}
+                    <div className="flex flex-col gap-1 border-t border-border/50 pt-6">
+                      <p className="eyebrow">{t("settings.rail.separate")}</p>
+                      <p className="text-sm text-secondary">{t("settings.rail.separateHint")}</p>
+                    </div>
+
+                    <div id={sectionElementId("integrations")}>
+                      <IntegrationsSection />
+                    </div>
+
+                    <div id={sectionElementId("deployment")}>
+                      <DeploymentSection />
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </>
             ) : (
               <div className="flex items-center justify-center h-full w-full">
-                <p className="text-primary shine">Loading config...</p>
+                <LoadingIndicator />
               </div>
             )}
           </div>

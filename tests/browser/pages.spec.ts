@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
+import { continueAsGuest, openApp, signInAsOwner } from "./support/session";
 
 /**
  * What the browser actually renders, against the real backend.
@@ -8,32 +9,20 @@ import type { Page, Route } from "@playwright/test";
  * responses; it cannot see whether the answer reaches the screen, whether the
  * stream closes when the backend says so, or whether a refusal becomes a message
  * instead of a blank panel. Those three things are asserted here.
+ *
+ * Each test chooses its own reader, because the choice decides where the turn
+ * goes: a guest is pinned to a live cloud endpoint that never answers with the
+ * fixture's text (see support/session.ts). Only the refusal test wants a guest.
  */
 
 const ANSWER = /The answer comes from the mock model/;
 
 /**
- * Pass the auth gate the way a person does.
- *
- * `/en/app` is behind a modal that is rendered on the client, so it does not
- * exist on the first paint — probing once, immediately after `goto`, always
- * reports "no modal" and leaves the gate up. (That is not hypothetical: the
- * first version of this file typed its query into the modal's password field.)
- * Guest state then persists for the rest of the run, which is why the modal is
- * optional here rather than required.
- */
-async function enterWorkspace(page: Page): Promise<void> {
-  const guest = page.getByRole("button", { name: /continue as guest/i });
-  await guest.waitFor({ state: "visible", timeout: 20_000 }).catch(() => undefined);
-  if (await guest.isVisible().catch(() => false)) await guest.click();
-}
-
-/**
  * Open a conversation with no turn in it.
  *
- * Guest state outlives a single test — the fingerprint is reused, so the
- * workspace comes back with the previous conversation already open. The starter
- * panel (and the collections refusal inside it) only exists on an empty turn.
+ * Session state outlives a single test, so the workspace comes back with the
+ * previous conversation already open. The starter panel (and the collections
+ * refusal inside it) only exists on an empty turn.
  */
 async function startFreshConversation(page: Page): Promise<void> {
   const add = page.getByRole("button", { name: /add conversation/i });
@@ -46,14 +35,12 @@ async function startFreshConversation(page: Page): Promise<void> {
  * never come. CI=true never reaches this branch — the fixture throws first.
  */
 test.beforeEach(async ({ page }) => {
-  await page.goto("/en/app");
-  const reason = await page.locator("body").getAttribute("data-e2e-skip");
-  test.skip(!!reason, reason ?? "");
-  await enterWorkspace(page);
+  await openApp(page);
 });
 
 test.describe("the workspace renders what the backend sent", () => {
   test("streams the answer into the transcript and closes the stream", async ({ page }) => {
+    await signInAsOwner(page);
     await startFreshConversation(page);
 
     // `textarea`, not `getByRole("textbox")`: the auth modal's fields are inputs,
@@ -67,12 +54,13 @@ test.describe("the workspace renders what the backend sent", () => {
     await expect(page.getByText(ANSWER).first()).toBeVisible();
 
     // stream_end finalises the turn: the composer accepts input again. Note what
-    // is *not* asserted: `Invia` is disabled while the input is empty, so right
-    // after a submit it is disabled by design. Typing is what proves the turn is
-    // over — while the stream is open `canSubmit` stays false whatever is typed.
+    // is *not* asserted: the send button is disabled while the input is empty,
+    // so right after a submit it is disabled by design. Typing is what proves
+    // the turn is over — while the stream is open `canSubmit` stays false
+    // whatever is typed.
     await expect(input).toBeEnabled();
     await input.fill("and now?");
-    await expect(page.getByRole("button", { name: "Invia" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
   });
 
   test("shows a tenant refusal inline instead of an empty panel", async ({ page }) => {
@@ -94,7 +82,7 @@ test.describe("the workspace renders what the backend sent", () => {
     await page.route("**/collections/*/list", refuse);
 
     await page.goto("/en/app");
-    await enterWorkspace(page);
+    await continueAsGuest(page);
     await startFreshConversation(page);
 
     // The backend's own code is on screen, so an operator can tell a refusal

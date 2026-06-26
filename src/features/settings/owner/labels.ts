@@ -47,20 +47,20 @@ export function kindLabel(t: Translate, kind: string): string {
   return t("settings.owner.models.kindText");
 }
 
-/** Badge colours for the approval state. Unknown states read as waiting. */
+/** Badge colours for the approval state, in theme tokens. Unknown states read as waiting. */
 export function statusTone(status: string): string {
   if (status === "APPROVED") {
-    return "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400";
+    return "border-accent/40 bg-accent/10 text-accent";
   }
   if (status === "REJECTED") {
-    return "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400";
+    return "border-error/40 bg-error/10 text-error";
   }
-  return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400";
+  return "border-warning/40 bg-warning/10 text-warning";
 }
 
 /** Badge colour for a model that is on disk or not. */
 export function presenceTone(present: boolean): string {
   return present
-    ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
-    : "bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400";
+    ? "border-accent/40 bg-accent/10 text-accent"
+    : "border-border bg-background_alt text-secondary";
 }
