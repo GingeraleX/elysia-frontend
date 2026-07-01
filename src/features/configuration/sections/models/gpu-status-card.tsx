@@ -5,7 +5,6 @@ import { type ModelStatusData } from "@/features/configuration/hooks/use-model-s
 import { useLocalization } from "@/contexts/localization-context";
 import { slotNotApplicable, type SlotRow } from "./data/slot-presence";
 import { type StackMode } from "@/lib/api/mode-toggle";
-import { FaSpinner } from "react-icons/fa";
 
 /**
  * The running stack: one row per slot, whether this stack mode uses it, and
@@ -77,9 +76,7 @@ export function GpuStatusCard({
                 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
               >
                 {stackBooting || stackSwitching ? (
-                  <>
-                    <FaSpinner className="animate-spin" size={10} /> {t("general.startingLabel")}
-                  </>
+                  <span className="shine">{t("general.startingLabel")}</span>
                 ) : (
                   <>▶ {t("general.start")}</>
                 )}

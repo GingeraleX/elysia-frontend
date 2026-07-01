@@ -9,6 +9,7 @@
 import React from "react";
 import type { PlanResult, Remediation } from "@enviria/contracts";
 import { useLocalization } from "@/contexts/localization-context";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 
 // The plan's shape is the planner's, not a second copy of it: this bar renders
 // exactly the fields `POST /api/custom/plan-stack` returns, and while the two
@@ -112,15 +113,12 @@ export default function ModelMemoryBar({
   onApplyRemediation,
 }: ModelMemoryBarProps) {
   const { t } = useLocalization();
+  // The card above names this panel; the bar carries the readout only, so the
+  // title is not printed twice in the same box.
   if (error) {
     return (
       <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-            {t("settings.models.memoryEstimate")}
-          </span>
-          <span className="text-xs text-amber-500/70">{error}</span>
-        </div>
+        <span className="text-xs text-amber-500/70">{error}</span>
         <div
           className="w-full rounded-full overflow-hidden bg-white/5 opacity-30"
           style={{ height: "14px" }}
@@ -131,12 +129,7 @@ export default function ModelMemoryBar({
   if (loading || !planResult) {
     return (
       <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-            {t("settings.models.memoryEstimate")}
-          </span>
-          <span className="text-xs text-secondary opacity-50">{t("general.loading")}</span>
-        </div>
+        <LoadingIndicator size="xs" className="opacity-60 self-end" />
         <div
           className="w-full rounded-full overflow-hidden bg-white/5 animate-pulse"
           style={{ height: "14px" }}
@@ -165,11 +158,8 @@ export default function ModelMemoryBar({
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Header */}
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-          {t("settings.models.memoryEstimate")}
-        </span>
+      {/* Readout */}
+      <div className="flex items-baseline justify-end gap-2">
         <span className="text-xs font-mono">
           <span className={!fits ? "text-red-400 font-bold" : "text-primary"}>
             {fmtGb(totalGb)}

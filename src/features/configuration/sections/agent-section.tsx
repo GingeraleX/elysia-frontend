@@ -1,23 +1,30 @@
 "use client";
 
 import React from "react";
-import { RiRobot2Line } from "react-icons/ri";
 import { SiDocsify } from "react-icons/si";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "../setting-components";
+import { SettingItem, SettingTitle } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import SettingTextarea from "../setting-textarea";
+import SettingInput from "../setting-input";
 import SettingCheckbox from "../setting-checkbox";
-import { BackendConfig } from "@/domain/objects";
+import { BackendConfig, FrontendConfig } from "@/domain/objects";
+import {
+  RAW_AUDIT_TTL_BOUNDS,
+  RAW_AUDIT_TTL_DEFAULT_MINUTES,
+  TIMEOUT_BOUNDS,
+} from "@enviria/contracts";
+import { msToSeconds, secondsToMs } from "@/lib/duration";
 import { useLocalization } from "@/contexts/localization-context";
 import { useTheme } from "@/features/theme/theme-context";
+import { CONFIG_SECTION_META } from "../sections-meta";
 
 interface AgentSectionProps {
   currentUserConfig: BackendConfig | null;
+  /**
+   * The tenant's budgets. Absent in the per-conversation view, which edits a
+   * tree and has no frontend config to write.
+   */
+  currentFrontendConfig?: FrontendConfig | null;
 
   onUpdateFields: (key: string, value: unknown) => void;
   onUpdateSettings?: (
@@ -25,9 +32,19 @@ interface AgentSectionProps {
 
     value?: unknown,
   ) => void;
+  onUpdateFrontend?: (key: string, value: unknown) => void;
   title?: string; // Optional title override
   showDocumentation?: boolean; // Option to hide documentation button
-  showFeedbackSetting?: boolean; // Option to show/hide feedback setting
+  /**
+   * Show the tenant-level capability toggles (feedback, raw-turn audit,
+   * reflection, the two thinking captures).
+   *
+   * They belong to the tenant, not to a conversation: the per-conversation
+   * config view edits a tree, and a toggle there would write a tenant key into
+   * that tree. The cross-session recall sits outside this guard because it is
+   * the one capability a conversation may scope for itself.
+   */
+  showTenantToggles?: boolean;
 }
 
 /**
@@ -36,32 +53,36 @@ interface AgentSectionProps {
  */
 export default function AgentSection({
   currentUserConfig,
+  currentFrontendConfig,
   onUpdateFields,
   onUpdateSettings,
-  title = "Agent",
+  onUpdateFrontend,
+  title,
   showDocumentation = true,
-  showFeedbackSetting = true,
+  showTenantToggles = true,
 }: AgentSectionProps) {
   const { t } = useLocalization();
   const { theme } = useTheme();
   const wl = theme.whiteLabel;
   return (
-    <SettingCard>
-      <SettingHeader
-        icon={<RiRobot2Line />}
-        className="bg-highlight"
-        header={title}
-        buttonIcon={showDocumentation ? <SiDocsify /> : undefined}
-        buttonText={showDocumentation ? t("general.documentation") : undefined}
-        onClick={
+    <Panel>
+      <PanelHeader
+        icon={CONFIG_SECTION_META.agent.icon}
+        iconClassName={CONFIG_SECTION_META.agent.iconClassName}
+        title={title ?? t(CONFIG_SECTION_META.agent.labelKey)}
+        action={
           showDocumentation
-            ? () => {
-                window.open(wl.docsUrl || "https://weaviate.github.io/elysia/", "_blank");
+            ? {
+                icon: <SiDocsify />,
+                label: t("general.documentation"),
+                onClick: () => {
+                  window.open(wl.docsUrl || "https://weaviate.github.io/elysia/", "_blank");
+                },
               }
             : undefined
         }
       />
-      <SettingGroup>
+      <PanelBody>
         <SettingItem>
           <SettingTitle
             title={t("settings.agent.description")}
@@ -98,21 +119,143 @@ export default function AgentSection({
             }}
           />
         </SettingItem>
-        {showFeedbackSetting && (
-          <SettingItem>
-            <SettingTitle
-              title={t("settings.agent.improveOverTime")}
-              description={t("settings.agent.improveOverTimeDescription")}
-            />
-            <SettingCheckbox
-              value={currentUserConfig?.settings.USE_FEEDBACK || false}
-              onChange={(value) => {
-                onUpdateSettings?.("USE_FEEDBACK", value);
-              }}
-            />
-          </SettingItem>
+        {showTenantToggles && (
+          <>
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.agent.improveOverTime")}
+                description={t("settings.agent.improveOverTimeDescription")}
+              />
+              <SettingCheckbox
+                value={currentUserConfig?.settings.USE_FEEDBACK || false}
+                onChange={(value) => {
+                  onUpdateSettings?.("USE_FEEDBACK", value);
+                }}
+              />
+            </SettingItem>
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.agent.rawAudit")}
+                description={t("settings.agent.rawAuditDescription")}
+              />
+              <SettingCheckbox
+                value={currentUserConfig?.settings.RAW_AUDIT_ENABLED || false}
+                onChange={(value) => {
+                  onUpdateSettings?.("RAW_AUDIT_ENABLED", value);
+                }}
+              />
+            </SettingItem>
+            {currentUserConfig?.settings.RAW_AUDIT_ENABLED && (
+              <SettingItem>
+                <SettingTitle
+                  title={t("settings.agent.rawAuditTtl")}
+                  description={t("settings.agent.rawAuditTtlDescription")}
+                />
+                <SettingInput
+                  isProtected={false}
+                  value={
+                    currentUserConfig?.settings.RAW_AUDIT_TTL_MINUTES ??
+                    RAW_AUDIT_TTL_DEFAULT_MINUTES
+                  }
+                  unit="min"
+                  step={1}
+                  min={RAW_AUDIT_TTL_BOUNDS.minimum}
+                  max={RAW_AUDIT_TTL_BOUNDS.maximum}
+                  onChange={(value) => {
+                    onUpdateSettings?.("RAW_AUDIT_TTL_MINUTES", value);
+                  }}
+                />
+              </SettingItem>
+            )}
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.agent.reflection")}
+                description={t("settings.agent.reflectionDescription")}
+              />
+              <SettingCheckbox
+                value={currentUserConfig?.settings.REFLECTION_ENABLED || false}
+                onChange={(value) => {
+                  onUpdateSettings?.("REFLECTION_ENABLED", value);
+                }}
+              />
+            </SettingItem>
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.agent.thinkingCapture")}
+                description={t("settings.agent.thinkingCaptureDescription")}
+              />
+              <SettingCheckbox
+                value={currentUserConfig?.settings.COMPLEX_USE_REASONING || false}
+                onChange={(value) => {
+                  onUpdateSettings?.("COMPLEX_USE_REASONING", value);
+                }}
+              />
+            </SettingItem>
+            <SettingItem>
+              <SettingTitle
+                title={t("settings.agent.routerThinkingCapture")}
+                description={t("settings.agent.routerThinkingCaptureDescription")}
+              />
+              <SettingCheckbox
+                value={currentUserConfig?.settings.BASE_USE_REASONING || false}
+                onChange={(value) => {
+                  onUpdateSettings?.("BASE_USE_REASONING", value);
+                }}
+              />
+            </SettingItem>
+            {onUpdateFrontend && (
+              <>
+                <SettingItem>
+                  <SettingTitle
+                    title={t("settings.agent.treeTimeout")}
+                    description={t("settings.agent.treeTimeoutDesc")}
+                  />
+                  <SettingInput
+                    isProtected={false}
+                    value={msToSeconds(currentFrontendConfig?.tree_timeout ?? 0)}
+                    unit="s"
+                    step="any"
+                    min={msToSeconds(TIMEOUT_BOUNDS.tree_timeout.minimum)}
+                    max={msToSeconds(TIMEOUT_BOUNDS.tree_timeout.maximum)}
+                    onChange={(value) => {
+                      onUpdateFrontend("tree_timeout", secondsToMs(value));
+                    }}
+                  />
+                </SettingItem>
+                <SettingItem>
+                  <SettingTitle
+                    title={t("settings.agent.clientTimeout")}
+                    description={t("settings.agent.clientTimeoutDesc")}
+                  />
+                  <SettingInput
+                    isProtected={false}
+                    value={msToSeconds(currentFrontendConfig?.client_timeout ?? 0)}
+                    unit="s"
+                    step="any"
+                    min={msToSeconds(TIMEOUT_BOUNDS.client_timeout.minimum)}
+                    max={msToSeconds(TIMEOUT_BOUNDS.client_timeout.maximum)}
+                    onChange={(value) => {
+                      onUpdateFrontend("client_timeout", secondsToMs(value));
+                    }}
+                  />
+                </SettingItem>
+              </>
+            )}
+          </>
         )}
-      </SettingGroup>
-    </SettingCard>
+        <SettingItem>
+          <SettingTitle
+            title={t("settings.agent.crossSessionRecall")}
+            description={t("settings.agent.crossSessionRecallDescription")}
+          />
+          <SettingCheckbox
+            value={currentUserConfig?.settings.CROSS_SESSION_RECALL || false}
+            onChange={(value) => {
+              onUpdateSettings?.("CROSS_SESSION_RECALL", value);
+            }}
+          />
+        </SettingItem>
+      </PanelBody>
+    </Panel>
   );
 }

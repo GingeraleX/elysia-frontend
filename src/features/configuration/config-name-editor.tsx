@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Input } from "../../components/ui/input";
+import { Notice } from "../../components/ui/notice";
 import {
   Tooltip,
   TooltipContent,
@@ -79,26 +80,26 @@ export default function ConfigNameEditor({
         {/* Status indicators and validation messages */}
         <div className="flex flex-row items-center gap-2 flex-wrap">
           {nameExists && (
-            <div className="flex flex-row fade-in items-center gap-2 bg-destructive text-destructive-foreground rounded-md px-2 py-1">
-              <IoWarning size={12} />
-              <p className="text-xs">Name exists</p>
-            </div>
+            <Notice
+              tone="error"
+              icon={<IoWarning size={12} />}
+              className="w-auto px-2 py-1"
+              title="Name exists"
+            />
           )}
           {nameIsEmpty && (
-            <div className="flex flex-row fade-in items-center gap-2 bg-destructive text-destructive-foreground rounded-md px-2 py-1">
-              <IoWarning size={12} />
-              <p className="text-xs">Name required</p>
-            </div>
+            <Notice
+              tone="error"
+              icon={<IoWarning size={12} />}
+              className="w-auto px-2 py-1"
+              title="Name required"
+            />
           )}
           {isNewConfig && !loadingConfigs && (
-            <div className="flex flex-row fade-in items-center gap-2 bg-primary/10 rounded-md px-2 py-1">
-              <p className="text-xs text-primary">New Config</p>
-            </div>
+            <Notice tone="info" className="w-auto px-2 py-1" title="New Config" />
           )}
           {isDefaultConfig && !loadingConfigs && (
-            <div className="flex flex-row fade-in items-center gap-2 bg-highlight/10 rounded-md px-2 py-1">
-              <p className="text-xs text-highlight">Default</p>
-            </div>
+            <Notice tone="info" className="w-auto px-2 py-1" title="Default" />
           )}
         </div>
       </div>

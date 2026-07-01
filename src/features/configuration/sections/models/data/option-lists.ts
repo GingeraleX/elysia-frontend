@@ -1,10 +1,11 @@
 /**
  * The model lists the pickers offer, when the list is not the provider's own.
  *
- * The embedder and the extraction slot are the two choices the editor hardcodes
- * rather than reading from the models endpoint: one is a fixed set of hosted or
- * local encoders, the other a shortlist of aliases with the weight they load.
- * Both used to be array literals inside JSX, which put a model's size and
+ * The embedder, the extraction slot and the re-ranker are the choices the
+ * editor hardcodes rather than reading from the models endpoint: a fixed set of
+ * hosted or local encoders, a shortlist of aliases with the weight they load,
+ * and the cross-encoders that re-rank the retrieved records.
+ * They used to be array literals inside JSX, which put a model's size and
  * description in the middle of a combobox prop.
  */
 
@@ -70,4 +71,32 @@ export const CLOUD_EXTRACTION_MODELS: ModelChoice[] = [
   { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash  (Fast · recommended)" },
   { value: "gemini-2.0-flash-001", label: "Gemini 2.0 Flash  (Lightweight)" },
   { value: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite  (Cheapest)" },
+];
+
+/**
+ * The hosted re-rankers.
+ *
+ * A re-ranker reads every retrieved record against the question and puts the
+ * ones that answer it first. The gateway serves Cohere's re-rank models under
+ * their own names; the first entry is the one it routes to by default.
+ */
+export const CLOUD_RERANK_MODELS: ModelChoice[] = [
+  { value: "rerank", label: "Rerank  (Default · multilingual)" },
+  { value: "rerank-v3.5", label: "Rerank v3.5  (Best quality)" },
+  { value: "rerank-multilingual-v3.0", label: "Rerank Multilingual v3.0" },
+  { value: "rerank-english-v3.0", label: "Rerank English v3.0  (Fastest · English only)" },
+];
+
+/**
+ * The local re-rankers.
+ *
+ * Cross-encoders that ship ONNX weights, so `transformers.js` runs them on the
+ * box with no server to install. Ordered by size: the small ones are the ones a
+ * CPU can afford.
+ */
+export const LOCAL_RERANK_MODELS: ModelChoice[] = [
+  { value: "Xenova/ms-marco-MiniLM-L-6-v2", label: "MiniLM-L6 v2  (Fast · 6 layers)" },
+  { value: "Xenova/ms-marco-TinyBERT-L-2-v2", label: "TinyBERT-L2 v2  (Fastest · 2 layers)" },
+  { value: "Xenova/ms-marco-MiniLM-L-12-v2", label: "MiniLM-L12 v2  (Best quality · 12 layers)" },
+  { value: "Xenova/bge-reranker-base", label: "BGE Reranker Base  (Multilingual)" },
 ];

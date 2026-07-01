@@ -2,15 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import { MdCloudQueue } from "react-icons/md";
-import { FaServer, FaSpinner } from "react-icons/fa";
+import { FaServer } from "react-icons/fa";
 import { IoInformationCircle } from "react-icons/io5";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "../setting-components";
+import { SettingItem, SettingTitle } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import SettingCombobox from "../setting-combobox";
 import SettingInput from "../setting-input";
 import { Button } from "../../../components/ui/button";
@@ -97,14 +92,14 @@ export default function ProcessingModeSection({
   const accentBg = isCloud ? "bg-highlight/10" : "bg-accent/10";
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={activeMode === "cloud" ? <MdCloudQueue /> : <FaServer />}
-        className={activeMode === "cloud" ? "bg-highlight/20" : "bg-accent/20"}
-        header="Processing Mode"
+        iconClassName={activeMode === "cloud" ? "bg-highlight/20" : "bg-accent/20"}
+        title="Processing Mode"
       />
 
-      <SettingGroup>
+      <PanelBody>
         {/* Tab switcher */}
         <div className="flex gap-1 p-1 bg-background rounded-lg border border-foreground/20 w-fit">
           {(["cloud", "local"] as SystemMode[]).map((tab) => {
@@ -160,13 +155,9 @@ export default function ProcessingModeSection({
                         : "bg-accent/10 text-accent hover:bg-accent/20 border border-accent/40"
                     }`}
               >
-                {switching ? (
-                  <FaSpinner className="animate-spin" size={11} />
-                ) : isCloud ? (
-                  <MdCloudQueue size={12} />
-                ) : (
-                  <FaServer size={11} />
-                )}
+                <span className={switching ? "animate-pulse opacity-60" : undefined}>
+                  {isCloud ? <MdCloudQueue size={12} /> : <FaServer size={11} />}
+                </span>
                 {switching ? "Switching..." : `Switch to ${isCloud ? "Online" : "Offline"}`}
               </Button>
             )}
@@ -309,7 +300,7 @@ export default function ProcessingModeSection({
         </div>
 
         {error && <p className="text-error text-sm">⚠️ {error}</p>}
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

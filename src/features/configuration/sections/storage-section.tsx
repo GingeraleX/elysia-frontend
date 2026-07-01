@@ -1,22 +1,17 @@
 "use client";
 
 import React from "react";
-import { MdStorage } from "react-icons/md";
 import { IoCopy } from "react-icons/io5";
 import { FaCloud, FaServer, FaDatabase } from "react-icons/fa";
 import { Button } from "../../../components/ui/button";
-import {
-  SettingCard,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-  SettingToggle,
-} from "../setting-components";
+import { SettingItem, SettingTitle, SettingToggle } from "../setting-components";
+import { Panel, PanelBody } from "@/components/ui/panel";
 import SettingInput from "../setting-input";
 import SettingCheckbox from "../setting-checkbox";
 import WarningCard from "../warning-card";
 import { FrontendConfig } from "@/domain/objects";
 import { useLocalization } from "@/contexts/localization-context";
+import { CONFIG_SECTION_META } from "../sections-meta";
 
 interface StorageSectionProps {
   currentFrontendConfig: FrontendConfig | null;
@@ -50,13 +45,15 @@ export default function StorageSection({
   const { t } = useLocalization();
 
   return (
-    <SettingCard>
+    <Panel>
       <div className="flex flex-col sm:flex-row items-start sm:items-center w-full justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="h-7 w-7 bg-background rounded-md flex items-center justify-center">
-            <MdStorage />
+          <div
+            className={`h-7 w-7 ${CONFIG_SECTION_META.storage.iconClassName} rounded-md flex items-center justify-center`}
+          >
+            {CONFIG_SECTION_META.storage.icon}
           </div>
-          <p className="text-primary text-lg">{t("settings.storage.title")}</p>
+          <p className="text-primary text-lg">{t(CONFIG_SECTION_META.storage.labelKey)}</p>
         </div>
         <div className="flex items-center justify-end w-full sm:w-auto">
           <div>
@@ -81,7 +78,7 @@ export default function StorageSection({
         <WarningCard title={t("settings.storage.configRequired")} issues={storageIssues} />
       )}
 
-      <SettingGroup>
+      <PanelBody>
         <SettingItem>
           <SettingTitle
             title={t("settings.storage.storageType")}
@@ -303,7 +300,7 @@ export default function StorageSection({
             }}
           />
         </SettingItem>
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

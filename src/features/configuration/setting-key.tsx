@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
+import { useLocalization } from "@/contexts/localization-context";
 
 import { IoMdEye } from "react-icons/io";
 import { IoMdEyeOff } from "react-icons/io";
@@ -28,6 +29,7 @@ const SettingKey: React.FC<SettingInputProps> = ({
   onChange,
   onRemove,
 }) => {
+  const { t } = useLocalization();
   const [visible, setVisible] = useState(isProtected && !startEditable);
   const [editable, setEditable] = useState(startEditable);
 
@@ -70,7 +72,7 @@ const SettingKey: React.FC<SettingInputProps> = ({
           value={currentKey}
           onChange={(e) => setCurrentKey(e.target.value)}
           disabled={!editable}
-          placeholder="Key name"
+          placeholder={t("settings.apiKeys.keyName")}
         />
       </div>
 
@@ -81,7 +83,7 @@ const SettingKey: React.FC<SettingInputProps> = ({
           value={currentValue}
           onChange={(e) => setCurrentValue(e.target.value)}
           disabled={!editable}
-          placeholder="Key value"
+          placeholder={t("settings.apiKeys.keyValue")}
           className="flex-1"
         />
         {!editable && (

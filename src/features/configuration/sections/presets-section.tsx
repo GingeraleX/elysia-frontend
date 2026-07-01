@@ -12,13 +12,15 @@
 import React from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { useLocalization } from "@/contexts/localization-context";
+import { useInspector } from "@/contexts/session/inspector-context";
 import PresetEditor from "@/features/presets/preset-editor";
+import { isAdminRole } from "@/lib/roles";
 
 const PresetsSection: React.FC = () => {
   const { user } = useAuth();
   const { t } = useLocalization();
-  const role = (user?.role || "").toUpperCase();
-  const canAuthor = role === "OWNER" || role === "ADMIN";
+  const inspector = useInspector();
+  const canAuthor = isAdminRole(user?.role);
 
   if (!canAuthor) {
     return (
@@ -33,7 +35,13 @@ const PresetsSection: React.FC = () => {
     );
   }
 
-  return <PresetEditor />;
+  // Inspecting another tenancy: presets are keyed by tenant id, so wait for it
+  // to resolve rather than fall back to the caller's tenant and mislabel it.
+  if (inspector && !inspector.targetTenantId) {
+    return <p className="text-sm text-secondary">{t("general.loading")}</p>;
+  }
+
+  return <PresetEditor tenantId={inspector?.targetTenantId ?? undefined} />;
 };
 
 export default PresetsSection;

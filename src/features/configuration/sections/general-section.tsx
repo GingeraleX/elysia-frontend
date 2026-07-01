@@ -12,14 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-  SettingToggle,
-} from "../setting-components";
+import { SettingItem, SettingTitle, SettingToggle } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import {
   useLocalization,
   SUPPORTED_LANGUAGES,
@@ -75,23 +69,23 @@ export default function GeneralSection() {
 
   if (!isHydrated) {
     return (
-      <SettingCard>
+      <Panel>
         <div className="animate-pulse flex flex-col gap-4">
           <div className="h-7 w-48 bg-foreground/10 rounded-md" />
           <div className="h-4 w-full bg-foreground/5 rounded-md" />
           <div className="h-10 w-full bg-foreground/5 rounded-md" />
         </div>
-      </SettingCard>
+      </Panel>
     );
   }
 
   return (
-    <SettingCard>
+    <Panel>
       {/* Header */}
-      <SettingHeader
+      <PanelHeader
         icon={<IoSettingsSharp />}
-        className="bg-accent"
-        header={t("settings.generalSettings")}
+        iconClassName="bg-accent"
+        title={t("settings.generalSettings")}
       />
 
       {/* Localization label */}
@@ -105,7 +99,7 @@ export default function GeneralSection() {
         <p className="text-sm text-secondary">{t("settings.localization.description")}</p>
       </div>
 
-      <SettingGroup>
+      <PanelBody>
         {/* Language */}
         <SettingItem>
           <SettingTitle
@@ -220,7 +214,7 @@ export default function GeneralSection() {
             </p>
           </div>
         </SettingItem>
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

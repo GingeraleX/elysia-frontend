@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Button } from "../../components/ui/button";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 import {
   Select,
   SelectContent,
@@ -165,7 +166,7 @@ export function DesktopConfigSidebar({
           ))}
         {loadingConfigs && (
           <div className="flex flex-row items-center justify-center w-full">
-            <p className="text-primary shine text-sm mt-4">{t("settings.loadingConfigs")}</p>
+            <LoadingIndicator label={t("settings.loadingConfigs")} className="mt-4" />
           </div>
         )}
       </div>

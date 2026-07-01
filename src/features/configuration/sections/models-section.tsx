@@ -1,17 +1,19 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { TbManualGearboxFilled } from "react-icons/tb";
 import { FaRobot } from "react-icons/fa";
-import { SettingCard, SettingHeader, SettingGroup } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import WarningCard from "../warning-card";
+import { CONFIG_SECTION_META } from "../sections-meta";
 import { type ComboboxOption } from "../setting-combobox";
-import { BackendConfig, ModelProvider } from "@/domain/objects";
+import { BackendConfig, LocalEndpoint, ModelProvider } from "@/domain/objects";
 import { SystemMode, ModelOverrides } from "@/lib/api/mode-toggle";
 import { useMode } from "@/contexts/mode-context";
+import { useInspector } from "@/contexts/session/inspector-context";
 import { useStackMode } from "@/contexts/stack-mode-context";
 import { useLocalization } from "@/contexts/localization-context";
 import { useModelStatus } from "@/features/configuration/hooks/use-model-status";
 import { useModelCatalog } from "@/features/configuration/hooks/use-model-catalog";
 import { useDownloadedModels } from "@/features/configuration/hooks/use-downloaded-models";
+import { useTargetMode } from "@/features/configuration/hooks/use-target-mode";
 import { AuthContext } from "@/contexts/auth-context";
 import { type PlanResult, type Remediation } from "../model-memory-bar";
 import { api } from "@/lib/eden";
@@ -27,14 +29,19 @@ import { GpuStatusCard } from "./models/gpu-status-card";
 import { LocalExtractionCard } from "./models/local-extraction-card";
 import { MemoryCard } from "./models/memory-card";
 import { ModeTabs } from "./models/mode-tabs";
+import { InspectorModeToggle } from "./models/inspector-mode-toggle";
+import { RerankerRow } from "./models/reranker-row";
 import { StackModeCard } from "./models/stack-mode-card";
-import { modelOptionsFor } from "./models/data/catalog";
+import { modelOptionsFor, restrictsToDownloaded } from "./models/data/catalog";
 import { modeTone } from "./models/data/mode-tone";
 import { retuneForModel, seedCtx, seedGpuMemGb, seedTemp } from "./models/data/slot-tuning";
 import { applyOverrides, remediationIntent, type SlotTuning } from "./models/data/stack-intent";
+import { isOwnerRole } from "@/lib/roles";
 
 interface ModelsSectionProps {
   currentUserConfig: BackendConfig | null;
+  /** The endpoint the backend reports as in force, with its provenance. */
+  localEndpoint?: LocalEndpoint | null;
   modelsData: { [key: string]: ModelProvider } | null;
   loadingModels: boolean;
   modelsIssues: string[];
@@ -53,7 +60,13 @@ interface ModelsSectionProps {
   showDocumentation?: boolean;
   title?: string;
   onResetConfig?: () => void;
-  onModeChange?: (newMode: SystemMode) => void;
+  /**
+   * True when an OWNER is inspecting another tenancy. The model and provider
+   * selectors still edit the inspected record, but the deployment-wide GPU
+   * stack controls are hidden: they drive the caller's machine, not the
+   * target's, and the running stack is managed in the OWNER's own workspace.
+   */
+  inspecting?: boolean;
 }
 
 /**
@@ -62,6 +75,7 @@ interface ModelsSectionProps {
  */
 export default function ModelsSection({
   currentUserConfig,
+  localEndpoint,
   modelsData,
   loadingModels,
   modelsIssues,
@@ -73,17 +87,22 @@ export default function ModelsSection({
   onUpdateConfig,
   setChangedConfig,
   showDocumentation = true,
-  title = "Models",
+  title,
   onResetConfig,
-  onModeChange,
+  inspecting = false,
 }: ModelsSectionProps) {
-  // ── Mode from shared context — syncs with sidebar ModeToggle, ImportDataPage, etc.
-  const { mode: activeMode, switching, switchMode } = useMode();
+  // ── Active mode ──
+  // On the caller's own workspace this is the shared ModeContext, which the
+  // sidebar toggle drives. While inspecting it is the target tenant's mode, read
+  // and switched in isolation — the caller's running mode is never touched.
+  const { mode: callerMode } = useMode();
+  const inspector = useInspector();
+  const targetMode = useTargetMode(inspector?.targetUserId ?? null);
+  const activeMode = inspector ? targetMode.mode : callerMode;
 
   // viewTab: which tab the user is *viewing* (can differ from activeMode
   // when browsing the inactive tab). Snaps to activeMode on external switch.
   const [viewTab, setViewTab] = useState<SystemMode>(activeMode);
-  const [modeError, setModeError] = useState<string | null>(null);
 
   // Stack mode from shared StackModeContext — syncs with ImportDataPage
   const {
@@ -99,8 +118,9 @@ export default function ModelsSection({
   } = useStackMode();
   const { t } = useLocalization();
 
-  // Poll model readiness when viewing local tab
-  const { status: modelStatus } = useModelStatus(viewTab === "local", 5000);
+  // Poll model readiness when viewing local tab — never for an inspected
+  // tenant, whose models do not run on the caller's stack.
+  const { status: modelStatus } = useModelStatus(viewTab === "local" && !inspecting, 5000);
 
   // ── Dynamic catalog maps — fetched from backend, override static fallback tables ──
   // Enables any new model added to MODEL_SWAP_CATALOG to immediately get correct
@@ -110,10 +130,9 @@ export default function ModelsSection({
   // Tenant admins only get to pick weights that exist on the machine. OWNER
   // manages the library itself (Settings → Models tab) and keeps the full list.
   const { user: authUser } = useContext(AuthContext) ?? {};
-  const isOwnerRole =
-    String((authUser as { role?: string } | null)?.role ?? "").toUpperCase() === "OWNER";
+  const ownerRole = isOwnerRole(authUser?.role);
   const { available: downloadedAliases } = useDownloadedModels(
-    viewTab === "local" && !isOwnerRole && !!authUser,
+    viewTab === "local" && !ownerRole && !!authUser,
   );
 
   // Merged lookup helpers live in models/data/catalog — they take the catalog as
@@ -154,7 +173,7 @@ export default function ModelsSection({
   const fetchPlan = useCallback(() => {
     if (planTimerRef.current) clearTimeout(planTimerRef.current);
     planTimerRef.current = setTimeout(async () => {
-      if (viewTab === "cloud") return; // Only relevant for local mode
+      if (viewTab === "cloud" || inspecting) return; // Local-only; never plan the caller's stack for an inspected tenant
       setPlanLoading(true);
       setPlanError(null);
       try {
@@ -183,7 +202,16 @@ export default function ModelsSection({
     }, 300);
     // t is a stable localization function; plan depends only on the model/ctx/gpu inputs
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewTab, currentUserConfig?.settings, flashCtx, brainCtx, ocrCtx, gpuMemGb, stackMode]);
+  }, [
+    viewTab,
+    inspecting,
+    currentUserConfig?.settings,
+    flashCtx,
+    brainCtx,
+    ocrCtx,
+    gpuMemGb,
+    stackMode,
+  ]);
 
   // Trigger plan-stack on model/ctx/gpu changes
   useEffect(() => {
@@ -212,18 +240,6 @@ export default function ModelsSection({
   }, [currentUserConfig?.id]);
 
   // Stack mode is GPU-only — managed by StackModeContext, no local fetch needed
-
-  async function handleSwitch(to: SystemMode) {
-    if (to === activeMode || switching) return;
-    setModeError(null);
-    const ok = await switchMode(to);
-    if (ok) {
-      onUpdateSettings("PROCESSING_MODE", to);
-      onModeChange?.(to);
-    } else {
-      setModeError(t("settings.models.switchFailed"));
-    }
-  }
 
   // Apply all pending local changes (models + temp + ctx) to the running stack.
   // Uses per-slot swap — only restarts slots that actually changed.
@@ -276,9 +292,11 @@ export default function ModelsSection({
     });
   }
 
-  // Big brain locks local model fields — everything routes to the 32B model
+  // Big brain locks local model fields — everything routes to the 32B model.
+  // An inspected record is not running on the caller's stack, so the lock does
+  // not apply: the OWNER edits the target's model choices freely.
   const isCloud = viewTab === "cloud";
-  const isBigBrain = !isCloud && stackMode === "big_brain";
+  const isBigBrain = !isCloud && !inspecting && stackMode === "big_brain";
 
   // Build model overrides from current settings — forwarded to start_agents.sh as GGUF env vars
   const stackOverrides: ModelOverrides | undefined = !isCloud
@@ -355,7 +373,7 @@ export default function ModelsSection({
    * actually on the box; an OWNER (or an unknown library) gets the full list.
    */
   function modelOptions(provider: string): ComboboxOption[] {
-    const restrict = provider === "local" && !isOwnerRole;
+    const restrict = restrictsToDownloaded(provider, ownerRole);
     return modelOptionsFor(modelsData, provider, restrict ? downloadedAliases : null);
   }
 
@@ -370,16 +388,18 @@ export default function ModelsSection({
   const tone = modeTone(isCloud);
 
   return (
-    <SettingCard>
-      <SettingHeader
-        icon={<TbManualGearboxFilled />}
-        className="bg-alt_color_a"
-        header={title}
-        buttonIcon={showDocumentation ? <FaRobot /> : undefined}
-        buttonText={showDocumentation ? t("settings.models.availableModels") : undefined}
-        onClick={
+    <Panel>
+      <PanelHeader
+        icon={CONFIG_SECTION_META.models.icon}
+        iconClassName={CONFIG_SECTION_META.models.iconClassName}
+        title={title ?? t(CONFIG_SECTION_META.models.labelKey)}
+        action={
           showDocumentation
-            ? () => window.open("https://openrouter.ai/models", "_blank")
+            ? {
+                icon: <FaRobot />,
+                label: t("settings.models.availableModels"),
+                onClick: () => window.open("https://openrouter.ai/models", "_blank"),
+              }
             : undefined
         }
       />
@@ -389,25 +409,33 @@ export default function ModelsSection({
         <WarningCard title={t("settings.models.configRequired")} issues={modelsIssues} />
       )}
 
-      <SettingGroup>
+      <PanelBody>
         <ModeTabs
           viewTab={viewTab}
           activeMode={activeMode}
-          isViewingActive={isViewingActive}
-          switching={switching}
-          modeError={modeError}
           missingApiKeys={missingApiKeys}
           onSelectTab={setViewTab}
-          onSwitch={handleSwitch}
         />
 
-        {/* ── GPU stack mode (local tab only) ── */}
-        {!isCloud && (
+        {/* The inspected tenancy has no sidebar toggle, so the OWNER switches its
+            mode here. Never rendered on the caller's own workspace. */}
+        {inspector && (
+          <InspectorModeToggle
+            mode={targetMode.mode}
+            switching={targetMode.switching || targetMode.loading}
+            onSwitch={(to) => {
+              void targetMode.switchMode(to);
+            }}
+          />
+        )}
+
+        {/* ── GPU stack mode (local tab only, never while inspecting) ── */}
+        {!isCloud && !inspecting && (
           <StackModeCard stackOverrides={stackOverrides} modelWarnings={modelWarnings} />
         )}
 
-        {/* ── VRAM / RAM estimate chart (local tab only) ── */}
-        {!isCloud && (
+        {/* ── VRAM / RAM estimate chart (local tab only, never while inspecting) ── */}
+        {!isCloud && !inspecting && (
           <MemoryCard
             gpuMemGb={gpuMemGb}
             setGpuMemGb={setGpuMemGb}
@@ -419,8 +447,8 @@ export default function ModelsSection({
           />
         )}
 
-        {/* ── Apply button (local tab only) ─────────────────────────────── */}
-        {!isCloud && (
+        {/* ── Apply button (local tab only, never while inspecting) ─────── */}
+        {!isCloud && !inspecting && (
           <ApplyBar
             pendingChanges={pendingChanges}
             scriptsConfigured={scriptsConfigured}
@@ -432,8 +460,8 @@ export default function ModelsSection({
           />
         )}
 
-        {/* ── GPU slot status (local tab only) ── */}
-        {!isCloud && (
+        {/* ── GPU slot status (local tab only, never while inspecting) ── */}
+        {!isCloud && !inspecting && (
           <GpuStatusCard
             scriptsConfigured={scriptsConfigured}
             sshMode={sshMode}
@@ -503,6 +531,14 @@ export default function ModelsSection({
           onUpdateSettings={onUpdateSettings}
         />
 
+        {/* The re-ranker is the tenant's choice in BOTH stacks: the cloud one
+            asks a hosted API, the local one runs a cross-encoder on the box. */}
+        <RerankerRow
+          isCloud={isCloud}
+          currentUserConfig={currentUserConfig}
+          onUpdateSettings={onUpdateSettings}
+        />
+
         {!isCloud && (
           <LocalExtractionCard
             isBigBrain={isBigBrain}
@@ -529,11 +565,12 @@ export default function ModelsSection({
           isCloud={isCloud}
           isBigBrain={isBigBrain}
           currentUserConfig={currentUserConfig}
+          localEndpoint={localEndpoint}
           onUpdateSettings={onUpdateSettings}
         />
 
         <Callouts isCloud={isCloud} tone={tone} onResetConfig={onResetConfig} />
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

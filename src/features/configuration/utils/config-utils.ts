@@ -5,6 +5,19 @@ import { BackendConfig, FrontendConfig } from "@/domain/objects";
  */
 
 /**
+ * The settings patch a config updater applies, from either call form.
+ *
+ * Both configuration scopes — the tenant's Settings and a conversation's
+ * override — edit the same flat settings object, so the merge lives here once.
+ */
+export function settingsPatch(
+  keyOrUpdates: string | Record<string, unknown>,
+  value?: unknown,
+): Record<string, unknown> {
+  return typeof keyOrUpdates === "string" ? { [keyOrUpdates]: value } : keyOrUpdates;
+}
+
+/**
  * Helper function to determine if "Use Same Cluster" button should be highlighted
  * Returns true when storage settings don't match Weaviate cluster settings
  */

@@ -16,6 +16,7 @@ import {
   kvPerKTokenFor,
   maxCtxFor,
   modelOptionsFor,
+  restrictsToDownloaded,
   type ModelsData,
 } from "./catalog";
 
@@ -96,6 +97,25 @@ describe("kvPerKTokenFor", () => {
 
   it("returns undefined for an unknown alias rather than inventing a cost", () => {
     expect(kvPerKTokenFor(EMPTY, "not-a-model")).toBeUndefined();
+  });
+});
+
+describe("restrictsToDownloaded", () => {
+  it("limits a tenant admin to the weights on the machine", () => {
+    expect(restrictsToDownloaded("local", false)).toBe(true);
+  });
+
+  it("leaves the owner the whole local catalogue", () => {
+    // The owner manages the library, so they must be able to see — and start
+    // downloading — a weight that is not there yet.
+    expect(restrictsToDownloaded("local", true)).toBe(false);
+  });
+
+  it("never restricts a cloud provider", () => {
+    // Cloud weights are not on this machine, so there is nothing to restrict
+    // them to.
+    expect(restrictsToDownloaded("cloud", false)).toBe(false);
+    expect(restrictsToDownloaded("cloud", true)).toBe(false);
   });
 });
 

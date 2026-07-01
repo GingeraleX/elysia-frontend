@@ -3,7 +3,7 @@
 import React from "react";
 import { StackMode, ModelOverrides } from "@/lib/api/mode-toggle";
 import { useStackMode } from "@/contexts/stack-mode-context";
-import LoadingDots from "./loading-dots";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 import { useLocalization } from "@/contexts/localization-context";
 
 type TFunc = (key: string, params?: Record<string, string>) => string;
@@ -286,8 +286,11 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
               ].join(" ")}
             >
               <span>{icon}</span>
-              {isSwitching ? <LoadingDots /> : <span>{t(labelKey)}</span>}
-              {isActive && stackBooting && !isSwitching && <LoadingDots />}
+              {/* The label is the indicator: it takes the shared glow while the
+                  stack switches rather than adding a second widget beside it. */}
+              <span className={isSwitching || (isActive && stackBooting) ? "shine" : undefined}>
+                {t(labelKey)}
+              </span>
             </button>
           );
         })}
@@ -296,7 +299,7 @@ export default function StackModeSlider({ compact = false, overrides }: StackMod
       {/* Status line — full variant only */}
       {!compact && (
         <div className="flex items-center gap-1.5">
-          {isLoading && <LoadingDots className="text-amber-400/70" />}
+          {isLoading && <LoadingIndicator size="xs" />}
           <p className={`text-xs transition-colors ${statusColor}`}>
             {statusText}
             {scriptsConfigured && sshMode && !isLoading && (
