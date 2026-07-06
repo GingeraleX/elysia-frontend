@@ -1,9 +1,10 @@
 "use client";
 
-import { SettingCard, SettingGroup } from "../../configuration/setting-components";
-import { useLocalization } from "../../../contexts/localization-context";
-import { type PipelineLog } from "./types";
+import { Button } from "@/components/ui/button";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
+import { useLocalization } from "@/contexts/localization-context";
 import { formatTraceLine, traceCounters } from "./data/pipeline-trace";
+import { type PipelineLog } from "./types";
 
 /**
  * The debug panel: every websocket frame the run saw, colourised by type, with
@@ -34,42 +35,32 @@ export function PipelineTraceCard({
     <>
       {/* Pipeline Trace debug panel */}
       {logs.length > 0 && (
-        <SettingCard>
-          <SettingGroup>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-secondary uppercase tracking-wide">
-                  {t("data.ingest.pipelineTrace")}
-                </span>
-                <span className="text-[10px] text-secondary/50 bg-background_alt px-1.5 py-0.5 rounded">
-                  {logs.length} {t("data.ingest.events")}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    const text = logs.map(formatTraceLine).join("\n");
-                    navigator.clipboard?.writeText(text).catch(() => {});
-                  }}
-                  className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
-                  title="Copy plain text log"
-                >
-                  {t("data.ingest.copy")}
-                </button>
-                <button
-                  onClick={() => onToggleLog()}
-                  className="text-[10px] text-secondary/60 hover:text-secondary transition-colors"
-                >
-                  {showLog ? t("data.ingest.hide") : t("data.ingest.show")}
-                </button>
-              </div>
+        <Panel>
+          <PanelHeader
+            eyebrow={`${logs.length} ${t("data.ingest.events")}`}
+            title={t("data.ingest.pipelineTrace")}
+          />
+
+          <PanelBody>
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                title={t("data.ingest.copyPlainTextLog")}
+                onClick={() => {
+                  const text = logs.map(formatTraceLine).join("\n");
+                  navigator.clipboard?.writeText(text).catch(() => {});
+                }}
+              >
+                {t("data.ingest.copy")}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => onToggleLog()}>
+                {showLog ? t("data.ingest.hide") : t("data.ingest.show")}
+              </Button>
             </div>
 
             {showLog && (
-              <div
-                className="mt-2 max-h-64 overflow-y-auto rounded border border-foreground bg-black/30 p-2 font-mono"
-                style={{ fontSize: "10px", lineHeight: "1.5" }}
-              >
+              <div className="max-h-64 overflow-y-auto rounded-md border border-border/50 bg-background/60 p-2 font-mono text-[10px] leading-[1.5]">
                 {logs.map((log, i) => {
                   const isError = log.type === "error" || log.type === "ws_error";
                   const isWarn = log.type === "extraction_warning";
@@ -77,21 +68,21 @@ export function PipelineTraceCard({
                   const isRecord = log.type === "record";
                   const isOpen = log.type === "ws_open";
                   const typeColor = isError
-                    ? "text-red-400"
+                    ? "text-error"
                     : isWarn
-                      ? "text-amber-400"
+                      ? "text-warning"
                       : isDone
-                        ? "text-emerald-400"
+                        ? "text-accent"
                         : isRecord
-                          ? "text-blue-400/70"
+                          ? "text-highlight/70"
                           : isOpen
-                            ? "text-emerald-300/70"
+                            ? "text-accent/70"
                             : "text-secondary/70";
                   return (
-                    <div key={i} className="flex gap-2 py-[1px] border-b border-white/5">
-                      <span className="text-secondary/30 shrink-0 w-24">{log.ts}</span>
-                      <span className={`shrink-0 w-28 ${typeColor}`}>{log.type.toUpperCase()}</span>
-                      <span className="text-primary/70 truncate">{log.summary}</span>
+                    <div key={i} className="flex gap-2 border-b border-border/40 py-[1px]">
+                      <span className="w-24 shrink-0 text-secondary/30">{log.ts}</span>
+                      <span className={`w-28 shrink-0 ${typeColor}`}>{log.type.toUpperCase()}</span>
+                      <span className="truncate text-primary/70">{log.summary}</span>
                     </div>
                   );
                 })}
@@ -99,7 +90,7 @@ export function PipelineTraceCard({
             )}
 
             {/* Quick counters row */}
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-secondary/60">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-secondary/60">
               <span>
                 {t("data.ingest.filesSent")}:{" "}
                 <span className="text-secondary">{counters.filesSent}</span>
@@ -114,7 +105,7 @@ export function PipelineTraceCard({
               </span>
               <span>
                 {t("data.ingest.warningsLabel")}:{" "}
-                <span className={warningCount > 0 ? "text-amber-400" : "text-secondary"}>
+                <span className={warningCount > 0 ? "text-warning" : "text-secondary"}>
                   {counters.warnings}
                 </span>
               </span>
@@ -125,8 +116,8 @@ export function PipelineTraceCard({
                 </span>
               )}
             </div>
-          </SettingGroup>
-        </SettingCard>
+          </PanelBody>
+        </Panel>
       )}
     </>
   );

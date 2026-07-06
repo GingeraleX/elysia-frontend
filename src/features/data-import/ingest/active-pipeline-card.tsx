@@ -1,8 +1,12 @@
 "use client";
 
+import { IoInformationCircleOutline, IoWarningOutline } from "react-icons/io5";
+
+import { Notice } from "@/components/ui/notice";
+import { PanelEyebrow } from "@/components/ui/panel";
 import { type ModelStatusData } from "../../configuration/hooks/use-model-status";
 import SlotStatusRow from "../../configuration/slot-status-row";
-import { useLocalization } from "../../../contexts/localization-context";
+import { useLocalization } from "@/contexts/localization-context";
 import { type StackMode } from "@/lib/api/mode-toggle";
 import { type Settings } from "@/domain/objects";
 import { LOCAL_OCR_DISPLAY } from "./data/display-names";
@@ -15,6 +19,9 @@ import { LOCAL_OCR_DISPLAY } from "./data/display-names";
  * `Settings` is the typed shape, so the rows read `LOCAL_COMPLEX_MODEL` directly
  * rather than casting the settings object: every key here is a real field of the
  * backend config, and a cast would only hide the day one of them is renamed.
+ *
+ * The read-out lives inside the destination panel, so it draws no frame of its
+ * own: one panel, one border, and the warnings are the shared notice.
  */
 export function ActivePipelineCard({
   isLocal,
@@ -50,125 +57,113 @@ export function ActivePipelineCard({
   const { t } = useLocalization();
 
   return (
-    <>
+    <div className="flex flex-col gap-2">
       {/* Active model read-out — always synced to stackMode + settings + live readiness */}
-      <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
-        <p className="text-xs font-semibold text-secondary uppercase tracking-wider mb-0.5">
-          {t("data.ingest.activePipeline")}
-        </p>
+      <PanelEyebrow>{t("data.ingest.activePipeline")}</PanelEyebrow>
 
-        {/* Big Brain mode notice */}
-        {isLocal && isBigBrain && (
-          <p className="text-[11px] text-purple-400/80 mb-1 leading-snug">
-            {t("data.ingest.brainModeNote")}
-          </p>
+      {/* Big Brain mode notice */}
+      {isLocal && isBigBrain && (
+        <Notice tone="info" icon={<IoInformationCircleOutline size={14} />}>
+          {t("data.ingest.brainModeNote")}
+        </Notice>
+      )}
+
+      {/* Router unreachable hint (non-big-brain) */}
+      {isLocal &&
+        !isBigBrain &&
+        modelStatus?.mode === "local" &&
+        modelStatus.router_reachable === false && (
+          <Notice tone="warning" icon={<IoWarningOutline size={14} />}>
+            {t("data.ingest.routerUnreachable")}
+          </Notice>
         )}
 
-        {/* Router unreachable hint (non-big-brain) */}
-        {isLocal &&
-          !isBigBrain &&
-          modelStatus?.mode === "local" &&
-          modelStatus.router_reachable === false && (
-            <p className="text-[11px] text-amber-500/60 mb-1 leading-snug">
-              {t("data.ingest.routerUnreachable")}
-            </p>
-          )}
-
-        {/* Extraction row */}
-        {isBigBrain ? (
-          <SlotStatusRow
-            variant="user"
-            label={t("settings.models.slotRoleExtraction")}
-            ready={modelStatus?.slots?.brain?.ready ?? false}
-            model={ocrModel}
-            loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready}
-          />
-        ) : isLocal && (stackMode === "conversation" || stackMode === "flash") ? (
-          <SlotStatusRow
-            variant="user"
-            label={t("settings.models.slotRoleExtraction")}
-            ready={modelStatus?.slots?.brain?.ready ?? false}
-            model={(() => {
-              const raw = settings?.LOCAL_COMPLEX_MODEL || "gemini-1.5-flash";
-              return (LOCAL_OCR_DISPLAY[raw] ?? raw) + " " + t("settings.models.suffixComplex");
-            })()}
-            loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready}
-          />
-        ) : (
-          <SlotStatusRow
-            variant="user"
-            label={t("settings.models.slotRoleExtraction")}
-            ready={!isLocal || (modelStatus?.slots?.ocr?.ready ?? false)}
-            model={ocrModel}
-            loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.ocr?.ready}
-          />
-        )}
-
-        {/* Embedding row */}
+      {/* Extraction row */}
+      {isBigBrain ? (
         <SlotStatusRow
           variant="user"
-          label={t("settings.models.slotRoleEmbedding")}
-          ready={true}
-          model={embedModel}
+          label={t("settings.models.slotRoleExtraction")}
+          ready={modelStatus?.slots?.brain?.ready ?? false}
+          model={ocrModel}
+          loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready}
         />
+      ) : isLocal && (stackMode === "conversation" || stackMode === "flash") ? (
+        <SlotStatusRow
+          variant="user"
+          label={t("settings.models.slotRoleExtraction")}
+          ready={modelStatus?.slots?.brain?.ready ?? false}
+          model={(() => {
+            const raw = settings?.LOCAL_COMPLEX_MODEL || "gemini-1.5-flash";
+            return (LOCAL_OCR_DISPLAY[raw] ?? raw) + " " + t("settings.models.suffixComplex");
+          })()}
+          loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.brain?.ready}
+        />
+      ) : (
+        <SlotStatusRow
+          variant="user"
+          label={t("settings.models.slotRoleExtraction")}
+          ready={!isLocal || (modelStatus?.slots?.ocr?.ready ?? false)}
+          model={ocrModel}
+          loading={isLocal && (stackBooting || slotApplying) && !modelStatus?.slots?.ocr?.ready}
+        />
+      )}
 
-        {/* Processing row */}
-        {isLocal && (
-          <SlotStatusRow
-            variant="user"
-            label={t("settings.models.slotRoleProcessing")}
-            ready={modelStatus?.slots?.flash?.ready ?? false}
-            model={
-              modelStatus?.slots?.flash?.ready
-                ? (modelStatus.slots.flash?.model ??
-                  LOCAL_OCR_DISPLAY[settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash"] ??
-                  "Qwen3.5 4B")
-                : (LOCAL_OCR_DISPLAY[settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash"] ??
-                  "Qwen3.5 4B")
-            }
-            loading={(stackBooting || slotApplying) && !modelStatus?.slots?.flash?.ready}
-            notApplicable={stackMode === "ocr-solo" || stackMode === "big_brain"}
-          />
-        )}
+      {/* Embedding row */}
+      <SlotStatusRow
+        variant="user"
+        label={t("settings.models.slotRoleEmbedding")}
+        ready={true}
+        model={embedModel}
+      />
 
-        {/* Combo warnings */}
-        {isLocal && !isBigBrain && (
-          <>
-            {isIngestionMode && ocrUsesBrainForText && (
-              <p className="text-[11px] text-amber-400/80 mt-1.5 leading-snug">
-                ⚠️ <strong>Text files</strong> (.txt, .csv, .md) won&apos;t extract in Ingest mode
-                {ocrAlias === "" ? " with the default OCR model" : ` with "${ocrAlias}"`}. Switch to{" "}
-                <strong>Chat mode</strong> for text-only documents, or pick a vision OCR model (e.g.
-                VL-8B).
-              </p>
-            )}
-            {stackMode === "ocr-solo" && (
-              <p className="text-[11px] text-green-400/70 mt-1.5 leading-snug">
-                📡 <strong>Solo OCR mode</strong> — only the vision model is running (~18 GB). Flash
-                is not loaded. Text formatting and post-processing are handled by the OCR model
-                directly.
-              </p>
-            )}
-            {ocrNeedsBigBrain && (
-              <p className="text-[11px] text-purple-400/80 mt-1.5 leading-snug">
-                🧠 Your OCR model requires <strong>Brain mode</strong>
-                (32B model needs the full VRAM). Click the <strong>Brain</strong> button in the
-                slider above, or choose a smaller OCR model.
-              </p>
-            )}
-            {ocrIsDeepSeekOcr2 && (
-              <p className="text-[11px] text-blue-400/60 mt-1.5 leading-snug">
-                📄 <strong>DeepSeek OCR 2</strong> is optimised for scanned documents but has an 8k
-                context limit — very long pages may be cut off.
-              </p>
-            )}
-          </>
-        )}
+      {/* Processing row */}
+      {isLocal && (
+        <SlotStatusRow
+          variant="user"
+          label={t("settings.models.slotRoleProcessing")}
+          ready={modelStatus?.slots?.flash?.ready ?? false}
+          model={
+            modelStatus?.slots?.flash?.ready
+              ? (modelStatus.slots.flash?.model ??
+                LOCAL_OCR_DISPLAY[settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash"] ??
+                "Qwen3.5 4B")
+              : (LOCAL_OCR_DISPLAY[settings?.LOCAL_BASE_MODEL || "gemini-1.5-flash"] ??
+                "Qwen3.5 4B")
+          }
+          loading={(stackBooting || slotApplying) && !modelStatus?.slots?.flash?.ready}
+          notApplicable={stackMode === "ocr-solo" || stackMode === "big_brain"}
+        />
+      )}
 
-        <p className="text-xs text-secondary opacity-40 mt-1">
-          {t("data.ingest.settingsModelsLink")}
-        </p>
-      </div>
-    </>
+      {/* Combo warnings */}
+      {isLocal && !isBigBrain && (
+        <>
+          {isIngestionMode && ocrUsesBrainForText && (
+            <Notice tone="warning" icon={<IoWarningOutline size={14} />}>
+              {t("data.ingest.textFilesNotExtracted", {
+                model: ocrAlias === "" ? t("data.ingest.defaultOcrModel") : `“${ocrAlias}”`,
+              })}
+            </Notice>
+          )}
+          {stackMode === "ocr-solo" && (
+            <Notice tone="info" icon={<IoInformationCircleOutline size={14} />}>
+              {t("data.ingest.soloOcrMode")}
+            </Notice>
+          )}
+          {ocrNeedsBigBrain && (
+            <Notice tone="warning" icon={<IoWarningOutline size={14} />}>
+              {t("data.ingest.ocrRequiresBrainMode")}
+            </Notice>
+          )}
+          {ocrIsDeepSeekOcr2 && (
+            <Notice tone="info" icon={<IoInformationCircleOutline size={14} />}>
+              {t("data.ingest.deepSeekOcrContextLimit")}
+            </Notice>
+          )}
+        </>
+      )}
+
+      <p className="text-xs text-secondary/70">{t("data.ingest.settingsModelsLink")}</p>
+    </div>
   );
 }

@@ -1,16 +1,21 @@
 "use client";
 
-import { useLocalization } from "../../../contexts/localization-context";
-import { ProgressBar } from "./progress-bar";
-import { ResultCard } from "./result-card";
-import { type FileProgress } from "./types";
+import { IoAlertCircleOutline, IoWarningOutline } from "react-icons/io5";
+
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { StatusDot, type StatusState } from "@/components/ui/status";
+import { useLocalization } from "@/contexts/localization-context";
 import { type StackMode } from "@/lib/api/mode-toggle";
 import { toFriendlyError } from "./data/friendly-error";
+import { ProgressBar } from "./progress-bar";
+import { ResultNotice } from "./result-notice";
+import { type FileProgress } from "./types";
 
 /**
  * Everything that changes while a run is open: the progress bar, the abort
  * button, one row per file as it is parsed, the friendly error, the
- * extraction warnings, and the result card.
+ * extraction warnings, and the result notice.
  *
  * The error copy is imported rather than passed in: it depends only on the raw
  * message, the mode and the stack mode, which this component already knows.
@@ -63,31 +68,30 @@ export function RunStatus({
 
       {/* Abort button */}
       {running && (
-        <button
-          onClick={onAbort}
-          className="w-full py-1.5 text-xs font-medium rounded-md border border-error/60 text-error hover:bg-error/10 transition-all"
-        >
+        <Button variant="destructive" className="w-full justify-center" onClick={onAbort}>
           {t("data.ingest.stopIngestion")}
-        </button>
+        </Button>
       )}
 
       {/* Per-file extraction status rows */}
       {running && fileProgress.size > 0 && (
-        <div className="flex flex-col gap-0.5 mt-1">
+        <div className="mt-1 flex flex-col gap-0.5">
           {Array.from(fileProgress.entries()).map(([filename, fp]) => {
             const shortName = filename.length > 40 ? `…${filename.slice(-37)}` : filename;
-            const isDone = fp.step === "parsed" || fp.step === "stored";
-            const icon = fp.step === "extracting" ? "⏳" : fp.count === 0 ? "⚠️" : "✓";
+            const state: StatusState =
+              fp.step === "extracting" ? "loading" : fp.count === 0 ? "warning" : "ready";
             const countLabel =
               fp.step === "parsed" && fp.count !== undefined
-                ? ` · ${fp.count} record${fp.count === 1 ? "" : "s"}`
+                ? ` · ${fp.count} ${
+                    fp.count === 1 ? t("data.ingest.record") : t("data.ingest.records")
+                  }`
                 : "";
             return (
               <div
                 key={filename}
-                className={`flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded ${isDone ? "text-secondary" : "text-secondary/70"}`}
+                className="flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] text-secondary"
               >
-                <span className="shrink-0">{icon}</span>
+                <StatusDot state={state} />
                 <span className="truncate">{shortName}</span>
                 <span className="shrink-0 opacity-60">{countLabel}</span>
               </div>
@@ -97,28 +101,30 @@ export function RunStatus({
       )}
 
       {error && (
-        <div className="flex flex-col gap-1 border border-foreground rounded px-3 py-2.5">
-          <p className="text-xs font-semibold text-primary">{t("data.ingest.somethingWrong")}</p>
-          <p className="text-xs text-secondary">{toFriendlyError(error, mode, stackMode)}</p>
-        </div>
+        <Notice
+          tone="error"
+          icon={<IoAlertCircleOutline size={14} />}
+          title={t("data.ingest.somethingWrong")}
+        >
+          {toFriendlyError(error, mode, stackMode)}
+        </Notice>
       )}
 
       {/* Extraction warnings */}
       {warnings.length > 0 && (
-        <div className="flex flex-col gap-1 border border-amber-500/30 rounded px-3 py-2.5 bg-amber-500/5">
-          <p className="text-[11px] font-semibold text-amber-400/80 uppercase tracking-wide">
-            {t("data.ingest.extractionWarnings")}
-          </p>
+        <Notice
+          tone="warning"
+          icon={<IoWarningOutline size={14} />}
+          title={t("data.ingest.extractionWarnings")}
+        >
           {warnings.map((w, i) => (
-            <p key={i} className="text-[11px] text-amber-300/70 leading-snug">
-              {w}
-            </p>
+            <p key={i}>{w}</p>
           ))}
-        </div>
+        </Notice>
       )}
 
       {result && (
-        <ResultCard
+        <ResultNotice
           total={result.total}
           duration={result.duration}
           collectionName={collectionName}
@@ -128,12 +134,9 @@ export function RunStatus({
       )}
 
       {(hasFiles || error) && !running && !result && (
-        <button
-          onClick={onReset}
-          className="text-xs text-secondary opacity-50 hover:opacity-100 transition-opacity underline text-left"
-        >
+        <Button variant="ghost" size="sm" className="w-fit px-0" onClick={onReset}>
           {t("data.ingest.reset")}
-        </button>
+        </Button>
       )}
     </>
   );

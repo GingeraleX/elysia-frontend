@@ -4,7 +4,7 @@ import React, { useCallback, useContext, useEffect, useRef, useState } from "rea
 import { SessionContext } from "../contexts/session-context";
 import { ToastContext } from "../contexts/toast-context";
 import { CollectionContext } from "../contexts/collection-context";
-import { LoadingSpinner } from "../components/loading/loading-spinner";
+import { LoadingIndicator } from "../components/loading/loading-indicator";
 import { useMode } from "../contexts/mode-context";
 import { useLocalization } from "../contexts/localization-context";
 import { useAuth } from "../contexts/auth-context";
@@ -14,10 +14,13 @@ import {
   BRAIN_SLOT_OCR_ALIASES,
 } from "../features/configuration/stack-mode-slider";
 import { useModelStatus } from "../features/configuration/hooks/use-model-status";
-import { host } from "../components/host";
+import { websocketUrl } from "../components/host";
 import { FaServer } from "react-icons/fa";
-import { MdCloudQueue, MdLock } from "react-icons/md";
+import { MdCloudQueue } from "react-icons/md";
 import { TbDatabaseImport } from "react-icons/tb";
+import { PanelIcon } from "@/components/ui/panel";
+import { GuestReadOnlyCurtain } from "@/components/guest-read-only-curtain";
+import { StatusPill } from "@/components/ui/status";
 import { type FileProgress, type PipelineLog } from "../features/data-import/ingest/types";
 import { SourceCard } from "../features/data-import/ingest/source-card";
 import { DestinationCard } from "../features/data-import/ingest/destination-card";
@@ -25,11 +28,7 @@ import { ActivePipelineCard } from "../features/data-import/ingest/active-pipeli
 import { ExecuteCard } from "../features/data-import/ingest/execute-card";
 import { RunStatus } from "../features/data-import/ingest/run-status";
 import { PipelineTraceCard } from "../features/data-import/ingest/pipeline-trace-card";
-import {
-  guessMimeFromExtension,
-  SSR_WS_URL,
-  wsUrl,
-} from "../features/data-import/ingest/data/ingest-config";
+import { guessMimeFromExtension } from "../features/data-import/ingest/data/ingest-config";
 import { sanitizeClassName } from "../features/data-import/ingest/data/class-name";
 import {
   displayEmbedModel,
@@ -37,11 +36,6 @@ import {
 } from "../features/data-import/ingest/data/display-names";
 import { frameAction } from "../features/data-import/ingest/data/frames";
 import { formatTraceLine, traceEntry } from "../features/data-import/ingest/data/pipeline-trace";
-
-// ─── Constants ───────────────────────────────────────────────────────────────
-// The websocket endpoint is derived from the app's base URL. Server renders have
-// no `window`, so they get the dev default rather than an empty string.
-const WS_URL = typeof window !== "undefined" ? wsUrl(host) : SSR_WS_URL;
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ImportDataPage() {
@@ -179,7 +173,7 @@ export default function ImportDataPage() {
     setError(null);
     setResult(null);
     setPercent(2);
-    setLabel("Initialising…");
+    setLabel(t("data.ingest.initialising"));
     setVisionActive(null);
     setWarnings([]);
     setPipelineLogs([]); // clear previous run's log
@@ -190,7 +184,7 @@ export default function ImportDataPage() {
     // This eliminates all browser-side pdfjs-dist usage (and its webpack breakage).
     const filePayloads: { filename: string; content_b64: string; mime_type: string }[] = [];
 
-    setLabel("Preparing files…");
+    setLabel(t("data.ingest.preparingFiles"));
     setPercent(3);
 
     for (const file of files) {
@@ -206,9 +200,12 @@ export default function ImportDataPage() {
     }
 
     setPercent(5);
-    setLabel(`Sending ${filePayloads.length} file(s)…`);
+    setLabel(t("data.ingest.sendingFiles", { count: filePayloads.length }));
 
-    const ws = new WebSocket(WS_URL);
+    // The socket URL is built where the socket is opened: the rule lives in
+    // `components/host`, and the click that starts a run is the only moment
+    // the application needs to know where the backend lives.
+    const ws = new WebSocket(websocketUrl("process_collection"));
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -270,7 +267,7 @@ export default function ImportDataPage() {
         } else if (action.kind === "error") {
           setError(action.message);
           setPercent(0);
-          setLabel("Error");
+          setLabel(t("data.ingest.runFailed"));
           setVisionActive(null);
           setRunning(false);
           if (keepAliveRef.current) {
@@ -280,7 +277,7 @@ export default function ImportDataPage() {
           ws.close();
         } else if (action.kind === "done") {
           setPercent(100);
-          setLabel("Completed");
+          setLabel(t("data.ingest.runCompleted"));
           setVisionActive(null);
           setFileProgress(new Map());
           setResult({ total: action.total, duration: action.duration });
@@ -352,11 +349,7 @@ export default function ImportDataPage() {
   const { status: modelStatus } = useModelStatus(isLocal, 5000);
 
   if (!isReady) {
-    return (
-      <div className="flex items-center justify-center h-full w-full">
-        <LoadingSpinner size="medium" />
-      </div>
-    );
+    return <LoadingIndicator layout="pane" />;
   }
 
   // Derive displayed model names — always in sync with current stackMode + settings
@@ -366,38 +359,29 @@ export default function ImportDataPage() {
 
   return (
     <div className="relative flex flex-col w-full h-full">
-      {/* Guest read-only curtain — same treatment as the Settings page: a frost
-          that blurs and eats pointer events, with the banner pinned above it so
-          the explanation stays crisp. Importing needs a tenant the guest has no
-          access to, so the whole pipeline is disabled. */}
-      {isGuest && (
-        <>
-          <div aria-hidden className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl" />
-          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
-            <MdLock className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-sm font-medium text-accent">{t("settings.guestReadOnly")}</p>
-          </div>
-        </>
-      )}
+      {/* Guest read-only curtain — the same freeze the Settings and the theme
+          page use: importing needs a tenant the guest has no access to. */}
+      {isGuest && <GuestReadOnlyCurtain />}
 
       <div
         className={`flex flex-col w-full h-full overflow-auto fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 py-4 flex-shrink-0 border-b border-foreground mb-6">
+        <div className="mb-6 flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 py-4">
           <div className="flex items-center gap-3">
-            <div className="h-7 w-7 bg-alt_color_a rounded-md flex items-center justify-center">
-              <TbDatabaseImport className="text-background" size={14} />
-            </div>
+            <PanelIcon className="bg-accent">
+              <TbDatabaseImport size={14} />
+            </PanelIcon>
             <div>
-              <p className="text-primary text-lg">{t("data.ingest.title")}</p>
+              <p className="text-lg text-primary">{t("data.ingest.title")}</p>
               <p className="text-sm text-secondary">{t("data.ingest.subtitle")}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 border border-foreground rounded-md text-sm font-medium text-secondary">
-            {isLocal ? <FaServer size={12} /> : <MdCloudQueue size={14} />}
-            <span>{isLocal ? t("data.ingest.modeLocal") : t("data.ingest.modeCloud")}</span>
-          </div>
+          <StatusPill
+            tone="muted"
+            icon={isLocal ? <FaServer size={12} /> : <MdCloudQueue size={14} />}
+            label={isLocal ? t("data.ingest.modeLocal") : t("data.ingest.modeCloud")}
+          />
         </div>
 
         {/* 3-column grid — always 3 cols; Big Brain moved into col 03 */}
