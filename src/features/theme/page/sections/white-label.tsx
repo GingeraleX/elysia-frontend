@@ -2,13 +2,8 @@
 
 import { useCallback, useRef } from "react";
 import { MdOutlineBrandingWatermark } from "react-icons/md";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "@/features/configuration/setting-components";
+import { SettingItem, SettingTitle } from "@/features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { WHITE_LABEL_TEXT_FIELDS, WHITE_LABEL_TOGGLE_FIELDS } from "../data/white-label";
 import { Toggle } from "../controls/toggle";
 import type { SectionProps } from "../types";
@@ -45,13 +40,13 @@ export function WhiteLabelSection({ theme, updateSection }: SectionProps) {
   );
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<MdOutlineBrandingWatermark />}
-        className="bg-accent"
-        header={tr("settings.theme.wl.header", "White Label")}
+        iconClassName="bg-accent"
+        title={tr("settings.theme.wl.header", "Logo & name")}
       />
-      <SettingGroup>
+      <PanelBody>
         {/* Logo upload */}
         <SettingItem>
           <SettingTitle
@@ -219,7 +214,7 @@ export function WhiteLabelSection({ theme, updateSection }: SectionProps) {
             </SettingItem>
           ),
         )}
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

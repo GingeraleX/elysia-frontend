@@ -66,14 +66,16 @@ export const DEFAULT_THEME: TenantTheme = {
     },
   },
   typography: {
-    fontFamily: "geist",
+    fontFamily: "space-grotesk",
     customFontUrl: null,
     customFontFamily: null,
     baseFontSizePx: 14,
     headingScaleRatio: 1.25,
-    monoFontFamily: "geist-mono",
+    monoFontFamily: "jetbrains-mono",
     customMonoFontUrl: null,
     customMonoFontFamily: null,
+    sidebarEyebrowSizePx: 10,
+    sidebarBrandSizePx: 20,
   },
   layout: {
     borderRadiusBase: 6,
@@ -81,6 +83,8 @@ export const DEFAULT_THEME: TenantTheme = {
     sidebarVariant: "default",
     sidebarCollapsedByDefault: false,
     layoutPreset: "default",
+    sidebarWidthPx: 256,
+    sidebarRowPaddingPx: 7,
   },
   components: {
     buttonRoundness: "rounded",

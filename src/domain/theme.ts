@@ -68,16 +68,21 @@ export interface ColorPalette extends PaletteTokens {
 }
 
 export interface TypographyConfig {
-  fontFamily: "system" | "inter" | "geist" | "custom";
+  fontFamily: "system" | "inter" | "space-grotesk" | "manrope" | "instrument-serif" | "custom";
   customFontUrl: string | null;
   /** Font-family name to apply when fontFamily === "custom" (e.g. "Raleway") */
   customFontFamily: string | null;
   baseFontSizePx: number;
   headingScaleRatio: number;
-  monoFontFamily: "system" | "geist-mono" | "fira-code" | "custom";
+  monoFontFamily: "system" | "jetbrains-mono" | "fira-code" | "custom";
   customMonoFontUrl: string | null;
   /** Font-family name to apply when monoFontFamily === "custom" */
   customMonoFontFamily: string | null;
+  /** Sidebar display sizes, in px. The row label itself stays rem-based so
+   *  Base Font Size keeps scaling it; these two dial the display sizes that
+   *  Base Font Size alone cannot reach. Row spacing lives in LayoutConfig. */
+  sidebarEyebrowSizePx: number;
+  sidebarBrandSizePx: number;
 }
 
 export interface LayoutConfig {
@@ -87,6 +92,11 @@ export interface LayoutConfig {
   sidebarCollapsedByDefault: boolean;
   /** Overall layout preset — "default" is the classic look, "enviria" is the cinematic violet theme from reference_frontend. */
   layoutPreset: "default" | "enviria";
+  /** Expanded sidebar width in px — deliberately not rem, so widening the
+   *  sidebar never depends on the base font size. Both presets consume it. */
+  sidebarWidthPx: number;
+  /** Vertical breathing room inside each sidebar row, px, in both presets. */
+  sidebarRowPaddingPx: number;
 }
 
 export interface ComponentsConfig {

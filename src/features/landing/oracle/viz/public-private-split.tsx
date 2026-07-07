@@ -1,37 +1,43 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { memo, useMemo } from "react";
 import { useLocalization } from "@/contexts/localization-context";
 import { Globe, Lock } from "lucide-react";
 import { OUR_PRICE, PUBLISHED_PRICES } from "./datasets";
 
-/** 11 · public against private — the one case that leaves the building, and
-    exactly what it goes out for. Four published price lists come back in; the
-    cost that answers the question never goes out. The COGS is drawn INSIDE our
-    own bar, so the room to move is a shape rather than a claim. */
-export function PublicPrivateSplit() {
-  const { t, prefs } = useLocalization();
-  const max = Math.max(OUR_PRICE.price, ...PUBLISHED_PRICES.map((p) => p.price));
+/** One price against the ceiling: the name, the bar, the figure. */
+type RowProps = {
+  name: string;
+  price: number;
+  /** the private cost, drawn INSIDE our own bar */
+  cogs?: number;
+  accent: boolean;
+  /** seconds before this bar starts drawing */
+  delay: number;
+  /** the ceiling every bar is scaled against */
+  max: number;
+  money: Intl.NumberFormat;
+};
 
-  const money = new Intl.NumberFormat(prefs.language, {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  });
-
-  const Row = ({
-    name,
-    price,
-    cogs,
-    accent,
-    delay,
-  }: {
-    name: string;
-    price: number;
-    cogs?: number;
-    accent: boolean;
-    delay: number;
-  }) => (
+/**
+ * The row and the legend live at module scope, deliberately.
+ *
+ * They were once declared inside the component body, which meant every render
+ * of the parent produced a BRAND NEW component type. React reconciles by type:
+ * a different type at the same position is not an update, it is an unmount and
+ * a fresh mount, so the whole plot's DOM was destroyed and rebuilt on every
+ * render. The bars are CSS-animated, and a new node means a new animation —
+ * they replayed their entire draw-in keyframe again and again.
+ *
+ * The parent re-renders on every typed character, because the answer's
+ * typewriter lives in the same tree, so the bars flickered like a restarting
+ * progress bar for as long as the text kept arriving. Declared out here, the
+ * types keep their identity, the rows are updated in place, and the animation
+ * runs exactly once.
+ */
+const Row = memo(function Row({ name, price, cogs, accent, delay, max, money }: RowProps) {
+  return (
     <div className="flex items-center gap-2">
       <span
         className={`w-[46px] shrink-0 truncate text-[9px] ${
@@ -72,8 +78,11 @@ export function PublicPrivateSplit() {
       </span>
     </div>
   );
+});
 
-  const Legend = ({ icon, label, accent }: { icon: ReactNode; label: string; accent: boolean }) => (
+/** the header that says which side of the wall the rows below it are on */
+function Legend({ icon, label, accent }: { icon: ReactNode; label: string; accent: boolean }) {
+  return (
     <span
       className={`flex items-center gap-1.5 font-mono-soft text-[8px] uppercase tracking-[0.16em] ${
         accent ? "text-accent" : "text-secondary/45"
@@ -82,6 +91,25 @@ export function PublicPrivateSplit() {
       {icon}
       {label}
     </span>
+  );
+}
+
+/** 11 · public against private — the one case that leaves the building, and
+    exactly what it goes out for. Four published price lists come back in; the
+    cost that answers the question never goes out. The COGS is drawn INSIDE our
+    own bar, so the room to move is a shape rather than a claim. */
+export function PublicPrivateSplit() {
+  const { t, prefs } = useLocalization();
+  const max = Math.max(OUR_PRICE.price, ...PUBLISHED_PRICES.map((p) => p.price));
+
+  const money = useMemo(
+    () =>
+      new Intl.NumberFormat(prefs.language, {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0,
+      }),
+    [prefs.language],
   );
 
   return (
@@ -92,7 +120,15 @@ export function PublicPrivateSplit() {
         label={t("landing.oracle11Public")}
       />
       {PUBLISHED_PRICES.map((r, i) => (
-        <Row key={r.name} name={r.name} price={r.price} accent={false} delay={i * 0.09} />
+        <Row
+          key={r.name}
+          name={r.name}
+          price={r.price}
+          accent={false}
+          delay={i * 0.09}
+          max={max}
+          money={money}
+        />
       ))}
       <Legend accent icon={<Lock className="h-2.5 w-2.5" />} label={t("landing.oracle11Private")} />
       <Row
@@ -101,6 +137,8 @@ export function PublicPrivateSplit() {
         cogs={OUR_PRICE.cogs}
         accent
         delay={0.4}
+        max={max}
+        money={money}
       />
     </div>
   );

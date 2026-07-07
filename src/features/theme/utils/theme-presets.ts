@@ -11,13 +11,15 @@ export const BUILT_IN_PRESETS: Omit<
   {
     // Derived from the packaged default so there is exactly one Enviria palette:
     // whatever DEFAULT_THEME says is what a fresh install renders AND what this
-    // preset re-applies. Tuning brand colours only ever needs one edit.
+    // preset re-applies. Tuning brand colours only ever needs one edit. The
+    // preset additionally switches the shell to the Enviria layout and tightens
+    // the sidebar to 240px, the proportion the house style was designed at.
     name: DEFAULT_THEME.name,
     is_default: true,
     whiteLabel: DEFAULT_THEME.whiteLabel,
     colors: DEFAULT_THEME.colors,
     typography: DEFAULT_THEME.typography,
-    layout: DEFAULT_THEME.layout,
+    layout: { ...DEFAULT_THEME.layout, layoutPreset: "enviria", sidebarWidthPx: 240 },
     components: DEFAULT_THEME.components,
     blob: DEFAULT_THEME.blob,
   },
@@ -366,12 +368,15 @@ export const BUILT_IN_PRESETS: Omit<
     },
   },
   {
-    name: "Enviria",
+    // Named after its own tagline: the chip derived from DEFAULT_THEME above
+    // owns the "Enviria" name, and preset names are the strip's React keys and
+    // the lookup key of the whole preset model — they must stay unique.
+    name: "Cinematic",
     is_default: false,
     whiteLabel: {
-      // Enviria is the house style rather than a brand of its own, so it carries
-      // whatever this deployment calls the product. The "Elysia" preset above is
-      // the exception: its name, logo and favicon are one identity.
+      // The house style is not a brand of its own, so it carries whatever this
+      // deployment calls the product. The "Elysia" preset above is the
+      // exception: its name, logo and favicon are one identity.
       brandName: DEFAULT_BRAND_NAME,
       logoUrl: "/preset-logos/midnight.svg",
       faviconUrl: "/preset-logos/midnight.svg",

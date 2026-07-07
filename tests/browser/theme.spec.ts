@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { openApp, continueAsGuest, signInAsOwner } from "./support/session";
 
 /**
  * The theme editor, now that it is a composer over twelve extracted modules.
@@ -12,13 +13,19 @@ import type { Page } from "@playwright/test";
  * That is this file's job, and it is the only place the whole tree runs under
  * the real bundler.
  *
- * A guest is enough — and is what the fixture offers. The page deliberately
- * freezes itself for guests (`pointer-events-none` under a frosted curtain), so
- * the assertions are about what is on screen, not about editing it.
+ * The Settings hub mounts the composer twice, as two variants: `appearance` for
+ * every reader (the personal sections, no brand identity, no preset gallery) and
+ * `branding` for an admin (the white label alone). Both are asserted here, so the
+ * split cannot quietly drop a section from the product — the last test below is
+ * the only place the white label is reachable at all.
+ *
+ * A guest is enough for appearance. The page deliberately freezes itself for
+ * guests (`pointer-events-none` under a frosted curtain), so the assertions are
+ * about what is on screen, not about editing it.
  */
 
+/** The personal sections, in the order the appearance variant renders them. */
 const SECTIONS = [
-  "White Label",
   "Color Palette",
   "Typography",
   "Layout & Spacing",
@@ -42,7 +49,7 @@ const PALETTE = [
 ];
 
 /** Every shipped preset, from theme-presets.ts. */
-const PRESETS = ["Enviria", "Elysia", "Midnight", "Corporate", "Nature", "Minimal", "Enviria"];
+const PRESETS = ["Elysia", "Midnight", "Corporate", "Nature", "Minimal", "Cinematic"];
 
 /**
  * Reach the editor as a guest.
@@ -53,38 +60,58 @@ const PRESETS = ["Enviria", "Elysia", "Midnight", "Corporate", "Nature", "Minima
  * state lives in localStorage, so the second visit boots straight into it.
  */
 async function openThemeEditor(page: Page): Promise<void> {
-  await page.goto("/en/app");
+  await openApp(page);
+  await continueAsGuest(page);
 
-  // Without Docker the fixture serves a placeholder instead of the app.
-  const reason = await page.locator("body").getAttribute("data-e2e-skip");
-  test.skip(!!reason, reason ?? "");
-
-  // The auth gate is client-rendered, so it is never there on the first paint.
-  const guest = page.getByRole("button", { name: /continue as guest/i });
-  await guest.waitFor({ state: "visible", timeout: 20_000 }).catch(() => undefined);
-  if (await guest.isVisible().catch(() => false)) await guest.click();
-
-  await page.goto("/en/app?page=theme");
+  await page.goto("/en/app?page=settings&section=theme");
   await expect(page.getByText(/read-only in guest mode/i)).toBeVisible();
 }
 
-test("the composer mounts every section and the preset gallery", async ({ page }) => {
+test("the composer mounts every personal section and the preset gallery", async ({ page }) => {
   await openThemeEditor(page);
 
-  // The six section links come from SECTIONS_META + SECTION_I18N_KEY; a missing
+  // The five section links come from SECTIONS_META + SECTION_I18N_KEY; a missing
   // one means a section was extracted but never wired back into the switcher.
   for (const label of SECTIONS) {
     await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
   }
 
+  // The brand identity is the admin's page, not a personal preference. Its
+  // absence here is the split, and the test below is where it went.
+  await expect(page.getByText("White Label", { exact: true })).toHaveCount(0);
+
   // The preset strip is its own component with its own state; it renders before
-  // any section does, and every built-in chip is there exactly once.
+  // any section does, and every built-in chip is there exactly once. Splitting
+  // the editor once left the gallery on a variant nothing mounts, so this is
+  // also the check that a shipped feature is still reachable.
   await expect(page.getByText("Presets", { exact: true })).toBeVisible();
   for (const name of PRESETS) {
     await expect(page.getByRole("button", { name, exact: true })).toHaveCount(1);
   }
 
   // Nothing leaked a raw translation key: the fallback rule is doing its job.
+  await expect(page.getByText(/settings\.theme\./)).toHaveCount(0);
+});
+
+/**
+ * The other half of the split: the white label, reachable only from the admin
+ * tier. It has no section nav and no gallery of its own — one panel, because a
+ * brand identity is one subject.
+ */
+test("the admin's branding section is the white label alone", async ({ page }) => {
+  await openApp(page);
+  await signInAsOwner(page);
+  await page.goto("/en/app?page=settings&section=branding");
+
+  const pane = page.locator("main");
+  await expect(pane.getByText("White Label", { exact: true })).toBeVisible();
+  await expect(pane.getByText("Brand Name", { exact: true })).toBeVisible();
+  await expect(pane.getByText("Login Tagline", { exact: true })).toBeVisible();
+
+  // No nav and no gallery: the variant is a single section.
+  await expect(pane.getByText("Color Palette", { exact: true })).toHaveCount(0);
+  await expect(pane.getByText("Presets", { exact: true })).toHaveCount(0);
+
   await expect(page.getByText(/settings\.theme\./)).toHaveCount(0);
 });
 
@@ -156,4 +183,79 @@ test("the globe controls mount every shared row, with both readout shapes", asyn
 
   // A row whose translation key failed to resolve would print the key itself.
   await expect(page.getByText(/settings\.theme\./)).toHaveCount(0);
+});
+
+// Read immediately after a real draw: a non-preserved WebGL buffer is cleared
+// before a later evaluate/screenshot can sample it. This hook exists only in
+// this browser fixture, never in the application or its render loop.
+test("theme edits reach opaque shader pixels, including dark/light and custom colors", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => {
+    const drawElements = WebGL2RenderingContext.prototype.drawElements;
+    WebGL2RenderingContext.prototype.drawElements = function (mode, count, type, offset) {
+      drawElements.call(this, mode, count, type, offset);
+      if (
+        !(this.canvas instanceof HTMLCanvasElement) ||
+        this.getParameter(this.FRAMEBUFFER_BINDING)
+      )
+        return;
+      const program: WebGLProgram | null = this.getParameter(this.CURRENT_PROGRAM);
+      if (!program || !this.getUniformLocation(program, "uBaseColor")) return;
+      const rgba = new Uint8Array(4);
+      this.readPixels(
+        Math.floor(this.drawingBufferWidth / 2),
+        Math.floor(this.drawingBufferHeight / 2),
+        1,
+        1,
+        this.RGBA,
+        this.UNSIGNED_BYTE,
+        rgba,
+      );
+      this.canvas.dataset.blobCenter = Array.from(rgba).join(",");
+    };
+  });
+  await openThemeEditor(page);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const setInput = (selector: ReturnType<Page["locator"]>, value: string) =>
+    selector.evaluate((node, value) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(node, value);
+      node.dispatchEvent(new Event("input", { bubbles: true }));
+      node.dispatchEvent(new Event("change", { bubbles: true }));
+    }, value);
+
+  // Change the actual theme control, not a shader uniform or a CSS patch.
+  await setInput(page.locator('input[type="color"]').nth(4), "#335577");
+  await page
+    .getByText("Blob / 3D Element", { exact: true })
+    .first()
+    .evaluate((node) => node.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+  await expect(page.locator('input[type="color"]').first()).toHaveValue("#335577");
+  await setInput(page.getByText("Multiplier", { exact: true }).locator("..").locator("input"), "0");
+  const canvas = page.locator("canvas:visible[data-blob-center]").last();
+  await expect(canvas).toHaveAttribute("data-blob-center", "51,85,119,255");
+  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const bodyRgb = background.match(/\d+/g)?.map(Number) ?? [];
+  for (const [i, value] of [51, 85, 119].entries())
+    expect(Math.abs((bodyRgb[i] ?? -999) - value)).toBeLessThanOrEqual(1);
+
+  // A mode change updates the mounted material's bag, not just its mount props.
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "enviria.colorMode", newValue: "light" }),
+    ),
+  );
+  await expect(canvas).toHaveAttribute("data-blob-center", "255,255,255,255");
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "enviria.colorMode", newValue: "dark" }),
+    ),
+  );
+  await expect(canvas).toHaveAttribute("data-blob-center", "51,85,119,255");
+  await setInput(page.locator('input[type="color"]').first(), "#6080a0");
+  await expect(canvas).toHaveAttribute("data-blob-center", "96,128,160,255");
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("theme-shader.png") });
 });

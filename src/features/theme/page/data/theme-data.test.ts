@@ -27,8 +27,16 @@ import {
   FONT_OPTIONS,
   HEADING_SCALE_RANGE,
   MONO_FONT_OPTIONS,
+  SIDEBAR_BRAND_RANGE,
+  SIDEBAR_EYEBROW_RANGE,
 } from "./typography";
-import { BORDER_RADIUS_RANGE, LAYOUT_PRESETS, SPACING_DENSITIES } from "./layout-options";
+import {
+  BORDER_RADIUS_RANGE,
+  LAYOUT_PRESETS,
+  SIDEBAR_ROW_PADDING_RANGE,
+  SIDEBAR_WIDTH_RANGE,
+  SPACING_DENSITIES,
+} from "./layout-options";
 import {
   BUTTON_ROUNDNESS_OPTIONS,
   CARD_ELEVATION_DEFAULT,
@@ -167,12 +175,14 @@ describe("selection controls", () => {
     expect(FONT_OPTIONS.map((option) => option.value)).toEqual([
       "system",
       "inter",
-      "geist",
+      "space-grotesk",
+      "manrope",
+      "instrument-serif",
       "custom",
     ]);
     expect(MONO_FONT_OPTIONS.map((option) => option.value)).toEqual([
       "system",
-      "geist-mono",
+      "jetbrains-mono",
       "fira-code",
       "custom",
     ]);
@@ -239,6 +249,10 @@ describe("slider ranges", () => {
   const ranges = [
     ["base font size", BASE_FONT_SIZE_RANGE],
     ["heading scale", HEADING_SCALE_RANGE],
+    ["sidebar width", SIDEBAR_WIDTH_RANGE],
+    ["sidebar row padding", SIDEBAR_ROW_PADDING_RANGE],
+    ["sidebar eyebrow", SIDEBAR_EYEBROW_RANGE],
+    ["sidebar brand", SIDEBAR_BRAND_RANGE],
     ["border radius", BORDER_RADIUS_RANGE],
     ["card elevation", CARD_ELEVATION_RANGE],
   ] as const;
@@ -263,6 +277,22 @@ describe("slider ranges", () => {
     expect(typography.headingScaleRatio).toBeGreaterThanOrEqual(HEADING_SCALE_RANGE.min);
     expect(typography.headingScaleRatio).toBeLessThanOrEqual(HEADING_SCALE_RANGE.max);
     expect(onStep(typography.headingScaleRatio, HEADING_SCALE_RANGE)).toBe(true);
+
+    expect(layout.sidebarWidthPx).toBeGreaterThanOrEqual(SIDEBAR_WIDTH_RANGE.min);
+    expect(layout.sidebarWidthPx).toBeLessThanOrEqual(SIDEBAR_WIDTH_RANGE.max);
+    expect(onStep(layout.sidebarWidthPx, SIDEBAR_WIDTH_RANGE)).toBe(true);
+
+    expect(layout.sidebarRowPaddingPx).toBeGreaterThanOrEqual(SIDEBAR_ROW_PADDING_RANGE.min);
+    expect(layout.sidebarRowPaddingPx).toBeLessThanOrEqual(SIDEBAR_ROW_PADDING_RANGE.max);
+    expect(onStep(layout.sidebarRowPaddingPx, SIDEBAR_ROW_PADDING_RANGE)).toBe(true);
+
+    expect(typography.sidebarEyebrowSizePx).toBeGreaterThanOrEqual(SIDEBAR_EYEBROW_RANGE.min);
+    expect(typography.sidebarEyebrowSizePx).toBeLessThanOrEqual(SIDEBAR_EYEBROW_RANGE.max);
+    expect(onStep(typography.sidebarEyebrowSizePx, SIDEBAR_EYEBROW_RANGE)).toBe(true);
+
+    expect(typography.sidebarBrandSizePx).toBeGreaterThanOrEqual(SIDEBAR_BRAND_RANGE.min);
+    expect(typography.sidebarBrandSizePx).toBeLessThanOrEqual(SIDEBAR_BRAND_RANGE.max);
+    expect(onStep(typography.sidebarBrandSizePx, SIDEBAR_BRAND_RANGE)).toBe(true);
 
     expect(layout.borderRadiusBase).toBeGreaterThanOrEqual(BORDER_RADIUS_RANGE.min);
     expect(layout.borderRadiusBase).toBeLessThanOrEqual(BORDER_RADIUS_RANGE.max);

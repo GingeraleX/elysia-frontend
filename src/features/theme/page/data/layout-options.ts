@@ -59,3 +59,10 @@ export const SPACING_DENSITIES: DensityOption[] = [
 
 /** Corner radius on cards and inputs: 0–16px, whole pixels. */
 export const BORDER_RADIUS_RANGE = { min: 0, max: 16, step: 1 } as const;
+
+/** Expanded sidebar width: 200–400px, in 4px steps. Px, not rem — the width
+ *  must stay independent of the base font size. */
+export const SIDEBAR_WIDTH_RANGE = { min: 200, max: 400, step: 4 } as const;
+
+/** Sidebar row vertical padding, px, in both presets. */
+export const SIDEBAR_ROW_PADDING_RANGE = { min: 2, max: 16, step: 1 } as const;

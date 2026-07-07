@@ -8,13 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../../components/ui/select";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "@/features/configuration/setting-components";
+import { SettingItem, SettingTitle } from "@/features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
 import {
@@ -24,6 +19,7 @@ import {
   CARD_STYLE_OPTIONS,
   COMPONENT_TOGGLE_FIELDS,
 } from "../data/components";
+import { BORDER_RADIUS_RANGE } from "../data/layout-options";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
@@ -31,6 +27,7 @@ import { useTr } from "../use-tr";
 
 export function ComponentsSection({ theme, updateSection }: SectionProps) {
   const comp = theme.components;
+  const layout = theme.layout;
   const tr = useTr();
   const set = <K extends keyof typeof comp>(k: K, v: (typeof comp)[K]) =>
     updateSection("components", { ...comp, [k]: v });
@@ -38,13 +35,47 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
   const toggleItems = COMPONENT_TOGGLE_FIELDS;
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<IoAppsOutline />}
-        className="bg-accent"
-        header={tr("settings.theme.comp.header", "Components")}
+        iconClassName="bg-accent"
+        title={tr("settings.theme.comp.header", "Components")}
       />
-      <SettingGroup>
+      <PanelBody>
+        {/* The radius is stored on the layout record (the backend mirrors it
+            into --radius), but it shapes components, so it is edited here. */}
+        <SettingItem>
+          <SettingTitle
+            title={tr("settings.theme.lay.borderRadius", "Border Radius")}
+            description={tr(
+              "settings.theme.lay.borderRadiusDesc",
+              "Corner radius applied to cards and inputs",
+            )}
+          />
+          <div className="flex flex-1 items-center gap-3">
+            <input
+              type="range"
+              min={BORDER_RADIUS_RANGE.min}
+              max={BORDER_RADIUS_RANGE.max}
+              step={BORDER_RADIUS_RANGE.step}
+              value={layout.borderRadiusBase}
+              onChange={(e) =>
+                updateSection("layout", { ...layout, borderRadiusBase: Number(e.target.value) })
+              }
+              className="flex-1 max-w-xs accent-highlight"
+            />
+            <SliderValueInput
+              value={layout.borderRadiusBase}
+              min={BORDER_RADIUS_RANGE.min}
+              max={BORDER_RADIUS_RANGE.max}
+              step={BORDER_RADIUS_RANGE.step}
+              onChange={(v) => updateSection("layout", { ...layout, borderRadiusBase: v })}
+              format={(v) => `${v}px`}
+              className="text-sm text-secondary w-10 text-right"
+            />
+          </div>
+        </SettingItem>
+
         <SettingItem>
           <SettingTitle
             title={tr("settings.theme.comp.buttonRoundness", "Button Roundness")}
@@ -150,7 +181,7 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
             </div>
           </SettingItem>
         ))}
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

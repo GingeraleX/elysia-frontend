@@ -13,7 +13,7 @@ import { GiAbstract053 } from "react-icons/gi";
 export type Section = "whiteLabel" | "colors" | "typography" | "layout" | "components" | "blob";
 
 export const SECTIONS_META: { key: Section; fallback: string; icon: ReactNode }[] = [
-  { key: "whiteLabel", fallback: "White Label", icon: <MdOutlineBrandingWatermark /> },
+  { key: "whiteLabel", fallback: "Logo & name", icon: <MdOutlineBrandingWatermark /> },
   { key: "colors", fallback: "Color Palette", icon: <IoColorPaletteOutline /> },
   { key: "typography", fallback: "Typography", icon: <IoTextOutline /> },
   { key: "layout", fallback: "Layout & Spacing", icon: <IoGridOutline /> },

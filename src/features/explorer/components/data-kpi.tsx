@@ -66,7 +66,7 @@ const DataKPI: React.FC<DataKPIProps> = ({ loading, value, label, icon, color, l
 
   return (
     <motion.div
-      className={`flex flex-row items-center justify-start flex-1 border-foreground ${lines ? "border border-dashed" : "border"} p-2 rounded-md gap-3`}
+      className={`flex flex-row items-center justify-start flex-1 border-border/50 ${lines ? "border border-dashed" : "border"} p-2 rounded-md gap-3`}
       initial={{ opacity: 0, y: 20, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{

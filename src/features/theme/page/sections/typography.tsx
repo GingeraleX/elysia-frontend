@@ -8,19 +8,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../../components/ui/select";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "@/features/configuration/setting-components";
+import { SettingItem, SettingTitle } from "@/features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { SliderValueInput } from "../controls/slider-value-input";
 import {
   BASE_FONT_SIZE_RANGE,
   FONT_OPTIONS,
   HEADING_SCALE_RANGE,
   MONO_FONT_OPTIONS,
+  SIDEBAR_BRAND_RANGE,
+  SIDEBAR_EYEBROW_RANGE,
 } from "../data/typography";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
@@ -33,14 +30,27 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
   const set = <K extends keyof typeof typo>(k: K, v: (typeof typo)[K]) =>
     updateSection("typography", { ...typo, [k]: v });
 
+  // Radix only portals the selected item's text into the trigger once the list
+  // has been opened, so a bare <SelectValue /> paints empty on first load. Feed
+  // it the resolved label explicitly; the fallback also covers a draft whose
+  // literal predates the current option list.
+  const fontOption = FONT_OPTIONS.find((o) => o.value === typo.fontFamily);
+  const monoOption = MONO_FONT_OPTIONS.find((o) => o.value === typo.monoFontFamily);
+  const fontLabel = fontOption
+    ? tr(fontOption.labelKey, fontOption.labelFallback)
+    : tr("settings.theme.typo.opt.system", "System");
+  const monoLabel = monoOption
+    ? tr(monoOption.labelKey, monoOption.labelFallback)
+    : tr("settings.theme.typo.opt.system", "System");
+
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<IoTextOutline />}
-        className="bg-accent"
-        header={tr("settings.theme.typo.header", "Typography")}
+        iconClassName="bg-accent"
+        title={tr("settings.theme.typo.header", "Typography")}
       />
-      <SettingGroup>
+      <PanelBody>
         <SettingItem>
           <SettingTitle
             title={tr("settings.theme.typo.fontFamily", "Font Family")}
@@ -52,7 +62,7 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
               onValueChange={(v) => set("fontFamily", v as typeof typo.fontFamily)}
             >
               <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:ring-0 transition-colors">
-                <SelectValue />
+                <SelectValue placeholder={fontLabel}>{fontLabel}</SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
                 {FONT_OPTIONS.map(({ value, labelKey, labelFallback }) => (
@@ -167,6 +177,66 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
 
         <SettingItem>
           <SettingTitle
+            title={tr("settings.theme.typo.sidebarEyebrow", "Sidebar Group Title Size")}
+            description={tr(
+              "settings.theme.typo.sidebarEyebrowDesc",
+              "Size of the WORKSPACE / TOOLS overlines and the classic group headings",
+            )}
+          />
+          <div className="flex flex-1 items-center gap-3">
+            <input
+              type="range"
+              min={SIDEBAR_EYEBROW_RANGE.min}
+              max={SIDEBAR_EYEBROW_RANGE.max}
+              step={SIDEBAR_EYEBROW_RANGE.step}
+              value={typo.sidebarEyebrowSizePx}
+              onChange={(e) => set("sidebarEyebrowSizePx", Number(e.target.value))}
+              className="flex-1 max-w-xs accent-highlight"
+            />
+            <SliderValueInput
+              value={typo.sidebarEyebrowSizePx}
+              min={SIDEBAR_EYEBROW_RANGE.min}
+              max={SIDEBAR_EYEBROW_RANGE.max}
+              step={SIDEBAR_EYEBROW_RANGE.step}
+              onChange={(v) => set("sidebarEyebrowSizePx", v)}
+              format={(v) => `${v}px`}
+              className="text-sm text-secondary w-10 text-right"
+            />
+          </div>
+        </SettingItem>
+
+        <SettingItem>
+          <SettingTitle
+            title={tr("settings.theme.typo.sidebarBrand", "Sidebar Brand Size")}
+            description={tr(
+              "settings.theme.typo.sidebarBrandDesc",
+              "Size of the wordmark at the top of the sidebar",
+            )}
+          />
+          <div className="flex flex-1 items-center gap-3">
+            <input
+              type="range"
+              min={SIDEBAR_BRAND_RANGE.min}
+              max={SIDEBAR_BRAND_RANGE.max}
+              step={SIDEBAR_BRAND_RANGE.step}
+              value={typo.sidebarBrandSizePx}
+              onChange={(e) => set("sidebarBrandSizePx", Number(e.target.value))}
+              className="flex-1 max-w-xs accent-highlight"
+            />
+            <SliderValueInput
+              value={typo.sidebarBrandSizePx}
+              min={SIDEBAR_BRAND_RANGE.min}
+              max={SIDEBAR_BRAND_RANGE.max}
+              step={SIDEBAR_BRAND_RANGE.step}
+              onChange={(v) => set("sidebarBrandSizePx", v)}
+              format={(v) => `${v}px`}
+              className="text-sm text-secondary w-10 text-right"
+            />
+          </div>
+        </SettingItem>
+
+        <SettingItem>
+          <SettingTitle
             title={tr("settings.theme.typo.monoFont", "Mono Font")}
             description={tr("settings.theme.typo.monoFontDesc", "Code and data display font")}
           />
@@ -176,7 +246,7 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
               onValueChange={(v) => set("monoFontFamily", v as typeof typo.monoFontFamily)}
             >
               <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:ring-0 transition-colors">
-                <SelectValue />
+                <SelectValue placeholder={monoLabel}>{monoLabel}</SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
                 {MONO_FONT_OPTIONS.map(({ value, labelKey, labelFallback }) => (
@@ -231,7 +301,7 @@ export function TypographySection({ theme, updateSection }: SectionProps) {
             </SettingItem>
           </>
         )}
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

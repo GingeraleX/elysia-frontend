@@ -3,7 +3,7 @@
 import { GiAbstract053 } from "react-icons/gi";
 import { useGlobeSettingsBridge } from "@/features/theme/hooks/use-globe-settings-bridge";
 import { useTheme } from "@/features/theme/theme-context";
-import { SettingCard, SettingHeader } from "@/features/configuration/setting-components";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import GlobeControlsPanel from "@/features/threejs/globe-controls-panel";
 import BlobPreviewCanvas from "@/features/threejs/blob-preview-canvas";
 import { useTr } from "../use-tr";
@@ -58,11 +58,11 @@ export function BlobSection() {
             )}
           </div>
         )}
-        <SettingCard>
-          <SettingHeader
+        <Panel>
+          <PanelHeader
             icon={<GiAbstract053 />}
-            className="bg-accent"
-            header={tr("settings.theme.blobSection.header", "Blob / 3D Element")}
+            iconClassName="bg-accent"
+            title={tr("settings.theme.blobSection.header", "Blob / 3D Element")}
           />
           <div className="relative w-full [&>div]:static [&>div]:w-full [&>div]:max-h-none [&>div]:rounded-none [&>div]:p-0 [&>div]:bg-transparent [&>div]:z-auto">
             <GlobeControlsPanel
@@ -74,7 +74,7 @@ export function BlobSection() {
               onReset={resetToDefaults}
             />
           </div>
-        </SettingCard>
+        </Panel>
       </div>
 
       {/* Sticky square preview */}

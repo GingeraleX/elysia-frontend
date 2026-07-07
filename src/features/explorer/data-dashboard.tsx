@@ -3,6 +3,7 @@
 import React, { useContext, useEffect, useState } from "react";
 
 import { Button } from "../../components/ui/button";
+import { Notice } from "../../components/ui/notice";
 import {
   Tooltip,
   TooltipContent,
@@ -11,7 +12,7 @@ import {
 } from "../../components/ui/tooltip";
 
 import { Collection } from "@/domain/objects";
-import { LoadingSpinner } from "@/components/loading/loading-spinner";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 
 import { CollectionContext } from "../../contexts/collection-context";
 import { SessionContext } from "../../contexts/session-context";
@@ -190,8 +191,7 @@ const Dashboard: React.FC = () => {
         <div className="flex flex-col gap-3 w-full flex-1 min-h-0 mb-16 overflow-y-auto">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-4 py-12 fade-in">
-              <LoadingSpinner size="medium" />
-              <p className="text-secondary text-sm">{t("data.loadingCollections")}</p>
+              <LoadingIndicator label={t("data.loadingCollections")} />
             </div>
           ) : (
             <div className="flex flex-col gap-3 flex-1 min-h-0">
@@ -311,22 +311,15 @@ const Dashboard: React.FC = () => {
                 </div>
 
                 {processedCollections === 0 && !collapsedAvailableSources && (
-                  <motion.div className="flex flex-row gap-2 items-center bg-warning/10 border border-warning p-4 rounded-md mb-2">
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.5 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.2, duration: 0.3, type: "spring", stiffness: 150 }}
-                    >
-                      <IoWarningOutline className="text-warning" size={20} />
-                    </motion.div>
-                    <motion.p
-                      initial={{ opacity: 0, y: -20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.4, duration: 0.3, type: "spring", stiffness: 150 }}
-                      className="text-warning text-sm"
-                    >
+                  <motion.div
+                    className="mb-2"
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.2, duration: 0.3, type: "spring", stiffness: 150 }}
+                  >
+                    <Notice tone="warning" icon={<IoWarningOutline size={20} />}>
                       {t("data.noSourcesWarning")}
-                    </motion.p>
+                    </Notice>
                   </motion.div>
                 )}
 

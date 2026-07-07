@@ -5,7 +5,9 @@ vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
 vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
 vec4 fade(vec4 t) {return t*t*t*(t*(t*6.0-15.0)+10.0);}
 
-float perlin4d(vec4 P){
+// The spatial derivative shares the lattice gradients and interpolation work
+// with the value. An unused out parameter is eliminated by the shader compiler.
+float perlin4d(vec4 P, out vec3 gradient){
   vec4 Pi0 = floor(P); // Integer part for indexing
   vec4 Pi1 = Pi0 + 1.0; // Integer part + 1
   Pi0 = mod(Pi0, 289.0);
@@ -135,7 +137,38 @@ float perlin4d(vec4 P){
   vec4 n_zw = mix(n_0w, n_1w, fade_xyzw.z);
   vec2 n_yzw = mix(n_zw.xy, n_zw.zw, fade_xyzw.y);
   float n_xyzw = mix(n_yzw.x, n_yzw.y, fade_xyzw.x);
+
+  // Derivative of the corner dot products, interpolated with the same weights.
+  vec3 g000 = mix(g0000.xyz, g0001.xyz, fade_xyzw.w);
+  vec3 g100 = mix(g1000.xyz, g1001.xyz, fade_xyzw.w);
+  vec3 g010 = mix(g0100.xyz, g0101.xyz, fade_xyzw.w);
+  vec3 g110 = mix(g1100.xyz, g1101.xyz, fade_xyzw.w);
+  vec3 g001 = mix(g0010.xyz, g0011.xyz, fade_xyzw.w);
+  vec3 g101 = mix(g1010.xyz, g1011.xyz, fade_xyzw.w);
+  vec3 g011 = mix(g0110.xyz, g0111.xyz, fade_xyzw.w);
+  vec3 g111 = mix(g1110.xyz, g1111.xyz, fade_xyzw.w);
+  vec3 g00 = mix(g000, g001, fade_xyzw.z);
+  vec3 g10 = mix(g100, g101, fade_xyzw.z);
+  vec3 g01 = mix(g010, g011, fade_xyzw.z);
+  vec3 g11 = mix(g110, g111, fade_xyzw.z);
+  gradient = mix(mix(g00, g01, fade_xyzw.y), mix(g10, g11, fade_xyzw.y), fade_xyzw.x);
+
+  // Product rule: derivative of the quintic interpolation weights as well.
+  vec3 df = 30.0 * Pf0.xyz * Pf0.xyz * (Pf0.xyz - 1.0) * (Pf0.xyz - 1.0);
+  vec4 dz = n_1w - n_0w;
+  gradient += df * vec3(
+    n_yzw.y - n_yzw.x,
+    mix(n_zw.z - n_zw.x, n_zw.w - n_zw.y, fade_xyzw.x),
+    mix(mix(dz.x, dz.y, fade_xyzw.x), mix(dz.z, dz.w, fade_xyzw.x), fade_xyzw.y)
+  );
+  gradient *= 2.2;
   return 2.2 * n_xyzw;
+}
+
+// Value-only callers (including surface grain) keep the original API and cost.
+float perlin4d(vec4 P) {
+  vec3 unusedGradient;
+  return perlin4d(P, unusedGradient);
 }
 
 

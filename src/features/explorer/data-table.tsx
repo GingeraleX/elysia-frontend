@@ -9,10 +9,12 @@ import { PiIdentificationBadge } from "react-icons/pi";
 import { TbToggleLeft } from "react-icons/tb";
 import DataCell from "./components/data-cell";
 import { FaBoxArchive } from "react-icons/fa6";
+import { formatCellText, formatColumnLabel, isEmptyCell } from "./components/data-table-format";
 
 interface DataTableProps {
   data: Record<string, unknown>[] | null;
-  header: { [key: string]: string };
+  /** Column names in order; values are schema types in the explorer, ignored in chat. */
+  header: Record<string, unknown>;
 
   setSortOn?: (sort_on: string) => void;
   ascending?: boolean;
@@ -29,6 +31,19 @@ interface DataTableProps {
    * because there the table has the whole page and comparing rows matters.
    */
   wrapCells?: boolean;
+  /**
+   * Soften raw schema values for a business reader: a relation pair `[id,"X"]`
+   * reads as "X", an unset cell reads as a dash, and a field name reads as a
+   * spaced title. The explorer keeps the raw rendering; clicking a row still
+   * opens the untouched record in DataCell.
+   */
+  humanize?: boolean;
+  /**
+   * Fit the row inspector to a chat card instead of the full-page explorer:
+   * compact rows and uniform spacing, no sticky header. Set by the displays
+   * that render inside the conversation column.
+   */
+  compactInspector?: boolean;
 }
 
 const DataTable: React.FC<DataTableProps> = ({
@@ -41,6 +56,8 @@ const DataTable: React.FC<DataTableProps> = ({
   maxHeight,
   loadingData,
   wrapCells = false,
+  humanize = false,
+  compactInspector = false,
 }) => {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
 
@@ -62,15 +79,17 @@ const DataTable: React.FC<DataTableProps> = ({
     ? `flex flex-col w-full transition-all duration-300 ${loadingData ? "opacity-50" : ""}`
     : `flex flex-col flex-1 min-w-0 min-h-0 overflow-auto w-full transition-all duration-300 ${loadingData ? "opacity-50" : ""}`;
 
-  // Increase height when DataCell is visible
-  const dynamicContainerStyle =
-    selectedRow !== null
-      ? {
-          ...containerStyle,
-          minHeight: "450px",
-          height: "auto",
-        }
-      : containerStyle;
+  // framer-motion keeps the last animated value of a key dropped from the
+  // target, so minHeight must stay in it and animate back to 0 on close —
+  // otherwise the container keeps the inspector's height as dead space.
+  // The 450px reservation belongs to the full-height explorer (maxHeight
+  // "100%"); a chat card capped in vh lets the inspector take its natural
+  // height and scroll instead of forcing 450px into a ~250px box.
+  const dynamicContainerStyle = {
+    ...containerStyle,
+    minHeight: selectedRow !== null && maxHeight === "100%" ? "450px" : "0px",
+    height: "auto",
+  };
 
   return (
     <motion.div
@@ -109,7 +128,9 @@ const DataTable: React.FC<DataTableProps> = ({
                       ) : header[key] === "object" || header[key] === "object[]" ? (
                         <FaBoxArchive className="w-4 h-4" />
                       ) : null}
-                      <p className="text-sm text-primary">{key}</p>
+                      <p className="text-sm text-primary">
+                        {humanize ? formatColumnLabel(key) : key}
+                      </p>
                       {sortOn === key && <span>{ascending ? "↑" : "↓"}</span>}
                     </div>
                   </th>
@@ -135,7 +156,13 @@ const DataTable: React.FC<DataTableProps> = ({
                         onClick={() => setSelectedRow(rowIndex)}
                         className="truncate px-2 py-2 text-sm cursor-pointer max-w-[250px]"
                       >
-                        {value !== undefined && value !== null ? (
+                        {humanize ? (
+                          isEmptyCell(value) ? (
+                            <span className="text-secondary">—</span>
+                          ) : (
+                            <span className="text-primary">{formatCellText(value)}</span>
+                          )
+                        ) : value !== undefined && value !== null ? (
                           typeof value === "object" ? (
                             <span className="text-primary">{JSON.stringify(value, null, 0)}</span>
                           ) : isBoolean ? (
@@ -163,7 +190,7 @@ const DataTable: React.FC<DataTableProps> = ({
           </table>
         ) : (
           <motion.div
-            className="flex flex-col w-full relative"
+            className="flex flex-col w-full min-w-0 relative"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
@@ -171,6 +198,7 @@ const DataTable: React.FC<DataTableProps> = ({
             <DataCell
               selectedCell={data[selectedRow] ?? null}
               onClose={() => setSelectedRow(null)}
+              compact={compactInspector}
             />
           </motion.div>
         )}

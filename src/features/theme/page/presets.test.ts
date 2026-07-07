@@ -80,6 +80,19 @@ describe("resolveActivePresetName", () => {
     expect(resolveActivePresetName(known, [])).toBe(known);
   });
 
+  it("lights one chip at most: built-in names are unique", () => {
+    // Names are React keys in the strip and the model's lookup key (upsert,
+    // remove, isActive) — a duplicated built-in name renders the console's
+    // "two children with the same key" error and lights two chips at once.
+    const names = BUILT_IN_PRESETS.map((preset) => preset.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("keeps exactly one default, under the packaged default's own name", () => {
+    const defaults = BUILT_IN_PRESETS.filter((preset) => preset.is_default);
+    expect(defaults.map((preset) => preset.name)).toEqual([DEFAULT_THEME.name]);
+  });
+
   it("lights a saved preset of the same name", () => {
     expect(resolveActivePresetName("Mine", [preset("Mine")])).toBe("Mine");
   });
@@ -170,5 +183,20 @@ describe("applyPresetSections", () => {
     for (const managed of ["uuid", "tenant_id", "created_at", "updated_at"] as const) {
       expect(keys).not.toContain(managed);
     }
+  });
+});
+
+describe("the built-in Enviria preset", () => {
+  it("showcases the Enviria shell at the packaged base in a 240px sidebar", () => {
+    const enviria = at(BUILT_IN_PRESETS, 0);
+    expect(enviria.name).toBe(DEFAULT_THEME.name);
+    expect(enviria.typography.baseFontSizePx).toBe(14);
+    expect(enviria.layout.sidebarWidthPx).toBe(240);
+    expect(enviria.layout.layoutPreset).toBe("enviria");
+  });
+
+  it("does not drag the packaged fallback into the Enviria layout", () => {
+    expect(DEFAULT_THEME.layout.layoutPreset).toBe("default");
+    expect(DEFAULT_THEME.typography.baseFontSizePx).toBe(14);
   });
 });

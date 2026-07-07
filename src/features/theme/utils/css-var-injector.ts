@@ -60,7 +60,12 @@ function shiftLightness(hsl: string, delta: number): string {
 const FONT_STACKS: Record<string, string | null> = {
   system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   inter: "'Inter', system-ui, sans-serif",
-  geist: null, // null → use Next.js default (Space Grotesk via --font-text class)
+  // null → the next/font face already loaded in layout.tsx (Space Grotesk).
+  "space-grotesk": null,
+  // The other two next/font faces, borrowed as body text by reference so the
+  // injector never hardcodes a family Next already ships.
+  manrope: "var(--font-heading)",
+  "instrument-serif": "var(--font-display)",
   custom: null, // applied separately via customFontFamily
 };
 
@@ -72,7 +77,7 @@ const FONT_GOOGLE_URLS: Record<string, string> = {
 const MONO_STACKS: Record<string, string | null> = {
   system:
     "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono', monospace",
-  "geist-mono": null,
+  "jetbrains-mono": null, // null → the next/font JetBrains Mono from layout.tsx
   "fira-code": "'Fira Code', ui-monospace, Menlo, monospace",
   custom: null,
 };
@@ -99,71 +104,59 @@ function removeFontLink(id: string): void {
 
 // ── Typography ─────────────────────────────────────────────────────────────────
 
-function applyTypography(typo: TypographyConfig, layoutPreset: string): void {
+function applyTypography(typo: TypographyConfig): void {
   const body = document.body;
   const root = document.documentElement;
 
-  // Enviria preset loads Instrument Serif (--font-display) and JetBrains Mono
-  // (--font-mono) via next/font in layout.tsx.  Skip inline-style overrides so
-  // those variables cascade from <html> to all descendants.
-  const isEnviria = layoutPreset === "enviria";
-
-  // ─ Text font (skip for Enviria — uses next/font --font-display + --font-text)
-  if (!isEnviria) {
-    if (typo.fontFamily === "custom" && typo.customFontUrl) {
-      ensureFontLink("theme-font-text-custom", typo.customFontUrl);
-      removeFontLink("theme-font-text-google");
-      const family = typo.customFontFamily?.trim();
-      body.style.setProperty("--font-text", family ? `'${family}', sans-serif` : "sans-serif");
-    } else {
-      removeFontLink("theme-font-text-custom");
-      const googleUrl = FONT_GOOGLE_URLS[typo.fontFamily];
-      if (googleUrl) {
-        ensureFontLink("theme-font-text-google", googleUrl);
-      } else {
-        removeFontLink("theme-font-text-google");
-      }
-      const stack = FONT_STACKS[typo.fontFamily];
-      if (typeof stack === "string") {
-        body.style.setProperty("--font-text", stack);
-      } else {
-        body.style.removeProperty("--font-text"); // revert to Next.js default
-      }
-    }
-  } else {
-    // Enviria — clean up any previously-set overrides
-    removeFontLink("theme-font-text-custom");
+  // The live --font-text / --font-mono on <body> are the single source of truth
+  // for EVERY layout, Enviria included: body text, portaled dropdowns, selects
+  // and popovers all inherit them. A family that maps to null (space-grotesk /
+  // jetbrains-mono) removes the override so the next/font default from layout.tsx
+  // cascades instead. Manrope / Instrument Serif borrow the other next/font faces
+  // by reference, so Typography never hardcodes a family Next already ships and
+  // never rewrites the layout's own --font-display heading face.
+  // ─ Text font ─
+  if (typo.fontFamily === "custom" && typo.customFontUrl) {
+    ensureFontLink("theme-font-text-custom", typo.customFontUrl);
     removeFontLink("theme-font-text-google");
-    body.style.removeProperty("--font-text");
+    const family = typo.customFontFamily?.trim();
+    body.style.setProperty("--font-text", family ? `'${family}', sans-serif` : "sans-serif");
+  } else {
+    removeFontLink("theme-font-text-custom");
+    const googleUrl = FONT_GOOGLE_URLS[typo.fontFamily];
+    if (googleUrl) {
+      ensureFontLink("theme-font-text-google", googleUrl);
+    } else {
+      removeFontLink("theme-font-text-google");
+    }
+    const stack = FONT_STACKS[typo.fontFamily];
+    if (typeof stack === "string") {
+      body.style.setProperty("--font-text", stack);
+    } else {
+      body.style.removeProperty("--font-text"); // revert to the next/font default
+    }
   }
 
-  // ─ Mono font (skip for Enviria — JetBrains Mono from next/font)
-  if (!isEnviria) {
-    if (typo.monoFontFamily === "custom" && typo.customMonoFontUrl) {
-      ensureFontLink("theme-font-mono-custom", typo.customMonoFontUrl);
-      removeFontLink("theme-font-mono-google");
-      const family = typo.customMonoFontFamily?.trim();
-      body.style.setProperty("--font-mono", family ? `'${family}', monospace` : "monospace");
-    } else {
-      removeFontLink("theme-font-mono-custom");
-      const googleUrl = MONO_GOOGLE_URLS[typo.monoFontFamily];
-      if (googleUrl) {
-        ensureFontLink("theme-font-mono-google", googleUrl);
-      } else {
-        removeFontLink("theme-font-mono-google");
-      }
-      const stack = MONO_STACKS[typo.monoFontFamily];
-      if (typeof stack === "string") {
-        body.style.setProperty("--font-mono", stack);
-      } else {
-        body.style.removeProperty("--font-mono");
-      }
-    }
-  } else {
-    // Enviria — clean up any previously-set overrides
-    removeFontLink("theme-font-mono-custom");
+  // ─ Mono font ─
+  if (typo.monoFontFamily === "custom" && typo.customMonoFontUrl) {
+    ensureFontLink("theme-font-mono-custom", typo.customMonoFontUrl);
     removeFontLink("theme-font-mono-google");
-    body.style.removeProperty("--font-mono");
+    const family = typo.customMonoFontFamily?.trim();
+    body.style.setProperty("--font-mono", family ? `'${family}', monospace` : "monospace");
+  } else {
+    removeFontLink("theme-font-mono-custom");
+    const googleUrl = MONO_GOOGLE_URLS[typo.monoFontFamily];
+    if (googleUrl) {
+      ensureFontLink("theme-font-mono-google", googleUrl);
+    } else {
+      removeFontLink("theme-font-mono-google");
+    }
+    const stack = MONO_STACKS[typo.monoFontFamily];
+    if (typeof stack === "string") {
+      body.style.setProperty("--font-mono", stack);
+    } else {
+      body.style.removeProperty("--font-mono");
+    }
   }
 
   // ─ Base font size (scales all rem-based Tailwind text utilities)
@@ -178,6 +171,10 @@ function applyTypography(typo: TypographyConfig, layoutPreset: string): void {
   root.style.setProperty("--h4-size", `${(base * Math.pow(r, 1)).toFixed(2)}px`);
   root.style.setProperty("--h5-size", `${(base * Math.pow(r, 0)).toFixed(2)}px`);
   root.style.setProperty("--h6-size", `${(base * Math.pow(r, -1)).toFixed(2)}px`);
+
+  // ─ Sidebar display sizes (px; both presets consume them) ─
+  root.style.setProperty("--sidebar-eyebrow-size", `${typo.sidebarEyebrowSizePx}px`);
+  root.style.setProperty("--sidebar-brand-size", `${typo.sidebarBrandSizePx}px`);
 }
 
 // ── Layout ────────────────────────────────────────────────────────────────────
@@ -185,6 +182,11 @@ function applyTypography(typo: TypographyConfig, layoutPreset: string): void {
 function applyLayout(layout: LayoutConfig, root: HTMLElement): void {
   // Border radius already handled by color section, but also here for completeness
   root.style.setProperty("--radius", `${layout.borderRadiusBase}px`);
+
+  // Sidebar geometry — px on purpose: the width must not ride the base font
+  // size, and both presets read the same two variables.
+  root.style.setProperty("--sidebar-width-px", `${layout.sidebarWidthPx}px`);
+  root.style.setProperty("--sidebar-row-pad", `${layout.sidebarRowPaddingPx}px`);
 
   // Spacing density — data attribute drives CSS vars in globals.css
   root.setAttribute("data-spacing", layout.spacingDensity);
@@ -297,7 +299,7 @@ export function writeToCssVars(theme: TenantTheme): void {
   setRaw("color-scheme", resolvedMode);
 
   // Typography
-  applyTypography(theme.typography, layout.layoutPreset || "default");
+  applyTypography(theme.typography);
 
   // Layout
   applyLayout(layout, root);

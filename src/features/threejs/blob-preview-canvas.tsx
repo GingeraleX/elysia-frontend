@@ -8,6 +8,7 @@ import vertex from "./vertex.glsl";
 import fragment from "./fragment.glsl";
 import { GlobeSettings, DEFAULT_GLOBE_SETTINGS, normalizeGlobeSettings } from "./globe-config";
 import { FrameTicker, useFrameLoop } from "./frame-budget";
+import { animateBlob, blobUniformsOf, buildBlobUniforms, writeSettings } from "./blob-uniforms";
 
 // ─── Syncs WebGL clear color with the backgroundColor setting ─────────────────
 function BackgroundSync({ bg }: { bg: string }) {
@@ -47,52 +48,25 @@ function BasicSphere({ settings }: { settings: GlobeSettings }) {
     material.needsUpdate = true;
   }, [defines]);
 
-  const uniformsRef = useRef({
-    uTime: { value: 0 },
-    uTimeFrequency: { value: s.timeFrequency },
-    uDistortionFrequency: { value: s.distortionFrequency },
-    uDistortionStrength: { value: s.distortionStrength },
-    uDisplacementFrequency: { value: s.displacementFrequency },
-    uDisplacementStrength: { value: s.displacementStrength },
-    uLightAColor: { value: new THREE.Color(s.lightAColor) },
-    uLightBColor: { value: new THREE.Color(s.lightBColor) },
-    uLightAPosition: { value: new THREE.Vector3(...s.lightAPosition) },
-    uLightBPosition: { value: new THREE.Vector3(...s.lightBPosition) },
-    uLightAIntensity: { value: s.lightAIntensity },
-    uLightBIntensity: { value: s.lightBIntensity },
-    uSubdivision: { value: new THREE.Vector2(s.subdivisionX, s.subdivisionY) },
-    uFresnelOffset: { value: s.fresnelOffset },
-    uFresnelMultiplier: { value: s.fresnelMultiplier },
-    uFresnelPower: { value: s.fresnelPower },
-    uNoiseStrength: { value: s.noiseStrength },
-    uNoiseFrequency: { value: s.noiseFrequency },
-    uBaseColor: { value: new THREE.Color(s.baseColor ?? "#191919") },
-  });
+  /* The mount bag for the JSX `uniforms` prop — r3f v9 copies it into the
+     material's own bag at mount, so all later writes go through
+     `materialRef.current.uniforms` (see blob-uniforms.ts). */
+  const initialUniforms = useMemo(
+    () => buildBlobUniforms(settings ?? DEFAULT_GLOBE_SETTINGS),
+    [], // eslint-disable-line react-hooks/exhaustive-deps -- mount bag; r3f copies it
+  );
 
+  // The preview is static: settings land in full, no fresnel fade-in.
   useEffect(() => {
-    const u = uniformsRef.current;
-    u.uTimeFrequency.value = s.timeFrequency;
-    u.uDistortionFrequency.value = s.distortionFrequency;
-    u.uDistortionStrength.value = s.distortionStrength;
-    u.uDisplacementFrequency.value = s.displacementFrequency;
-    u.uDisplacementStrength.value = s.displacementStrength;
-    u.uLightAColor.value = new THREE.Color(s.lightAColor);
-    u.uLightBColor.value = new THREE.Color(s.lightBColor);
-    u.uLightAPosition.value = new THREE.Vector3(...s.lightAPosition);
-    u.uLightBPosition.value = new THREE.Vector3(...s.lightBPosition);
-    u.uLightAIntensity.value = s.lightAIntensity;
-    u.uLightBIntensity.value = s.lightBIntensity;
-    u.uSubdivision.value = new THREE.Vector2(s.subdivisionX, s.subdivisionY);
-    u.uFresnelOffset.value = s.fresnelOffset;
-    u.uFresnelMultiplier.value = s.fresnelMultiplier;
-    u.uFresnelPower.value = s.fresnelPower;
-    u.uNoiseStrength.value = s.noiseStrength;
-    u.uNoiseFrequency.value = s.noiseFrequency;
-    u.uBaseColor.value = new THREE.Color(s.baseColor ?? "#191919");
+    const material = materialRef.current;
+    if (!material) return;
+    writeSettings(blobUniformsOf(material), s, "static");
   }, [settings]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame(({ clock }) => {
-    uniformsRef.current.uTime.value = clock.getElapsedTime();
+    const material = materialRef.current;
+    if (!material) return;
+    animateBlob(blobUniformsOf(material), clock.getElapsedTime(), s);
   });
 
   return (
@@ -108,7 +82,7 @@ function BasicSphere({ settings }: { settings: GlobeSettings }) {
         ref={materialRef}
         vertexShader={vertex}
         fragmentShader={fragment}
-        uniforms={uniformsRef.current}
+        uniforms={initialUniforms}
         defines={defines}
       />
     </mesh>
