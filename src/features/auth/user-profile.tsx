@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useContext } from "react";
+import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/auth-context";
 import { LogOut, Settings, Sun, Moon } from "lucide-react";
 import { at } from "@/lib/narrow";
+import { initialsOf } from "@/lib/initials";
 import { useLocalization } from "@/contexts/localization-context";
 import { useTheme } from "@/features/theme/theme-context";
+import { useProfileQuery } from "@/lib/queries/settings";
+import { RouterContext } from "@/contexts/router-context";
 
 // ── Color mode types & helpers ────────────────────────────────────────────────
 type ColorMode = "dark" | "light";
@@ -14,20 +18,16 @@ const MODE_ICONS: Record<ColorMode, React.ReactNode> = {
   dark: <Moon size={15} />,
   light: <Sun size={15} />,
 };
-const MODE_LABELS: Record<ColorMode, string> = {
-  dark: "Dark",
-  light: "Light",
-};
 
 /** The mode after `mode` in the cycle — the list is authored, so it is never short. */
 const modeAfter = (mode: ColorMode): ColorMode =>
   at(MODE_CYCLE, (MODE_CYCLE.indexOf(mode) + 1) % MODE_CYCLE.length, "next colour mode");
 
 /**
- * UserProfile Component — avatar bubble + dropdown with:
- *  • Settings link
- *  • Color mode cycle (dark → light)
- *  • Logout / exit guest mode
+ * UserProfile Component — avatar bubble + glass card with:
+ *  • Identity header: ringed avatar, email, role chip
+ *  • Icon strip: color mode cycle, settings gear, logout
+ * Each strip button is icon-only, so its localized tooltip is its label.
  */
 export function UserProfile({
   inline = false,
@@ -38,13 +38,19 @@ export function UserProfile({
 }) {
   const { user, isGuest, logout } = useAuth();
   const { theme, setColorMode } = useTheme();
+  const { changePage } = useContext(RouterContext);
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { t } = useLocalization();
 
+  // The profile is the same cache the Settings › Profile page writes to, so an
+  // uploaded avatar or edited name shows up here without a second fetch.
+  const { data: profile } = useProfileQuery(user?.id);
+
   // Generate display name & initials
-  const defaultName = user?.email?.split("@")[0] || (isGuest ? "Ospite" : "");
-  const label = defaultName;
+  const defaultName = user?.email?.split("@")[0] || (isGuest ? t("auth.guest") : "");
+  const label = profile?.name?.trim() || defaultName;
+  const avatarUrl = profile?.avatarUrl || null;
 
   // ── Color mode state ─────────────────────────────────────────────────────
   // The live mode comes straight from ThemeContext, which already resolves the
@@ -56,6 +62,9 @@ export function UserProfile({
   const cycleColorMode = useCallback(() => {
     setColorMode(modeAfter(colorMode));
   }, [colorMode, setColorMode]);
+
+  const themeTooltip = t(colorMode === "dark" ? "nav.themeToLight" : "nav.themeToDark");
+  const logoutLabel = isGuest ? t("auth.exitGuestMode") : t("auth.logout");
 
   // ── Outside-click close ──────────────────────────────────────────────────
   useEffect(() => {
@@ -70,16 +79,20 @@ export function UserProfile({
 
   if (!user && !isGuest) return null;
 
-  const initials = user ? user.email.substring(0, 2).toUpperCase() : "GU";
+  const initials = user ? initialsOf(label, user.email.substring(0, 2).toUpperCase()) : "GU";
 
+  // The floating bubble is pinned to the bottom-right edge, so its menu opens
+  // upward; the inline header avatar sits at the top, so its menu opens down.
   const menuPosition =
     variant === "sidebar"
       ? "absolute bottom-12 left-0 mb-1 w-full min-w-56"
-      : "absolute top-11 right-0 mt-1 w-60";
+      : inline
+        ? "absolute top-11 right-0 mt-1 w-60"
+        : "absolute bottom-11 right-0 mb-1 w-60";
 
   return (
     <div
-      className={`${inline ? "relative" : "fixed top-4 right-4 z-50"} ${variant === "sidebar" ? "w-full" : ""}`}
+      className={`${inline ? "relative" : "fixed bottom-4 right-4 z-50"} ${variant === "sidebar" ? "w-full" : ""}`}
       ref={menuRef}
     >
       {/* Avatar Button */}
@@ -90,82 +103,112 @@ export function UserProfile({
           title={label}
         >
           <span className="flex shrink-0 items-center justify-center h-8 w-8 overflow-hidden rounded-full border border-accent/30 bg-gradient-to-br from-accent to-highlight font-semibold text-sm text-background">
-            {initials}
+            {avatarUrl ? (
+              // Avatar is a data URL or tenant-supplied remote image — cannot use next/image
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatarUrl} alt={label} className="h-full w-full object-cover" />
+            ) : (
+              initials
+            )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-sm font-semibold leading-tight text-primary">{label}</span>
-            <span className="truncate text-xs leading-tight text-secondary">Account</span>
+            <span className="truncate text-xs leading-tight text-secondary">
+              {isGuest ? t("auth.guestMode") : t("auth.account")}
+            </span>
           </span>
         </button>
       ) : (
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-highlight flex items-center justify-center text-background font-semibold text-sm hover:shadow-lg hover:shadow-accent/50 transition-all duration-300 cursor-pointer border border-accent/30 scale-100 hover:scale-105 active:scale-95"
-          title={user ? user.email : "Guest Mode"}
+          className="w-9 h-9 overflow-hidden rounded-full bg-gradient-to-br from-accent to-highlight flex items-center justify-center text-background font-semibold text-sm hover:shadow-lg hover:shadow-accent/50 transition-all duration-300 cursor-pointer border border-accent/30 scale-100 hover:scale-105 active:scale-95"
+          title={user ? user.email : t("auth.guestMode")}
         >
-          {initials}
+          {avatarUrl ? (
+            // Avatar is a data URL or tenant-supplied remote image — cannot use next/image
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatarUrl} alt={label} className="h-full w-full object-cover" />
+          ) : (
+            initials
+          )}
         </button>
       )}
 
-      {/* Dropdown Menu */}
+      {/* Glass card */}
       {isOpen && (
-        <div
-          className={`${menuPosition} bg-foreground border border-border rounded-lg shadow-lg overflow-hidden fade-in z-50`}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.12, ease: "easeOut" }}
+          /* Opacity only: a transform hint would make the panel a backdrop
+             root, so its blur would sample itself instead of the page (see
+             the floating-ui note in globals.css). */
+          className={`${menuPosition} surface-glass rounded-xl border border-border/60 shadow-lg backdrop-blur-xl overflow-hidden z-50`}
         >
-          {/* User Info */}
-          <div className="p-4 border-b border-border">
-            <p className="text-xs text-secondary">
-              {isGuest ? t("auth.guestMode") : t("auth.loggedIn")}
-            </p>
-            <p className="text-sm font-medium text-primary truncate mt-1">
-              {user?.email || t("auth.guest")}
-            </p>
-            {user?.role && (
-              <p className="text-xs text-accent mt-2 capitalize">{user.role.toLowerCase()}</p>
-            )}
+          {/* Identity header */}
+          <div className="flex items-center gap-3 border-b border-border/40 p-3">
+            <span
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+              style={{ background: "var(--grad-enviria)" }}
+            >
+              <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-background_alt text-sm font-semibold text-primary">
+                {avatarUrl ? (
+                  // Avatar is a data URL or tenant-supplied remote image — cannot use next/image
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt={label} className="h-full w-full object-cover" />
+                ) : (
+                  initials
+                )}
+              </span>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="truncate font-mono-soft text-xs text-primary">
+                {user?.email || t("auth.guest")}
+              </span>
+              {user?.role && (
+                <span className="w-fit rounded border border-accent/30 bg-accent/10 px-1.5 font-mono-soft text-[10px] uppercase tracking-[0.18em] text-accent">
+                  {user.role.toLowerCase()}
+                </span>
+              )}
+            </span>
           </div>
 
-          {/* Menu Items */}
-          <div className="p-2 space-y-1">
-            {/* Settings */}
-            {user && (
-              <button
-                onClick={() => setIsOpen(false)}
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
-              >
-                <Settings size={15} />
-                {t("nav.settings")}
-              </button>
-            )}
-
-            {/* Color mode cycle */}
+          {/* Icon strip — the tooltip is each button's label */}
+          <div className="flex items-center gap-1 p-1.5">
             <button
               onClick={cycleColorMode}
-              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md hover:bg-background_alt text-sm text-secondary hover:text-primary transition-colors duration-200"
-              title={`Switch to ${modeAfter(colorMode)} mode`}
+              title={themeTooltip}
+              aria-label={themeTooltip}
+              className="grid h-9 flex-1 place-items-center rounded-lg text-secondary transition-colors hover:bg-foreground_alt hover:text-primary"
             >
-              <span className="flex items-center gap-3">
-                {MODE_ICONS[colorMode]}
-                <span>{MODE_LABELS[colorMode]} mode</span>
-              </span>
-              <span className="text-xs text-secondary/60">
-                → {MODE_LABELS[modeAfter(colorMode)]}
-              </span>
+              {MODE_ICONS[colorMode]}
             </button>
-
-            {/* Logout */}
+            {user && (
+              <button
+                onClick={() => {
+                  changePage("settings", { section: "profile" });
+                  setIsOpen(false);
+                }}
+                title={t("nav.settings")}
+                aria-label={t("nav.settings")}
+                className="grid h-9 flex-1 place-items-center rounded-lg text-secondary transition-colors hover:bg-foreground_alt hover:text-primary"
+              >
+                <Settings size={15} />
+              </button>
+            )}
             <button
               onClick={() => {
                 logout();
                 setIsOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-background_error/20 text-sm text-error hover:text-error transition-colors duration-200"
+              title={logoutLabel}
+              aria-label={logoutLabel}
+              className="grid h-9 flex-1 place-items-center rounded-lg text-error transition-colors hover:bg-background_error/20"
             >
               <LogOut size={15} />
-              {isGuest ? t("auth.exitGuestMode") : t("auth.logout")}
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );
