@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
-import { MdLock } from "react-icons/md";
+import { GuestReadOnlyCurtain } from "@/components/guest-read-only-curtain";
 import { PresetStrip } from "@/features/theme/page/controls/preset-strip";
 import { BlobSection } from "@/features/theme/page/sections/blob";
 import { ColorsSection } from "@/features/theme/page/sections/colors";
@@ -20,7 +20,6 @@ import { ComponentsSection } from "@/features/theme/page/sections/components";
 import { LayoutSection } from "@/features/theme/page/sections/layout-section";
 import { TypographySection } from "@/features/theme/page/sections/typography";
 import { WhiteLabelSection } from "@/features/theme/page/sections/white-label";
-import type { CustomPreset } from "@/features/theme/page/presets";
 import { applyPresetSections } from "@/features/theme/page/presets";
 import { SECTION_I18N_KEY, SECTIONS_META, type Section } from "@/features/theme/page/sections-meta";
 import { useTr } from "@/features/theme/page/use-tr";
@@ -33,6 +32,9 @@ import { useTr } from "@/features/theme/page/use-tr";
  * preset means, and the transition between sections. Everything the sections
  * edit lives in their own module under components/theme/page/sections, so a
  * palette change never opens the typography editor's file.
+ *
+ * One editor, one save: the brand identity is part of the same tenant theme
+ * record as the palette, so it is a section here rather than a page of its own.
  */
 export default function ThemePage() {
   const { theme, updateSection, saveUserOverride, resetToTenantDefault, hasUnsavedChanges } =
@@ -40,12 +42,6 @@ export default function ThemePage() {
   const { isGuest } = useAuth();
   const tr = useTr();
   const [activeSection, setActiveSection] = useState<Section>("colors");
-
-  function applyPreset(preset: CustomPreset) {
-    // All built-in presets now carry their own white label identity.
-    // Always apply the preset's white label (each preset IS a brand identity).
-    applyPresetSections(updateSection, preset);
-  }
 
   const sections = SECTIONS_META.map(({ key, fallback, icon }) => ({
     key,
@@ -58,27 +54,14 @@ export default function ThemePage() {
       {/* Guest read-only curtain — same treatment as the Settings page: a frost
           that blurs and eats pointer events, with the banner pinned above it so
           the message stays crisp. A guest has no tenant to save a theme into. */}
-      {isGuest && (
-        <>
-          <div aria-hidden className="absolute inset-0 z-20 bg-background/60 backdrop-blur-xl" />
-          <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-center gap-2 border-b border-accent/25 bg-accent/10 px-4 py-2.5">
-            <MdLock className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-sm font-medium text-accent">
-              {tr(
-                "settings.guestReadOnly",
-                "Configuration is read-only in guest mode. Sign in to make changes.",
-              )}
-            </p>
-          </div>
-        </>
-      )}
+      {isGuest && <GuestReadOnlyCurtain />}
 
       {/* The body scrolls on its own so the pinned banner above (and the frost)
           stay fixed while the sections scroll underneath them. */}
       <div
         className={`flex flex-col w-full flex-1 min-h-0 overflow-y-auto gap-4 items-start justify-start p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}
       >
-        <PresetStrip theme={theme} onApply={applyPreset} />
+        <PresetStrip theme={theme} onApply={(preset) => applyPresetSections(updateSection, preset)} />
 
         {/* Two-column body */}
         <div className="flex flex-col lg:flex-row w-full gap-4 min-h-0 items-start justify-start">
@@ -102,9 +85,7 @@ export default function ThemePage() {
 
             {hasUnsavedChanges && (
               <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-foreground_alt">
-                <Button onClick={saveUserOverride}>
-                  {tr("settings.theme.saved", "Save Theme")}
-                </Button>
+                <Button onClick={saveUserOverride}>{tr("settings.theme.saved", "Save Theme")}</Button>
                 <Button variant="ghost" onClick={resetToTenantDefault}>
                   {tr("general.cancel", "Cancel")}
                 </Button>
@@ -116,7 +97,10 @@ export default function ThemePage() {
           <div className="flex lg:hidden w-full">
             <Select value={activeSection} onValueChange={(v) => setActiveSection(v as Section)}>
               <SelectTrigger className="w-full border-2 border-foreground bg-background text-primary">
-                <SelectValue />
+                {/* Radix portals the selected item's text into the value node only
+                    after the list has been opened once — render the resolved label
+                    so the trigger is never empty on first paint. */}
+                <SelectValue>{sections.find((s) => s.key === activeSection)?.label}</SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-background border-foreground">
                 {sections.map(({ key, label }) => (
@@ -159,7 +143,7 @@ export default function ThemePage() {
           </motion.div>
         </div>
 
-        {/* Mobile save bar */}
+        {/* Mobile save bar — desktop saves from the nav. */}
         {hasUnsavedChanges && (
           <div className="flex lg:hidden gap-2 w-full">
             <Button className="flex-1" onClick={saveUserOverride}>

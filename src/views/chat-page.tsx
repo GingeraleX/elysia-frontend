@@ -10,23 +10,35 @@ import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
 import QueryInput from "../features/chat/query-input";
 import RenderChat from "../features/chat/render-chat";
 import ChatStatusRow from "../features/chat/chat-status-row";
-import ReasoningTab from "../features/chat/reasoning-tab";
-import FlowDisplay from "../features/chat/flow-display";
-import ChatModeBar, { ChatViewMode } from "../features/chat/chat-mode-bar";
-import { ReactFlowProvider } from "@xyflow/react";
-import DebugView from "../features/debugging/debug";
+import ReasoningPanel from "../features/chat/reasoning/reasoning-panel";
+import ChatModeBar, {
+  CHAT_MODE_BAR_CLEARANCE,
+  type ChatViewMode,
+} from "../features/chat/chat-mode-bar";
 import { SocketContext } from "../contexts/socket-context";
 import { SessionContext } from "../contexts/session-context";
 import { ConversationContext } from "../contexts/conversation-context";
 import { ChatProvider } from "../contexts/chat-context";
+import { useAuth } from "@/contexts/auth-context";
 import { v4 as uuidv4 } from "uuid";
-import { useDebug } from "../features/debugging/use-debug";
 import RateLimitDialog from "../components/navigation/rate-limit-dialog";
+import { QuotaDialogHost } from "../features/chat/upgrade-dialog";
 import { CollectionContext } from "../contexts/collection-context";
 import TreeSettingsView from "../features/configuration/tree-settings-view";
+import { RouterContext } from "../contexts/router-context";
 import { useLocalization } from "@/contexts/localization-context";
 import { getStarters } from "@/lib/api/get-starters";
-import { canSendQuery, nextDisplacement, nextDistortion } from "./chat-page-rules";
+import { canSendQuery, nextDisplacement, nextDistortion, runningQueryId, scrollPolicy, transcriptSize, type TranscriptSize } from "./chat-page-rules";
+import { hasExplainableTurn } from "@/lib/trace-explainer";
+import { collectTurns } from "@/lib/chat-turns";
+import { isOwnerRole } from "@/lib/roles";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
+import { SkeletonText } from "@/components/loading/skeleton-text";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/ui/notice";
+import { emptyWorkspaceState } from "@/features/chat/empty-workspace";
+import { EmptyWorkspaceGuide } from "@/features/chat/empty-workspace-guide";
+import { ChatBlobBackdrop } from "@/features/chat/chat-blob-backdrop";
 import dynamic from "next/dynamic";
 
 const AbstractSphereScene = dynamic(() => import("@/features/threejs/abstract-sphere"), {
@@ -34,7 +46,7 @@ const AbstractSphereScene = dynamic(() => import("@/features/threejs/abstract-sp
 });
 
 export default function ChatPage() {
-  const { sendQuery, socketOnline } = useContext(SocketContext);
+  const { sendQuery, stopQuery, socketOnline } = useContext(SocketContext);
   const { id, showRateLimitDialog } = useContext(SessionContext);
   const {
     addQueryToConversation,
@@ -47,8 +59,9 @@ export default function ChatPage() {
 
   const { getRandomPrompts, collections, collectionsError, loadingCollections } =
     useContext(CollectionContext);
-  const { fetchDebug } = useDebug(id || "");
   const { t, prefs } = useLocalization();
+  const { changePage } = useContext(RouterContext);
+  const { user } = useAuth();
 
   const [mode, setMode] = useState<ChatViewMode>("chat");
   // Ref for the scrollable chat container — used for jitter-free scroll-to-bottom
@@ -57,18 +70,20 @@ export default function ChatPage() {
 
   const displacementStrength = useRef(0.0);
   const distortionStrength = useRef(0.0);
-  // Track query count to prevent scroll-to-bottom firing on feedback updates.
-  // Scroll should only fire when a NEW query is added (count increases), not
-  // when an existing query's feedback field changes.
-  const queryCountRef = useRef(0);
+  // The transcript size the scroll policy last saw. A feedback vote replaces a
+  // query object without growing the transcript; only growth may scroll.
+  const transcriptSizeRef = useRef<TranscriptSize>({ queries: 0, messages: 0 });
 
-  const addDisplacement = (value: number) => {
+  // Stable identities: the transcript panel lists these as effect
+  // dependencies, so a fresh function on every render made it re-run its
+  // effect on every conversation update.
+  const addDisplacement = useCallback((value: number) => {
     displacementStrength.current = nextDisplacement(displacementStrength.current, value);
-  };
+  }, []);
 
-  const addDistortion = (value: number) => {
+  const addDistortion = useCallback((value: number) => {
     distortionStrength.current = nextDistortion(distortionStrength.current, value);
-  };
+  }, []);
 
   const [randomPrompts, setRandomPrompts] = useState<string[]>([]);
   // True while the backend is producing chips: the grid shows placeholders on
@@ -77,7 +92,7 @@ export default function ChatPage() {
   const startersRequestRef = useRef(0);
   const startersKeyRef = useRef("");
 
-  const handleSendQuery = async (query: string, route: string = "", mimick: boolean = false) => {
+  const handleSendQuery = async (query: string) => {
     if (!canSendQuery(query, currentStatus)) return;
     const trimmedQuery = query.trim();
     const query_id = uuidv4();
@@ -94,15 +109,7 @@ export default function ChatPage() {
       // tree_index tags the turn for the flow-view edges; it is the number of
       // queries already in the conversation.
       const treeIndex = Object.keys(newConv.queries).length;
-      const sent = await sendQuery(
-        id,
-        trimmedQuery,
-        newConv.id,
-        query_id,
-        route,
-        mimick,
-        treeIndex,
-      );
+      const sent = await sendQuery(id, trimmedQuery, newConv.id, query_id, treeIndex);
       if (sent) {
         addQueryToConversation(newConv.id, trimmedQuery, query_id);
       }
@@ -111,15 +118,7 @@ export default function ChatPage() {
       // tree_index tags this turn for the flow-view edges — the number of
       // queries already in the conversation (fixes the old always-0 bug).
       const treeIndex = Object.keys(_conversation.queries).length;
-      const sent = await sendQuery(
-        id || "",
-        trimmedQuery,
-        _conversation.id,
-        query_id,
-        route,
-        mimick,
-        treeIndex,
-      );
+      const sent = await sendQuery(id || "", trimmedQuery, _conversation.id, query_id, treeIndex);
       // Only mutate conversation state if the message was actually sent.
       // Skipping these when sendQuery returns false prevents dangling ghost
       // queries from appearing in the chat with no response.
@@ -146,9 +145,28 @@ export default function ChatPage() {
   const currentQuery = useMemo(() => activeConversation?.queries ?? {}, [activeConversation]);
   const currentTitle = useMemo(() => activeConversation?.name ?? "", [activeConversation]);
   const currentStatus = useMemo(() => activeConversation?.current ?? "", [activeConversation]);
+  // The turn a stop would cancel is read from the transcript, not remembered:
+  // the id survives a reload, and there is no second state to keep in step.
+  const runningQuery = useMemo(() => runningQueryId(currentQuery), [currentQuery]);
+  const handleStopQuery = useCallback(() => {
+    if (runningQuery) stopQuery(runningQuery);
+  }, [runningQuery, stopQuery]);
   const flowTurns = useMemo<FlowTurn[]>(
     () => buildFlowTurns(activeConversation?.queries ?? {}, activeConversation?.graph ?? null),
     [activeConversation],
+  );
+
+  // What the empty conversation should offer. A tenant with no collections gets
+  // the tutorial rather than questions about data that does not exist; while
+  // the list is still being read it gets a placeholder, not advice.
+  const emptyState = useMemo(
+    () =>
+      emptyWorkspaceState({
+        collections: collections.length,
+        loading: loadingCollections,
+        error: collectionsError,
+      }),
+    [collections.length, loadingCollections, collectionsError],
   );
 
   /**
@@ -164,16 +182,16 @@ export default function ChatPage() {
     el.scrollTop = el.scrollHeight;
   }, []);
 
-  // A new turn always lands at the bottom. The message list also grows on every
-  // streamed delta, which is what keeps the answer in view while it is written —
-  // keying on the count alone let the text run off below the fold, and keying on
-  // the status only followed the phase changes. Feedback updates change
-  // currentQuery without growing it; the near-bottom guard keeps those still.
+  // A new turn always lands at the bottom; a streamed delta keeps the answer in
+  // view while it is written, but only for a reader already near the bottom.
+  // Anything that changes a query without growing the transcript — a feedback
+  // vote above all — leaves the scroll position exactly where the reader put it.
   useEffect(() => {
-    const newCount = Object.keys(currentQuery).length;
-    const countIncreased = newCount > queryCountRef.current;
-    queryCountRef.current = newCount;
-    pinToBottom(countIncreased);
+    const size = transcriptSize(currentQuery);
+    const policy = scrollPolicy(transcriptSizeRef.current, size);
+    transcriptSizeRef.current = size;
+    if (policy === "force") pinToBottom(true);
+    else if (policy === "follow") pinToBottom(false);
   }, [currentQuery, pinToBottom]);
 
   // Phase changes (thinking → querying → writing) grow the status row.
@@ -195,17 +213,22 @@ export default function ChatPage() {
     setMode("chat");
   }, [currentConversation]);
 
-  // The thinking view is fed by the reasoning lines the backend streams during
-  // a turn; transcripts saved before it emitted them carry none. A reasoning
-  // view with nothing to show would read as a broken page, so the mode stays
-  // unavailable until this conversation actually has a trace to explain.
+  // The thinking view is fed by two things: the reasoning lines the backend
+  // streams during a turn, and the trace the turn persists. Transcripts saved
+  // before the trace existed carry neither, and a reasoning view with nothing
+  // to show would read as a broken page, so the mode stays unavailable until
+  // this conversation actually has something to explain.
   const conversationHasReasoning = useMemo(
-    () =>
-      Object.values(activeConversation?.queries ?? {}).some((query) =>
-        query.messages.some(isReasoningEntry),
-      ),
+    () => hasExplainableTurn(activeConversation?.queries ?? {}),
     [activeConversation],
   );
+
+  // The owner alone may read the technical pages — the waterfall and the
+  // verbatim prompts. The backend guards the raw material it reads; this gate
+  // is what keeps those pages out of the strip for everyone else, so the panel
+  // shows what the reader may open rather than what they may not.
+  const isOwner = isOwnerRole(user?.role);
+  const conversation = useMemo(() => collectTurns(activeConversation), [activeConversation]);
 
   // The trace keeps arriving while another view is on screen. Counting entries
   // and remembering how many have been seen lets the bar flag new ones without
@@ -254,7 +277,10 @@ export default function ChatPage() {
       const names = collectionNamesKey.split(",").filter(Boolean).slice(0, 4);
 
       if (!id || names.length === 0) {
-        setRandomPrompts(getRandomPromptsRef.current(4));
+        // No collections: the empty workspace shows the tutorial, and there is
+        // nothing to generate starter questions from — asking the backend for
+        // them would produce questions about data the tenant does not have.
+        setRandomPrompts([]);
         setStartersLoading(false);
         return;
       }
@@ -293,40 +319,40 @@ export default function ChatPage() {
   if (!socketOnline) {
     return (
       <div className="flex flex-col w-full h-full items-center justify-center">
-        <div
-          className={`absolute flex pointer-events-none -z-30 items-center justify-center lg:w-fit lg:h-fit w-full h-full fade-in`}
+        {/* The offline splash's blob — the theme's chat-blob switch owns it, like
+            every other blob this view paints. */}
+        <ChatBlobBackdrop
+          layerClassName="absolute flex pointer-events-none -z-30 items-center justify-center lg:w-fit lg:h-fit w-full h-full fade-in"
+          sphereClassName="cursor-pointer lg:w-[35vw] lg:h-[35vw] w-[90vw] h-[90vw]  "
         >
-          <div className={`cursor-pointer lg:w-[35vw] lg:h-[35vw] w-[90vw] h-[90vw]  `}>
-            <AbstractSphereScene
-              debug={false}
-              displacementStrength={displacementStrength}
-              distortionStrength={distortionStrength}
-            />
-          </div>
-        </div>
-        <p className="text-primary text-xl shine">{t("chat.loadingElysia")}</p>
+          <AbstractSphereScene
+            debug={false}
+            displacementStrength={displacementStrength}
+            distortionStrength={distortionStrength}
+          />
+        </ChatBlobBackdrop>
+        <LoadingIndicator label={t("chat.loadingElysia")} size="lg" />
       </div>
     );
   }
 
   return (
     <div className="relative flex flex-col w-full h-full items-center justify-start">
-      {/* Alt reveals the view switcher — chat / reasoning / decision tree;
-          chat config is the gear beside them. The pull handle at the top of the
-          page reaches the same bar on every viewport, so it no longer depends
-          on finding the Alt key. */}
+      {/* Alt reveals the view switcher — chat / reasoning; chat config is the
+          gear beside them. The pull handle at the top of the page reaches the
+          same bar on every viewport, so it no longer depends on finding the
+          Alt key. */}
       <ChatModeBar
         mode={mode}
         onSelectMode={setMode}
         title={currentTitle}
-        treeAvailable={flowTurns.length > 0}
-        reasoningAvailable={conversationHasReasoning}
+        reasoningAvailable={conversationHasReasoning || flowTurns.length > 0}
         reasoningActivity={hasNewReasoning}
         conversationAvailable={currentConversation != null}
       />
       {loadingConversation && (
         <div className="flex w-full h-screen justify-center items-center">
-          <p className="text-[13px] text-primary shine">{t("chat.loadingConversation")}</p>
+          <LoadingIndicator label={t("chat.loadingConversation")} size="sm" />
         </div>
       )}
       {mode === "chat" && !loadingConversation ? (
@@ -339,7 +365,7 @@ export default function ChatPage() {
               Object.entries(currentQuery)
                 .sort((a, b) => a[1].index - b[1].index)
                 .map(([queryId, query], index, array) => (
-                  <ChatProvider key={queryId}>
+                  <ChatProvider key={queryId} messages={query.messages}>
                     <RenderChat
                       key={queryId + index}
                       messages={query.messages}
@@ -374,21 +400,23 @@ export default function ChatPage() {
               query_length={Object.keys(currentQuery).length}
               currentStatus={currentStatus}
               handleSendQuery={handleSendQuery}
+              onStop={handleStopQuery}
               addDisplacement={addDisplacement}
               addDistortion={addDistortion}
               conversationId={currentConversation}
             />
           </div>
           {Object.keys(currentQuery).length === 0 && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30 -z-30 fade-in">
-              <div className="lg:w-[28vw] lg:h-[28vw] w-[80vw] h-[80vw]">
-                <AbstractSphereScene
-                  debug={false}
-                  displacementStrength={displacementStrength}
-                  distortionStrength={distortionStrength}
-                />
-              </div>
-            </div>
+            <ChatBlobBackdrop
+              layerClassName="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30 -z-30 fade-in"
+              sphereClassName="lg:w-[28vw] lg:h-[28vw] w-[80vw] h-[80vw]"
+            >
+              <AbstractSphereScene
+                debug={false}
+                displacementStrength={displacementStrength}
+                distortionStrength={distortionStrength}
+              />
+            </ChatBlobBackdrop>
           )}
           {Object.keys(currentQuery).length === 0 && (
             <div className="absolute inset-0 flex flex-col justify-center items-center px-6 pb-40 fade-in">
@@ -399,17 +427,22 @@ export default function ChatPage() {
                 </p>
 
                 {collectionsError && (
-                  <p
+                  <Notice
+                    tone="error"
                     role="alert"
                     data-testid="collections-error"
-                    className="mt-4 max-w-sm rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-[12px] text-destructive"
+                    className="mt-4 max-w-sm"
+                    title={t("chat.collectionsRefused") || "Le collezioni non sono disponibili"}
                   >
-                    {t("chat.collectionsRefused") || "Le collezioni non sono disponibili"}:{" "}
                     {collectionsError}
-                  </p>
+                  </Notice>
                 )}
 
-                {(randomPrompts.length > 0 || startersLoading) && (
+                {emptyState === "loading" ? (
+                  <SkeletonText key="starters-loading" lines={3} className="mt-7 max-w-sm" />
+                ) : emptyState === "onboarding" ? (
+                  <EmptyWorkspaceGuide onImport={() => changePage("import")} />
+                ) : randomPrompts.length > 0 || startersLoading ? (
                   <div className="mt-7 w-full">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[11.5px] text-secondary/70">
@@ -421,10 +454,7 @@ export default function ChatPage() {
                         onClick={() => loadStarters(true)}
                         className="inline-flex items-center gap-1 text-[11px] text-secondary/70 hover:text-primary transition-colors disabled:cursor-progress disabled:hover:text-secondary/70"
                       >
-                        <RefreshCw
-                          className={`h-3 w-3 ${startersLoading ? "animate-spin" : ""}`}
-                          strokeWidth={1.8}
-                        />
+                        <RefreshCw className="h-3 w-3" strokeWidth={1.8} />
                         {t("chat.regenerate") || "Rigenera"}
                       </button>
                     </div>
@@ -437,9 +467,9 @@ export default function ChatPage() {
                     >
                       {randomPrompts.length === 0
                         ? [0, 1, 2, 3].map((slot) => (
-                            <div
+                            <Skeleton
                               key={`starter-skeleton-${slot}`}
-                              className="h-[52px] rounded-lg border border-border/40 bg-background_alt/25 animate-pulse"
+                              className="h-[52px] rounded-lg border border-border/40 bg-background_alt/25"
                             />
                           ))
                         : randomPrompts.map((prompt, index) => (
@@ -471,30 +501,22 @@ export default function ChatPage() {
                           ))}
                     </motion.div>
                   </div>
-                )}
+                ) : null}
               </div>
             </div>
           )}
         </div>
       ) : mode === "reasoning" ? (
-        // A first-class view rather than an overlay docked beside the answer:
-        // the same trace, reachable on a phone, where a second column has no
-        // room. ReasoningTab owns what it collects; this only frames it.
-        <div className="flex w-full flex-1 justify-center overflow-y-auto px-2 pt-5 pb-4">
-          <div className="w-full max-w-2xl">
-            <ReasoningTab variant="page" />
-          </div>
+        // One view for the whole turn: the graph, the plain reading, the
+        // evidence, and the owner's technical pages. The bar floats above this
+        // container, so the container reserves its height — without that the
+        // turn picker started underneath the bar and could not be clicked.
+        <div
+          className="flex w-full flex-1 min-h-0 flex-col px-2 pb-2"
+          style={{ paddingTop: CHAT_MODE_BAR_CLEARANCE }}
+        >
+          <ReasoningPanel conversation={conversation} flowTurns={flowTurns} isOwner={isOwner} />
         </div>
-      ) : mode === "flow" ? (
-        <ReactFlowProvider>
-          <FlowDisplay turns={flowTurns} />
-        </ReactFlowProvider>
-      ) : mode === "debug" ? (
-        <DebugView
-          fetchDebug={fetchDebug}
-          currentConversation={currentConversation || ""}
-          conversations={conversations}
-        />
       ) : mode === "settings" ? (
         <TreeSettingsView
           user_id={id || ""}
@@ -503,6 +525,7 @@ export default function ChatPage() {
         />
       ) : null}
       {showRateLimitDialog && <RateLimitDialog />}
+      <QuotaDialogHost />
     </div>
   );
 }

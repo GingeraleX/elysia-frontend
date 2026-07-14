@@ -60,11 +60,18 @@ live("Eden clients against a live backend", () => {
     expect(response.data).toBeTruthy();
   });
 
-  it("settings: reads the owner settings", async () => {
+  it("settings: serves a guest their read-only defaults", async () => {
     const { api } = await client();
-    const response = await api.settings.owner.get();
+    const response = await api.settings.user({ userId: GUEST }).get();
     expect(response.status).toBe(200);
     expect(response.error).toBeNull();
+  });
+
+  it("settings: refuses the owner overview without a token", async () => {
+    const { api } = await client();
+    const response = await api.settings.owner.get();
+    expect(response.status).toBe(403);
+    expect(response.data).toBeNull();
   });
 
   it("theme: reads the active theme", async () => {

@@ -74,7 +74,7 @@ export default function Home() {
         {Object.entries(currentQuery)
           .sort((a, b) => a[1].index - b[1].index)
           .map(([queryId, query], index, array) => (
-            <ChatProvider key={queryId}>
+            <ChatProvider key={queryId} messages={query.messages}>
               <RenderChat
                 isLastQuery={index === array.length - 1}
                 handleSendQuery={() => {}}
