@@ -33,6 +33,21 @@ const backendDir = new URL("../../../backend", import.meta.url).pathname;
 
 const ANSWER = "The answer comes from the mock model.";
 
+/**
+ * A question that asks for a slow answer.
+ *
+ * A stop can only be met mid-stream, and the mock otherwise writes the whole
+ * answer in one tick — faster than a browser can click. The drip is keyed on the
+ * question so every other spec keeps its instant answer.
+ *
+ * Seven pieces at this interval is ~10s, which has to outlast the "connected"
+ * toast: it sits bottom-right over the composer for Radix's default 5s and
+ * intercepts the press. At 400ms the answer was over before the toast left, so
+ * the click found a disabled Send button and retried until the test timed out.
+ */
+const SLOW_QUESTION = "drip the answer slowly";
+const SLOW_PIECE_MS = 1500;
+
 function parseEnvFile(path: string): Record<string, string> {
   try {
     const out: Record<string, string> = {};
@@ -119,16 +134,22 @@ function startMockModel(port: number) {
           ],
         });
       }
+      const slow = raw.includes(SLOW_QUESTION);
       const encoder = new TextEncoder();
       const body = new ReadableStream({
-        start(controller) {
+        async start(controller) {
           for (const piece of ANSWER.split(" ")) {
+            // A stopped turn cancels the response, and writing to a closed
+            // controller throws — the fixture has to outlive the test.
+            if (controller.desiredSize === null) return;
             controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify({ choices: [{ delta: { content: `${piece} ` } }] })}\n\n`,
               ),
             );
+            if (slow) await Bun.sleep(SLOW_PIECE_MS);
           }
+          if (controller.desiredSize === null) return;
           controller.enqueue(encoder.encode("data: [DONE]\n\n"));
           controller.close();
         },
