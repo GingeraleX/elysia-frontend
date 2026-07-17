@@ -207,11 +207,25 @@ function AppProviders({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Reads sidebar collapsed default from active theme before mounting SidebarProvider */
+/**
+ * Reads the sidebar's collapsed default from the active theme, and decides
+ * whether it may collapse at all.
+ *
+ * The Enviria sidebar slides out of the way and its own handle is the door.
+ * The classic one is fixed: its panel has no handle, so a shortcut that moved
+ * it would leave the reader with no way to bring it back. The state is
+ * therefore controlled here rather than left to a trigger the classic layout
+ * does not have.
+ */
 function ThemedSidebarProvider({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
+  const isEnviria = theme.layout.layoutPreset === "enviria";
   return (
-    <SidebarProvider defaultOpen={!theme.layout.sidebarCollapsedByDefault}>
+    <SidebarProvider
+      open={isEnviria ? undefined : true}
+      onOpenChange={isEnviria ? undefined : () => {}}
+      defaultOpen={!theme.layout.sidebarCollapsedByDefault}
+    >
       {children}
     </SidebarProvider>
   );
@@ -255,19 +269,12 @@ function MobileHeader() {
 function AuthenticatedApp() {
   const { currentPage } = useContext(RouterContext);
   const { isConfirmModalOpen } = useContext(ToastContext);
-  const { t } = useLocalization();
 
   return (
     <ShellLayout>
       <div className="flex w-full h-full">
         {/* Sidebar Navigation — Sheet/drawer on mobile, permanent on desktop */}
         <SidebarComponent />
-
-        {/* Desktop: floating re-open button — only visible when sidebar is fully collapsed (offcanvas) */}
-        <SidebarTrigger
-          label={t("nav.toggleSidebar")}
-          className="hidden peer-data-[state=collapsed]:flex fixed top-3 left-3 z-50 h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground shadow-md hover:bg-accent hover:text-black transition-colors"
-        />
 
         {/* Content column — mobile header + scrollable page area */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-x-hidden">
