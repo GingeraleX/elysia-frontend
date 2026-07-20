@@ -7,6 +7,8 @@
  * by a unit test rather than inferred from a rendering.
  */
 
+import { CHAT_MODE_BAR_CLEARANCE } from "@/features/chat/chat-mode-bar";
+
 /**
  * Whether the composer accepts a send.
  *
@@ -100,4 +102,30 @@ export function scrollPolicy(previous: TranscriptSize, next: TranscriptSize): Sc
   if (next.queries > previous.queries) return "force";
   if (next.messages > previous.messages) return "follow";
   return "stay";
+}
+
+/**
+ * Which chat bar a layout carries.
+ *
+ * The Enviria layout's bar is a panel that arrives and leaves, so it slides
+ * in and out behind a pull handle. The classic layout has no panel to slide —
+ * its bar is fixed and always on screen — so it carries upstream's dropdown
+ * instead, the way Elysia had it.
+ */
+export type ChatBarKind = "slider" | "dropdown";
+
+export function chatBarKind(layoutPreset: string): ChatBarKind {
+  return layoutPreset === "enviria" ? "slider" : "dropdown";
+}
+
+/**
+ * The room the view under the bar has to leave for it.
+ *
+ * The Enviria bar floats over the content, so the content keeps its distance.
+ * The classic bar is a row of its own: it has already taken the space it
+ * needs, and a second reservation would leave a hole above the content — the
+ * reasoning view showed it, empty, between the bar and the first panel.
+ */
+export function chatBarClearance(kind: ChatBarKind): string {
+  return kind === "slider" ? CHAT_MODE_BAR_CLEARANCE : "0px";
 }

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MessageSquare, Settings2, X } from "lucide-react";
 import { TbBrain } from "react-icons/tb";
 import { useSidebar } from "../../components/ui/sidebar";
+import { SlideHandle, SLIDE_HANDLE_THICKNESS } from "../../components/ui/slide-handle";
 import { useLocalization } from "@/contexts/localization-context";
 import { cn } from "@/lib/utils";
 
@@ -34,16 +35,13 @@ interface ChatModeBarProps {
  */
 export const CHAT_MODE_BAR_HEIGHT = "3.5rem";
 
-/** The pull handle that rides the bar's lower edge. */
-const HANDLE_HEIGHT = "1.25rem";
-
 /**
  * The room a docked bar takes from the top of the view beneath it.
  *
  * The handle hangs below the bar and is a control, so it counts: reserving the
  * bar alone left the handle sitting on the first row of whatever it covered.
  */
-export const CHAT_MODE_BAR_CLEARANCE = `calc(${CHAT_MODE_BAR_HEIGHT} + ${HANDLE_HEIGHT})`;
+export const CHAT_MODE_BAR_CLEARANCE = `calc(${CHAT_MODE_BAR_HEIGHT} + ${SLIDE_HANDLE_THICKNESS})`;
 
 /**
  * The view switcher — chat / reasoning / chat config.
@@ -94,10 +92,6 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
   const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
 
-  // A drag leaves a click behind when the pointer is released, which would
-  // toggle the bar a second time and undo the gesture. Set on dragStart, cleared
-  // on the next macrotask — after the click has already run.
-  const draggedRef = useRef(false);
   // Keyboard access to the bar: opening it from the handle puts focus on the
   // first view so the segments are reachable without hunting, and closing it
   // returns focus to the handle instead of dropping it on <body>.
@@ -296,7 +290,9 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
           does not require finding Alt. A plain click (or Enter/Space, which a
           <button> handles natively) toggles it too, so the pointer gesture is
           an accelerator rather than the only path. Hidden on chat config,
-          where the page's own back row is the way out. */}
+          where the page's own back row is the way out. The handle is the
+          shared one: the sidebar of the Enviria layout slides on the same
+          gesture, and a reader should not have to learn it twice. */}
       {mode !== "settings" && (
         <div
           className="pointer-events-none absolute inset-x-0 flex justify-center transition-[top] ease-out"
@@ -305,40 +301,19 @@ const ChatModeBar: React.FC<ChatModeBarProps> = ({
             transitionDuration: reduceMotion ? "0ms" : "240ms",
           }}
         >
-          <motion.button
-            type="button"
+          <SlideHandle
             ref={handleRef}
-            drag="y"
-            dragSnapToOrigin
-            dragMomentum={false}
-            dragElastic={0.18}
-            onDragStart={() => {
-              draggedRef.current = true;
-            }}
-            onDragEnd={(_, info) => {
-              if (info.offset.y > 18 || info.velocity.y > 350) setVisible(true);
-              else if (info.offset.y < -18 || info.velocity.y < -350) setVisible(false);
-              window.setTimeout(() => {
-                draggedRef.current = false;
-              }, 0);
-            }}
-            onClick={() => {
-              if (draggedRef.current) return;
+            orientation="vertical"
+            label={t("chat.switchView")}
+            open={visible}
+            onOpenChange={(next) => {
               // Flag only the opening transition: closing from here must not
               // leave a pending "focus the first segment" for the next Alt press.
-              openedByHandle.current = !visible;
-              setVisible(!visible);
+              openedByHandle.current = next;
+              setVisible(next);
             }}
-            aria-label={t("chat.switchView")}
-            aria-expanded={visible}
-            aria-controls="chat-mode-bar"
-            title={t("chat.switchView")}
-            whileTap={{ scale: 0.94 }}
-            style={{ height: HANDLE_HEIGHT }}
-            className="pointer-events-auto flex w-16 shrink-0 items-center justify-center rounded-b-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
-          >
-            <span className="h-[3px] w-7 rounded-full bg-secondary/50" />
-          </motion.button>
+            controls="chat-mode-bar"
+          />
         </div>
       )}
     </div>

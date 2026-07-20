@@ -11,10 +11,9 @@ import QueryInput from "../features/chat/query-input";
 import RenderChat from "../features/chat/render-chat";
 import ChatStatusRow from "../features/chat/chat-status-row";
 import ReasoningPanel from "../features/chat/reasoning/reasoning-panel";
-import ChatModeBar, {
-  CHAT_MODE_BAR_CLEARANCE,
-  type ChatViewMode,
-} from "../features/chat/chat-mode-bar";
+import ChatModeBar, { type ChatViewMode } from "../features/chat/chat-mode-bar";
+import ChatViewDropdown from "../features/chat/chat-view-dropdown";
+import { useTheme } from "@/features/theme/theme-context";
 import { SocketContext } from "../contexts/socket-context";
 import { SessionContext } from "../contexts/session-context";
 import { ConversationContext } from "../contexts/conversation-context";
@@ -28,7 +27,17 @@ import TreeSettingsView from "../features/configuration/tree-settings-view";
 import { RouterContext } from "../contexts/router-context";
 import { useLocalization } from "@/contexts/localization-context";
 import { getStarters } from "@/lib/api/get-starters";
-import { canSendQuery, nextDisplacement, nextDistortion, runningQueryId, scrollPolicy, transcriptSize, type TranscriptSize } from "./chat-page-rules";
+import {
+  canSendQuery,
+  chatBarClearance,
+  chatBarKind,
+  nextDisplacement,
+  nextDistortion,
+  runningQueryId,
+  scrollPolicy,
+  transcriptSize,
+  type TranscriptSize,
+} from "./chat-page-rules";
 import { hasExplainableTurn } from "@/lib/trace-explainer";
 import { collectTurns } from "@/lib/chat-turns";
 import { isOwnerRole } from "@/lib/roles";
@@ -62,6 +71,10 @@ export default function ChatPage() {
   const { t, prefs } = useLocalization();
   const { changePage } = useContext(RouterContext);
   const { user } = useAuth();
+  // The layout decides the shape of the chat bar: the Enviria layout slides
+  // one in and out, the classic one carries upstream's fixed dropdown.
+  const { theme } = useTheme();
+  const barKind = chatBarKind(theme.layout.layoutPreset);
 
   const [mode, setMode] = useState<ChatViewMode>("chat");
   // Ref for the scrollable chat container — used for jitter-free scroll-to-bottom
@@ -338,18 +351,29 @@ export default function ChatPage() {
 
   return (
     <div className="relative flex flex-col w-full h-full items-center justify-start">
-      {/* Alt reveals the view switcher — chat / reasoning; chat config is the
-          gear beside them. The pull handle at the top of the page reaches the
-          same bar on every viewport, so it no longer depends on finding the
-          Alt key. */}
-      <ChatModeBar
-        mode={mode}
-        onSelectMode={setMode}
-        title={currentTitle}
-        reasoningAvailable={conversationHasReasoning || flowTurns.length > 0}
-        reasoningActivity={hasNewReasoning}
-        conversationAvailable={currentConversation != null}
-      />
+      {/* The bar is the layout's own. The Enviria layout gets the sliding
+          switcher — the pull handle at the top of the page reaches the same
+          bar on every viewport, so it does not depend on finding the Alt key.
+          The classic layout has no panel to slide, so it gets upstream's
+          fixed dropdown instead. */}
+      {barKind === "slider" ? (
+        <ChatModeBar
+          mode={mode}
+          onSelectMode={setMode}
+          title={currentTitle}
+          reasoningAvailable={conversationHasReasoning || flowTurns.length > 0}
+          reasoningActivity={hasNewReasoning}
+          conversationAvailable={currentConversation != null}
+        />
+      ) : (
+        <ChatViewDropdown
+          mode={mode}
+          onSelectMode={setMode}
+          title={currentTitle}
+          reasoningAvailable={conversationHasReasoning || flowTurns.length > 0}
+          conversationAvailable={currentConversation != null}
+        />
+      )}
       {loadingConversation && (
         <div className="flex w-full h-screen justify-center items-center">
           <LoadingIndicator label={t("chat.loadingConversation")} size="sm" />
@@ -508,12 +532,14 @@ export default function ChatPage() {
         </div>
       ) : mode === "reasoning" ? (
         // One view for the whole turn: the graph, the plain reading, the
-        // evidence, and the owner's technical pages. The bar floats above this
-        // container, so the container reserves its height — without that the
-        // turn picker started underneath the bar and could not be clicked.
+        // evidence, and the owner's technical pages. The Enviria bar floats
+        // above this container, so the container reserves its height — without
+        // that the turn picker started underneath the bar and could not be
+        // clicked. The classic bar is a row of its own and has already taken
+        // its space, so reserving it again left a hole above the content.
         <div
           className="flex w-full flex-1 min-h-0 flex-col px-2 pb-2"
-          style={{ paddingTop: CHAT_MODE_BAR_CLEARANCE }}
+          style={{ paddingTop: chatBarClearance(barKind) }}
         >
           <ReasoningPanel conversation={conversation} flowTurns={flowTurns} isOwner={isOwner} />
         </div>

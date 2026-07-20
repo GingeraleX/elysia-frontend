@@ -4,12 +4,15 @@ import {
   MAX_DISPLACEMENT,
   MAX_DISTORTION,
   canSendQuery,
+  chatBarClearance,
+  chatBarKind,
   nextDisplacement,
   nextDistortion,
   runningQueryId,
   scrollPolicy,
   transcriptSize,
 } from "./chat-page-rules";
+import { CHAT_MODE_BAR_CLEARANCE } from "@/features/chat/chat-mode-bar";
 
 /**
  * Characterization for the chat-page composer rules.
@@ -127,6 +130,31 @@ describe("transcriptSize / scrollPolicy", () => {
     // The switch has its own jump-to-bottom; the growth policy must not force
     // a second scroll on the smaller transcript.
     expect(scrollPolicy(size(4, 20), size(1, 3))).toBe("stay");
+  });
+});
+
+describe("the chat bar a layout carries", () => {
+  it("slides the Enviria layout's bar in and out", () => {
+    // The Enviria bar is a panel that arrives and leaves, so it has a handle.
+    expect(chatBarKind("enviria")).toBe("slider");
+  });
+
+  it("gives the classic layout the fixed dropdown", () => {
+    // Nothing slides there, so the bar is a dropdown the way upstream had it.
+    expect(chatBarKind("default")).toBe("dropdown");
+  });
+
+  it("reserves room under the floating bar only", () => {
+    // The Enviria bar floats over the content, so the content keeps its
+    // distance — the turn picker would start underneath it otherwise.
+    expect(chatBarClearance("slider")).toBe(CHAT_MODE_BAR_CLEARANCE);
+  });
+
+  it("reserves nothing under the classic bar", () => {
+    // The classic bar is a row of its own: it has already taken the space it
+    // needs, and reserving it a second time left a hole above the reasoning
+    // view's first panel.
+    expect(chatBarClearance("dropdown")).toBe("0px");
   });
 });
 
