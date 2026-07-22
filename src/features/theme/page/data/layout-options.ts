@@ -64,5 +64,5 @@ export const BORDER_RADIUS_RANGE = { min: 0, max: 16, step: 1 } as const;
  *  must stay independent of the base font size. */
 export const SIDEBAR_WIDTH_RANGE = { min: 200, max: 400, step: 4 } as const;
 
-/** Sidebar row vertical padding, px, in both presets. */
-export const SIDEBAR_ROW_PADDING_RANGE = { min: 2, max: 16, step: 1 } as const;
+/** The space between the sidebar rows, px, in both presets. */
+export const SIDEBAR_ROW_SPACING_RANGE = { min: 0, max: 16, step: 1 } as const;

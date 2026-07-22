@@ -14,7 +14,7 @@ import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
 import {
   LAYOUT_PRESETS,
-  SIDEBAR_ROW_PADDING_RANGE,
+  SIDEBAR_ROW_SPACING_RANGE,
   SIDEBAR_WIDTH_RANGE,
   SPACING_DENSITIES,
 } from "../data/layout-options";
@@ -82,7 +82,8 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
                     </span>
                     {isActive && (
                       <span className="flex items-center gap-1 text-[10px] text-highlight font-medium">
-                        <IoCheckmark className="text-xs" /> Active
+                        <IoCheckmark className="text-xs" />{" "}
+                        {tr("settings.theme.lay.active", "Active")}
                       </span>
                     )}
                   </button>
@@ -124,28 +125,28 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
 
         <SettingItem>
           <SettingTitle
-            title={tr("settings.theme.lay.sidebarRowPadding", "Sidebar Row Spacing")}
+            title={tr("settings.theme.lay.sidebarRowSpacing", "Sidebar Row Spacing")}
             description={tr(
-              "settings.theme.lay.sidebarRowPaddingDesc",
-              "Vertical breathing room inside each sidebar row, in both layouts",
+              "settings.theme.lay.sidebarRowSpacingDesc",
+              "The space between the sidebar rows, in both layouts",
             )}
           />
           <div className="flex flex-1 items-center gap-3">
             <input
               type="range"
-              min={SIDEBAR_ROW_PADDING_RANGE.min}
-              max={SIDEBAR_ROW_PADDING_RANGE.max}
-              step={SIDEBAR_ROW_PADDING_RANGE.step}
-              value={layout.sidebarRowPaddingPx}
-              onChange={(e) => set("sidebarRowPaddingPx", Number(e.target.value))}
+              min={SIDEBAR_ROW_SPACING_RANGE.min}
+              max={SIDEBAR_ROW_SPACING_RANGE.max}
+              step={SIDEBAR_ROW_SPACING_RANGE.step}
+              value={layout.sidebarRowSpacingPx}
+              onChange={(e) => set("sidebarRowSpacingPx", Number(e.target.value))}
               className="flex-1 max-w-xs accent-highlight"
             />
             <SliderValueInput
-              value={layout.sidebarRowPaddingPx}
-              min={SIDEBAR_ROW_PADDING_RANGE.min}
-              max={SIDEBAR_ROW_PADDING_RANGE.max}
-              step={SIDEBAR_ROW_PADDING_RANGE.step}
-              onChange={(v) => set("sidebarRowPaddingPx", v)}
+              value={layout.sidebarRowSpacingPx}
+              min={SIDEBAR_ROW_SPACING_RANGE.min}
+              max={SIDEBAR_ROW_SPACING_RANGE.max}
+              step={SIDEBAR_ROW_SPACING_RANGE.step}
+              onChange={(v) => set("sidebarRowSpacingPx", v)}
               format={(v) => `${v}px`}
               className="text-sm text-secondary w-10 text-right"
             />
@@ -183,21 +184,26 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
           </div>
         </SettingItem>
 
-        <SettingItem>
-          <SettingTitle
-            title={tr("settings.theme.lay.sidebarCollapsed", "Start Sidebar Collapsed")}
-            description={tr(
-              "settings.theme.lay.sidebarCollapsedDesc",
-              "Sidebar starts collapsed on every page load",
-            )}
-          />
-          <div className="flex flex-1 items-center">
-            <Toggle
-              value={layout.sidebarCollapsedByDefault}
-              onChange={(v) => set("sidebarCollapsedByDefault", v)}
+        {/* Only the Enviria layout has a sidebar that can start collapsed —
+            the classic one is fixed, so the switch would be a setting for
+            something the reader cannot see. */}
+        {layout.layoutPreset === "enviria" && (
+          <SettingItem>
+            <SettingTitle
+              title={tr("settings.theme.lay.sidebarCollapsed", "Start Sidebar Collapsed")}
+              description={tr(
+                "settings.theme.lay.sidebarCollapsedDesc",
+                "Sidebar starts collapsed on every page load",
+              )}
             />
-          </div>
-        </SettingItem>
+            <div className="flex flex-1 items-center">
+              <Toggle
+                value={layout.sidebarCollapsedByDefault}
+                onChange={(v) => set("sidebarCollapsedByDefault", v)}
+              />
+            </div>
+          </SettingItem>
+        )}
       </PanelBody>
     </Panel>
   );

@@ -1,4 +1,5 @@
 import type { TenantTheme, TypographyConfig, LayoutConfig, ComponentsConfig } from "@/domain/theme";
+import { CARD_ELEVATION_DEFAULT, CARD_RELIEF_MAX, CARD_RELIEF_MIN } from "@/domain/theme";
 
 // ── Hex → HSL ─────────────────────────────────────────────────────────────────
 
@@ -179,14 +180,14 @@ function applyTypography(typo: TypographyConfig): void {
 
 // ── Layout ────────────────────────────────────────────────────────────────────
 
-function applyLayout(layout: LayoutConfig, root: HTMLElement): void {
+export function applyLayout(layout: LayoutConfig, root: HTMLElement): void {
   // Border radius already handled by color section, but also here for completeness
   root.style.setProperty("--radius", `${layout.borderRadiusBase}px`);
 
   // Sidebar geometry — px on purpose: the width must not ride the base font
   // size, and both presets read the same two variables.
   root.style.setProperty("--sidebar-width-px", `${layout.sidebarWidthPx}px`);
-  root.style.setProperty("--sidebar-row-pad", `${layout.sidebarRowPaddingPx}px`);
+  root.style.setProperty("--sidebar-row-gap", `${layout.sidebarRowSpacingPx}px`);
 
   // Spacing density — data attribute drives CSS vars in globals.css
   root.setAttribute("data-spacing", layout.spacingDensity);
@@ -200,14 +201,59 @@ function applyLayout(layout: LayoutConfig, root: HTMLElement): void {
 
 // ── Components ────────────────────────────────────────────────────────────────
 
-function applyComponents(comp: ComponentsConfig, root: HTMLElement): void {
-  // Button roundness — CSS var consumed by button.tsx and globals.css
+/**
+ * The shadow factor an elevation intensity asks for.
+ *
+ * The stylesheet multiplies the lengths of its shadow by this factor, so 0
+ * draws no shadow at all, the neutral intensity draws the shadow the
+ * application has always had, and the top of the slider draws twice that.
+ */
+function cardElevationFactor(intensity: number): number {
+  if (!Number.isFinite(intensity)) return 1;
+  return Math.max(0, intensity) / CARD_ELEVATION_DEFAULT;
+}
+
+/**
+ * The relief the neumorphic style draws, as the two factors the stylesheet
+ * needs.
+ *
+ * The slider is bipolar, so the two halves of the relief cannot be read from
+ * one number: the offsets follow the sign (a negative relief presses the
+ * surface into the page and swaps the lit and the shaded edge) while the blur
+ * follows only the size, because a blur cannot be negative.
+ */
+function cardReliefFactors(intensity: number): { signed: number; depth: number } {
+  const clamped = Math.min(CARD_RELIEF_MAX, Math.max(CARD_RELIEF_MIN, intensity));
+  const signed = Number.isFinite(clamped) ? clamped / CARD_RELIEF_MAX : 0;
+  return { signed, depth: Math.abs(signed) };
+}
+
+/**
+ * The CSS declarations the components section owns.
+ *
+ * Pure, so the theme's own tests can read what the browser would be told
+ * without a browser to tell it: the elevation factor is the difference between
+ * a slider that moves a shadow and one that only moves a number.
+ */
+export function componentCssVars(comp: ComponentsConfig): Record<string, string> {
   const btnRadius: Record<string, string> = {
     sharp: "0px",
     rounded: "var(--radius)",
     pill: "9999px",
   };
-  root.style.setProperty("--btn-radius", btnRadius[comp.buttonRoundness] ?? "var(--radius)");
+  const relief = cardReliefFactors(comp.cardReliefIntensity);
+  return {
+    "--btn-radius": btnRadius[comp.buttonRoundness] ?? "var(--radius)",
+    "--card-elevation": `${cardElevationFactor(comp.cardElevationIntensity)}`,
+    "--card-relief": `${relief.signed}`,
+    "--card-relief-depth": `${relief.depth}`,
+  };
+}
+
+export function applyComponents(comp: ComponentsConfig, root: HTMLElement): void {
+  for (const [name, value] of Object.entries(componentCssVars(comp))) {
+    root.style.setProperty(name, value);
+  }
 
   // Card style — data attribute for CSS targeting
   root.setAttribute("data-card-style", comp.cardStyle);
@@ -261,6 +307,14 @@ export function writeToCssVars(theme: TenantTheme): void {
     : shiftLightness(bgHsl, shift + 2);
   setRaw("--foreground", fgHsl);
   setRaw("--foreground_alt", fgAltHsl);
+
+  // ── The two ends of a relief — the neumorphic style's lit and shaded edges ──
+  // A neumorphic surface is carved out of the page, so its lit edge and its
+  // shaded edge have to be that page's own colour — a hardcoded black would
+  // read as a hole in a dark theme and as dirt in a light one. A white page has
+  // nothing above it, so the light theme leans on the sunk edge.
+  setRaw("--surface-lift", shiftLightness(bgHsl, isLight ? 8 : 14));
+  setRaw("--surface-sink", shiftLightness(bgHsl, isLight ? -14 : -7));
 
   // ── Foreground text on brand / accent surfaces ─────────────────────────────
   set("--accent-foreground", p.brandForeground);
@@ -337,6 +391,13 @@ export function themeToCssVarMap(theme: TenantTheme): Record<string, string> {
     "--highlight": hexToHsl(p.accent),
     "--background": bgHsl,
     "--background_alt": hexToHsl(p.surfaceMuted),
+    // The two ends of a relief: the page's own background, lifted and sunk.
+    // A neumorphic surface is carved out of the page, so its lit edge and its
+    // shaded edge have to be that page's colour — a hardcoded black would
+    // read as a hole in a dark theme and as dirt in a light one. A white page
+    // has nothing above it, so the light theme leans on the sunk edge.
+    "--surface-lift": shiftLightness(bgHsl, isLight ? 8 : 14),
+    "--surface-sink": shiftLightness(bgHsl, isLight ? -14 : -7),
     "--background_accent": bgAccentHsl,
     "--background_error": bgErrHsl,
     "--background_warning": shiftLightness(hexToHsl(p.warning ?? "#f0a030"), isLight ? 20 : -22),

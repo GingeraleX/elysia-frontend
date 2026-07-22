@@ -36,7 +36,12 @@ function overlay<T extends object>(template: T, value: unknown): T {
       if (isRecord(incoming)) out[key] = overlay(fallback, incoming);
       continue;
     }
-    if (typeof incoming === typeof fallback) out[key] = incoming;
+    // A default that holds no value of its own (null) accepts whatever the
+    // incoming theme says: null means "unset", not "must stay unset". Without
+    // this, the strings a theme sets on those fields — the documentation URL,
+    // the attribution text, the support address — were dropped on the way in,
+    // because a null default and a string value are not of the same kind.
+    if (fallback === null || typeof incoming === typeof fallback) out[key] = incoming;
   }
   return out as T;
 }
@@ -92,12 +97,15 @@ function fontChoice<const T extends readonly string[]>(
 
 function asLayout(value: unknown, legacyTypography?: unknown): LayoutConfig {
   const base = overlay(DEFAULT_THEME.layout, value);
-  // Row spacing lived in Typography before it moved to Layout. A row saved
-  // before the move still carries it there — adopt it once so the choice
-  // survives, instead of silently snapping back to the default.
-  const legacy = rec(legacyTypography).sidebarRowPaddingPx;
-  if (rec(value).sidebarRowPaddingPx === undefined && typeof legacy === "number") {
-    base.sidebarRowPaddingPx = legacy;
+  // The row spacing was the padding inside each row before it became the gap
+  // between the rows. A theme saved before the move still carries the old
+  // field — adopt it once, so the number the owner chose survives the change
+  // of meaning instead of snapping back to the default.
+  if (rec(value).sidebarRowSpacingPx === undefined) {
+    const legacy = rec(value).sidebarRowPaddingPx;
+    const older = rec(legacyTypography).sidebarRowPaddingPx;
+    const adopted = typeof legacy === "number" ? legacy : older;
+    if (typeof adopted === "number") base.sidebarRowSpacingPx = adopted;
   }
   return base;
 }

@@ -7,6 +7,7 @@
  */
 
 import type { ComponentsConfig } from "@/domain/theme";
+import { CARD_RELIEF_MAX, CARD_RELIEF_MIN } from "@/domain/theme";
 import type { SelectOption } from "./options";
 
 export type ComponentToggleKey = Extract<
@@ -92,6 +93,7 @@ export const CARD_STYLE_OPTIONS: SelectOption<ComponentsConfig["cardStyle"]>[] =
   { value: "flat", labelKey: "settings.theme.comp.opt.flat", labelFallback: "Flat" },
   { value: "elevated", labelKey: "settings.theme.comp.opt.elevated", labelFallback: "Elevated" },
   { value: "outlined", labelKey: "settings.theme.comp.opt.outlined", labelFallback: "Outlined" },
+  { value: "soft", labelKey: "settings.theme.comp.opt.soft", labelFallback: "Soft" },
 ];
 
 /**
@@ -100,5 +102,14 @@ export const CARD_STYLE_OPTIONS: SelectOption<ComponentsConfig["cardStyle"]>[] =
  */
 export const CARD_ELEVATION_RANGE = { min: 0, max: 100, step: 5 } as const;
 
-/** What the slider starts from when a tenant has never set an intensity. */
-export const CARD_ELEVATION_DEFAULT = 50;
+/**
+ * The relief of the neumorphic style, -10 to +10 in ones.
+ *
+ * Bipolar on purpose: the middle of the scale is the flat surface, the left
+ * half presses the surface into the page and the right half carves it out.
+ */
+export const CARD_RELIEF_RANGE = {
+  min: CARD_RELIEF_MIN,
+  max: CARD_RELIEF_MAX,
+  step: 1,
+} as const;

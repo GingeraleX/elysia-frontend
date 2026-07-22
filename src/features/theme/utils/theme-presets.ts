@@ -30,13 +30,18 @@ export const BUILT_IN_PRESETS: Omit<
       brandName: "Elysia",
       logoUrl: "/preset-logos/elysia.svg",
       faviconUrl: "/preset-logos/elysia.svg",
-      loginTagline: "Private AI Studio",
+      loginTagline: "Your AI Platform",
       supportEmail: null,
       primaryDomain: null,
       showPoweredBy: true,
-      poweredByText: null,
-      poweredByLogoUrl: null,
-      showGithubLink: false,
+      /* Upstream's own attribution row: the Weaviate logo beside the words
+         "Powered by Weaviate" — the fork's default would read "Powered by
+         Elysia", which is not what upstream shows. */
+      poweredByText: "Powered by Weaviate",
+      poweredByLogoUrl: "/weaviate-logo.svg",
+      // Upstream's sidebar footer carries a Github row next to the
+      // documentation one, so this preset shows it too.
+      showGithubLink: true,
       githubUrl: null,
       showDocumentation: true,
       docsUrl: null,
@@ -45,51 +50,107 @@ export const BUILT_IN_PRESETS: Omit<
       /* Elysia's own palette, written out on purpose rather than spread from
          DEFAULT_THEME: the packaged default is now the Enviria identity, so
          inheriting it made this preset a second copy of the Enviria preset and
-         silently deleted the upstream look. These are the values Weaviate's app
-         shipped with (globals.css before the rebrand — --accent 151 46% 51%,
-         --highlight 202 54% 59%, --background 0 0% 9%, --error 353 49% 44%),
-         and textPrimary/textSecondary stay null so the greys come from the
-         stylesheet instead of a hard-coded hex. */
+         silently deleted the upstream look.
+
+         Every value below is upstream's own token, hex-written so that it
+         converts back to the exact HSL triple upstream declares
+         (upstream/elysia-frontend-main/app/globals.css, the `:root` block):
+         --accent 151 46% 51%, --highlight 202 54% 59%, --background 0 0% 9%,
+         --error 353 49% 44%, --warning 18 72% 49%. */
       mode: "dark",
-      brand: "#4db878",
-      brandForeground: "#0a0a0a",
-      surface: "#171717",
-      surfaceMuted: "#242424",
-      accent: "#58a8d6",
-      accentForeground: "#ffffff",
-      destructive: "#a8323a",
-      warning: "#e67e22",
-      border: "#4f4f4f",
-      textPrimary: null,
-      textSecondary: null,
-      advancedOverrides: null,
+      brand: "#48BB84", // --accent
+      brandForeground: "#10932F", // --accent-foreground
+      surface: "#171717", // --background
+      surfaceMuted: "#242424", // --background_alt
+      accent: "#5EA6CF", // --highlight
+      accentForeground: "#FFFFFF",
+      destructive: "#A73946", // --error
+      warning: "#D75923", // --warning
+      border: "#4F4F4F", // --border
+      /* Upstream's own text colours, written out rather than left to the
+         derivation: a null here does not survive the decoder — the decoder
+         overlays onto the packaged default, and a default that already holds a
+         colour keeps it when the incoming value is null. Upstream declares both
+         as tokens of their own: --primary 0 0% 95% and --secondary 0 0% 50%. */
+      textPrimary: "#f2f2f2", // --primary
+      textSecondary: "#808080", // --secondary
+      /* The four surfaces upstream declares as their own tokens, rather than
+         the ones the derivation would reach: --foreground 0 0% 18%,
+         --foreground_alt 0 0% 20%, --background_accent 151 52% 28% and
+         --background_error 340 52% 25%. */
+      advancedOverrides: {
+        foreground: "#2E2E2E",
+        foregroundAlt: "#333333",
+        backgroundAccent: "#226D49",
+        backgroundError: "#611F35",
+      },
       blobSyncFromPalette: true,
-      // Light palette — softer greens on white
+      /* Upstream ships no light mode — its stylesheet declares `color-scheme:
+         dark` and one palette. This is the light counterpart of the same hues,
+         so a reader who flips the switch keeps the identity instead of a
+         different product. */
       lightPalette: {
-        brand: "#2d7a50",
-        brandForeground: "#ffffff",
-        surface: "#f9fafb",
-        surfaceMuted: "#f0f4f1",
-        accent: "#2980b9",
-        accentForeground: "#ffffff",
-        destructive: "#c0392b",
-        warning: "#d97706",
-        border: "#d1d5db",
-        textPrimary: "#111827",
-        textSecondary: "#6b7280",
+        brand: "#32865D", // the same 151° hue, dark enough to read on white
+        brandForeground: "#FFFFFF",
+        surface: "#FAFAFA",
+        surfaceMuted: "#F0F0F0",
+        accent: "#317BA5", // the same 202° hue
+        accentForeground: "#FFFFFF",
+        destructive: "#A73946",
+        warning: "#D75923",
+        border: "#DEDEDE",
+        textPrimary: "#141414",
+        textSecondary: "#5C5C5C",
         advancedOverrides: null,
       },
     },
-    typography: DEFAULT_THEME.typography,
-    layout: DEFAULT_THEME.layout,
-    components: DEFAULT_THEME.components,
+    typography: {
+      ...DEFAULT_THEME.typography,
+      /* Upstream's body face is Space Grotesk (--font-text), which is the one
+         the packaged default already asks for. */
+      fontFamily: "space-grotesk",
+      /* Upstream's root font size is the browser's own 16px, so every rem it
+         writes is the size it means. */
+      baseFontSizePx: 16,
+      /* Upstream ships no mono face of its own: its code falls back to the
+         platform's monospace, which is what the system stack is. */
+      monoFontFamily: "system",
+      /* Upstream's sidebar wordmark is `text-sm font-bold` — 14px. */
+      sidebarBrandSizePx: 14,
+    },
+    layout: {
+      ...DEFAULT_THEME.layout,
+      /* Upstream's --radius is 0.5rem, and its root font size is 16px, so the
+         radius is 8px here too. */
+      borderRadiusBase: 8,
+      /* Upstream's shell is the classic one: a fixed sidebar beside the page. */
+      layoutPreset: "default",
+      /* Upstream's sidebar is 16rem wide — 256px. */
+      sidebarWidthPx: 256,
+    },
+    components: {
+      ...DEFAULT_THEME.components,
+      /* Upstream's buttons are rounded-lg, which is its own radius. */
+      buttonRoundness: "rounded",
+      /* Upstream draws no shadows on its surfaces. */
+      cardStyle: "flat",
+      chatBubbleStyle: "flat",
+      /* Upstream's empty chat carries the sphere behind the welcome text. */
+      showBlobInChat: true,
+      showBlobInSidebar: false,
+      showBlobInBackground: false,
+    },
     blob: {
       ...DEFAULT_GLOBE_SETTINGS,
       colorSource: "palette",
-      visibility: "sidebar",
+      /* The chat's own switch owns the sphere; this field is not read by the
+         shell, and the preset shows no blob in the sidebar. */
+      visibility: "none",
       size: "md",
       interactiveOnHover: true,
-      distortionStrength: 0.2,
+      /* Upstream's own globe settings: a distortion of 0.3 and a displacement
+         of 0.15, which the packaged defaults already carry. */
+      distortionStrength: 0.3,
     },
   },
   {

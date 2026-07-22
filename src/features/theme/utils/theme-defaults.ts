@@ -1,4 +1,5 @@
 import type { TenantTheme } from "@/domain/theme";
+import { CARD_RELIEF_DEFAULT } from "@/domain/theme";
 import { DEFAULT_GLOBE_SETTINGS } from "@/features/threejs/globe-config";
 
 /**
@@ -84,12 +85,13 @@ export const DEFAULT_THEME: TenantTheme = {
     sidebarCollapsedByDefault: false,
     layoutPreset: "default",
     sidebarWidthPx: 256,
-    sidebarRowPaddingPx: 7,
+    sidebarRowSpacingPx: 4,
   },
   components: {
     buttonRoundness: "rounded",
     cardStyle: "flat",
     cardElevationIntensity: 50,
+    cardReliefIntensity: CARD_RELIEF_DEFAULT,
     chatBubbleStyle: "flat",
     tableRowDensity: "default",
     animationsEnabled: true,

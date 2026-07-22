@@ -14,11 +14,12 @@ import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
 import {
   BUTTON_ROUNDNESS_OPTIONS,
-  CARD_ELEVATION_DEFAULT,
   CARD_ELEVATION_RANGE,
+  CARD_RELIEF_RANGE,
   CARD_STYLE_OPTIONS,
   COMPONENT_TOGGLE_FIELDS,
 } from "../data/components";
+import { CARD_ELEVATION_DEFAULT, CARD_RELIEF_DEFAULT } from "@/domain/theme";
 import { BORDER_RADIUS_RANGE } from "../data/layout-options";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
@@ -144,7 +145,7 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
               title={tr("settings.theme.comp.cardElevation", "Elevation Intensity")}
               description={tr(
                 "settings.theme.comp.cardElevationDesc",
-                "Shadow depth for elevated cards — 0 is flat, 100 is dramatic",
+                "Depth of the raised surfaces — 0 is flat, 100 is dramatic",
               )}
             />
             <div className="flex flex-1 items-center gap-3">
@@ -165,6 +166,38 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
                 onChange={(v) => set("cardElevationIntensity", v)}
                 format={(v) => `${v}`}
                 className="text-sm text-secondary w-8 text-right"
+              />
+            </div>
+          </SettingItem>
+        )}
+
+        {comp.cardStyle === "soft" && (
+          <SettingItem>
+            <SettingTitle
+              title={tr("settings.theme.comp.cardRelief", "Relief Intensity")}
+              description={tr(
+                "settings.theme.comp.cardReliefDesc",
+                "From -10 (pressed into the page) to +10 (raised out of it) — 0 is flat",
+              )}
+            />
+            <div className="flex flex-1 items-center gap-3">
+              <input
+                type="range"
+                min={CARD_RELIEF_RANGE.min}
+                max={CARD_RELIEF_RANGE.max}
+                step={CARD_RELIEF_RANGE.step}
+                value={comp.cardReliefIntensity ?? CARD_RELIEF_DEFAULT}
+                onChange={(e) => set("cardReliefIntensity", Number(e.target.value))}
+                className="flex-1 max-w-xs accent-highlight"
+              />
+              <SliderValueInput
+                value={comp.cardReliefIntensity ?? CARD_RELIEF_DEFAULT}
+                min={CARD_RELIEF_RANGE.min}
+                max={CARD_RELIEF_RANGE.max}
+                step={CARD_RELIEF_RANGE.step}
+                onChange={(v) => set("cardReliefIntensity", v)}
+                format={(v) => (v > 0 ? `+${v}` : `${v}`)}
+                className="text-sm text-secondary w-10 text-right"
               />
             </div>
           </SettingItem>

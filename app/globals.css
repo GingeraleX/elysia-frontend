@@ -348,7 +348,7 @@ body {
 
 @layer base {
   :root,
-  [data-color-mode="dark"] {
+  [data-theme-mode="dark"] {
     /* Enviria default palette — mirrors DEFAULT_THEME in
        app/components/theme/utils/themeDefaults.ts. These are the values the
        very first paint uses, before cssVarInjector rewrites them at runtime. */
@@ -388,7 +388,7 @@ body {
   }
 
   /* ── Light theme ─────────────────────────────────────────────────────────── */
-  [data-color-mode="light"] {
+  [data-theme-mode="light"] {
     /* Enviria light palette — the lightPalette of DEFAULT_THEME. */
     --background: 0 0% 100%;
     --background_alt: 220 16% 96%;
@@ -510,14 +510,49 @@ main {
 /* ── Card styles ──────────────────────────────────────────────────────────── */
 :root {
   --card-elevation: 1;
+  --card-relief: 0;
+  --card-relief-depth: 0;
+  --elevation-shadow: none;
+  --surface-lift: 0 0% 100%;
+  --surface-sink: 0 0% 0%;
 }
-[data-card-style="elevated"] .rounded-xl,
-[data-card-style="elevated"] .rounded-lg {
-  box-shadow:
+[data-card-style="elevated"] {
+  --elevation-shadow:
     0 calc(4px * var(--card-elevation)) calc(24px * var(--card-elevation)) 0
       rgba(0, 0, 0, calc(0.32 * var(--card-elevation))),
     0 calc(1.5px * var(--card-elevation)) calc(6px * var(--card-elevation)) 0
       rgba(0, 0, 0, calc(0.18 * var(--card-elevation)));
+}
+[data-card-style="elevated"] .rounded-xl,
+[data-card-style="elevated"] .rounded-lg,
+[data-card-style="elevated"] .elevated-surface {
+  box-shadow: var(--elevation-shadow);
+}
+/* Neumorphism: the surface keeps its own fill and the relief comes from a pair
+   of shadows — a lit edge and a shaded one, both taken from the page's own
+   background. The relief is bipolar: a positive number carves the surface out
+   of the page (lit at the top left, shaded at the bottom right) and a negative
+   one presses it into the page, which swaps the two edges. The offsets follow
+   the sign; the blur only follows the size, so the two factors are separate. */
+[data-card-style="soft"] {
+  --elevation-shadow:
+    calc(-6px * var(--card-relief)) calc(-6px * var(--card-relief))
+      calc(16px * var(--card-relief-depth)) hsl(var(--surface-lift) / 0.65),
+    calc(6px * var(--card-relief)) calc(6px * var(--card-relief))
+      calc(16px * var(--card-relief-depth)) hsl(var(--surface-sink) / 0.8);
+  /* A control is smaller than a card, so its pair is tighter. */
+  --elevation-shadow-control:
+    calc(-4px * var(--card-relief)) calc(-4px * var(--card-relief))
+      calc(10px * var(--card-relief-depth)) hsl(var(--surface-lift) / 0.65),
+    calc(4px * var(--card-relief)) calc(4px * var(--card-relief))
+      calc(10px * var(--card-relief-depth)) hsl(var(--surface-sink) / 0.8);
+}
+[data-card-style="soft"] .rounded-xl,
+[data-card-style="soft"] .rounded-lg {
+  box-shadow: var(--elevation-shadow);
+}
+[data-card-style="soft"] .elevated-surface {
+  box-shadow: var(--elevation-shadow-control);
 }
 [data-card-style="outlined"] .rounded-xl,
 [data-card-style="outlined"] .rounded-lg {

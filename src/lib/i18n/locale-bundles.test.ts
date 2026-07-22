@@ -217,6 +217,99 @@ const deadlineFamily: Family = () => ["errors.requestTimedOut"];
 const presetsFamily: Family = (bundle) => familyPaths(bundle, "presets");
 
 /**
+ * The copy of the two depth rows.
+ *
+ * The elevation row and the relief row are the theme editor's only depth
+ * controls — one for the drop shadow, one for the neumorphic relief — and the
+ * labels beside them were English in every session because the keys were
+ * missing from the bundles. A fallback is silent, so this check is what makes
+ * the gap loud.
+ */
+const ELEVATION_PATHS = [
+  "settings.theme.comp.cardElevation",
+  "settings.theme.comp.cardElevationDesc",
+  "settings.theme.comp.cardRelief",
+  "settings.theme.comp.cardReliefDesc",
+] as const;
+
+const elevationFamily: Family = (bundle) =>
+  ELEVATION_PATHS.filter((path) => at(bundle, path) !== undefined);
+
+/**
+ * The labels of the Components panel's selects.
+ *
+ * The card style and the button shape are offered as a list of names, and a
+ * name missing from a bundle falls back to English silently: an Italian
+ * reader was shown "Elevated" and "Outlined" in the middle of a translated
+ * panel, and the neumorphic style joined them there.
+ */
+const compOptionsFamily: Family = (bundle) => familyPaths(bundle, "settings.theme.comp.opt");
+
+/**
+ * The layout panel's copy.
+ *
+ * The panel is where a tenant arranges the shell, and its rows were English
+ * in every session: the keys for the layout preset, the sidebar width and the
+ * row spacing were missing from the bundles, and three of the ten languages
+ * had no layout copy at all. A missing key falls back to English silently, so
+ * this check is what makes the gap loud.
+ */
+const layFamily: Family = (bundle) => familyPaths(bundle, "settings.theme.lay");
+
+/**
+ * The typography panel's copy.
+ *
+ * The panel is where a tenant picks the type, and its rows were English in
+ * every session: the keys for the two sidebar sizes were missing from every
+ * bundle, four of the ten languages had no typography copy at all, and the
+ * font list had changed without the bundles following. A missing key falls
+ * back to English silently, so this check is what makes the gap loud.
+ */
+const typoFamily: Family = (bundle) => familyPaths(bundle, "settings.theme.typo");
+
+/**
+ * The font names in the typography panel's option list.
+ *
+ * "Space Grotesk" and "JetBrains Mono" are the names the fonts are sold
+ * under; translating them would be a misspelling, and a guard that convicted
+ * them would be a guard nobody trusted. The two ordinary words of the same
+ * list — "System" and "Custom" — are still checked.
+ */
+const FONT_NAME_PATHS = [
+  "settings.theme.typo.opt.inter",
+  "settings.theme.typo.opt.spaceGrotesk",
+  "settings.theme.typo.opt.manrope",
+  "settings.theme.typo.opt.instrumentSerif",
+  "settings.theme.typo.opt.jetbrainsMono",
+  "settings.theme.typo.opt.firaCode",
+] as const;
+
+/** Whether a path of the typography copy is a font's name rather than a word. */
+function isFontName(path: string): boolean {
+  return (FONT_NAME_PATHS as readonly string[]).includes(path);
+}
+
+/**
+ * The keys of the typography copy that the panel actually asks for.
+ *
+ * Matched as a quoted literal, because the option list builds its keys as
+ * values rather than as calls. A key in the bundle that the panel never asks
+ * for is a sentence the panel can never show: the copy of a font the list
+ * dropped.
+ */
+function requestedTypoKeys(): Set<string> {
+  const keys = new Set<string>();
+  for (const file of applicationSourceFiles()) {
+    const code = withoutComments(readSource(file));
+    for (const match of code.matchAll(/["'`](settings\.theme\.typo\.[A-Za-z0-9_.]+)["'`]/g)) {
+      const key = match[1];
+      if (key) keys.add(key);
+    }
+  }
+  return keys;
+}
+
+/**
  * What is wrong with a family of labels, in every bundle.
  *
  * Three failures, one each: a label missing from a bundle falls back to English
@@ -224,7 +317,10 @@ const presetsFamily: Family = (bundle) => familyPaths(bundle, "presets");
  * one language has is copy nobody reads; and a sentence that is still English
  * in a translated bundle is a sentence the reader of that language cannot read.
  */
-async function labelOffenders(family: Family): Promise<{
+async function labelOffenders(
+  family: Family,
+  translatable: (path: string) => boolean = () => true,
+): Promise<{
   missing: string[];
   extra: string[];
   untranslated: string[];
@@ -249,6 +345,9 @@ async function labelOffenders(family: Family): Promise<{
     if (locale === "en") continue;
     for (const path of paths) {
       const value = at(english, path);
+      // A name that is the same in every language — a font's name — is not a
+      // sentence waiting to be translated, and the family says so.
+      if (!translatable(path)) continue;
       // A single word may be the same word in two languages ("Tool", "Extra"),
       // but anything with more than one word is a sentence: a sentence that is
       // still English is a sentence the reader cannot read. The length the old
@@ -857,5 +956,80 @@ describe("the copy of a request that outran its budget", () => {
 
   it("is translated rather than copied", async () => {
     expect((await labelOffenders(deadlineFamily)).untranslated).toEqual([]);
+  });
+});
+
+describe("the copy of the layout panel", () => {
+  it("is in every language", async () => {
+    expect((await labelOffenders(layFamily)).missing).toEqual([]);
+  });
+
+  it("keeps no label the English bundle does not have", async () => {
+    expect((await labelOffenders(layFamily)).extra).toEqual([]);
+  });
+
+  it("is translated rather than copied", async () => {
+    expect((await labelOffenders(layFamily)).untranslated).toEqual([]);
+  });
+});
+
+describe("the copy of the depth rows", () => {
+  it("is in every language", async () => {
+    // The rows are the theme editor's only depth controls, and their labels
+    // were English in every session. A key missing from a bundle falls back to
+    // English silently, so this makes the gap loud.
+    expect((await labelOffenders(elevationFamily)).missing).toEqual([]);
+  });
+
+  it("is translated rather than copied", async () => {
+    expect((await labelOffenders(elevationFamily)).untranslated).toEqual([]);
+  });
+});
+
+describe("the copy of the typography panel", () => {
+  it("carries every label of the panel in every language", async () => {
+    // The panel is where a tenant picks the type of the whole application, and
+    // its rows were English in every session. A label that falls back to
+    // English asks an Italian reader to choose a font in a language they may
+    // not read.
+    expect((await labelOffenders(typoFamily)).missing).toEqual([]);
+  });
+
+  it("keeps no label the English bundle does not have", async () => {
+    // A label only one language has is copy nobody reads, and it is a sign
+    // that two bundles have drifted.
+    expect((await labelOffenders(typoFamily)).extra).toEqual([]);
+  });
+
+  it("translates the sentences rather than copying them", async () => {
+    // The font names are exempt: they are names in every language.
+    expect((await labelOffenders(typoFamily, (path) => !isFontName(path))).untranslated).toEqual(
+      [],
+    );
+  });
+
+  it("keeps no copy of the panel that nothing reads", async () => {
+    // A key in the bundle that the panel never asks for is a sentence the
+    // panel can never show: the copy of a font the list dropped.
+    const english = (await bundles()).en;
+    if (!english) throw new Error("the English bundle is missing");
+
+    const requested = requestedTypoKeys();
+    const orphans = typoFamily(english).filter((path) => !requested.has(path));
+    expect(orphans).toEqual([]);
+  });
+});
+
+describe("the copy of the component styles", () => {
+  it("carries every name of the selects in every language", async () => {
+    expect((await labelOffenders(compOptionsFamily)).missing).toEqual([]);
+  });
+
+  it("keeps no name the English bundle does not have", async () => {
+    expect((await labelOffenders(compOptionsFamily)).extra).toEqual([]);
+  });
+
+  it("translates the names rather than copying them", async () => {
+    expect((await labelOffenders(compOptionsFamily)).untranslated).toEqual([]);
   });
 });

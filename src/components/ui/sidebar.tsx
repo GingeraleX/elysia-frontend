@@ -454,7 +454,7 @@ const SidebarMenu = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul"
     <ul
       ref={ref}
       data-sidebar="menu"
-      className={cn("flex w-full min-w-0 flex-col ", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-[var(--sidebar-row-gap,4px)]", className)}
       {...props}
     />
   ),
@@ -474,7 +474,7 @@ const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li
 SidebarMenuItem.displayName = "SidebarMenuItem";
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-lg px-2 py-[var(--sidebar-row-pad,8px)] text-left text-[0.9286rem] outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-accent/15 hover:text-primary focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-accent/15 data-[active=true]:font-medium data-[active=true]:text-primary data-[state=open]:hover:bg-accent/15 data-[state=open]:hover:text-primary group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-lg px-2 py-2 text-left text-[0.9286rem] outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-accent/15 hover:text-primary focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-accent/15 data-[active=true]:font-medium data-[active=true]:text-primary data-[state=open]:hover:bg-accent/15 data-[state=open]:hover:text-primary group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
