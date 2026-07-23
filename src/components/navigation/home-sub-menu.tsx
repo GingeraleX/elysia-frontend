@@ -271,7 +271,7 @@ const HomeSubMenu: React.FC = () => {
         </div>
       )}
       <SidebarGroupContent>
-        {isEnviria ? <SidebarMenu className="gap-0.5">{rows}</SidebarMenu> : rows}
+        {isEnviria ? <SidebarMenu>{rows}</SidebarMenu> : rows}
         {!settling && history.length === 0 && (
           <p className="px-2 py-1 text-xs text-secondary">{t("chat.noConversations")}</p>
         )}

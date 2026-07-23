@@ -9,8 +9,6 @@ type EnviriaNavRowProps = {
   icon?: React.ReactNode;
   active: boolean;
   onClick: () => void;
-  /** Digit of the ⌘N hint; rows without a shortcut omit it. */
-  shortcut?: string;
   warning?: boolean;
   loading?: boolean;
   disabled?: boolean;
@@ -25,7 +23,6 @@ const EnviriaNavRow: React.FC<EnviriaNavRowProps> = ({
   icon,
   active,
   onClick,
-  shortcut,
   warning,
   loading,
   disabled,
@@ -38,7 +35,7 @@ const EnviriaNavRow: React.FC<EnviriaNavRowProps> = ({
     data-sidebar="menu-button"
     data-size="default"
     data-active={active}
-    className={`peer/menu-button group/nav relative flex w-full items-center gap-3 rounded-lg px-2 py-[var(--sidebar-row-pad,7px)] text-[0.9286rem] tracking-tight outline-none transition-all duration-200 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 disabled:pointer-events-none disabled:opacity-50
+    className={`peer/menu-button group/nav relative flex w-full items-center gap-3 rounded-lg px-2 py-2 text-[0.9286rem] tracking-tight outline-none transition-all duration-200 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 disabled:pointer-events-none disabled:opacity-50
       ${
         active
           ? "bg-foreground_alt/70 text-primary"
@@ -85,18 +82,6 @@ const EnviriaNavRow: React.FC<EnviriaNavRowProps> = ({
     )}
 
     <span className="truncate text-left">{title}</span>
-
-    {shortcut && (
-      <kbd
-        className={`absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-border/50 bg-background/60 px-1 font-mono-soft text-[0.6429rem] tracking-normal transition-opacity ${
-          active
-            ? "text-secondary/80 opacity-90"
-            : "text-secondary/70 opacity-0 group-hover/nav:opacity-100"
-        }`}
-      >
-        ⌘{shortcut}
-      </kbd>
-    )}
   </button>
 );
 

@@ -66,6 +66,11 @@ export function UserProfile({
   const themeTooltip = t(colorMode === "dark" ? "nav.themeToLight" : "nav.themeToDark");
   const logoutLabel = isGuest ? t("auth.exitGuestMode") : t("auth.logout");
 
+  // The gear is the Enviria way into Settings: that sidebar carries no
+  // top-level row for it. The classic layout is the opposite — its row below
+  // Data is the way in — so the card there offers no second door.
+  const showSettingsGear = theme.layout.layoutPreset === "enviria";
+
   // ── Outside-click close ──────────────────────────────────────────────────
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -183,7 +188,7 @@ export function UserProfile({
             >
               {MODE_ICONS[colorMode]}
             </button>
-            {user && (
+            {user && showSettingsGear && (
               <button
                 onClick={() => {
                   changePage("settings", { section: "profile" });

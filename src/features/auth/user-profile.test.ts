@@ -75,4 +75,11 @@ describe("the profile card", () => {
   it("keeps the gear's route to the profile settings", () => {
     expect(code).toContain('changePage("settings", { section: "profile" })');
   });
+
+  it("offers the gear only in the Enviria layout, where the sidebar has no row", () => {
+    // The classic layout reaches Settings through its own row below Data, so
+    // the card must not keep a second door to the same room.
+    expect(code).toContain('const showSettingsGear = theme.layout.layoutPreset === "enviria"');
+    expect(code).toContain("{user && showSettingsGear && (");
+  });
 });

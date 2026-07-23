@@ -6,6 +6,7 @@ import { TbPackageImport } from "react-icons/tb";
 import {
   SidebarGroup,
   SidebarGroupContent,
+  SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarGroupLabel,
@@ -40,22 +41,26 @@ const DataSubMenu: React.FC = () => {
         <p>{t("nav.data")}</p>
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <SidebarMenuItem className="list-none" key={"dashboard"}>
-          <SidebarMenuButton
-            variant={currentPage === "data" ? "active" : "default"}
-            onClick={toDashboard}
-          >
-            <MdOutlineSpaceDashboard />
-            <p>{t("data.dashboard")}</p>
-          </SidebarMenuButton>
-          <SidebarMenuButton
-            variant={currentPage === "import" ? "active" : "default"}
-            onClick={toImport}
-          >
-            <TbPackageImport />
-            <p>{t("data.importData")}</p>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <SidebarMenu>
+          <SidebarMenuItem className="list-none" key={"dashboard"}>
+            <SidebarMenuButton
+              variant={currentPage === "data" ? "active" : "default"}
+              onClick={toDashboard}
+            >
+              <MdOutlineSpaceDashboard />
+              <p>{t("data.dashboard")}</p>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem className="list-none" key={"import"}>
+            <SidebarMenuButton
+              variant={currentPage === "import" ? "active" : "default"}
+              onClick={toImport}
+            >
+              <TbPackageImport />
+              <p>{t("data.importData")}</p>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
   );

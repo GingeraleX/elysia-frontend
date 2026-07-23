@@ -129,13 +129,21 @@ describe("the Enviria sidebar's settings sub-menu", () => {
 });
 
 describe("the classic sidebar's settings sub-menu", () => {
-  it("scales its rows with the shared type and spacing, keeps its own headings", () => {
+  it("scales its rows with the shared type, keeps its own headings", () => {
     const markup = settingsMarkup("default");
     expect(markup).toContain("min-h-10");
     expect(markup).toContain("text-[0.9286rem]");
-    expect(markup).toContain("py-[var(--sidebar-row-pad,8px)]");
     expect(markup).toContain("size-4");
     expect(markup).not.toContain('class="eyebrow');
+  });
+
+  it("separates its rows with the theme's spacing, not with their own padding", () => {
+    // The row spacing is the gap between the rows: a row that grew with the
+    // slider was the complaint, and the menu that holds them is where the
+    // space belongs.
+    const markup = settingsMarkup("default");
+    expect(markup).toContain("gap-[var(--sidebar-row-gap,4px)]");
+    expect(markup).not.toContain("--sidebar-row-pad");
   });
 });
 
@@ -178,15 +186,14 @@ describe("the classic sidebar's conversation list", () => {
 });
 
 /**
- * Settings left the nav list: the profile card's gear is now the way in, so a
- * row for it would be a second door to the same room. With only Chat and Data
- * left, both belong to Workspace — the two-column split that balanced four or
- * five rows has nothing to balance, and the Tools heading has nothing to head.
+ * Settings left the Enviria nav list: the profile card's gear is the way in
+ * there, so a row for it would be a second door to the same room. The classic
+ * layout is the opposite — its card carries no gear, so the row below Data is
+ * the way in (see classic-sidebar.test.tsx).
  */
 describe("the workspace nav list", () => {
-  it("carries only Chat and Data — Settings lives in the profile card", () => {
+  it("keeps the nav free of the retired Tools heading", () => {
     const code = withoutComments(readSource("src/components/navigation/sidebar-component.tsx"));
-    expect(code).not.toContain('t("nav.settings")');
     expect(code).not.toContain('t("nav.tools")');
     expect(code).not.toContain("splitEnviriaColumns");
   });

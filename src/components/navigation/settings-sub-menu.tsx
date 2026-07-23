@@ -123,7 +123,7 @@ const SettingsSubMenu: React.FC = () => {
             <SidebarGroup className="px-1 py-2">
               <p className="eyebrow px-2 pb-2">{t(TIER_LABEL_KEY[tier])}</p>
               <SidebarGroupContent>
-                <SidebarMenu className="gap-0.5">
+                <SidebarMenu>
                   {tierSections.map((s) => {
                     const Icon = ENVIRIA_SECTION_ICONS[s.id];
                     return (
@@ -163,19 +163,21 @@ const SettingsSubMenu: React.FC = () => {
               <p>{t(TIER_LABEL_KEY[tier])}</p>
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              {tierSections.map((s) => (
-                <SidebarMenuItem className="list-none" key={s.id}>
-                  <SidebarMenuButton
-                    variant={
-                      currentPage === "settings" && activeSection === s.id ? "active" : "default"
-                    }
-                    onClick={() => go(s.id)}
-                  >
-                    {SECTION_ICONS[s.id]}
-                    <p>{t(s.labelKey)}</p>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              <SidebarMenu>
+                {tierSections.map((s) => (
+                  <SidebarMenuItem className="list-none" key={s.id}>
+                    <SidebarMenuButton
+                      variant={
+                        currentPage === "settings" && activeSection === s.id ? "active" : "default"
+                      }
+                      onClick={() => go(s.id)}
+                    >
+                      {SECTION_ICONS[s.id]}
+                      <p>{t(s.labelKey)}</p>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         );

@@ -60,10 +60,11 @@ export async function signInAsOwner(page: Page): Promise<void> {
   // while the request is in flight — so the form is already gone then too. A
   // caller that closes the tab on either would close it mid-login, before the
   // credential is written, and the tab beside it would never see a sign-in.
-  // Filtered to the visible one: the desktop re-open button is in the document
-  // at every viewport and hidden while the panel is out, and on a phone the
-  // panel's own toggle is inside a closed sheet. Neither is the top bar's.
-  await expect(page.locator('[data-sidebar="trigger"]:visible').first()).toBeVisible();
+  // So the signal is the identity itself: the avatar of a guest reads "GU", and
+  // an account's reads its own initials. The panel toggle cannot answer it —
+  // the panel is open by default, which hides the control that opens it, and
+  // the classic layout renders no toggle at all.
+  await expect(page.getByText("GU", { exact: true })).toHaveCount(0);
   await expect(page.locator("#login-email")).toHaveCount(0);
   await expect(page).toHaveURL(/page=chat/);
 }
