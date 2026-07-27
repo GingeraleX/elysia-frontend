@@ -272,3 +272,41 @@ describe("TextDisplay — a display payload in the answer", () => {
     expect(html).toContain("not json");
   });
 });
+
+describe("TextDisplay — the documents of several collections", () => {
+  const documentFence = (collection: string, title: string) => ({
+    type: "document",
+    metadata: { collection_name: collection },
+    objects: [{ title, collection_name: collection, chunk_spans: [] }],
+  });
+
+  it("shows the collections behind one tab strip, one collection at a time", () => {
+    const html = render(
+      [
+        answer(documentFence("notes", "A note")),
+        answer(documentFence("invoices", "An invoice")),
+      ].join("\n\n"),
+    );
+
+    // Both collections are named: they are the tabs the reader switches between.
+    expect(html).toContain("notes");
+    expect(html).toContain("invoices");
+    // Only the tab that is open has its cards on the page.
+    expect(html).toContain("A note");
+    expect(html).not.toContain("An invoice");
+  });
+
+  it("keeps a table of another source as its own card", () => {
+    const html = render(
+      [
+        answer(documentFence("notes", "A note")),
+        answer(documentFence("invoices", "An invoice")),
+        answer({ type: "table", objects: [{ field1: "value" }] }),
+      ].join("\n\n"),
+    );
+
+    expect(html).toContain("<table");
+    expect(html).toContain("notes");
+    expect(html).toContain("invoices");
+  });
+});

@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { ResultPayload } from "@/domain/chat";
 import { HistogramPayload } from "@/domain/displays";
+import { useLocalization } from "@/contexts/localization-context";
 import { Separator } from "../../../../components/ui/separator";
 import { getColor } from "./util";
 import { ChartTooltip } from "./chart-tooltip";
@@ -22,6 +23,7 @@ interface HistogramDisplayProps {
 }
 
 const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
+  const { t } = useLocalization();
   // Transform the chart data for Recharts
   const transformChartData = (chartItem: HistogramPayload) => {
     const { data } = chartItem;
@@ -110,17 +112,17 @@ const HistogramDisplay: React.FC<HistogramDisplayProps> = ({ result }) => {
           >
             <div className="w-full flex flex-col gap-1">
               <p className="text-lg text-primary">
-                {chartItem.title || result.metadata?.title || "Histogram"}
+                {chartItem.title || result.metadata?.title || t("chat.chartHistogramTitle")}
               </p>
               <p className="text-sm text-secondary">{chartItem.description}</p>
               <div className="flex flex-wrap gap-4 text-sm text-secondary">
                 <span className="flex items-center gap-1">
                   <div className="w-2 h-2 bg-highlight rounded-full"></div>
-                  Data Points: {transformedData.length}
+                  {t("chat.chartDataPoints", { count: transformedData.length })}
                 </span>
                 <span className="flex items-center gap-1">
                   <div className="w-2 h-2 bg-highlight rounded-full"></div>
-                  Series: {series.length}
+                  {t("chat.chartSeries", { count: series.length })}
                 </span>
               </div>
             </div>

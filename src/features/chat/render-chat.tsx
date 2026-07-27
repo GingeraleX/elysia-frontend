@@ -324,7 +324,8 @@ const RenderChat: React.FC<RenderChatProps> = ({
                     shape of what is coming, so the thread does not jump when
                     the first sentence lands. It leaves as soon as there is
                     something to read. */}
-                {processedOutputItems.length === 0 && !finished &&
+                {processedOutputItems.length === 0 &&
+                  !finished &&
                   (erpReadInFlight ? (
                     <DisplaySkeleton type="table" />
                   ) : (
@@ -463,7 +464,7 @@ const RenderChat: React.FC<RenderChatProps> = ({
                   updateFeedback={updateFeedback}
                 />
               )}
-              {finished && isLastQuery && <ErpApprovalCard conversationId={conversationID} />}
+              {finished && <ErpApprovalCard conversationId={conversationID} queryId={queryID} />}
               {displayMessages
                 .filter((m) => m.type === "suggestion")
                 .map((message, index) => (
