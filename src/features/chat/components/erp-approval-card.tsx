@@ -20,12 +20,19 @@ import { ErpApprovalView } from "./erp-approval-view";
  *
  * Decided outcomes are read from the backend, not held in local state, so the
  * trace of what was approved or cancelled survives a reload. The queue is scoped
- * to this conversation, so a proposal staged in another chat never surfaces here.
+ * to this turn, so a proposal staged in another turn of the same chat never
+ * surfaces here — each card belongs to the question that proposed it.
  */
-export function ErpApprovalCard({ conversationId }: { conversationId: string }) {
+export function ErpApprovalCard({
+  conversationId,
+  queryId,
+}: {
+  conversationId: string;
+  queryId: string;
+}) {
   const { user, isGuest } = useAuth();
   const enabled = Boolean(user) && !isGuest;
-  const query = useQuery({ ...erpWritesQuery(conversationId), enabled });
+  const query = useQuery({ ...erpWritesQuery(conversationId, queryId), enabled });
   const approve = useApproveErpWrite();
   const cancel = useCancelErpWrite();
   const undo = useUndoErpWrite();

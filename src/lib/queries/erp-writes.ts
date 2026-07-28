@@ -27,6 +27,22 @@ export type ErpWriteStatus = (typeof ERP_WRITE_STATUSES)[number];
 /** A value a write sets: a scalar, or a list of relational record ids. */
 export type ErpWriteValue = string | number | boolean | null | number[];
 
+/**
+ * One write the proposal carries.
+ *
+ * A create makes records, so it carries a set of values per record; a write
+ * changes records, so it carries one set of values for the records it targets.
+ * A proposal that reverses a bulk edit carries one write per record, so the
+ * card shows the whole picture and not only its first step.
+ */
+export interface ErpWriteOperation {
+  method: "create" | "write";
+  /** The records a create makes, or the single set of values a write sets. */
+  values: Record<string, ErpWriteValue>[];
+  /** The records a write targets; empty for a create. */
+  targetIds: number[];
+}
+
 export interface ErpWriteProposal {
   id: string;
   connectionId: string;
@@ -34,10 +50,8 @@ export interface ErpWriteProposal {
   method: string;
   summary: string;
   status: ErpWriteStatus;
-  /** The fields the write will set, as staged — shown before approval. */
-  vals: Record<string, ErpWriteValue>;
-  /** The records a `write` targets; empty for a create. */
-  targetIds: number[];
+  /** The writes this proposal will run, as staged — shown before approval. */
+  operations: ErpWriteOperation[];
   /** Records the write created or changed, once executed. */
   ids: number[];
   /** The records read back after execution, for the card to show what changed. */
@@ -71,13 +85,43 @@ function stagedVals(value: unknown): Record<string, ErpWriteValue> {
   return out;
 }
 
+/** The values one record sets, or nothing when none of them is readable. */
+function stagedValues(value: unknown): Record<string, ErpWriteValue> | null {
+  if (!isRecord(value)) return null;
+  const values = stagedVals(value);
+  return Object.keys(values).length > 0 ? values : null;
+}
+
+/**
+ * One staged write, as the card reads it.
+ *
+ * A create carries the records it makes; a write carries the records it
+ * changes and the values it sets on them. A write that names no record, or
+ * sets no readable field, says nothing to approve — so it is dropped rather
+ * than shown empty.
+ */
+function decodeOperation(value: unknown): ErpWriteOperation | null {
+  const query = rec(value);
+  if (query.method === "create") {
+    const records = list(query.records, stagedValues);
+    if (records.length === 0) return null;
+    return { method: "create", values: records, targetIds: [] };
+  }
+  if (query.method === "write") {
+    const targetIds = list(query.ids, finiteId);
+    const values = stagedValues(query.vals);
+    if (targetIds.length === 0 || !values) return null;
+    return { method: "write", values: [values], targetIds };
+  }
+  return null;
+}
+
 export function decodeErpWriteProposal(value: unknown): ErpWriteProposal | null {
   const record = rec(value);
   const id = str(record.id);
   const status = maybeOneOf(record.status, ERP_WRITE_STATUSES);
   if (!id || !status) return null;
   const result = record.result;
-  const query = rec(record.query);
   return {
     id,
     connectionId: str(record.connectionId),
@@ -85,8 +129,7 @@ export function decodeErpWriteProposal(value: unknown): ErpWriteProposal | null 
     method: str(record.method),
     summary: str(record.summary),
     status,
-    vals: stagedVals(query.vals),
-    targetIds: list(query.ids, finiteId),
+    operations: list(record.queries, decodeOperation),
     ids: list(rec(result).ids, finiteId),
     records: list(record.records, (item) => (isRecord(item) ? item : null)),
     errorCode: status === "failed" ? nullableStr(result) : null,
@@ -100,15 +143,17 @@ export function decodeErpWriteProposal(value: unknown): ErpWriteProposal | null 
 export const erpWritesKeys = {
   all: () => ["erp", "writes"] as const,
   forConversation: (conversationId: string) => ["erp", "writes", conversationId] as const,
+  forTurn: (conversationId: string, queryId: string) =>
+    ["erp", "writes", conversationId, queryId] as const,
 };
 
-export function erpWritesQuery(conversationId: string) {
+export function erpWritesQuery(conversationId: string, queryId: string) {
   return queryOptions({
-    queryKey: erpWritesKeys.forConversation(conversationId),
+    queryKey: erpWritesKeys.forTurn(conversationId, queryId),
     queryFn: async () => {
       const { data, error } = await api.erp.writes.get({
         headers: authHeaders(),
-        query: { conversation: conversationId },
+        query: { conversation: conversationId, query: queryId },
       });
       if (error) throw asApiError(error);
       const body = rec(data);

@@ -47,7 +47,7 @@ function wire(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     method: "create",
     summary: "Add a todo",
     status: "pending",
-    query: { method: "create", model: "project.task", vals: { name: "Todo" } },
+    queries: [{ method: "create", model: "project.task", records: [{ name: "Todo" }] }],
     result: null,
     createdAt: "2026-11-14T00:00:00.000Z",
     expiresAt: "2026-11-15T00:00:00.000Z",
@@ -86,12 +86,25 @@ beforeEach(() => {
 });
 
 describe("ERP write proposals", () => {
-  it("keys the queue by conversation and asks the backend for that conversation only", async () => {
+  it("keys the queue by turn and asks the backend for that turn only", async () => {
     const client = new QueryClient();
-    await client.fetchQuery(erpWritesQuery("conv-1"));
-    expect(get).toHaveBeenCalledWith({ ...headers, query: { conversation: "conv-1" } });
-    expect([...erpWritesQuery("conv-1").queryKey]).toEqual(["erp", "writes", "conv-1"]);
-    expect([...erpWritesQuery("conv-2").queryKey]).toEqual(["erp", "writes", "conv-2"]);
+    await client.fetchQuery(erpWritesQuery("conv-1", "q-1"));
+    expect(get).toHaveBeenCalledWith({
+      ...headers,
+      query: { conversation: "conv-1", query: "q-1" },
+    });
+    expect([...erpWritesQuery("conv-1", "q-1").queryKey]).toEqual([
+      "erp",
+      "writes",
+      "conv-1",
+      "q-1",
+    ]);
+    expect([...erpWritesQuery("conv-2", "q-1").queryKey]).toEqual([
+      "erp",
+      "writes",
+      "conv-2",
+      "q-1",
+    ]);
     client.clear();
   });
 
@@ -100,15 +113,18 @@ describe("ERP write proposals", () => {
     // proposal staged afterwards stayed invisible until the page was reloaded.
     const client = new QueryClient();
     get.mockRejectedValueOnce(new Error("socket hang up"));
-    const queue = await client.fetchQuery(erpWritesQuery("conv-1"));
+    const queue = await client.fetchQuery(erpWritesQuery("conv-1", "q-1"));
     expect(queue.pending.length + queue.decided.length).toBeGreaterThan(0);
     client.clear();
   });
 
   it("reads the caller's pending queue and decided trace through authenticated Eden", async () => {
     const client = new QueryClient();
-    const queue = await client.fetchQuery(erpWritesQuery("conv-1"));
-    expect(get).toHaveBeenCalledWith({ ...headers, query: { conversation: "conv-1" } });
+    const queue = await client.fetchQuery(erpWritesQuery("conv-1", "q-1"));
+    expect(get).toHaveBeenCalledWith({
+      ...headers,
+      query: { conversation: "conv-1", query: "q-1" },
+    });
     expect(queue.pending).toEqual([
       {
         id: "w1",
@@ -117,8 +133,7 @@ describe("ERP write proposals", () => {
         method: "create",
         summary: "Add a todo",
         status: "pending",
-        vals: { name: "Todo" },
-        targetIds: [],
+        operations: [{ method: "create", values: [{ name: "Todo" }], targetIds: [] }],
         ids: [],
         records: [],
         errorCode: null,
@@ -149,7 +164,7 @@ describe("ERP write proposals", () => {
       error: null,
     };
     const client = new QueryClient();
-    const queue = await client.fetchQuery(erpWritesQuery("conv-1"));
+    const queue = await client.fetchQuery(erpWritesQuery("conv-1", "q-1"));
     expect(queue.pending).toEqual([]);
     expect(queue.decided.map((p) => p.id)).toEqual(["w1", "w2"]);
     expect(queue.decided[0]?.status).toBe("executed");
@@ -191,35 +206,95 @@ describe("ERP write proposals", () => {
     const decoded = decodeErpWriteProposal(
       wire({
         method: "write",
-        query: {
-          method: "write",
-          model: "project.task",
-          ids: [18, 4],
-          vals: {
+        queries: [
+          {
+            method: "write",
+            model: "project.task",
+            ids: [18, 4],
+            vals: {
+              name: "Demo Project",
+              active: true,
+              priority: 2,
+              parent_id: null,
+              tag_ids: [1, 7],
+              junk: { nested: "object" },
+            },
+          },
+        ],
+      }),
+    );
+    expect(decoded?.operations).toEqual([
+      {
+        method: "write",
+        values: [
+          {
             name: "Demo Project",
             active: true,
             priority: 2,
             parent_id: null,
             tag_ids: [1, 7],
-            junk: { nested: "object" },
           },
-        },
-      }),
-    );
-    expect(decoded?.vals).toEqual({
-      name: "Demo Project",
-      active: true,
-      priority: 2,
-      parent_id: null,
-      tag_ids: [1, 7],
-    });
-    expect(decoded?.targetIds).toEqual([18, 4]);
+        ],
+        targetIds: [18, 4],
+      },
+    ]);
   });
 
-  it("reads an absent or unreadable query as no staged fields, not a crash", () => {
-    expect(decodeErpWriteProposal(wire({ query: undefined }))?.vals).toEqual({});
-    expect(decodeErpWriteProposal(wire({ query: "junk" }))?.vals).toEqual({});
-    expect(decodeErpWriteProposal(wire())?.targetIds).toEqual([]);
+  it("keeps every record of a bulk create, so the card shows the whole set", () => {
+    const decoded = decodeErpWriteProposal(
+      wire({
+        queries: [
+          {
+            method: "create",
+            model: "project.task",
+            records: [{ name: "First" }, { name: "Second", priority: 2 }],
+          },
+        ],
+      }),
+    );
+    expect(decoded?.operations).toEqual([
+      {
+        method: "create",
+        values: [{ name: "First" }, { name: "Second", priority: 2 }],
+        targetIds: [],
+      },
+    ]);
+  });
+
+  it("keeps one operation per write, so a bulk reverse shows each record", () => {
+    const decoded = decodeErpWriteProposal(
+      wire({
+        queries: [
+          { method: "write", model: "project.task", ids: [18], vals: { name: "Old" } },
+          { method: "write", model: "project.task", ids: [4], vals: { name: "Older" } },
+        ],
+      }),
+    );
+    expect(decoded?.operations).toEqual([
+      { method: "write", values: [{ name: "Old" }], targetIds: [18] },
+      { method: "write", values: [{ name: "Older" }], targetIds: [4] },
+    ]);
+  });
+
+  it("reads an absent or unreadable proposal as no staged write, not a crash", () => {
+    expect(decodeErpWriteProposal(wire({ queries: undefined }))?.operations).toEqual([]);
+    expect(decodeErpWriteProposal(wire({ queries: "junk" }))?.operations).toEqual([]);
+    expect(decodeErpWriteProposal(wire())?.operations).toEqual([
+      { method: "create", values: [{ name: "Todo" }], targetIds: [] },
+    ]);
+  });
+
+  it("drops a write that names no record or sets no readable field", () => {
+    const decoded = decodeErpWriteProposal(
+      wire({
+        queries: [
+          { method: "write", model: "project.task", ids: [], vals: { name: "x" } },
+          { method: "write", model: "project.task", ids: [7], vals: { junk: { nested: "object" } } },
+          { method: "create", model: "project.task", records: [] },
+        ],
+      }),
+    );
+    expect(decoded?.operations).toEqual([]);
   });
 
   it("approves a proposal by id and invalidates the queue only after it succeeds", async () => {

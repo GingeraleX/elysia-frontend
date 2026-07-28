@@ -23,8 +23,7 @@ function proposal(overrides: Partial<ErpWriteProposal> = {}): ErpWriteProposal {
     method: "create",
     summary: "Add a todo",
     status: "pending",
-    vals: {},
-    targetIds: [],
+    operations: [],
     ids: [],
     records: [],
     errorCode: null,
@@ -90,8 +89,15 @@ describe("ERP approval card", () => {
         pending: [
           proposal({
             method: "write",
-            targetIds: [18],
-            vals: { name: "Demo Project", active: true, parent_id: null, tag_ids: [1, 7] },
+            operations: [
+              {
+                method: "write",
+                values: [
+                  { name: "Demo Project", active: true, parent_id: null, tag_ids: [1, 7] },
+                ],
+                targetIds: [18],
+              },
+            ],
           }),
         ],
       }),
@@ -107,7 +113,52 @@ describe("ERP approval card", () => {
     expect(html).toContain("#18");
   });
 
-  it("omits the staged-fields block when the proposal carries no readable vals", () => {
+  it("shows every record of a bulk create, each named by its own number", () => {
+    const html = renderToStaticMarkup(
+      ErpApprovalView({
+        ...base,
+        pending: [
+          proposal({
+            method: "create",
+            operations: [
+              {
+                method: "create",
+                values: [{ name: "First" }, { name: "Second" }],
+                targetIds: [],
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    expect(html).toContain("chat.erpApprovalRecord(n:1)");
+    expect(html).toContain("chat.erpApprovalRecord(n:2)");
+    expect(html).toContain("First");
+    expect(html).toContain("Second");
+  });
+
+  it("shows one block per write, so a bulk reverse shows each record", () => {
+    const html = renderToStaticMarkup(
+      ErpApprovalView({
+        ...base,
+        pending: [
+          proposal({
+            method: "write",
+            operations: [
+              { method: "write", values: [{ name: "Old" }], targetIds: [18] },
+              { method: "write", values: [{ name: "Older" }], targetIds: [4] },
+            ],
+          }),
+        ],
+      }),
+    );
+    expect(html).toContain("#18");
+    expect(html).toContain("#4");
+    expect(html).toContain("Old");
+    expect(html).toContain("Older");
+  });
+
+  it("omits the staged-fields block when the proposal carries no readable write", () => {
     const html = renderToStaticMarkup(ErpApprovalView(base));
     expect(html).not.toContain("chat.erpApprovalValues");
   });
@@ -127,11 +178,30 @@ describe("ERP approval card", () => {
       ErpApprovalView({
         ...base,
         pending: [],
-        decided: [proposal({ status: "executed", ids: [136, 7] })],
+        decided: [proposal({ status: "executed", ids: [136] })],
       }),
     );
     expect(html).toContain("chat.erpApprovalCreated");
-    expect(html).toContain("#136, #7");
+    expect(html).toContain("#136");
+  });
+
+  it("counts a bulk action instead of naming one record for the whole set", () => {
+    const created = renderToStaticMarkup(
+      ErpApprovalView({
+        ...base,
+        pending: [],
+        decided: [proposal({ status: "executed", ids: [136, 7, 9] })],
+      }),
+    );
+    expect(created).toContain("chat.erpApprovalCreatedMany(count:3,ids:#136, #7, #9)");
+    const updated = renderToStaticMarkup(
+      ErpApprovalView({
+        ...base,
+        pending: [],
+        decided: [proposal({ status: "executed", method: "write", ids: [136, 7] })],
+      }),
+    );
+    expect(updated).toContain("chat.erpApprovalUpdatedMany(count:2,ids:#136, #7)");
   });
 
   it("words an update differently from a create", () => {

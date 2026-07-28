@@ -65,6 +65,23 @@ export function ErpApprovalView({
     proposal.undoOf === null &&
     !undoStaged.has(proposal.id) &&
     !undoDone.has(proposal.id);
+  // One record is named; a bulk action is counted, because one name would
+  // stand for the whole set and hide what else changed.
+  const executedLine = (proposal: ErpWriteProposal) => {
+    const ids = proposal.ids.map((id) => `#${id}`).join(", ");
+    if (proposal.ids.length > 1) {
+      return t(
+        proposal.method === "create"
+          ? "chat.erpApprovalCreatedMany"
+          : "chat.erpApprovalUpdatedMany",
+        { count: proposal.ids.length, ids },
+      );
+    }
+    return t(
+      proposal.method === "create" ? "chat.erpApprovalCreated" : "chat.erpApprovalUpdated",
+      { ids, name: recordName(proposal) },
+    );
+  };
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-lg border border-border p-4">
@@ -80,22 +97,38 @@ export function ErpApprovalView({
           <p className="text-sm text-primary">{proposal.summary}</p>
           <p className="break-all text-xs text-secondary">
             {proposal.method} · {proposal.model}
-            {proposal.targetIds.length > 0 &&
-              ` · ${proposal.targetIds.map((id) => `#${id}`).join(", ")}`}
           </p>
-          {Object.keys(proposal.vals).length > 0 && (
-            <div className="flex min-w-0 flex-col gap-1">
+          {proposal.operations.length > 0 && (
+            <div className="flex min-w-0 flex-col gap-2">
               <p className="text-xs font-medium text-secondary">
                 {t("chat.erpApprovalValues")}
               </p>
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-md border border-border/60 bg-background_alt p-2 text-xs">
-                {Object.entries(proposal.vals).map(([field, value]) => (
-                  <div key={field} className="contents">
-                    <dt className="break-all font-mono text-secondary">{field}</dt>
-                    <dd className="break-words text-primary">{formatWriteValue(value)}</dd>
-                  </div>
-                ))}
-              </dl>
+              {proposal.operations.map((operation, operationIndex) => (
+                <div key={operationIndex} className="flex min-w-0 flex-col gap-1">
+                  {operation.targetIds.length > 0 && (
+                    <p className="break-all text-xs text-secondary">
+                      {operation.targetIds.map((id) => `#${id}`).join(", ")}
+                    </p>
+                  )}
+                  {operation.values.map((values, recordIndex) => (
+                    <div key={recordIndex} className="flex min-w-0 flex-col gap-1">
+                      {operation.method === "create" && (
+                        <p className="text-xs font-medium text-secondary">
+                          {t("chat.erpApprovalRecord", { n: recordIndex + 1 })}
+                        </p>
+                      )}
+                      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-md border border-border/60 bg-background_alt p-2 text-xs">
+                        {Object.entries(values).map(([field, value]) => (
+                          <div key={field} className="contents">
+                            <dt className="break-all font-mono text-secondary">{field}</dt>
+                            <dd className="break-words text-primary">{formatWriteValue(value)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
           )}
           <div className="flex flex-wrap gap-2">
@@ -136,15 +169,7 @@ export function ErpApprovalView({
               <p>
                 {proposal.undoOf !== null
                   ? t("chat.erpApprovalUndone", { name: recordName(proposal) })
-                  : t(
-                      proposal.method === "create"
-                        ? "chat.erpApprovalCreated"
-                        : "chat.erpApprovalUpdated",
-                      {
-                        ids: proposal.ids.map((id) => `#${id}`).join(", "),
-                        name: recordName(proposal),
-                      },
-                    )}
+                  : executedLine(proposal)}
               </p>
               {proposal.records.length > 0 && (
                 <BoringGenericDisplay payload={proposal.records} />
