@@ -29,12 +29,21 @@ interface TurnRailProps {
   onSelect?: (queryId: string) => void;
 }
 
-/** What a turn ran, in the reader's words — or nothing while it is running. */
+/**
+ * What a turn ran, in the reader's words — or nothing while it is running.
+ *
+ * A turn that ran several sources at once is named by all of them: a fan-out
+ * gathered from the documents and the ERP together, and naming only one of
+ * them would tell the reader half of what happened.
+ */
 function labelOf(turn: ChatTurn, t: (key: string) => string): string {
-  const tool = explainTurn(turn.trace)?.tool;
-  if (!tool) return "";
-  const explained = explainTool(tool);
-  return explained.labelKey ? t(explained.labelKey) : explained.id;
+  const tools = explainTurn(turn.trace)?.tools ?? [];
+  return tools
+    .map((tool) => {
+      const explained = explainTool(tool);
+      return explained.labelKey ? t(explained.labelKey) : explained.id;
+    })
+    .join(" + ");
 }
 
 /** One turn of the column. */

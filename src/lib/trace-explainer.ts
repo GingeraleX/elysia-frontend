@@ -212,6 +212,15 @@ export interface TurnReflection {
 export interface TurnExplainer {
   /** The tool the router chose. */
   tool?: string;
+  /**
+   * The tools the turn ran, in the order it ran them.
+   *
+   * One tool for a turn that routed: the router chose it and the turn ran it.
+   * Several for a fan-out, where several sources ran at once and the router
+   * was never asked — the turn's own steps are then the only thing that says
+   * what it did.
+   */
+  tools: string[];
   /** Why it chose it, in the reader's language. */
   reason?: string;
   /** The documents the turn retrieved. */
@@ -348,6 +357,31 @@ export function stepOf(trace: TurnTrace, kind: TraceStep["kind"]): TraceStep | u
 }
 
 /**
+ * The tools the turn ran, in the order it ran them.
+ *
+ * A turn that routed names the tool the router chose. A turn that never routed
+ * — a fan-out, where the sources ran at once — names every tool its own steps
+ * ran: without this a reader is told nothing, and a turn that gathered from
+ * two sources is as nameless as a turn that did nothing.
+ *
+ * The retrieval steps are the ones that name a tool, and a tool that ran twice
+ * is named once: a reader is told what the turn looked at, not how often.
+ */
+export function toolsOf(trace: TurnTrace | null | undefined): string[] {
+  if (!trace) return [];
+  const route = stepOf(trace, "route");
+  if (route?.tool) return [route.tool];
+
+  const tools: string[] = [];
+  for (const step of trace.steps) {
+    if (step.kind !== "retrieve" && step.kind !== "aggregate") continue;
+    if (!step.tool || tools.includes(step.tool)) continue;
+    tools.push(step.tool);
+  }
+  return tools;
+}
+
+/**
  * The trace read as an explanation.
  *
  * `null` for a turn without a trace: a turn that is still in flight has none
@@ -384,6 +418,7 @@ export function explainTurn(trace: TurnTrace | null | undefined): TurnExplainer 
 
   return {
     ...(route?.tool ? { tool: route.tool } : {}),
+    tools: toolsOf(trace),
     ...(route?.reason ? { reason: route.reason } : {}),
     ...(retrieve?.retrieved ? { retrieved: retrieve.retrieved } : {}),
     ...(retrieve?.filter ? { filter: retrieve.filter } : {}),

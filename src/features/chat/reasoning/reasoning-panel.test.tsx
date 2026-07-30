@@ -56,6 +56,22 @@ const TRACE: TurnTrace = {
   ],
 };
 
+/**
+ * A turn that gathered from the documents and the ERP at once.
+ *
+ * A fan-out never asks the router, so it records no route step: the two
+ * retrieval steps are the only thing that says what the turn did.
+ */
+const FANOUT_TRACE: TurnTrace = {
+  version: 1,
+  duration_ms: 900,
+  steps: [
+    { kind: "retrieve", tool: "query", duration_ms: 300 },
+    { kind: "retrieve", tool: "silkode", duration_ms: 500 },
+    { kind: "answer", model: "gpt-4o", duration_ms: 100 },
+  ],
+};
+
 /** The records the tool returned, streamed once and never persisted. */
 const environmentFrame: Message = {
   type: "view_environment",
@@ -154,6 +170,18 @@ describe("the turn rail", () => {
     expect(markup).toContain("chat.toolQuery");
     expect(markup).not.toContain(">query<");
   });
+
+  it("names every source a turn gathered from at once", () => {
+    // A fan-out ran the documents and the ERP together. Naming only one of
+    // them would tell the reader half of what the turn did, and an unnamed
+    // turn tells them nothing at all.
+    const markup = renderToStaticMarkup(
+      <TurnRail turns={[turn({ trace: FANOUT_TRACE })]} selectedQueryId="q1" />,
+    );
+
+    expect(markup).toContain("chat.toolQuery");
+    expect(markup).toContain("chat.toolSilkode");
+  });
 });
 
 describe("the turn the panel is showing", () => {
@@ -211,6 +239,19 @@ describe("the overview a non-technical reader lands on", () => {
 
     expect(markup).toContain("chat.toolUnknownPlain");
     expect(markup).toContain("a_new_tool");
+  });
+
+  it("names every source a turn that never routed gathered from", () => {
+    // A fan-out asks no router, so it records no route step. The overview
+    // used to say it did not know the tool and nothing else, which was false:
+    // the turn's own steps say exactly which sources it read.
+    const markup = renderToStaticMarkup(<OverviewTab turn={turn({ trace: FANOUT_TRACE })} />);
+
+    expect(markup).toContain("chat.toolQuery");
+    expect(markup).toContain("chat.toolSilkode");
+    expect(markup).toContain("chat.toolQueryPlain");
+    expect(markup).toContain("chat.toolSilkodePlain");
+    expect(markup).not.toContain("chat.toolUnknownPlain");
   });
 
   it("shows the backend's own reason and invents none", () => {

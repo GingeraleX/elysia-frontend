@@ -58,6 +58,17 @@ function query(overrides: Partial<Query> & { id: string }): Query {
 /** The hops of a walk that went root → query → aggregate. */
 const WALK: EdgePayload[] = [hop("root", "query"), hop("query", "aggregate")];
 
+/**
+ * The hops of a fan-out: two branches run at once, each with its own answer
+ * leaf, and the turn's steps are numbered in the order the branches were taken.
+ */
+const FANOUT: EdgePayload[] = [
+  hop("root", "query"),
+  hop("query", "query_text_response"),
+  hop("root", "silkode"),
+  hop("silkode", "silkode_text_response"),
+];
+
 describe("the hop an edge was taken on", () => {
   it("numbers the hops in the order they were taken", () => {
     expect(hopNumberForEdge(WALK, "root", "query")).toBe(1);
@@ -88,6 +99,22 @@ describe("the hop a node was reached on", () => {
 
   it("says nothing about a node the walk never reached", () => {
     expect(hopNumberForNode(WALK, "visualize")).toBeUndefined();
+  });
+});
+
+describe("the hops of a fan-out", () => {
+  it("numbers the branches in the order they were taken", () => {
+    expect(hopNumberForEdge(FANOUT, "root", "query")).toBe(1);
+    expect(hopNumberForEdge(FANOUT, "query", "query_text_response")).toBe(2);
+    expect(hopNumberForEdge(FANOUT, "root", "silkode")).toBe(3);
+    expect(hopNumberForEdge(FANOUT, "silkode", "silkode_text_response")).toBe(4);
+  });
+
+  it("numbers the node each branch stepped into", () => {
+    expect(hopNumberForNode(FANOUT, "query")).toBe(1);
+    expect(hopNumberForNode(FANOUT, "query_text_response")).toBe(2);
+    expect(hopNumberForNode(FANOUT, "silkode")).toBe(3);
+    expect(hopNumberForNode(FANOUT, "silkode_text_response")).toBe(4);
   });
 });
 

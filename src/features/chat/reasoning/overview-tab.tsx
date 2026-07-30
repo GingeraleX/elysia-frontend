@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { useLocalization } from "@/contexts/localization-context";
 import type { ChatTurn } from "@/lib/chat-turns";
 import { explainTurn } from "@/lib/trace-explainer";
-import { explainTool, type AnswerSource } from "@/lib/tool-explainer";
+import { explainTool, type AnswerSource, type ToolExplanation } from "@/lib/tool-explainer";
 import type { ReasoningTextPayload } from "@/domain/chat";
 import { cn } from "@/lib/utils";
 import ReasoningEntry from "../reasoning-entry";
@@ -92,10 +92,19 @@ const OverviewTab = ({ turn }: OverviewTabProps) => {
     );
   }
 
-  const tool = explained.tool ? explainTool(explained.tool) : null;
+  // Every tool the turn ran. A turn that routed ran one; a fan-out ran several
+  // at once, and it is named by all of them rather than by one of them.
+  const tools = explained.tools.map((id) => explainTool(id));
+  const tool = tools[0] ?? null;
   const style = SOURCE_STYLES[tool?.source ?? "unknown"];
   const Icon = style.icon;
   const ruleTool = explained.ruleFired ? explainTool(explained.ruleFired.tool) : null;
+
+  // The name of a tool, or its identifier when this reader has no words for
+  // it: a tool nobody can name is still worth reporting, and hiding which one
+  // it was would help nobody.
+  const nameOf = (explainedTool: ToolExplanation): string =>
+    explainedTool.labelKey ? t(explainedTool.labelKey) : explainedTool.id;
 
   // Only what is out of the ordinary. An answer that came from the web is
   // already the sentence above; a fallback, a broken tool or a walk the budget
@@ -142,11 +151,22 @@ const OverviewTab = ({ turn }: OverviewTabProps) => {
               identifier when it has not: a tool nobody can name is still worth
               reporting, and hiding which one it was would help nobody. */}
           <h3 className="text-[15px] font-semibold leading-snug text-primary">
-            {tool ? (tool.labelKey ? t(tool.labelKey) : tool.id) : t("chat.reasoning")}
+            {tools.length > 0 ? tools.map(nameOf).join(" + ") : t("chat.reasoning")}
           </h3>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-primary/85">
-            {t(tool?.plainKey ?? "chat.toolUnknownPlain")}
-          </p>
+          {tools.length > 0 ? (
+            tools.map((explainedTool) => (
+              <p
+                key={explainedTool.id}
+                className="mt-1 text-[13.5px] leading-relaxed text-primary/85"
+              >
+                {t(explainedTool.plainKey)}
+              </p>
+            ))
+          ) : (
+            <p className="mt-1 text-[13.5px] leading-relaxed text-primary/85">
+              {t("chat.toolUnknownPlain")}
+            </p>
+          )}
         </div>
       </div>
 

@@ -16,6 +16,7 @@ import {
   filterClauseText,
   hasExplainableTurn,
   STEP_LABELS,
+  toolsOf,
   visibleSteps,
 } from "./trace-explainer";
 
@@ -108,6 +109,50 @@ describe("a turn read as an explanation", () => {
   it("has no explanation for a turn that is still running", () => {
     expect(explainTurn(null)).toBeNull();
     expect(explainTurn(undefined)).toBeNull();
+  });
+});
+
+describe("the tools a turn ran", () => {
+  it("names the tool the router chose", () => {
+    const explained = explainTurn(
+      trace([
+        { kind: "route", tool: "query" },
+        { kind: "retrieve", tool: "query" },
+      ]),
+    );
+
+    expect(explained?.tools).toEqual(["query"]);
+  });
+
+  it("names every source a turn that never routed gathered from", () => {
+    // A fan-out runs its branches at once and the router is never asked, so
+    // the trace carries no route step. The turn's own steps are then the only
+    // thing that says what it did.
+    const explained = explainTurn(
+      trace([
+        { kind: "retrieve", tool: "query" },
+        { kind: "retrieve", tool: "silkode" },
+      ]),
+    );
+
+    expect(explained?.tools).toEqual(["query", "silkode"]);
+    expect(explained?.tool).toBeUndefined();
+  });
+
+  it("names a tool that ran twice once", () => {
+    const explained = explainTurn(
+      trace([
+        { kind: "retrieve", tool: "query" },
+        { kind: "aggregate", tool: "query" },
+      ]),
+    );
+
+    expect(explained?.tools).toEqual(["query"]);
+  });
+
+  it("names no tool for a turn that ran none", () => {
+    expect(toolsOf(trace([{ kind: "answer", model: "gpt-4o" }]))).toEqual([]);
+    expect(toolsOf(null)).toEqual([]);
   });
 });
 
