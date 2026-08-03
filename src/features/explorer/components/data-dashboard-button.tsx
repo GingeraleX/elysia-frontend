@@ -81,7 +81,6 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
   const { t } = useLocalization();
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [hasAnimated, setHasAnimated] = useState(false);
   const [displayNumber, setDisplayNumber] = useState(0);
 
   // Spring animation for counting up numbers
@@ -99,13 +98,17 @@ const DashboardButton: React.FC<DashboardButtonProps> = ({
     return unsubscribe;
   }, [springValue]);
 
-  // Animate to target value when component mounts
+  // Aim at the count that is true now, every time it changes.
+  //
+  // The badge is mounted with the total the dashboard already holds, but that
+  // total moves under it: an import refetches the list and the card keeps the
+  // number it was born with. A one-shot animation spent itself on that first
+  // value and never retargeted, so the badge went stale the moment the count
+  // changed. An unprocessed collection shows a warning rather than a count, so
+  // the spring rests at zero until it has one.
   useEffect(() => {
-    if (!hasAnimated && !unprocessed) {
-      springValue.set(collection.total);
-      setHasAnimated(true);
-    }
-  }, [collection.total, springValue, hasAnimated, unprocessed]);
+    springValue.set(unprocessed ? 0 : collection.total);
+  }, [collection.total, springValue, unprocessed]);
 
   useEffect(() => {
     setIsProcessing(currentToasts.some((toast) => toast.collection_name === collection.name));

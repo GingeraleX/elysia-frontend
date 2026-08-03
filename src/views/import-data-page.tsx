@@ -8,6 +8,7 @@ import { LoadingIndicator } from "../components/loading/loading-indicator";
 import { useMode } from "../contexts/mode-context";
 import { useLocalization } from "../contexts/localization-context";
 import { useAuth } from "../contexts/auth-context";
+import { useTheme } from "@/features/theme/theme-context";
 import { useStackMode } from "../contexts/stack-mode-context";
 import {
   BIG_BRAIN_OCR_ALIASES,
@@ -21,6 +22,7 @@ import { TbDatabaseImport } from "react-icons/tb";
 import { PanelIcon } from "@/components/ui/panel";
 import { GuestReadOnlyCurtain } from "@/components/guest-read-only-curtain";
 import { StatusPill } from "@/components/ui/status";
+import DataBreadcrumb from "@/features/explorer/components/data-breadcrumb";
 import { type FileProgress, type PipelineLog } from "../features/data-import/ingest/types";
 import { SourceCard } from "../features/data-import/ingest/source-card";
 import { DestinationCard } from "../features/data-import/ingest/destination-card";
@@ -41,6 +43,8 @@ import { formatTraceLine, traceEntry } from "../features/data-import/ingest/data
 export default function ImportDataPage() {
   const { id, userConfig } = useContext(SessionContext);
   const { isGuest } = useAuth();
+  const { theme } = useTheme();
+  const isEnviria = theme.layout.layoutPreset === "enviria";
   const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { fetchCollections } = useContext(CollectionContext);
 
@@ -357,6 +361,15 @@ export default function ImportDataPage() {
   const ocrModel = displayOcrModel(settings, { isLocal, isBigBrain }, t);
   const embedModel = displayEmbedModel(settings, isLocal);
 
+  // The mode the pipeline would run in. Both layouts show it.
+  const modePill = (
+    <StatusPill
+      tone="muted"
+      icon={isLocal ? <FaServer size={12} /> : <MdCloudQueue size={14} />}
+      label={isLocal ? t("data.ingest.modeLocal") : t("data.ingest.modeCloud")}
+    />
+  );
+
   return (
     <div className="relative flex flex-col w-full h-full">
       {/* Guest read-only curtain — the same freeze the Settings and the theme
@@ -366,23 +379,40 @@ export default function ImportDataPage() {
       <div
         className={`flex flex-col w-full h-full overflow-auto fade-in p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}
       >
-        {/* Header */}
-        <div className="mb-6 flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 py-4">
-          <div className="flex items-center gap-3">
-            <PanelIcon className="bg-accent">
-              <TbDatabaseImport size={14} />
-            </PanelIcon>
-            <div>
-              <p className="text-lg text-primary">{t("data.ingest.title")}</p>
-              <p className="text-sm text-secondary">{t("data.ingest.subtitle")}</p>
+        {/* Header. The Enviria layout has no data sub-menu in its sidebar, so
+            the page carries its own trail — the reader needs the way back.
+            The classic layout keeps its sub-menu and its own header. */}
+        {isEnviria ? (
+          <div className="mb-6 flex flex-shrink-0 flex-col gap-2 border-b border-border/50 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <DataBreadcrumb
+                current={
+                  <span className="flex items-center gap-2">
+                    <PanelIcon className="bg-accent">
+                      <TbDatabaseImport size={14} />
+                    </PanelIcon>
+                    {t("data.ingest.title")}
+                  </span>
+                }
+              />
+              {modePill}
             </div>
+            <p className="text-sm text-secondary">{t("data.ingest.subtitle")}</p>
           </div>
-          <StatusPill
-            tone="muted"
-            icon={isLocal ? <FaServer size={12} /> : <MdCloudQueue size={14} />}
-            label={isLocal ? t("data.ingest.modeLocal") : t("data.ingest.modeCloud")}
-          />
-        </div>
+        ) : (
+          <div className="mb-6 flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 py-4">
+            <div className="flex items-center gap-3">
+              <PanelIcon className="bg-accent">
+                <TbDatabaseImport size={14} />
+              </PanelIcon>
+              <div>
+                <p className="text-lg text-primary">{t("data.ingest.title")}</p>
+                <p className="text-sm text-secondary">{t("data.ingest.subtitle")}</p>
+              </div>
+            </div>
+            {modePill}
+          </div>
+        )}
 
         {/* 3-column grid — always 3 cols; Big Brain moved into col 03 */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

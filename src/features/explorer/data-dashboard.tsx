@@ -26,6 +26,7 @@ import { LuDatabase } from "react-icons/lu";
 import { RiFilePaperLine } from "react-icons/ri";
 import { FaSortAlphaDown, FaSortAlphaUp, FaSortNumericDown, FaSortNumericUp } from "react-icons/fa";
 import { IoIosRefresh } from "react-icons/io";
+import { TbDatabaseImport } from "react-icons/tb";
 import { IoChevronDown, IoChevronUp } from "react-icons/io5";
 import { RouterContext } from "../../contexts/router-context";
 import { ProcessingContext } from "../../contexts/processing-context";
@@ -34,6 +35,7 @@ import DeleteButton from "../../components/navigation/delete-button";
 import { motion } from "framer-motion";
 import { useLocalization } from "@/contexts/localization-context";
 import { useAuth } from "../../contexts/auth-context";
+import { useTheme } from "@/features/theme/theme-context";
 
 const Dashboard: React.FC = () => {
   const { collections, deleteCollection, fetchCollections, loadingCollections } =
@@ -44,8 +46,8 @@ const Dashboard: React.FC = () => {
   const { changePage } = useContext(RouterContext);
   const { t } = useLocalization();
   const { isGuest } = useAuth();
-
-  const [loading, setLoading] = useState(true);
+  const { theme } = useTheme();
+  const isEnviria = theme.layout.layoutPreset === "enviria";
 
   const [processedCollections, setProcessedCollections] = useState(0);
   const [unprocessedCollections, setUnprocessedCollections] = useState(0);
@@ -76,10 +78,6 @@ const Dashboard: React.FC = () => {
     // Auto-expand unanalyzed collections when no processed collections exist
     setCollapsedUnknownSources(processedCount > 0);
   }, [collections]);
-
-  useEffect(() => {
-    setLoading(loadingCollections);
-  }, [loadingCollections]);
 
   const selectCollection = (collection: Collection) => {
     changePage("collection", { source: collection.name }, true);
@@ -141,16 +139,27 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="flex w-full flex-col gap-2 min-h-0 items-center justify-start h-full fade-in">
-      {/* Title */}
-      <div className="flex mb-2 w-full justify-start">
+      {/* Title, and the page's one primary action. The Enviria layout has no
+          data sub-menu, so the dashboard carries the door to the import page —
+          and a door has to be readable: an icon among the utility squares
+          below reads as another refresh. The classic layout keeps its own
+          sidebar row and must not grow a second one. A guest gets neither: the
+          import page is frozen for them behind the read-only curtain. */}
+      <div className="flex mb-2 w-full md:w-[60vw] lg:w-[40vw] items-center justify-between gap-4">
         <p className="text-lg text-primary">{t("data.dataDashboard")}</p>
+        {isEnviria && !isGuest && (
+          <Button variant="accept" onClick={() => changePage("import", {}, true)}>
+            <TbDatabaseImport size={16} />
+            {t("data.importData")}
+          </Button>
+        )}
       </div>
       <div className="flex flex-col w-full md:w-[60vw] lg:w-[40vw] gap-6 h-full">
         {/* KPI */}
         <div className="flex flex-col gap-2 w-full rounded-md">
           <div className="flex flex-row gap-2 w-full">
             <DataKPI
-              loading={loading}
+              loading={loadingCollections}
               value={processedCollections}
               label={t("data.dataSources")}
               icon={<LuDatabase size={20} />}
@@ -158,7 +167,7 @@ const Dashboard: React.FC = () => {
               lines={false}
             />
             <DataKPI
-              loading={loading}
+              loading={loadingCollections}
               value={processedObjects}
               label={t("data.dataObjects")}
               icon={<RiFilePaperLine size={20} />}
@@ -169,7 +178,7 @@ const Dashboard: React.FC = () => {
           {unprocessedCollections > 0 && (
             <div className="flex flex-row gap-2 w-full">
               <DataKPI
-                loading={loading}
+                loading={loadingCollections}
                 value={unprocessedCollections}
                 label={t("data.unknownSources")}
                 icon={<LuDatabase size={20} />}
@@ -177,7 +186,7 @@ const Dashboard: React.FC = () => {
                 lines={true}
               />
               <DataKPI
-                loading={loading}
+                loading={loadingCollections}
                 value={unprocessedObjects}
                 label={t("data.unknownObjects")}
                 icon={<RiFilePaperLine size={20} />}
@@ -189,7 +198,7 @@ const Dashboard: React.FC = () => {
         </div>
 
         <div className="flex flex-col gap-3 w-full flex-1 min-h-0 mb-16 overflow-y-auto">
-          {loading ? (
+          {loadingCollections ? (
             <div className="flex flex-col items-center justify-center gap-4 py-12 fade-in">
               <LoadingIndicator label={t("data.loadingCollections")} />
             </div>
@@ -327,7 +336,7 @@ const Dashboard: React.FC = () => {
                   <div className="overflow-y-auto rounded-lg border border-border/50 max-h-[30rem] mb-3">
                     <div className="flex flex-col gap-1 p-2">
                       {collections &&
-                        !loading &&
+                        !loadingCollections &&
                         sortCollections(collections.filter((c) => c.processed)).map(
                           (collection) => (
                             <DashboardButton
@@ -376,7 +385,7 @@ const Dashboard: React.FC = () => {
                   <div className="overflow-y-auto rounded-lg border border-border/50 max-h-[30rem] mb-16">
                     <div className="flex flex-col gap-1 p-2">
                       {collections &&
-                        !loading &&
+                        !loadingCollections &&
                         sortCollections(collections.filter((c) => !c.processed)).map(
                           (collection) => (
                             <DashboardButton
