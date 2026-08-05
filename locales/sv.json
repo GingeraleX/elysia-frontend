@@ -365,6 +365,46 @@
         "gallery": "Förinställningar"
       },
       "saved": "Spara tema",
+      "comp": {
+        "cardElevation": "Höjdningsintensitet",
+        "cardElevationDesc": "Djup på de upphöjda ytorna — 0 är platt, 100 är dramatisk",
+        "cardRelief": "Reliefintensitet",
+        "cardReliefDesc": "Från -10 (pressad ned) till +10 (upphöjd) — 0 är platt",
+        "opt": {
+          "sharp": "Skarp",
+          "rounded": "Avrundad",
+          "pill": "Pillform",
+          "flat": "Platt",
+          "elevated": "Upphöjd",
+          "outlined": "Konturerad",
+          "soft": "Mjuk"
+        }
+      },
+      "lay": {
+        "header": "Layout och avstånd",
+        "borderRadius": "Hörnradie",
+        "borderRadiusDesc": "Hörnradie på kort och inmatningsfält",
+        "spacingDensity": "Avståndstäthet",
+        "spacingDensityDesc": "Skala för padding och luckor i hela gränssnittet",
+        "sidebarCollapsed": "Börja med sidopanelen ihopfälld",
+        "sidebarCollapsedDesc": "Sidopanelen börjar ihopfälld vid varje sidladdning",
+        "layoutPreset": "Layoutförinställning",
+        "layoutPresetDesc": "Layoutens övergripande stil — gäller ramen, sidopanelen och bakgrunden",
+        "sidebarWidth": "Sidopanelens bredd",
+        "sidebarWidthDesc": "Bredden på den utfällda sidopanelen i pixlar — oberoende av grundstorleken på text",
+        "sidebarRowSpacing": "Avstånd mellan raderna",
+        "sidebarRowSpacingDesc": "Mellanrummet mellan sidopanelens rader, i båda layouterna",
+        "active": "Aktiv",
+        "opt": {
+          "compact": "Kompakt",
+          "default": "Standard",
+          "comfortable": "Bekväm",
+          "layoutDefault": "Klassisk",
+          "layoutDefaultDesc": "Ren minimalistisk layout med blobbakgrund",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Filmiska violetta gradienter, glashasig sidopanel, atmosfärisk rutnät"
+        }
+      },
       "blobSection": {
         "ctrl": {
           "perf": "Prestanda",
@@ -380,6 +420,39 @@
           "vertices": "vertiser",
           "noisePerVertex": "brussamplingar",
           "noiseOff": "Ytkornigheten är av — reglagen gör inget förrän du slår på den under Prestanda."
+        }
+      },
+      "typo": {
+        "header": "Typografi",
+        "fontFamily": "Teckensfamilj",
+        "fontFamilyDesc": "Grundtypsnitt för gränssnittet",
+        "fontFamilyName": "Namn på teckensfamiljen",
+        "fontFamilyNameDesc": "Exakt namn på teckensfamiljen (t.ex. Raleway, Roboto)",
+        "customFontUrl": "URL för eget teckensnitt",
+        "customFontUrlDesc": "Google Fonts CDN eller egen värd URL",
+        "baseFontSize": "Grundstorlek på teckensnitt",
+        "baseFontSizeDesc": "Skalar all brödtext",
+        "headingScale": "Rubrikskalning",
+        "headingScaleDesc": "Typografisk skala mellan rubriknivåerna",
+        "monoFont": "Monospace-teckensnitt",
+        "monoFontDesc": "Teckensnitt för kod och data",
+        "monoFontUrl": "URL för eget monospace-teckensnitt",
+        "monoFontUrlDesc": "Google Fonts CSS-URL eller egen stilmall för monospace-teckensnittet",
+        "monoFontName": "Namn på monospace-teckensfamiljen",
+        "monoFontNameDesc": "Exakt namn på teckensfamiljen (t.ex. JetBrains Mono)",
+        "sidebarEyebrow": "Storlek på grupptitlarna i sidopanelen",
+        "sidebarEyebrowDesc": "Storlek på WORKSPACE / TOOLS-överrubriker och grupptitlarna i den klassiska layouten",
+        "sidebarBrand": "Storlek på varumärket i sidopanelen",
+        "sidebarBrandDesc": "Storlek på varumärkestexten högst upp i sidopanelen",
+        "opt": {
+          "system": "System",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "Eget"
         }
       }
     },
@@ -723,6 +796,13 @@
     "array": "Array ({count} objekt)"
   },
   "chat": {
+    "chartTitle": "Stapeldiagram",
+    "chartDataPoints": "Datapunkter: {count}",
+    "chartSeries": "Serier: {count}",
+    "chartHistogramTitle": "Histogram",
+    "chartLineTitle": "Linjediagram",
+    "chartScatterTitle": "Spridningsdiagram",
+    "chartNormalizedYAxis": "Normaliserad Y-axel",
     "toolSilkode": "Silkode-poster",
     "toolSilkodePlain": "Läste poster från ditt anslutna Silkode-ERP",
     "toolSilkodeStatus": "Läser Silkode-poster…",
@@ -901,6 +981,7 @@
     "dataSourcesActive": "{active} av {total} aktiva",
     "dataSourcesPending": "Inte tillgängliga än",
     "dataSourcesSession": "Gäller för den här konversationen tills den laddas om.",
+    "collectionFallback": "Samling {index}",
     "sourceCode": "Källkod",
     "sourceData": "Källdata",
     "sourceDataHint": "Poster hämtade från dina samlingar som stödjer detta svar.",
@@ -912,10 +993,13 @@
     "erpApprovalTitle": "Godkänna den här ändringen?",
     "erpApprovalHint": "Assistenten har förberett den här ändringen i Silkode. Den körs bara om du godkänner den; du kan också avbryta den.",
     "erpApprovalValues": "Fält som den här ändringen skriver",
+    "erpApprovalRecord": "Ny post {n}",
     "erpApprovalApprove": "Godkänn",
     "erpApprovalCancel": "Avbryt",
     "erpApprovalCreated": "Post {ids} skapad — {name}",
     "erpApprovalUpdated": "Post {ids} uppdaterad — {name}",
+    "erpApprovalCreatedMany": "{count} poster skapade — {ids}",
+    "erpApprovalUpdatedMany": "{count} poster uppdaterade — {ids}",
     "erpApprovalFailed": "Det gick inte att tillämpa ändringen.",
     "erpApprovalCancelled": "Ändringen avbröts. Inget skrevs.",
     "erpApprovalError": "Det gick inte att spara beslutet. Försök igen.",

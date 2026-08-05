@@ -365,6 +365,46 @@
         "gallery": "Voorinstellingen"
       },
       "saved": "Thema opslaan",
+      "comp": {
+        "cardElevation": "Verheffingsintensiteit",
+        "cardElevationDesc": "Diepte van de verhoogde oppervlakken — 0 is vlak, 100 is dramatisch",
+        "cardRelief": "Reliëfintensiteit",
+        "cardReliefDesc": "Van -10 (ingedrukt) tot +10 (uitstekend) — 0 is vlak",
+        "opt": {
+          "sharp": "Scherp",
+          "rounded": "Afgerond",
+          "pill": "Pilvorm",
+          "flat": "Vlak",
+          "elevated": "Verhoogd",
+          "outlined": "Omrand",
+          "soft": "Zacht"
+        }
+      },
+      "lay": {
+        "header": "Lay-out en afstanden",
+        "borderRadius": "Hoekradius",
+        "borderRadiusDesc": "Hoekradius van kaarten en invoervelden",
+        "spacingDensity": "Afstandsdichtheid",
+        "spacingDensityDesc": "Schaal voor padding en kaders door de hele UI",
+        "sidebarCollapsed": "Zijbalk ingeklapt starten",
+        "sidebarCollapsedDesc": "De zijbalk begint bij elke paginalading ingeklapt",
+        "layoutPreset": "Lay-outvoorinstelling",
+        "layoutPresetDesc": "Algemene lay-outstijl — geldt voor de shell, de zijbalk en de achtergrond",
+        "sidebarWidth": "Breedte van de zijbalk",
+        "sidebarWidthDesc": "Breedte van de uitgevouwen zijbalk in pixels — onafhankelijk van de basislettergrootte",
+        "sidebarRowSpacing": "Afstand tussen de rijen",
+        "sidebarRowSpacingDesc": "De ruimte tussen de rijen van de zijbalk, in beide lay-outs",
+        "active": "Actief",
+        "opt": {
+          "compact": "Compact",
+          "default": "Standaard",
+          "comfortable": "Comfortabel",
+          "layoutDefault": "Klassiek",
+          "layoutDefaultDesc": "Schone, minimalistische lay-out met blob-achtergrond",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Cinematische violette verloopjes, glazen zijbalk, atmosferisch raster"
+        }
+      },
       "blobSection": {
         "ctrl": {
           "perf": "Prestaties",
@@ -380,6 +420,39 @@
           "vertices": "vertices",
           "noisePerVertex": "ruisbemonsteringen",
           "noiseOff": "Oppervlaktekorrel staat uit — deze schuifregelaars doen niets tot je hem aanzet onder Prestaties."
+        }
+      },
+      "typo": {
+        "header": "Typografie",
+        "fontFamily": "Lettertypefamilie",
+        "fontFamilyDesc": "Basislettertype van de interface",
+        "fontFamilyName": "Naam van de lettertypefamilie",
+        "fontFamilyNameDesc": "Exacte naam van de lettertypefamilie (bv. Raleway, Roboto)",
+        "customFontUrl": "URL van een eigen lettertype",
+        "customFontUrlDesc": "Google Fonts CDN of zelf gehoste URL",
+        "baseFontSize": "Basislettergrootte",
+        "baseFontSizeDesc": "Schaalt alle bodytekst",
+        "headingScale": "Koppen-schaal",
+        "headingScaleDesc": "Verhouding van de typografische schaal tussen de kopniveaus",
+        "monoFont": "Monospace-lettertype",
+        "monoFontDesc": "Lettertype voor code en gegevens",
+        "monoFontUrl": "URL van een eigen monospace-lettertype",
+        "monoFontUrlDesc": "Google Fonts CSS-URL of zelf gehoste stylesheet voor het monospace-lettertype",
+        "monoFontName": "Naam van de monospace-lettertypefamilie",
+        "monoFontNameDesc": "Exacte naam van de lettertypefamilie (bv. JetBrains Mono)",
+        "sidebarEyebrow": "Grootte van de groepstitels in de zijbalk",
+        "sidebarEyebrowDesc": "Grootte van de WORKSPACE / TOOLS-overline en van de groepstitels in de klassieke layout",
+        "sidebarBrand": "Grootte van het merk in de zijbalk",
+        "sidebarBrandDesc": "Grootte van het woordmerk bovenaan de zijbalk",
+        "opt": {
+          "system": "Systeem",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "Eigen"
         }
       }
     },
@@ -723,6 +796,13 @@
     "array": "Array ({count} onderdelen)"
   },
   "chat": {
+    "chartTitle": "Staafdiagram",
+    "chartDataPoints": "Datapunten: {count}",
+    "chartSeries": "Reeksen: {count}",
+    "chartHistogramTitle": "Histogram",
+    "chartLineTitle": "Lijngrafiek",
+    "chartScatterTitle": "Spreidingsdiagram",
+    "chartNormalizedYAxis": "Genormaliseerde Y-as",
     "toolSilkode": "Silkode-records",
     "toolSilkodePlain": "Heeft records uit uw verbonden Silkode-ERP gelezen",
     "toolSilkodeStatus": "Silkode-records worden gelezen…",
@@ -901,6 +981,7 @@
     "dataSourcesActive": "{active} van {total} actief",
     "dataSourcesPending": "Nog niet beschikbaar",
     "dataSourcesSession": "Geldt voor dit gesprek tot u het opnieuw laadt.",
+    "collectionFallback": "Collectie {index}",
     "sourceCode": "Broncode",
     "sourceData": "Brondata",
     "sourceDataHint": "Records uit uw collecties waarop dit antwoord is gebaseerd.",
@@ -912,10 +993,13 @@
     "erpApprovalTitle": "Deze wijziging goedkeuren?",
     "erpApprovalHint": "De assistent heeft deze wijziging in Silkode voorbereid. Die wordt alleen uitgevoerd als je hem goedkeurt; je kunt hem ook annuleren.",
     "erpApprovalValues": "Velden die deze wijziging schrijft",
+    "erpApprovalRecord": "Nieuw record {n}",
     "erpApprovalApprove": "Goedkeuren",
     "erpApprovalCancel": "Annuleren",
     "erpApprovalCreated": "Record {ids} aangemaakt — {name}",
     "erpApprovalUpdated": "Record {ids} bijgewerkt — {name}",
+    "erpApprovalCreatedMany": "{count} records aangemaakt — {ids}",
+    "erpApprovalUpdatedMany": "{count} records bijgewerkt — {ids}",
     "erpApprovalFailed": "De wijziging kon niet worden toegepast.",
     "erpApprovalCancelled": "Wijziging geannuleerd. Er is niets geschreven.",
     "erpApprovalError": "De beslissing kon niet worden opgeslagen. Probeer het opnieuw.",

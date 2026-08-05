@@ -438,6 +438,8 @@
         "surfaceMutedDesc": "Sfondo pannello/barra laterale → --background_alt",
         "destructive": "Distruttivo",
         "destructiveDesc": "Errore/elimina → --error",
+        "warning": "Avviso",
+        "warningDesc": "Indicatori di attenzione e avviso → --warning",
         "border": "Bordo",
         "borderDesc": "Bordo predefinito → --border",
         "textPrimary": "Testo principale",
@@ -472,7 +474,8 @@
           "surfaceDesc": "Sfondo pagina in modalità chiara",
           "surfaceMutedDesc": "Sfondo pannello/barra laterale in modalità chiara",
           "destructiveDesc": "Errore/elimina in modalità chiara",
-          "borderDesc": "Bordo predefinito in modalità chiara"
+          "borderDesc": "Bordo predefinito in modalità chiara",
+          "warningDesc": "Indicatori di avviso in modalità chiara"
         }
       },
       "typo": {
@@ -493,11 +496,17 @@
         "monoFontUrlDesc": "URL CSS Google Fonts o foglio di stile self-hosted per il font monospazio",
         "monoFontName": "Nome famiglia font mono",
         "monoFontNameDesc": "Nome esatto della famiglia font (es. JetBrains Mono)",
+        "sidebarEyebrow": "Dimensione dei titoli di gruppo della barra laterale",
+        "sidebarEyebrowDesc": "Dimensione dei sopratitoli WORKSPACE / TOOLS e delle intestazioni di gruppo del layout classico",
+        "sidebarBrand": "Dimensione del brand nella barra laterale",
+        "sidebarBrandDesc": "Dimensione del logotipo in cima alla barra laterale",
         "opt": {
           "system": "Sistema",
           "inter": "Inter",
-          "geist": "Geist",
-          "geistMono": "Geist Mono",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
           "firaCode": "Fira Code",
           "custom": "Personalizzato"
         }
@@ -510,10 +519,21 @@
         "spacingDensityDesc": "Scala padding e gap in tutta l'interfaccia",
         "sidebarCollapsed": "Barra laterale compressa all'avvio",
         "sidebarCollapsedDesc": "La barra laterale inizia compressa ad ogni caricamento",
+        "layoutPreset": "Preset di layout",
+        "layoutPresetDesc": "Stile generale del layout — vale per la struttura, la barra laterale e lo sfondo",
+        "sidebarWidth": "Larghezza barra laterale",
+        "sidebarWidthDesc": "Larghezza della barra laterale estesa in pixel — indipendente dalla dimensione base del carattere",
+        "sidebarRowSpacing": "Spaziatura delle righe",
+        "sidebarRowSpacingDesc": "Lo spazio tra le righe della barra laterale, in entrambi i layout",
+        "active": "Attivo",
         "opt": {
           "compact": "Compatto",
           "default": "Predefinito",
-          "comfortable": "Comodo"
+          "comfortable": "Comodo",
+          "layoutDefault": "Classico",
+          "layoutDefaultDesc": "Layout essenziale e pulito con sfondo blob",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Sfumature violette cinematografiche, barra laterale in vetro, griglia atmosferica"
         }
       },
       "comp": {
@@ -522,6 +542,10 @@
         "buttonRoundnessDesc": "Forma angoli applicata a tutti i pulsanti",
         "cardStyle": "Stile card",
         "cardStyleDesc": "Trattamento visivo dei componenti card",
+        "cardElevation": "Intensità dell'elevazione",
+        "cardElevationDesc": "Profondità delle superfici in rilievo — 0 è piatto, 100 è drammatico",
+        "cardRelief": "Intensità del rilievo",
+        "cardReliefDesc": "Da -10 (incassato) a +10 (sporgente) — 0 è piatto",
         "animations": "Animazioni",
         "animationsDesc": "Abilita movimenti e transizioni dell'interfaccia",
         "reduceMotion": "Riduci movimento",
@@ -540,7 +564,8 @@
           "pill": "Pillola",
           "flat": "Piatto",
           "elevated": "Rialzato",
-          "outlined": "Delineato"
+          "outlined": "Delineato",
+          "soft": "Morbido"
         }
       },
       "blobSection": {
@@ -936,6 +961,13 @@
     "array": "Array ({count} elementi)"
   },
   "chat": {
+    "chartTitle": "Grafico a barre",
+    "chartDataPoints": "Punti dati: {count}",
+    "chartSeries": "Serie: {count}",
+    "chartHistogramTitle": "Istogramma",
+    "chartLineTitle": "Grafico a linee",
+    "chartScatterTitle": "Grafico a dispersione",
+    "chartNormalizedYAxis": "Asse Y normalizzato",
     "toolSilkode": "Record Silkode",
     "toolSilkodePlain": "Ha letto i record del tuo ERP Silkode collegato",
     "toolSilkodeStatus": "Lettura dei record Silkode…",
@@ -1115,6 +1147,7 @@
     "dataSourcesActive": "{active} di {total} attive",
     "dataSourcesPending": "Non ancora disponibili",
     "dataSourcesSession": "Si applica a questa conversazione finché non la ricarichi.",
+    "collectionFallback": "Collezione {index}",
     "sourceCode": "Codice Sorgente",
     "sourceData": "Dati di origine",
     "sourceDataHint": "Record recuperati dalle tue collezioni a supporto di questa risposta.",
@@ -1126,10 +1159,13 @@
     "erpApprovalTitle": "Approvare questa modifica?",
     "erpApprovalHint": "L'assistente ha preparato questa modifica in Silkode. Viene eseguita solo se la approvi; puoi anche annullarla.",
     "erpApprovalValues": "Campi che verranno scritti",
+    "erpApprovalRecord": "Nuovo record {n}",
     "erpApprovalApprove": "Approva",
     "erpApprovalCancel": "Annulla",
     "erpApprovalCreated": "Record {ids} creato — {name}",
     "erpApprovalUpdated": "Record {ids} aggiornato — {name}",
+    "erpApprovalCreatedMany": "Creati {count} record — {ids}",
+    "erpApprovalUpdatedMany": "Aggiornati {count} record — {ids}",
     "erpApprovalFailed": "Non è stato possibile applicare la modifica.",
     "erpApprovalCancelled": "Modifica annullata. Non è stato scritto nulla.",
     "erpApprovalError": "Non è stato possibile salvare la decisione. Riprova.",

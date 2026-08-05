@@ -371,6 +371,46 @@
         "gallery": "プリセット"
       },
       "saved": "テーマを保存",
+      "comp": {
+        "cardElevation": "浮き上がり強度",
+        "cardElevationDesc": "浮き上がった面の深さ — 0 は平坦、100 は強調的",
+        "cardRelief": "レリーフの強度",
+        "cardReliefDesc": "-10（ページへ押し込む）から +10（页面から浮き出る）まで — 0 は平坦",
+        "opt": {
+          "sharp": "シャープ",
+          "rounded": "丸角",
+          "pill": "ピル",
+          "flat": "フラット",
+          "elevated": "抬升",
+          "outlined": "アウトライン",
+          "soft": "ソフト"
+        }
+      },
+      "lay": {
+        "header": "レイアウトとスペーシング",
+        "borderRadius": "角丸の半径",
+        "borderRadiusDesc": "カードと入力欄の角に適用される丸み",
+        "spacingDensity": "スペーシングの密度",
+        "spacingDensityDesc": "UI全体の余白と間隔の基準",
+        "sidebarCollapsed": "サイドバーを折りたたんで開始",
+        "sidebarCollapsedDesc": "ページを読み込むたびにサイドバーを折りたたんだ状態にする",
+        "layoutPreset": "レイアウトのプリセット",
+        "layoutPresetDesc": "レイアウト全体のスタイル — シェル、サイドバー、背景に適用されます",
+        "sidebarWidth": "サイドバーの幅",
+        "sidebarWidthDesc": "展開時のサイドバーの幅（ピクセル） — 基本フォントサイズには左右されません",
+        "sidebarRowSpacing": "行の間隔",
+        "sidebarRowSpacingDesc": "サイドバーの行と行の間の余白（両レイアウト共通）",
+        "active": "有効",
+        "opt": {
+          "compact": "コンパクト",
+          "default": "標準",
+          "comfortable": "ゆったり",
+          "layoutDefault": "クラシック",
+          "layoutDefaultDesc": "blob を背景に置いた簡素なミニマルレイアウト",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "映画的な紫のグラデーション、ガラスのサイドバー、空気感あるグリッド"
+        }
+      },
       "blobSection": {
         "ctrl": {
           "perf": "パフォーマンス",
@@ -386,6 +426,39 @@
           "vertices": "頂点",
           "noisePerVertex": "ノイズ評価",
           "noiseOff": "表面のノイズはオフです。パフォーマンスでオンにするまで、このスライダーは効果がありません。"
+        }
+      },
+      "typo": {
+        "header": "タイポグラフィ",
+        "fontFamily": "フォントファミリー",
+        "fontFamilyDesc": "UIの基本フォント",
+        "fontFamilyName": "フォントファミリー名",
+        "fontFamilyNameDesc": "適用するフォントファミリーの正確な名前（例: Raleway、Roboto）",
+        "customFontUrl": "カスタムフォントURL",
+        "customFontUrlDesc": "Google FontsのCDNまたはセルフホストのURL",
+        "baseFontSize": "基本フォントサイズ",
+        "baseFontSizeDesc": "本文すべての文字をスケールします",
+        "headingScale": "見出しスケール",
+        "headingScaleDesc": "見出しレベル間のタイプスケールの比率",
+        "monoFont": "等幅フォント",
+        "monoFontDesc": "コードとデータの表示フォント",
+        "monoFontUrl": "カスタム等幅フォントURL",
+        "monoFontUrlDesc": "等幅フォント用のGoogle Fonts CSS URLまたはセルフホストのスタイルシート",
+        "monoFontName": "等幅フォントファミリー名",
+        "monoFontNameDesc": "フォントファミリーの正確な名前（例: JetBrains Mono）",
+        "sidebarEyebrow": "サイドバーのグループタイトルサイズ",
+        "sidebarEyebrowDesc": "WORKSPACE / TOOLS の見出しとクラシックレイアウトのグループ見出しのサイズ",
+        "sidebarBrand": "サイドバーのブランドサイズ",
+        "sidebarBrandDesc": "サイドバー上部のワードマークのサイズ",
+        "opt": {
+          "system": "システム",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "カスタム"
         }
       }
     },
@@ -729,6 +802,13 @@
     "array": "配列（{count} 項目）"
   },
   "chat": {
+    "chartTitle": "棒グラフ",
+    "chartDataPoints": "データポイント: {count}",
+    "chartSeries": "系列: {count}",
+    "chartHistogramTitle": "ヒストグラム",
+    "chartLineTitle": "折れ線グラフ",
+    "chartScatterTitle": "散布図",
+    "chartNormalizedYAxis": "正規化した Y 軸",
     "toolSilkode": "Silkodeレコード",
     "toolSilkodePlain": "接続済みSilkode ERPからレコードを読み取りました",
     "toolSilkodeStatus": "Silkodeレコードを読み取り中…",
@@ -907,6 +987,7 @@
     "dataSourcesActive": "{active} / {total} 有効",
     "dataSourcesPending": "まだ利用できません",
     "dataSourcesSession": "この会話には、再読み込みするまで適用されます。",
+    "collectionFallback": "コレクション{index}",
     "sourceCode": "ソースコード",
     "sourceData": "参照データ",
     "sourceDataHint": "この回答の根拠としてコレクションから取得したレコードです。",
@@ -918,10 +999,13 @@
     "erpApprovalTitle": "この変更を承認しますか？",
     "erpApprovalHint": "アシスタントが Silkode にこの変更を準備しました。承認した場合のみ実行されます。キャンセルすることもできます。",
     "erpApprovalValues": "この変更が書き込むフィールド",
+    "erpApprovalRecord": "新しいレコード {n}",
     "erpApprovalApprove": "承認",
     "erpApprovalCancel": "キャンセル",
     "erpApprovalCreated": "レコード {ids} を作成しました — {name}",
     "erpApprovalUpdated": "レコード {ids} を更新しました — {name}",
+    "erpApprovalCreatedMany": "{count} 件のレコードを作成しました — {ids}",
+    "erpApprovalUpdatedMany": "{count} 件のレコードを更新しました — {ids}",
     "erpApprovalFailed": "変更を適用できませんでした。",
     "erpApprovalCancelled": "変更をキャンセルしました。書き込みは行われていません。",
     "erpApprovalError": "決定を保存できませんでした。もう一度お試しください。",

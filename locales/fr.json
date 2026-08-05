@@ -402,6 +402,8 @@
         "surfaceMutedDesc": "Arrière-plan panneau/barre latérale → --background_alt",
         "destructive": "Destructif",
         "destructiveDesc": "Erreur/supprimer → --error",
+        "warning": "Avertissement",
+        "warningDesc": "Indicateurs d'attention et d'avertissement → --warning",
         "border": "Bordure",
         "borderDesc": "Bordure par défaut → --border",
         "textPrimary": "Texte principal",
@@ -409,12 +411,17 @@
         "textSecondary": "Texte secondaire",
         "textSecondaryDesc": "Texte atténué → --secondary",
         "blobSync": "Sync couleurs blob",
-        "blobSyncDesc": "Dériver automatiquement les couleurs blob depuis Marque & Accent"
+        "blobSyncDesc": "Dériver automatiquement les couleurs blob depuis Marque & Accent",
+        "light": {
+          "warningDesc": "Indicateurs d'avertissement en mode clair"
+        }
       },
       "typo": {
         "header": "Typographie",
         "fontFamily": "Famille de polices",
         "fontFamilyDesc": "Police de base de l'interface",
+        "fontFamilyName": "Nom de la famille de polices",
+        "fontFamilyNameDesc": "Nom exact de la famille de polices à appliquer (ex. Raleway, Roboto)",
         "customFontUrl": "URL de police personnalisée",
         "customFontUrlDesc": "CDN Google Fonts ou URL auto-hébergée",
         "baseFontSize": "Taille de police de base",
@@ -422,7 +429,25 @@
         "headingScale": "Échelle des titres",
         "headingScaleDesc": "Rapport d'échelle entre les niveaux de titre",
         "monoFont": "Police mono",
-        "monoFontDesc": "Police pour le code et les données"
+        "monoFontDesc": "Police pour le code et les données",
+        "monoFontUrl": "URL de police mono personnalisée",
+        "monoFontUrlDesc": "URL CSS Google Fonts ou feuille de style auto-hébergée pour la police à chasse fixe",
+        "monoFontName": "Nom de la famille de polices mono",
+        "monoFontNameDesc": "Nom exact de la famille de polices (ex. JetBrains Mono)",
+        "sidebarEyebrow": "Taille des titres de groupe de la barre latérale",
+        "sidebarEyebrowDesc": "Taille des sur-titres WORKSPACE / TOOLS et des titres de groupe du layout classique",
+        "sidebarBrand": "Taille de la marque dans la barre latérale",
+        "sidebarBrandDesc": "Taille du logotype en haut de la barre latérale",
+        "opt": {
+          "system": "Système",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "Personnalisée"
+        }
       },
       "lay": {
         "header": "Mise en page & espacement",
@@ -431,7 +456,23 @@
         "spacingDensity": "Densité d'espacement",
         "spacingDensityDesc": "Échelle de padding et d'espacement",
         "sidebarCollapsed": "Barre latérale réduite au démarrage",
-        "sidebarCollapsedDesc": "La barre latérale commence réduite à chaque chargement"
+        "sidebarCollapsedDesc": "La barre latérale commence réduite à chaque chargement",
+        "layoutPreset": "Préréglage de mise en page",
+        "layoutPresetDesc": "Style général de mise en page — s'applique à la structure, à la barre latérale et à l'arrière-plan",
+        "sidebarWidth": "Largeur de la barre latérale",
+        "sidebarWidthDesc": "Largeur de la barre latérale dépliée en pixels — indépendante de la taille de police de base",
+        "sidebarRowSpacing": "Espacement des lignes",
+        "sidebarRowSpacingDesc": "L'espace entre les lignes de la barre latérale, dans les deux mises en page",
+        "active": "Actif",
+        "opt": {
+          "compact": "Compact",
+          "default": "Par défaut",
+          "comfortable": "Confortable",
+          "layoutDefault": "Classique",
+          "layoutDefaultDesc": "Mise en page minimaliste et épurée avec arrière-plan blob",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Dégradés violets cinématographiques, barre latérale en verre, grille atmosphérique"
+        }
       },
       "comp": {
         "header": "Composants",
@@ -439,6 +480,10 @@
         "buttonRoundnessDesc": "Forme des coins de tous les boutons",
         "cardStyle": "Style de carte",
         "cardStyleDesc": "Traitement visuel des composants carte",
+        "cardElevation": "Intensité de l'élévation",
+        "cardElevationDesc": "Profondeur des surfaces en relief — 0 est plat, 100 est dramatique",
+        "cardRelief": "Intensité du relief",
+        "cardReliefDesc": "De -10 (enfoncé) à +10 (en relief) — 0 est plat",
         "animations": "Animations",
         "animationsDesc": "Activer les mouvements et transitions",
         "reduceMotion": "Réduire le mouvement",
@@ -448,7 +493,16 @@
         "blobLogin": "Blob sur la page de connexion",
         "blobLoginDesc": "Blob plein écran sur la page de connexion",
         "blobBackground": "Blob d'arrière-plan ambiant",
-        "blobBackgroundDesc": "Blob plein écran subtil derrière le Chat"
+        "blobBackgroundDesc": "Blob plein écran subtil derrière le Chat",
+        "opt": {
+          "sharp": "Anguleux",
+          "rounded": "Arrondi",
+          "pill": "Pilule",
+          "flat": "Plat",
+          "elevated": "En relief",
+          "outlined": "Contouré",
+          "soft": "Doux"
+        }
       },
       "blobSection": {
         "ctrl": {
@@ -812,6 +866,13 @@
     "array": "Tableau ({count} éléments)"
   },
   "chat": {
+    "chartTitle": "Graphique en barres",
+    "chartDataPoints": "Points de données : {count}",
+    "chartSeries": "Séries : {count}",
+    "chartHistogramTitle": "Histogramme",
+    "chartLineTitle": "Graphique en courbes",
+    "chartScatterTitle": "Nuage de points",
+    "chartNormalizedYAxis": "Axe Y normalisé",
     "toolSilkode": "Données Silkode",
     "toolSilkodePlain": "A lu les enregistrements de votre ERP Silkode connecté",
     "toolSilkodeStatus": "Lecture des enregistrements Silkode…",
@@ -990,6 +1051,7 @@
     "dataSourcesActive": "{active} sur {total} actives",
     "dataSourcesPending": "Pas encore disponibles",
     "dataSourcesSession": "S'applique à cette conversation jusqu'à son rechargement.",
+    "collectionFallback": "Collection {index}",
     "sourceCode": "Code source",
     "sourceData": "Données sources",
     "sourceDataHint": "Enregistrements récupérés de vos collections pour appuyer cette réponse.",
@@ -1001,10 +1063,13 @@
     "erpApprovalTitle": "Approuver ce changement ?",
     "erpApprovalHint": "L'assistant a préparé ce changement dans Silkode. Il ne s'exécute que si vous l'approuvez ; vous pouvez aussi l'annuler.",
     "erpApprovalValues": "Champs que cette modification écrira",
+    "erpApprovalRecord": "Nouvel enregistrement {n}",
     "erpApprovalApprove": "Approuver",
     "erpApprovalCancel": "Annuler",
     "erpApprovalCreated": "Enregistrement {ids} créé — {name}",
     "erpApprovalUpdated": "Enregistrement {ids} mis à jour — {name}",
+    "erpApprovalCreatedMany": "{count} enregistrements créés — {ids}",
+    "erpApprovalUpdatedMany": "{count} enregistrements mis à jour — {ids}",
     "erpApprovalFailed": "Le changement n'a pas pu être appliqué.",
     "erpApprovalCancelled": "Changement annulé. Rien n'a été écrit.",
     "erpApprovalError": "La décision n'a pas pu être enregistrée. Réessayez.",

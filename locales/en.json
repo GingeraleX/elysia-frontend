@@ -438,6 +438,8 @@
         "surfaceMutedDesc": "Panel/sidebar bg → --background_alt",
         "destructive": "Destructive",
         "destructiveDesc": "Error/delete → --error",
+        "warning": "Warning",
+        "warningDesc": "Caution / warning indicators → --warning",
         "border": "Border",
         "borderDesc": "Default border → --border",
         "textPrimary": "Text Primary",
@@ -472,7 +474,8 @@
           "surfaceDesc": "Page background in light mode",
           "surfaceMutedDesc": "Panel/sidebar bg in light mode",
           "destructiveDesc": "Error/delete in light mode",
-          "borderDesc": "Default border in light mode"
+          "borderDesc": "Default border in light mode",
+          "warningDesc": "Warning indicators in light mode"
         }
       },
       "comp": {
@@ -481,6 +484,10 @@
         "buttonRoundnessDesc": "Corner shape applied to all buttons",
         "cardStyle": "Card Style",
         "cardStyleDesc": "Visual treatment of card components",
+        "cardElevation": "Elevation Intensity",
+        "cardElevationDesc": "Depth of the raised surfaces — 0 is flat, 100 is dramatic",
+        "cardRelief": "Relief Intensity",
+        "cardReliefDesc": "From -10 (pressed into the page) to +10 (raised out of it) — 0 is flat",
         "animations": "Animations",
         "animationsDesc": "Enable UI motion and transitions",
         "reduceMotion": "Reduce Motion",
@@ -499,7 +506,8 @@
           "pill": "Pill",
           "flat": "Flat",
           "elevated": "Elevated",
-          "outlined": "Outlined"
+          "outlined": "Outlined",
+          "soft": "Soft"
         }
       },
       "typo": {
@@ -520,11 +528,17 @@
         "monoFontUrlDesc": "Google Fonts CSS URL or self-hosted stylesheet for the monospace font",
         "monoFontName": "Mono Font Family Name",
         "monoFontNameDesc": "Exact font-family name (e.g. JetBrains Mono)",
+        "sidebarEyebrow": "Sidebar Group Title Size",
+        "sidebarEyebrowDesc": "Size of the WORKSPACE / TOOLS overlines and the classic group headings",
+        "sidebarBrand": "Sidebar Brand Size",
+        "sidebarBrandDesc": "Size of the wordmark at the top of the sidebar",
         "opt": {
           "system": "System",
           "inter": "Inter",
-          "geist": "Geist",
-          "geistMono": "Geist Mono",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
           "firaCode": "Fira Code",
           "custom": "Custom"
         }
@@ -537,10 +551,21 @@
         "spacingDensityDesc": "Padding and gap scale across the UI",
         "sidebarCollapsed": "Start Sidebar Collapsed",
         "sidebarCollapsedDesc": "Sidebar starts collapsed on every page load",
+        "layoutPreset": "Layout Preset",
+        "layoutPresetDesc": "Overall visual layout style — applies to the shell, sidebar and backdrop",
+        "sidebarWidth": "Sidebar Width",
+        "sidebarWidthDesc": "Expanded sidebar width in pixels — independent of the base font size",
+        "sidebarRowSpacing": "Sidebar Row Spacing",
+        "sidebarRowSpacingDesc": "The space between the sidebar rows, in both layouts",
+        "active": "Active",
         "opt": {
           "compact": "Compact",
           "default": "Default",
-          "comfortable": "Comfortable"
+          "comfortable": "Comfortable",
+          "layoutDefault": "Classic",
+          "layoutDefaultDesc": "Clean minimal layout with blob backdrop",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Cinematic violet gradients, glass sidebar, atmospheric grid"
         }
       },
       "blobSection": {
@@ -936,6 +961,13 @@
     "array": "Array ({count} items)"
   },
   "chat": {
+    "chartTitle": "Bar Chart",
+    "chartDataPoints": "Data Points: {count}",
+    "chartSeries": "Series: {count}",
+    "chartHistogramTitle": "Histogram",
+    "chartLineTitle": "Line Chart",
+    "chartScatterTitle": "Scatter Chart",
+    "chartNormalizedYAxis": "Normalized Y-Axis",
     "toolSilkode": "Silkode records",
     "toolSilkodePlain": "Read records from your connected Silkode ERP",
     "toolSilkodeStatus": "Reading Silkode records…",
@@ -1115,6 +1147,7 @@
     "dataSourcesActive": "{active} of {total} active",
     "dataSourcesPending": "Not available yet",
     "dataSourcesSession": "Applies to this conversation until you reload it.",
+    "collectionFallback": "Collection {index}",
     "sourceCode": "Source Code",
     "sourceData": "Source data",
     "sourceDataHint": "Records retrieved from your collections to support this answer.",
@@ -1126,10 +1159,13 @@
     "erpApprovalTitle": "Approve this change?",
     "erpApprovalHint": "The assistant staged this change in Silkode. It runs only if you approve it; you can also cancel it.",
     "erpApprovalValues": "Fields this change will write",
+    "erpApprovalRecord": "New record {n}",
     "erpApprovalApprove": "Approve",
     "erpApprovalCancel": "Cancel",
     "erpApprovalCreated": "Created record {ids} — {name}",
-    "erpApprovalUpdated": "Updated record(s) {ids} — {name}",
+    "erpApprovalUpdated": "Updated record {ids} — {name}",
+    "erpApprovalCreatedMany": "Created {count} records — {ids}",
+    "erpApprovalUpdatedMany": "Updated {count} records — {ids}",
     "erpApprovalFailed": "The change could not be applied.",
     "erpApprovalCancelled": "Change cancelled. Nothing was written.",
     "erpApprovalError": "The decision could not be saved. Try again.",

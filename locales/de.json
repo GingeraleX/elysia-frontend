@@ -402,6 +402,8 @@
         "surfaceMutedDesc": "Panel/Seitenleiste Hintergrund → --background_alt",
         "destructive": "Destruktiv",
         "destructiveDesc": "Fehler/Löschen → --error",
+        "warning": "Warnung",
+        "warningDesc": "Hinweis- und Warnindikatoren → --warning",
         "border": "Rahmen",
         "borderDesc": "Standardrahmen → --border",
         "textPrimary": "Primärtext",
@@ -409,12 +411,17 @@
         "textSecondary": "Sekundärtext",
         "textSecondaryDesc": "Gedämpfter Text → --secondary",
         "blobSync": "Blob-Farbsync",
-        "blobSyncDesc": "Blob-Farben automatisch aus Marke & Akzent ableiten"
+        "blobSyncDesc": "Blob-Farben automatisch aus Marke & Akzent ableiten",
+        "light": {
+          "warningDesc": "Warnindikatoren im hellen Modus"
+        }
       },
       "typo": {
         "header": "Typografie",
         "fontFamily": "Schriftfamilie",
         "fontFamilyDesc": "Basis-Schriftart der Oberfläche",
+        "fontFamilyName": "Name der Schriftfamilie",
+        "fontFamilyNameDesc": "Exakter Name der Schriftfamilie (z. B. Raleway, Roboto)",
         "customFontUrl": "Benutzerdefinierte Schrift-URL",
         "customFontUrlDesc": "Google Fonts CDN oder selbst gehostete URL",
         "baseFontSize": "Basis-Schriftgröße",
@@ -422,7 +429,25 @@
         "headingScale": "Überschriftenskalierung",
         "headingScaleDesc": "Skalierungsverhältnis zwischen Überschriftsebenen",
         "monoFont": "Monospace-Schrift",
-        "monoFontDesc": "Schrift für Code und Daten"
+        "monoFontDesc": "Schrift für Code und Daten",
+        "monoFontUrl": "URL für eigene Monospace-Schrift",
+        "monoFontUrlDesc": "Google-Fonts-CSS-URL oder selbst gehostetes Stylesheet für die Monospace-Schrift",
+        "monoFontName": "Name der Monospace-Schriftfamilie",
+        "monoFontNameDesc": "Exakter Name der Schriftfamilie (z. B. JetBrains Mono)",
+        "sidebarEyebrow": "Größe der Gruppenüberschriften in der Seitenleiste",
+        "sidebarEyebrowDesc": "Größe der WORKSPACE / TOOLS-Überzeilen und der Gruppenüberschriften im klassischen Layout",
+        "sidebarBrand": "Größe des Brandings in der Seitenleiste",
+        "sidebarBrandDesc": "Größe der Wortmarke oben in der Seitenleiste",
+        "opt": {
+          "system": "System",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "Benutzerdefiniert"
+        }
       },
       "lay": {
         "header": "Layout & Abstände",
@@ -431,7 +456,23 @@
         "spacingDensity": "Abstands-Dichte",
         "spacingDensityDesc": "Padding- und Gap-Skalierung",
         "sidebarCollapsed": "Seitenleiste eingeklappt starten",
-        "sidebarCollapsedDesc": "Seitenleiste startet bei jedem Laden eingeklappt"
+        "sidebarCollapsedDesc": "Seitenleiste startet bei jedem Laden eingeklappt",
+        "layoutPreset": "Layout-Vorlage",
+        "layoutPresetDesc": "Allgemeiner Layout-Stil — gilt für Rahmen, Seitenleiste und Hintergrund",
+        "sidebarWidth": "Seitenleistenbreite",
+        "sidebarWidthDesc": "Breite der ausgeklappten Seitenleiste in Pixel — unabhängig von der Grundschriftgröße",
+        "sidebarRowSpacing": "Abstand der Zeilen",
+        "sidebarRowSpacingDesc": "Der Abstand zwischen den Zeilen der Seitenleiste, in beiden Layouts",
+        "active": "Aktiv",
+        "opt": {
+          "compact": "Kompakt",
+          "default": "Standard",
+          "comfortable": "Komfortabel",
+          "layoutDefault": "Klassisch",
+          "layoutDefaultDesc": "Schlichtes, minimales Layout mit Blob-Hintergrund",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Filmische violette Verläufe, gläserne Seitenleiste, atmosphärisches Raster"
+        }
       },
       "comp": {
         "header": "Komponenten",
@@ -439,6 +480,10 @@
         "buttonRoundnessDesc": "Eckenform aller Schaltflächen",
         "cardStyle": "Kartenstil",
         "cardStyleDesc": "Visuelle Gestaltung der Karten",
+        "cardElevation": "Höhenausprägung",
+        "cardElevationDesc": "Tiefe der angehobenen Flächen — 0 ist flach, 100 ist dramatisch",
+        "cardRelief": "Reliefintensität",
+        "cardReliefDesc": "Von -10 (eingesenkt) bis +10 (erhaben) — 0 ist flach",
         "animations": "Animationen",
         "animationsDesc": "UI-Bewegungen und Übergänge aktivieren",
         "reduceMotion": "Bewegung reduzieren",
@@ -448,7 +493,16 @@
         "blobLogin": "Blob auf Anmeldeseite",
         "blobLoginDesc": "Vollbild-Blob auf der Anmeldeseite",
         "blobBackground": "Ambient-Hintergrund-Blob",
-        "blobBackgroundDesc": "Subtiler Vollbild-Blob hinter dem Chat"
+        "blobBackgroundDesc": "Subtiler Vollbild-Blob hinter dem Chat",
+        "opt": {
+          "sharp": "Scharf",
+          "rounded": "Abgerundet",
+          "pill": "Pillenförmig",
+          "flat": "Flach",
+          "elevated": "Erhaben",
+          "outlined": "Umrandet",
+          "soft": "Weich"
+        }
       },
       "blobSection": {
         "ctrl": {
@@ -812,6 +866,13 @@
     "array": "Array ({count} Elemente)"
   },
   "chat": {
+    "chartTitle": "Balkendiagramm",
+    "chartDataPoints": "Datenpunkte: {count}",
+    "chartSeries": "Serien: {count}",
+    "chartHistogramTitle": "Histogramm",
+    "chartLineTitle": "Liniendiagramm",
+    "chartScatterTitle": "Streudiagramm",
+    "chartNormalizedYAxis": "Normalisierte Y-Achse",
     "toolSilkode": "Silkode-Datensätze",
     "toolSilkodePlain": "Hat Datensätze aus Ihrem verbundenen Silkode-ERP gelesen",
     "toolSilkodeStatus": "Silkode-Datensätze werden gelesen…",
@@ -990,6 +1051,7 @@
     "dataSourcesActive": "{active} von {total} aktiv",
     "dataSourcesPending": "Noch nicht verfügbar",
     "dataSourcesSession": "Gilt für diese Unterhaltung, bis sie neu geladen wird.",
+    "collectionFallback": "Sammlung {index}",
     "sourceCode": "Quellcode",
     "sourceData": "Quelldaten",
     "sourceDataHint": "Datensätze aus Ihren Sammlungen, die diese Antwort stützen.",
@@ -1001,10 +1063,13 @@
     "erpApprovalTitle": "Diese Änderung genehmigen?",
     "erpApprovalHint": "Der Assistent hat diese Änderung in Silkode vorbereitet. Sie wird nur ausgeführt, wenn Sie sie genehmigen; Sie können sie auch abbrechen.",
     "erpApprovalValues": "Felder, die diese Änderung schreibt",
+    "erpApprovalRecord": "Neuer Datensatz {n}",
     "erpApprovalApprove": "Genehmigen",
     "erpApprovalCancel": "Abbrechen",
     "erpApprovalCreated": "Datensatz {ids} erstellt — {name}",
     "erpApprovalUpdated": "Datensatz {ids} aktualisiert — {name}",
+    "erpApprovalCreatedMany": "{count} Datensätze erstellt — {ids}",
+    "erpApprovalUpdatedMany": "{count} Datensätze aktualisiert — {ids}",
     "erpApprovalFailed": "Die Änderung konnte nicht angewendet werden.",
     "erpApprovalCancelled": "Änderung abgebrochen. Es wurde nichts geschrieben.",
     "erpApprovalError": "Die Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut.",

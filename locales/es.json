@@ -402,6 +402,8 @@
         "surfaceMutedDesc": "Fondo de panel/barra lateral → --background_alt",
         "destructive": "Destructivo",
         "destructiveDesc": "Error/eliminar → --error",
+        "warning": "Advertencia",
+        "warningDesc": "Indicadores de atención y advertencia → --warning",
         "border": "Borde",
         "borderDesc": "Borde predeterminado → --border",
         "textPrimary": "Texto principal",
@@ -409,12 +411,17 @@
         "textSecondary": "Texto secundario",
         "textSecondaryDesc": "Texto atenuado → --secondary",
         "blobSync": "Sincronizar colores blob",
-        "blobSyncDesc": "Derivar automáticamente colores blob de Marca y Acento"
+        "blobSyncDesc": "Derivar automáticamente colores blob de Marca y Acento",
+        "light": {
+          "warningDesc": "Indicadores de advertencia en modo claro"
+        }
       },
       "typo": {
         "header": "Tipografía",
         "fontFamily": "Familia de fuentes",
         "fontFamilyDesc": "Tipografía base de la interfaz",
+        "fontFamilyName": "Nombre de la familia de fuentes",
+        "fontFamilyNameDesc": "Nombre exacto de la familia de fuentes a aplicar (p. ej. Raleway, Roboto)",
         "customFontUrl": "URL de fuente personalizada",
         "customFontUrlDesc": "CDN de Google Fonts o URL autoalojada",
         "baseFontSize": "Tamaño de fuente base",
@@ -422,7 +429,25 @@
         "headingScale": "Escala de títulos",
         "headingScaleDesc": "Ratio de escala entre niveles de encabezado",
         "monoFont": "Fuente mono",
-        "monoFontDesc": "Fuente para código y datos"
+        "monoFontDesc": "Fuente para código y datos",
+        "monoFontUrl": "URL de fuente monoespaciada personalizada",
+        "monoFontUrlDesc": "URL CSS de Google Fonts o hoja de estilos autoalojada para la fuente monoespaciada",
+        "monoFontName": "Nombre de la familia de fuentes mono",
+        "monoFontNameDesc": "Nombre exacto de la familia de fuentes (p. ej. JetBrains Mono)",
+        "sidebarEyebrow": "Tamaño de los títulos de grupo de la barra lateral",
+        "sidebarEyebrowDesc": "Tamaño de los supertítulos WORKSPACE / TOOLS y de los títulos de grupo del diseño clásico",
+        "sidebarBrand": "Tamaño de la marca en la barra lateral",
+        "sidebarBrandDesc": "Tamaño del logotipo de la barra lateral",
+        "opt": {
+          "system": "Sistema",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "Personalizada"
+        }
       },
       "lay": {
         "header": "Diseño y espaciado",
@@ -431,7 +456,23 @@
         "spacingDensity": "Densidad de espaciado",
         "spacingDensityDesc": "Escala de padding y espaciado",
         "sidebarCollapsed": "Iniciar barra lateral contraída",
-        "sidebarCollapsedDesc": "La barra lateral inicia contraída en cada carga"
+        "sidebarCollapsedDesc": "La barra lateral inicia contraída en cada carga",
+        "layoutPreset": "Preajuste de diseño",
+        "layoutPresetDesc": "Estilo general del diseño — se aplica a la estructura, la barra lateral y el fondo",
+        "sidebarWidth": "Ancho de la barra lateral",
+        "sidebarWidthDesc": "Ancho de la barra lateral expandida en píxeles — independiente del tamaño base de la fuente",
+        "sidebarRowSpacing": "Espaciado de filas",
+        "sidebarRowSpacingDesc": "El espacio entre las filas de la barra lateral, en ambos diseños",
+        "active": "Activo",
+        "opt": {
+          "compact": "Compacto",
+          "default": "Predeterminado",
+          "comfortable": "Cómodo",
+          "layoutDefault": "Clásico",
+          "layoutDefaultDesc": "Diseño limpio y minimalista con fondo blob",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "Degradados violetas cinematográficos, barra lateral de cristal, cuadrícula atmosférica"
+        }
       },
       "comp": {
         "header": "Componentes",
@@ -439,6 +480,10 @@
         "buttonRoundnessDesc": "Forma de esquinas de todos los botones",
         "cardStyle": "Estilo de tarjeta",
         "cardStyleDesc": "Tratamiento visual de componentes de tarjeta",
+        "cardElevation": "Intensidad de la elevación",
+        "cardElevationDesc": "Profundidad de las superficies en relieve — 0 es plano, 100 es dramático",
+        "cardRelief": "Intensidad del relieve",
+        "cardReliefDesc": "De -10 (hundido) a +10 (elevado) — 0 es plano",
         "animations": "Animaciones",
         "animationsDesc": "Habilitar movimientos y transiciones de la interfaz",
         "reduceMotion": "Reducir movimiento",
@@ -448,7 +493,16 @@
         "blobLogin": "Blob en página de inicio de sesión",
         "blobLoginDesc": "Blob a pantalla completa en la página de inicio de sesión",
         "blobBackground": "Blob de fondo ambiental",
-        "blobBackgroundDesc": "Blob sutil a pantalla completa detrás del Chat"
+        "blobBackgroundDesc": "Blob sutil a pantalla completa detrás del Chat",
+        "opt": {
+          "sharp": "Recto",
+          "rounded": "Redondeado",
+          "pill": "Cápsula",
+          "flat": "Plano",
+          "elevated": "Elevado",
+          "outlined": "Contorneado",
+          "soft": "Suave"
+        }
       },
       "blobSection": {
         "ctrl": {
@@ -812,6 +866,13 @@
     "array": "Array ({count} elementos)"
   },
   "chat": {
+    "chartTitle": "Gráfico de barras",
+    "chartDataPoints": "Puntos de datos: {count}",
+    "chartSeries": "Series: {count}",
+    "chartHistogramTitle": "Histograma",
+    "chartLineTitle": "Gráfico de líneas",
+    "chartScatterTitle": "Gráfico de dispersión",
+    "chartNormalizedYAxis": "Eje Y normalizado",
     "toolSilkode": "Registros Silkode",
     "toolSilkodePlain": "Leyó registros de tu ERP Silkode conectado",
     "toolSilkodeStatus": "Leyendo registros Silkode…",
@@ -990,6 +1051,7 @@
     "dataSourcesActive": "{active} de {total} activas",
     "dataSourcesPending": "Aún no disponibles",
     "dataSourcesSession": "Se aplica a esta conversación hasta que se vuelva a cargar.",
+    "collectionFallback": "Colección {index}",
     "sourceCode": "Código fuente",
     "sourceData": "Datos de origen",
     "sourceDataHint": "Registros recuperados de sus colecciones que respaldan esta respuesta.",
@@ -1001,10 +1063,13 @@
     "erpApprovalTitle": "¿Aprobar este cambio?",
     "erpApprovalHint": "El asistente preparó este cambio en Silkode. Solo se ejecuta si lo apruebas; también puedes cancelarlo.",
     "erpApprovalValues": "Campos que escribirá este cambio",
+    "erpApprovalRecord": "Nuevo registro {n}",
     "erpApprovalApprove": "Aprobar",
     "erpApprovalCancel": "Cancelar",
     "erpApprovalCreated": "Registro {ids} creado — {name}",
     "erpApprovalUpdated": "Registro {ids} actualizado — {name}",
+    "erpApprovalCreatedMany": "{count} registros creados — {ids}",
+    "erpApprovalUpdatedMany": "{count} registros actualizados — {ids}",
     "erpApprovalFailed": "No se pudo aplicar el cambio.",
     "erpApprovalCancelled": "Cambio cancelado. No se escribió nada.",
     "erpApprovalError": "No se pudo guardar la decisión. Inténtalo de nuevo.",

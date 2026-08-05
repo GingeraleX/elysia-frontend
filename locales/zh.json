@@ -365,6 +365,46 @@
         "gallery": "预设"
       },
       "saved": "保存主题",
+      "comp": {
+        "cardElevation": "抬升阴影强度",
+        "cardElevationDesc": "抬升表面的深度 — 0 为平面，100 为强烈",
+        "cardRelief": "浮雕强度",
+        "cardReliefDesc": "从 -10（压入页面）到 +10（凸出页面）— 0 为平面",
+        "opt": {
+          "sharp": "直角",
+          "rounded": "圆角",
+          "pill": "胶囊",
+          "flat": "扁平",
+          "elevated": "抬升",
+          "outlined": "描边",
+          "soft": "柔和"
+        }
+      },
+      "lay": {
+        "header": "布局与间距",
+        "borderRadius": "圆角半径",
+        "borderRadiusDesc": "应用于卡片和输入框的圆角",
+        "spacingDensity": "间距密度",
+        "spacingDensityDesc": "整个界面的内边距与间距比例",
+        "sidebarCollapsed": "默认折叠侧边栏",
+        "sidebarCollapsedDesc": "每次加载页面时侧边栏都从折叠状态开始",
+        "layoutPreset": "布局预设",
+        "layoutPresetDesc": "整体布局风格 — 应用于外壳、侧边栏和背景",
+        "sidebarWidth": "侧边栏宽度",
+        "sidebarWidthDesc": "展开时侧边栏的宽度（像素） — 与基础字号无关",
+        "sidebarRowSpacing": "行间距",
+        "sidebarRowSpacingDesc": "侧边栏各行之间的间距，两种布局都适用",
+        "active": "已启用",
+        "opt": {
+          "compact": "紧凑",
+          "default": "默认",
+          "comfortable": "宽松",
+          "layoutDefault": "经典",
+          "layoutDefaultDesc": "简洁的极简布局，配 blob 背景",
+          "layoutEnviria": "Enviria",
+          "layoutEnviriaDesc": "电影感紫色渐变、玻璃侧边栏、氛围网格"
+        }
+      },
       "blobSection": {
         "ctrl": {
           "perf": "性能",
@@ -380,6 +420,39 @@
           "vertices": "顶点",
           "noisePerVertex": "噪声采样",
           "noiseOff": "表面颗粒已关闭：在性能中开启之前，这两个滑块不会生效。"
+        }
+      },
+      "typo": {
+        "header": "字体排印",
+        "fontFamily": "字体家族",
+        "fontFamilyDesc": "界面的基础字体",
+        "fontFamilyName": "字体家族名称",
+        "fontFamilyNameDesc": "要应用的字体家族的确切名称（如 Raleway、Roboto）",
+        "customFontUrl": "自定义字体 URL",
+        "customFontUrlDesc": "Google Fonts CDN 或自托管 URL",
+        "baseFontSize": "基础字号",
+        "baseFontSizeDesc": "缩放所有正文",
+        "headingScale": "标题层级比例",
+        "headingScaleDesc": "标题层级之间的排版比例",
+        "monoFont": "等宽字体",
+        "monoFontDesc": "代码与数据的显示字体",
+        "monoFontUrl": "自定义等宽字体 URL",
+        "monoFontUrlDesc": "等宽字体的 Google Fonts CSS URL 或自托管样式表",
+        "monoFontName": "等宽字体家族名称",
+        "monoFontNameDesc": "字体家族的确切名称（如 JetBrains Mono）",
+        "sidebarEyebrow": "侧边栏分组标题大小",
+        "sidebarEyebrowDesc": "WORKSPACE / TOOLS 眉标题和经典布局分组标题的大小",
+        "sidebarBrand": "侧边栏品牌标志大小",
+        "sidebarBrandDesc": "侧边栏顶部文字标志的大小",
+        "opt": {
+          "system": "系统",
+          "inter": "Inter",
+          "spaceGrotesk": "Space Grotesk",
+          "manrope": "Manrope",
+          "instrumentSerif": "Instrument Serif",
+          "jetbrainsMono": "JetBrains Mono",
+          "firaCode": "Fira Code",
+          "custom": "自定义"
         }
       }
     },
@@ -723,6 +796,13 @@
     "array": "数组（{count} 项）"
   },
   "chat": {
+    "chartTitle": "柱状图",
+    "chartDataPoints": "数据点：{count}",
+    "chartSeries": "系列：{count}",
+    "chartHistogramTitle": "直方图",
+    "chartLineTitle": "折线图",
+    "chartScatterTitle": "散点图",
+    "chartNormalizedYAxis": "归一化的 Y 轴",
     "toolSilkode": "Silkode 记录",
     "toolSilkodePlain": "已从您连接的 Silkode ERP 读取记录",
     "toolSilkodeStatus": "正在读取 Silkode 记录…",
@@ -901,6 +981,7 @@
     "dataSourcesActive": "{active} / {total} 已启用",
     "dataSourcesPending": "尚不可用",
     "dataSourcesSession": "仅在此对话重新加载前有效。",
+    "collectionFallback": "集合 {index}",
     "sourceCode": "源代码",
     "sourceData": "来源数据",
     "sourceDataHint": "为支持此回答而从您的集合中检索到的记录。",
@@ -912,10 +993,13 @@
     "erpApprovalTitle": "批准此更改？",
     "erpApprovalHint": "助手已在 Silkode 中准备好此更改。只有在你批准后才会执行；你也可以取消它。",
     "erpApprovalValues": "此更改将写入的字段",
+    "erpApprovalRecord": "新记录 {n}",
     "erpApprovalApprove": "批准",
     "erpApprovalCancel": "取消",
     "erpApprovalCreated": "已创建记录 {ids} — {name}",
     "erpApprovalUpdated": "已更新记录 {ids} — {name}",
+    "erpApprovalCreatedMany": "已创建 {count} 条记录 — {ids}",
+    "erpApprovalUpdatedMany": "已更新 {count} 条记录 — {ids}",
     "erpApprovalFailed": "无法应用此更改。",
     "erpApprovalCancelled": "更改已取消，未写入任何内容。",
     "erpApprovalError": "无法保存该决定，请重试。",
