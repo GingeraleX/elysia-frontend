@@ -33,16 +33,32 @@ const QueryInput: React.FC<QueryInputProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [focused, setFocused] = useState(false);
   const { t } = useLocalization();
-  const { isMobile, open } = useSidebar();
+  const { isMobile, open, reveal } = useSidebar();
   const { theme } = useTheme();
   const isEnviria = theme.layout.layoutPreset === "enviria";
 
   /* The composer is position:fixed, so it is anchored to the viewport, while
      the conversation is centred inside the column that sits beside the
      sidebar. Shifting the anchor by half the sidebar gap keeps the composer
-     centred on the messages instead of on the whole window. On mobile the
-     sidebar is an overlay sheet and takes no room, hence the 0 offset. */
-  const sidebarShift = !isMobile && open ? "calc(var(--sidebar-width) / 2)" : "0px";
+     centred on the messages instead of on the whole window.
+
+     The gap is the sidebar's live reveal, not its settled state: while the
+     panel is being dragged the column is already moving, and a composer that
+     waited for the drag to end would sit against the wrong edge until then.
+     On mobile the sidebar is an overlay sheet and takes no room, hence the 0
+     offset. */
+  const anchorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const place = (value: number) => {
+      const element = anchorRef.current;
+      if (!element) return;
+      element.style.left = isMobile
+        ? "calc(50%)"
+        : `calc(50% + calc(var(--sidebar-width) * ${value} / 2))`;
+    };
+    place(reveal.get());
+    return reveal.on("change", place);
+  }, [reveal, isMobile]);
 
   const isBusy = currentStatus !== "";
 
@@ -75,8 +91,11 @@ const QueryInput: React.FC<QueryInputProps> = ({
 
   return (
     <div
-      className="fixed bottom-6 md:bottom-8 -translate-x-1/2 z-10 w-full md:w-[60vw] lg:w-[44vw] px-3 md:px-0 flex flex-col items-center gap-2 transition-[left] duration-200 ease-linear"
-      style={{ left: `calc(50% + ${sidebarShift})` }}
+      ref={anchorRef}
+      className="fixed bottom-6 md:bottom-8 -translate-x-1/2 z-10 w-full md:w-[60vw] lg:w-[44vw] px-3 md:px-0 flex flex-col items-center gap-2"
+      style={{
+        left: !isMobile && open ? "calc(50% + calc(var(--sidebar-width) / 2))" : "calc(50%)",
+      }}
     >
       {/* The phase used to be a pill on this edge of the screen. It now lives
           inside the conversation, where the answer arrives — see

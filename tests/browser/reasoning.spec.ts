@@ -65,9 +65,9 @@ async function freshConversation(page: Page): Promise<void> {
 /**
  * Reveal the bar and switch to the reasoning view.
  *
- * The bar is revealed by the pull handle, which is the path that works on every
- * viewport — Alt has no counterpart on touch. The handle is a drag control that
- * also takes a plain click, so this is the same gesture a reader makes.
+ * The bar is revealed by the pull handle, which is the one path on every
+ * viewport. The handle is a drag control that also takes a plain click, so
+ * this is the same gesture a reader makes.
  */
 async function openPanel(page: Page): Promise<void> {
   const handle = page.getByRole("button", { name: /switch view|cambia vista/i }).first();

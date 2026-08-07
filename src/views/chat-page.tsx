@@ -353,9 +353,9 @@ export default function ChatPage() {
     <div className="relative flex flex-col w-full h-full items-center justify-start">
       {/* The bar is the layout's own. The Enviria layout gets the sliding
           switcher — the pull handle at the top of the page reaches the same
-          bar on every viewport, so it does not depend on finding the Alt key.
-          The classic layout has no panel to slide, so it gets upstream's
-          fixed dropdown instead. */}
+          bar on every viewport, so the bar is never behind a shortcut the
+          reader has to learn. The classic layout has no panel to slide, so it
+          gets upstream's fixed dropdown instead. */}
       {barKind === "slider" ? (
         <ChatModeBar
           mode={mode}

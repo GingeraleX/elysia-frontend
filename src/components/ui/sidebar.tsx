@@ -3,9 +3,17 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { VariantProps, cva } from "class-variance-authority";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { settleDrawer } from "./slide-handle";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Separator } from "./separator";
@@ -22,6 +30,26 @@ const SIDEBAR_WIDTH_MOBILE = "var(--sidebar-width-px, 16rem)";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
+/**
+ * The div props framer-motion keeps for itself.
+ *
+ * The panel is a motion element and also forwards the caller's props, and the
+ * two disagree about the drag and animation handlers: framer reads them as
+ * its own gestures, the DOM as the browser's. Nothing in the app asks for the
+ * DOM reading here, so the caller's copy is left behind rather than fought
+ * over.
+ */
+type ReservedMotionHandlers =
+  | "onAnimationStart"
+  | "onAnimationEnd"
+  | "onAnimationIteration"
+  | "onDrag"
+  | "onDragStart"
+  | "onDragEnd"
+  | "onDragExit";
+
+type ForwardableDivProps = Omit<React.ComponentProps<"div">, ReservedMotionHandlers>;
+
 type SidebarContext = {
   state: "expanded" | "collapsed";
   open: boolean;
@@ -30,6 +58,18 @@ type SidebarContext = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  /**
+   * How far the panel is out: 0 closed, 1 open.
+   *
+   * One number for the panel and the handle that rides it, so the two can
+   * never disagree about where the drawer is. It is continuous because a drag
+   * moves the panel before it decides anything.
+   */
+  reveal: MotionValue<number>;
+  /** Moves the panel while a drag is in flight. */
+  setReveal: (value: number) => void;
+  /** Brings the panel to rest, open or closed. */
+  settleReveal: (open: boolean) => void;
 };
 
 const SidebarContext = React.createContext<SidebarContext | null>(null);
@@ -65,11 +105,39 @@ const SidebarProvider = React.forwardRef<
   ) => {
     const isMobile = useIsMobile();
     const [openMobile, setOpenMobile] = React.useState(false);
+    const reduceMotion = useReducedMotion();
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
     const [_open, _setOpen] = React.useState(defaultOpen);
     const open = openProp ?? _open;
+
+    // How far the panel is out. The panel and its handle both read this, which
+    // is why dragging one moves the other.
+    const reveal = useMotionValue(open ? 1 : 0);
+
+    const setReveal = React.useCallback(
+      (value: number) => {
+        reveal.set(value);
+      },
+      [reveal],
+    );
+
+    const settleReveal = React.useCallback(
+      (target: boolean) => {
+        settleDrawer(reveal, target, reduceMotion);
+      },
+      [reveal, reduceMotion],
+    );
+
+    // The panel follows its state: opening slides it in, closing slides it
+    // back out. A drag moves the panel itself, so this only runs for the
+    // states nobody dragged to.
+    React.useEffect(() => {
+      const animation = settleDrawer(reveal, open, reduceMotion);
+      return () => animation?.stop();
+    }, [open, reveal, reduceMotion]);
+
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
         const openState = typeof value === "function" ? value(open) : value;
@@ -116,8 +184,22 @@ const SidebarProvider = React.forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        reveal,
+        setReveal,
+        settleReveal,
       }),
-      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
+      [
+        state,
+        open,
+        setOpen,
+        isMobile,
+        openMobile,
+        setOpenMobile,
+        toggleSidebar,
+        reveal,
+        setReveal,
+        settleReveal,
+      ],
     );
 
     return (
@@ -166,7 +248,21 @@ const Sidebar = React.forwardRef<
     },
     ref,
   ) => {
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+    const { isMobile, state, openMobile, setOpenMobile, reveal } = useSidebar();
+
+    // The panel's seat, and the handle that rides it, are the same number: how
+    // far the panel is out. Zero puts it off-canvas, one brings it home, and
+    // the values between are a drawer on its way.
+    const seat = useTransform(
+      reveal,
+      (value) => `calc(var(--sidebar-width) * -1 * (1 - ${value}))`,
+    );
+
+    // The room the panel leaves in the layout follows it too, so the content
+    // moves aside as the drawer comes out rather than jumping when the drag
+    // commits.
+    const offcanvas = collapsible === "offcanvas";
+    const gap = useTransform(reveal, (value) => `calc(var(--sidebar-width) * ${value})`);
 
     if (collapsible === "none") {
       return (
@@ -213,28 +309,30 @@ const Sidebar = React.forwardRef<
         data-side={side}
       >
         {/* This is what handles the sidebar gap on desktop */}
-        <div
+        <motion.div
           className={cn(
-            "relative h-svh w-[var(--sidebar-width)] bg-transparent transition-[width] duration-200 ease-linear",
-            "group-data-[collapsible=offcanvas]:w-0",
+            "relative h-svh w-[var(--sidebar-width)] bg-transparent",
+            // The offcanvas drawer drives its own width, so the transition
+            // would only make the content lag behind the panel.
+            !offcanvas && "transition-[width] duration-200 ease-linear",
+            !offcanvas && "group-data-[collapsible=offcanvas]:w-0",
             "group-data-[side=right]:rotate-180",
             variant === "floating" || variant === "inset"
               ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
               : "group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]",
           )}
+          style={offcanvas ? { width: gap } : undefined}
         />
-        <div
+        <motion.div
           className={cn(
-            "fixed inset-y-0 z-10 hidden h-svh w-[var(--sidebar-width)] transition-[left,right,width] duration-200 ease-linear lg:flex",
-            side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-              : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+            "fixed inset-y-0 z-10 hidden h-svh w-[var(--sidebar-width)] transition-[width] duration-200 ease-linear lg:flex",
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
               : "group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]",
             className,
           )}
-          {...props}
+          style={side === "left" ? { left: seat } : { right: seat }}
+          {...(props as ForwardableDivProps)}
         >
           <div
             data-sidebar="sidebar"
@@ -242,7 +340,7 @@ const Sidebar = React.forwardRef<
           >
             {children}
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   },
