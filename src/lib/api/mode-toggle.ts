@@ -12,6 +12,13 @@ export interface ModeStatusResponse {
   isOffline?: boolean;
   /** True when at least one cloud provider API key is configured on the backend */
   has_cloud_api_keys?: boolean;
+  /**
+   * Whether the tenant's sidebar may show the local/cloud switch.
+   *
+   * Absent means shown: the flag is what a tenant turns off, so a backend that
+   * does not report it leaves every reader with the switch they have today.
+   */
+  show_mode_switch?: boolean;
 }
 
 export interface ModeToggleResponse {
@@ -45,6 +52,7 @@ export async function getModeStatus(targetUserId?: string): Promise<ModeStatusRe
     return {
       ...body,
       mode: normaliseMode(typeof body.mode === "string" ? body.mode : "cloud"),
+      show_mode_switch: body.show_mode_switch !== false,
     } as ModeStatusResponse;
   } catch (error) {
     console.error("[getModeStatus] Error:", error);

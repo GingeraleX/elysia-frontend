@@ -216,6 +216,8 @@
       "thinkingCaptureDescription": "允许回答模型进行思考，并在推理视图中保留其思考的简短摘要。它会消耗额外的令牌与延迟，且原始思考链绝不会离开服务器。",
       "routerThinkingCapture": "捕获路由器的思考",
       "routerThinkingCaptureDescription": "允许选择工具的模型进行思考，并在推理视图中保留简短摘要。默认关闭：每轮会额外产生一次模型调用。",
+      "showModeSwitch": "在侧边栏显示本地/云端开关",
+      "showModeSwitchDescription": "决定侧边栏是否提供在在线（云端）与离线（本地）之间切换此租户的控件。关闭后，侧边栏完全不显示任何开关，对该租户的所有读者都生效。",
       "reflection": "反思回答",
       "reflectionDescription": "允许轻量模型结合对话此前的轮次一起阅读回答，并判断回答是否站得住脚。判定结果会显示在推理视图中。默认关闭：每轮会额外产生一次模型调用。",
       "crossSessionRecall": "跨对话回忆",

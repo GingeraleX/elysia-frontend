@@ -16,7 +16,7 @@ import type { Page } from "@playwright/test";
  * the rule is stated once rather than rediscovered per spec.
  */
 
-const BACKEND = `http://127.0.0.1:${process.env.PW_BACKEND_PORT ?? 8391}`;
+export const BACKEND = `http://127.0.0.1:${process.env.PW_BACKEND_PORT ?? 8391}`;
 
 /** Allowlisted in the fixture, so registration auto-approves and grants OWNER. */
 const OWNER = { email: "e2e-owner@enviria.test", password: "OwnerPass123" };

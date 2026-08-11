@@ -23,11 +23,15 @@ import { cn } from "@/lib/utils";
  * When switching TO cloud mode, checks if any cloud API key is configured on
  * the backend. If none found, shows a warning toast directing the user to Settings.
  *
+ * The tenant may take the switch away altogether (Settings → Agent). Then this
+ * component renders nothing: the sidebar shows no mode control at all, and the
+ * tenant's mode is whatever the owner configured for it.
+ *
  * Reads from and writes to ModeContext so every other subscriber
  * (ModelsSection, ImportDataPage, etc.) updates in the same render cycle.
  */
 export default function ModeToggle() {
-  const { mode, switching, switchMode } = useMode();
+  const { mode, switching, switchMode, showModeSwitch } = useMode();
   const { showWarningToast } = useContext(ToastContext);
 
   const handleSelect = useCallback(
@@ -54,6 +58,8 @@ export default function ModeToggle() {
   );
 
   const isLocal = mode === "local";
+
+  if (!showModeSwitch) return null;
 
   return (
     <div

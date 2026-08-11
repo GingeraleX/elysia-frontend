@@ -83,6 +83,10 @@ export const EMPTY_SETTINGS: Settings = {
   CLOUD_RERANK_MODEL: null,
   LOCAL_RERANK_MODEL: null,
   PROCESSING_MODE: "cloud",
+  // The sidebar's local/cloud switch is shown unless the tenant turns it off.
+  // The template has to carry the key, or the decoder would drop the tenant's
+  // saved value and the toggle would always read "on".
+  SHOW_MODE_SWITCH: true,
   LOGGING_LEVEL: "info",
   LOGGING_LEVEL_INT: 0,
   MODEL_API_BASE: null,

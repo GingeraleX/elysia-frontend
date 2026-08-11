@@ -216,6 +216,8 @@
       "thinkingCaptureDescription": "Laisse le modèle qui répond réfléchir et conserve un bref résumé de sa réflexion dans la vue de raisonnement. Cela coûte des jetons et de la latence supplémentaires, et la chaîne de raisonnement ne quitte jamais le serveur.",
       "routerThinkingCapture": "Capturer le raisonnement du routeur",
       "routerThinkingCaptureDescription": "Laisse le modèle qui choisit l'outil réfléchir et conserve un bref résumé de sa réflexion dans la vue de raisonnement. Désactivé par défaut : cela coûte un appel de modèle supplémentaire par tour.",
+      "showModeSwitch": "Afficher l'interrupteur local/cloud dans la barre latérale",
+      "showModeSwitchDescription": "Indique si la barre latérale propose la commande qui fait passer ce tenant entre en ligne (cloud) et hors ligne (local). Si vous la désactivez, la barre latérale n'affiche plus aucun interrupteur, pour tous les lecteurs du tenant.",
       "reflection": "Réfléchir à la réponse",
       "reflectionDescription": "Laisse le modèle économique lire la réponse avec les tours précédents de la conversation et dire si elle tient. Le verdict apparaît dans la vue de raisonnement. Désactivé par défaut : cela coûte un appel de modèle supplémentaire par tour.",
       "crossSessionRecall": "Rappel entre conversations",

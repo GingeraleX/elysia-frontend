@@ -216,6 +216,8 @@
       "thinkingCaptureDescription": "Permite que o modelo que responde reflita e guarda um breve resumo do que pensou na visualização de raciocínio. Custa tokens e latência extras, e a cadeia de raciocínio nunca sai do servidor.",
       "routerThinkingCapture": "Capturar o raciocínio do roteador",
       "routerThinkingCaptureDescription": "Permite que o modelo que escolhe a ferramenta reflita e guarda um breve resumo disso na visualização de raciocínio. Desativado por padrão: custa uma chamada extra ao modelo por turno.",
+      "showModeSwitch": "Mostrar o interruptor local/nuvem na barra lateral",
+      "showModeSwitchDescription": "Indica se a barra lateral oferece o controlo que move este tenant entre online (nuvem) e offline (local). Se o desligar, a barra lateral não mostra nenhum interruptor, para todos os que leem o tenant.",
       "reflection": "Refletir sobre a resposta",
       "reflectionDescription": "Permite que o modelo económico leia a resposta juntamente com as trocas anteriores da conversa e diga se ela se sustenta. O veredicto aparece na visualização de raciocínio. Desativado por padrão: custa uma chamada extra ao modelo por turno.",
       "crossSessionRecall": "Memória entre conversas",

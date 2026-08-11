@@ -45,6 +45,15 @@ interface AgentSectionProps {
    * the one capability a conversation may scope for itself.
    */
   showTenantToggles?: boolean;
+  /**
+   * Whether the open configuration is the tenant's default one.
+   *
+   * The sidebar's local/cloud switch is a tenant decision, and the backend
+   * reads it from the tenant's default configuration — the same row that
+   * carries the processing mode. On another configuration the toggle would
+   * write a key nothing reads, so it is offered only where it has effect.
+   */
+  isDefaultConfig?: boolean;
 }
 
 /**
@@ -60,6 +69,7 @@ export default function AgentSection({
   title,
   showDocumentation = true,
   showTenantToggles = true,
+  isDefaultConfig = true,
 }: AgentSectionProps) {
   const { t } = useLocalization();
   const { theme } = useTheme();
@@ -203,6 +213,20 @@ export default function AgentSection({
                 }}
               />
             </SettingItem>
+            {isDefaultConfig && (
+              <SettingItem>
+                <SettingTitle
+                  title={t("settings.agent.showModeSwitch")}
+                  description={t("settings.agent.showModeSwitchDescription")}
+                />
+                <SettingCheckbox
+                  value={currentUserConfig?.settings.SHOW_MODE_SWITCH ?? true}
+                  onChange={(value) => {
+                    onUpdateSettings?.("SHOW_MODE_SWITCH", value);
+                  }}
+                />
+              </SettingItem>
+            )}
             {onUpdateFrontend && (
               <>
                 <SettingItem>

@@ -224,6 +224,8 @@
       "thinkingCaptureDescription": "Lascia il modello che risponde ragionare e conserva un breve riepilogo di ciò che ha pensato nella vista del ragionamento. Costa token e latenza aggiuntivi, e la catena di ragionamento non lascia mai il server.",
       "routerThinkingCapture": "Cattura il ragionamento del router",
       "routerThinkingCaptureDescription": "Lascia il modello che sceglie lo strumento ragionare e conserva un breve riepilogo nella vista del ragionamento. Disattivato per impostazione predefinita: costa una chiamata al modello in più per ogni turno.",
+      "showModeSwitch": "Mostra l'interruttore locale/cloud nella barra laterale",
+      "showModeSwitchDescription": "Se la barra laterale offre il controllo che sposta questo tenant tra online (cloud) e offline (locale). Se lo disattivi, la barra laterale non mostra più nessun interruttore, per tutti gli utenti del tenant.",
       "reflection": "Rifletti sulla risposta",
       "reflectionDescription": "Lascia il modello economico leggere la risposta insieme ai turni precedenti della conversazione e dire se regge. Il verdetto compare nella vista del ragionamento. Disattivato per impostazione predefinita: costa una chiamata al modello in più per ogni turno.",
       "crossSessionRecall": "Richiamo tra conversazioni",

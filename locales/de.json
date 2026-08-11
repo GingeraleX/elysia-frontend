@@ -216,6 +216,8 @@
       "thinkingCaptureDescription": "Lässt das antwortende Modell nachdenken und bewahrt eine kurze Zusammenfassung davon in der Denkansicht. Es kostet zusätzliche Tokens und Latenz, und der rohe Denkprozess verlässt den Server nie.",
       "routerThinkingCapture": "Denkprozess des Routers erfassen",
       "routerThinkingCaptureDescription": "Lässt das Modell, das das Werkzeug auswählt, nachdenken und bewahrt eine kurze Zusammenfassung davon in der Denkansicht. Standardmäßig aus: es kostet einen zusätzlichen Modellaufruf pro Turn.",
+      "showModeSwitch": "Lokalen/Cloud-Schalter in der Seitenleiste anzeigen",
+      "showModeSwitchDescription": "Legt fest, ob die Seitenleiste die Steuerung anbietet, die diesen Mandanten zwischen Online (Cloud) und Offline (lokal) wechselt. Ist sie aus, zeigt die Seitenleiste überhaupt keinen Schalter, für alle Leser des Mandanten.",
       "reflection": "Über die Antwort nachdenken",
       "reflectionDescription": "Lässt das günstige Modell die Antwort zusammen mit den früheren Turns des Gesprächs lesen und sagen, ob sie trägt. Das Urteil erscheint in der Denkansicht. Standardmäßig aus: es kostet einen zusätzlichen Modellaufruf pro Turn.",
       "crossSessionRecall": "Gesprächsübergreifender Rückgriff",

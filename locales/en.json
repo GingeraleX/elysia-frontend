@@ -224,6 +224,8 @@
       "thinkingCaptureDescription": "Lets the answering model think, and keeps a short summary of what it thought in the reasoning view. It costs extra tokens and latency, and the raw chain never leaves the server.",
       "routerThinkingCapture": "Capture the router's thinking",
       "routerThinkingCaptureDescription": "Lets the model that chooses the tool think, and keeps a short summary of it in the reasoning view. Off by default: it costs one extra model call per turn.",
+      "showModeSwitch": "Show the local/cloud switch in the sidebar",
+      "showModeSwitchDescription": "Whether the sidebar offers the control that moves this tenant between online (cloud) and offline (local). With it off, the sidebar shows no switch at all, for every reader of the tenant.",
       "reflection": "Reflect on the answer",
       "reflectionDescription": "Lets the cheap model read the answer together with the conversation's earlier turns and say whether it holds up. The verdict appears in the reasoning view. Off by default: it costs one extra model call per turn.",
       "crossSessionRecall": "Recall across conversations",

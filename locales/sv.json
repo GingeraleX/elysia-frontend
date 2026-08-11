@@ -216,6 +216,8 @@
       "thinkingCaptureDescription": "Låter svarsmodellen tänka och behåller en kort sammanfattning av det i resonangsvyn. Det kostar extra tokens och latens, och den råa tankekedjan lämnar aldrig servern.",
       "routerThinkingCapture": "Fånga routerns tänkande",
       "routerThinkingCaptureDescription": "Låter modellen som väljer verktyg tänka och behåller en kort sammanfattning av det i resonangsvyn. Avstängd som standard: det kostar ett extra modellanrop per tur.",
+      "showModeSwitch": "Visa lokal/moln-omkopplaren i sidopanelen",
+      "showModeSwitchDescription": "Styr om sidopanelen erbjuder reglaget som flyttar den här tenanten mellan online (moln) och offline (lokalt). Med den av gäller att sidopanelen inte visar någon omkopplare alls, för alla som läser tenanten.",
       "reflection": "Reflektera över svaret",
       "reflectionDescription": "Låter den billiga modellen läsa svaret tillsammans med samtalets tidigare turer och säga om det håller. Omdömet visas i resonangsvyn. Avstängd som standard: det kostar ett extra modellanrop per tur.",
       "crossSessionRecall": "Återkalla mellan samtal",

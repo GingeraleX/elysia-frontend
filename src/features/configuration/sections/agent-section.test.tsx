@@ -37,13 +37,18 @@ function config(settings: Partial<Settings>): BackendConfig {
   };
 }
 
-function render(settings: Partial<Settings>, showTenantToggles = true): string {
+function render(
+  settings: Partial<Settings>,
+  showTenantToggles = true,
+  isDefaultConfig = true,
+): string {
   return renderToStaticMarkup(
     <AgentSection
       currentUserConfig={config(settings)}
       onUpdateFields={() => {}}
       onUpdateSettings={() => {}}
       showTenantToggles={showTenantToggles}
+      isDefaultConfig={isDefaultConfig}
     />,
   );
 }
@@ -64,17 +69,21 @@ describe("the agent section's tenant toggles", () => {
     expect(markup).toContain("settings.agent.thinkingCapture");
     expect(markup).toContain("settings.agent.routerThinkingCapture");
     expect(markup).toContain("settings.agent.crossSessionRecall");
-    expect(checkboxes(markup).total).toBe(6);
+    expect(checkboxes(markup).total).toBe(7);
   });
 
   it("shows the tenant's current value, not a hard-coded off", () => {
     // The decoder copies only the keys its template declares, so a key the
     // template omits is dropped from every config it builds and the toggle
     // would read "off" whatever the tenant had saved.
-    const on = checkboxes(render({ USE_FEEDBACK: true, RAW_AUDIT_ENABLED: true }));
+    const on = checkboxes(
+      render({ USE_FEEDBACK: true, RAW_AUDIT_ENABLED: true, SHOW_MODE_SWITCH: false }),
+    );
     expect(on.checked).toBe(2);
 
-    const off = checkboxes(render({ USE_FEEDBACK: true, RAW_AUDIT_ENABLED: false }));
+    const off = checkboxes(
+      render({ USE_FEEDBACK: true, RAW_AUDIT_ENABLED: false, SHOW_MODE_SWITCH: false }),
+    );
     expect(off.checked).toBe(1);
   });
 
@@ -85,11 +94,16 @@ describe("the agent section's tenant toggles", () => {
     // promise one that did not. The feedback toggle is switched off in both
     // renders so the count is about the thinking toggles alone.
     const on = checkboxes(
-      render({ USE_FEEDBACK: false, COMPLEX_USE_REASONING: true, BASE_USE_REASONING: true }),
+      render({
+        USE_FEEDBACK: false,
+        COMPLEX_USE_REASONING: true,
+        BASE_USE_REASONING: true,
+        SHOW_MODE_SWITCH: false,
+      }),
     );
     expect(on.checked).toBe(2);
 
-    const off = checkboxes(render({ USE_FEEDBACK: false }));
+    const off = checkboxes(render({ USE_FEEDBACK: false, SHOW_MODE_SWITCH: false }));
     expect(off.checked).toBe(0);
   });
 
@@ -123,10 +137,12 @@ describe("the agent section's tenant toggles", () => {
   it("shows the reflection as the tenant saved it", () => {
     // The reflection toggle is off by default: a turn that spends an extra
     // model call without being asked to would be a surprise.
-    const off = checkboxes(render({ USE_FEEDBACK: false }));
+    const off = checkboxes(render({ USE_FEEDBACK: false, SHOW_MODE_SWITCH: false }));
     expect(off.checked).toBe(0);
 
-    const on = checkboxes(render({ USE_FEEDBACK: false, REFLECTION_ENABLED: true }));
+    const on = checkboxes(
+      render({ USE_FEEDBACK: false, REFLECTION_ENABLED: true, SHOW_MODE_SWITCH: false }),
+    );
     expect(on.checked).toBe(1);
   });
 
@@ -139,10 +155,12 @@ describe("the agent section's tenant toggles", () => {
   });
 
   it("shows the cross-session recall as the tenant saved it", () => {
-    const off = checkboxes(render({ USE_FEEDBACK: false }));
+    const off = checkboxes(render({ USE_FEEDBACK: false, SHOW_MODE_SWITCH: false }));
     expect(off.checked).toBe(0);
 
-    const on = checkboxes(render({ USE_FEEDBACK: false, CROSS_SESSION_RECALL: true }));
+    const on = checkboxes(
+      render({ USE_FEEDBACK: false, CROSS_SESSION_RECALL: true, SHOW_MODE_SWITCH: false }),
+    );
     expect(on.checked).toBe(1);
   });
 
@@ -155,6 +173,7 @@ describe("the agent section's tenant toggles", () => {
     expect(markup).not.toContain("settings.agent.improveOverTime");
     expect(markup).not.toContain("settings.agent.thinkingCapture");
     expect(markup).not.toContain("settings.agent.routerThinkingCapture");
+    expect(markup).not.toContain("settings.agent.showModeSwitch");
   });
 
   it("offers the cross-session recall in the per-conversation config view too", () => {
@@ -187,6 +206,47 @@ describe("the agent section's tenant toggles", () => {
     expect(source).toContain('"REFLECTION_ENABLED"');
     // And for the cross-session recall, in both scopes: one key, one meaning.
     expect(source).toContain('"CROSS_SESSION_RECALL"');
+    // And for the sidebar switch: the backend reads `SHOW_MODE_SWITCH` from
+    // the tenant's configuration, so a toggle that wrote anything else would
+    // look right and hide nothing.
+    expect(source).toContain('"SHOW_MODE_SWITCH"');
+  });
+});
+
+describe("the agent section's sidebar switch", () => {
+  it("offers the switch where the tenant's default configuration is open", () => {
+    // The switch belongs to the tenant, and the backend reads it from the
+    // tenant's default configuration — the same row that carries the mode.
+    const markup = render({});
+    expect(markup).toContain("settings.agent.showModeSwitch");
+    expect(markup).toContain("settings.agent.showModeSwitchDescription");
+  });
+
+  it("keeps the switch out of a configuration the backend does not read it from", () => {
+    // Another configuration of the same tenant: a toggle there would write a
+    // key nothing reads, and the owner would watch the sidebar ignore it.
+    const markup = render({}, true, false);
+    expect(markup).not.toContain("settings.agent.showModeSwitch");
+  });
+
+  it("shows the switch as the tenant saved it", () => {
+    // The feedback toggle is switched off in both renders, so the count is
+    // about the switch alone.
+    const off = checkboxes(render({ USE_FEEDBACK: false, SHOW_MODE_SWITCH: false }));
+    expect(off.checked).toBe(0);
+
+    const on = checkboxes(render({ USE_FEEDBACK: false, SHOW_MODE_SWITCH: true }));
+    expect(on.checked).toBe(1);
+  });
+
+  it("keeps the switch the tenant saved, through the decoder", () => {
+    // The decoder copies only the keys its template declares, so a key the
+    // template omits never reaches the toggle: the tenant could never turn
+    // the switch off. This is the case that fails when `SHOW_MODE_SWITCH` is
+    // missing from the template.
+    expect(asSettings({ SHOW_MODE_SWITCH: false }).SHOW_MODE_SWITCH).toBe(false);
+    expect(asSettings({ SHOW_MODE_SWITCH: true }).SHOW_MODE_SWITCH).toBe(true);
+    expect(asSettings({}).SHOW_MODE_SWITCH).toBe(true);
   });
 });
 

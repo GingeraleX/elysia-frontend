@@ -6,6 +6,7 @@ import { getModels } from "@/lib/api/get-models";
 import { SessionContext } from "../contexts/session-context";
 import { ModelProvider } from "../domain/objects";
 import { useAuth } from "../contexts/auth-context";
+import { useMode } from "../contexts/mode-context";
 import { GuestReadOnlyCurtain } from "@/components/guest-read-only-curtain";
 
 // Custom hooks
@@ -85,6 +86,9 @@ export default function ConfigurationEditor({ inspecting = false }: { inspecting
 
   const { isGuest } = useAuth();
   const { t } = useLocalization();
+  // The tenant's mode and the sidebar's switch travel together: a save that
+  // changed one has to be read back before the sidebar can show the other.
+  const { refresh: refreshModeStatus } = useMode();
 
   // Configuration state management
   const {
@@ -228,6 +232,10 @@ export default function ConfigurationEditor({ inspecting = false }: { inspecting
         setChangedConfig(false);
         setEditName(false);
         setSaveAsDefault(false);
+        // The configuration decides whether the sidebar offers the local/cloud
+        // switch, so the sidebar has to hear about the save — otherwise the
+        // switch the owner just turned off stays on screen until a reload.
+        await refreshModeStatus();
       }
     }
   };
@@ -446,6 +454,7 @@ export default function ConfigurationEditor({ inspecting = false }: { inspecting
                         onUpdateFields={updateFields}
                         onUpdateSettings={updateSettingsFields}
                         onUpdateFrontend={updateFrontendFields}
+                        isDefaultConfig={isDefaultConfig}
                       />
                     </div>
 

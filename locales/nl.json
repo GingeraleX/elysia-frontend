@@ -216,6 +216,8 @@
       "thinkingCaptureDescription": "Laat het antwoordende model nadenken en bewaart een korte samenvatting daarvan in de redeneerweergave. Het kost extra tokens en latentie, en de ruwe keten verlaat de server nooit.",
       "routerThinkingCapture": "Het redeneren van de router vastleggen",
       "routerThinkingCaptureDescription": "Laat het model dat de tool kiest nadenken en bewaart een korte samenvatting daarvan in de redeneerweergave. Standaard uit: het kost één extra modelaanroep per beurt.",
+      "showModeSwitch": "De lokale/cloud-schakelaar in de zijbalk tonen",
+      "showModeSwitchDescription": "Bepaalt of de zijbalk de bediening aanbiedt waarmee deze tenant tussen online (cloud) en offline (lokaal) wisselt. Staat hij uit, dan toont de zijbalk helemaal geen schakelaar, voor iedere lezer van de tenant.",
       "reflection": "Nadenken over het antwoord",
       "reflectionDescription": "Laat het zuinige model het antwoord samen met de eerdere beurten van het gesprek lezen en zeggen of het houdt. Het oordeel verschijnt in de redeneerweergave. Standaard uit: het kost één extra modelaanroep per beurt.",
       "crossSessionRecall": "Gespreksoverschrijdend terughalen",

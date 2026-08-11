@@ -49,6 +49,22 @@ describe("reading the mode", () => {
   });
 });
 
+describe("reading the sidebar switch", () => {
+  it("reports the switch as shown when the backend does not say", async () => {
+    // Every tenant has the switch today. A backend that does not report the
+    // flag — an older one, or a refusal — must not take it away from them.
+    expect((await getModeStatus()).show_mode_switch).toBe(true);
+  });
+
+  it("reports the tenant's own answer", async () => {
+    getResult = { data: { mode: "local", show_mode_switch: false }, error: null };
+    expect((await getModeStatus()).show_mode_switch).toBe(false);
+
+    getResult = { data: { mode: "local", show_mode_switch: true }, error: null };
+    expect((await getModeStatus()).show_mode_switch).toBe(true);
+  });
+});
+
 describe("switching the mode", () => {
   it("keeps the mode in the body and sends no query for the caller's own", async () => {
     const res = await toggleMode("cloud");

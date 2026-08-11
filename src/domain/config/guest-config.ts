@@ -52,6 +52,9 @@ const GUEST_SETTINGS: Settings = {
 
   // Processing mode
   PROCESSING_MODE: "cloud",
+  // A guest has no tenancy to hide the switch from, and never gets one in the
+  // sidebar anyway.
+  SHOW_MODE_SWITCH: true,
   LOGGING_LEVEL: "INFO",
   LOGGING_LEVEL_INT: 20,
   MODEL_API_BASE: null,
