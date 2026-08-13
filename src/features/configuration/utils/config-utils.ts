@@ -18,6 +18,25 @@ export function settingsPatch(
 }
 
 /**
+ * The default flag a save of a configuration carries.
+ *
+ * A configuration that does not exist yet carries what its checkbox says. An
+ * existing one carries the status it already has: saving the tenant's default
+ * configuration must not demote it. A demotion was what the second save of a
+ * page asked for — the flag was reset to "not the default" after every save —
+ * and it left the tenant with no default configuration at all, or, for a
+ * tenant whose configuration carries owner-managed ERP settings, was refused
+ * outright ("Owner-managed ERP configuration cannot be switched here").
+ */
+export function saveCarriesDefault(input: {
+  isNewConfig: boolean;
+  isDefaultConfig: boolean;
+  saveAsDefault: boolean;
+}): boolean {
+  return input.isNewConfig ? input.saveAsDefault : input.isDefaultConfig;
+}
+
+/**
  * Helper function to determine if "Use Same Cluster" button should be highlighted
  * Returns true when storage settings don't match Weaviate cluster settings
  */

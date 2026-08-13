@@ -126,6 +126,20 @@ export function resolveSelection(input: SelectionInput): SelectionOutcome {
 }
 
 /**
+ * Whether a conversation that was just created claims the address.
+ *
+ * The empty draft a tenant with no history yet is given is made while the
+ * history is read, and the router resolves the page in the same tick — so the
+ * page is read from the address rather than from the render that started the
+ * work. A reader who opened Settings must not be thrown back to the chat view
+ * by a draft they never asked for; a reader who is on the chat view gets the
+ * address, because that is the view the conversation belongs to.
+ */
+export function claimsAddress(page: string | null): boolean {
+  return !page || page === "chat";
+}
+
+/**
  * The identity of an outcome: two outcomes with the same key are the same
  * decision.
  *

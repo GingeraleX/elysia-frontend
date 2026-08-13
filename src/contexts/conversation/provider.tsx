@@ -60,7 +60,7 @@ import {
   withStreamEnded,
 } from "./store";
 import { collectTrees, mergePreviews, readableTrees } from "./trees";
-import { outcomeKey, resolveSelection } from "./selection";
+import { claimsAddress, outcomeKey, resolveSelection } from "./selection";
 import { dispatchFrame } from "./frame-dispatch";
 import {
   flowByQuery,
@@ -104,7 +104,7 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
   const { id, enableRateLimitDialog, enableUpgradeDialog, initialized, fetchConversationFlag } =
     useContext(SessionContext);
 
-  const { changePage, currentPage } = useContext(RouterContext);
+  const { changePage } = useContext(RouterContext);
   const { showErrorToast } = useContext(ToastContext);
   // Suggestions follow the UI language — sent to /util/follow_up_suggestions
   const { prefs, t } = useLocalization();
@@ -201,12 +201,19 @@ export const ConversationProvider = ({ children }: { children: React.ReactNode }
           last_update_time: new Date().toISOString(),
         },
       }));
-      if (currentPage === "chat") {
+      // The page is read from the address rather than from the render that
+      // started this. The draft is created while the reader may already have
+      // opened another view — the empty draft is made as the history is read,
+      // and the router resolves the page in the same tick — so a captured
+      // "chat" re-pointed the address at the chat view and threw the reader
+      // out of the page they opened.
+      const livePage = new URLSearchParams(window.location.search).get("page");
+      if (claimsAddress(livePage)) {
         changePage("chat", { conversation: conversation_id }, true);
       }
       return newConversation;
     },
-    [changePage, collections, creatingNewConversation, currentPage, getInitialGraph],
+    [changePage, collections, creatingNewConversation, getInitialGraph],
   );
 
   const startNewConversation = useCallback(async () => {
