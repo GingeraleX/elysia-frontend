@@ -98,12 +98,20 @@ export function UserProfile({
   return (
     <div
       className={`${inline ? "relative" : "fixed bottom-4 right-4 z-50"} ${variant === "sidebar" ? "w-full" : ""}`}
+      // The one stable name this element has: it is the floating bubble, and
+      // a browser test has to be able to tell it from the inline avatar,
+      // which carries the same account in the header.
+      data-account-bubble={!inline && variant !== "sidebar" ? "" : undefined}
       ref={menuRef}
     >
       {/* Avatar Button */}
       {variant === "sidebar" ? (
         <button
           onClick={() => setIsOpen(!isOpen)}
+          // The one stable name this element has: it is the account row in a
+          // panel, and a browser test has to be able to tell it from the
+          // floating bubble, which carries the same account on the page.
+          data-account-row
           className="flex h-11 w-full items-center gap-3 rounded-md border border-border/60 bg-background_alt/20 px-2.5 text-left transition-colors hover:bg-foreground_alt"
           title={label}
         >

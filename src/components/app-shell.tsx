@@ -16,7 +16,7 @@ import { SocketProvider } from "../contexts/socket-context";
 import { ProcessingProvider } from "../contexts/processing-context";
 import { ThemeProvider } from "../features/theme/theme-provider";
 import { useTheme } from "../features/theme/theme-context";
-import { SidebarProvider, useSidebar } from "./ui/sidebar";
+import { SidebarProvider } from "./ui/sidebar";
 import { RouterProvider } from "../contexts/router-context";
 import SidebarComponent from "./navigation/sidebar-component";
 import { SidebarTrigger } from "./ui/sidebar";
@@ -147,17 +147,19 @@ function WorkspaceContent() {
 /**
  * The floating avatar bubble, for desktop only.
  *
- * It is the sole account entry point in the default layout. Enviria already
- * carries a full profile row in the sidebar footer, so the bubble just
- * duplicated it over the page header — it comes back only when that sidebar is
- * collapsed off-canvas, where the footer row is out of reach. Mobile never uses
- * it either: MobileHeader renders the inline avatar instead.
+ * It is the sole account entry point in the default layout, whose sidebar has
+ * no profile row of its own. Enviria carries the account in its sidebar
+ * footer, and as a drawer that footer is simply behind the panel: the reader
+ * opens the panel and the account is there. The bubble used to come back
+ * while that panel was closed, which put a second, floating copy of the
+ * account on a page that had already said where the account lived — and a
+ * door the reader never asked for. Mobile never uses the bubble either:
+ * MobileHeader renders the inline avatar instead.
  */
 function DesktopAccountEntry() {
   const { theme } = useTheme();
-  const { state } = useSidebar();
 
-  if (theme.layout.layoutPreset === "enviria" && state === "expanded") {
+  if (theme.layout.layoutPreset === "enviria") {
     return null;
   }
 
