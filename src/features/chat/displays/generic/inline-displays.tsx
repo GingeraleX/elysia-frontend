@@ -51,7 +51,11 @@ const InlineDisplays: React.FC<InlineDisplaysProps> = ({ payloads }) => {
     <>
       {groups.map((group, index) =>
         group.kind === "single" ? (
-          <RenderInlinePayload key={`inline-payload-${index}`} payload={group.payload} index={index} />
+          <RenderInlinePayload
+            key={`inline-payload-${index}`}
+            payload={group.payload}
+            index={index}
+          />
         ) : (
           <TabbedDisplays
             key={`inline-collections-${index}`}

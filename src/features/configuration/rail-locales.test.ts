@@ -38,7 +38,10 @@ const RAIL_KEYS = [
   "settings.rail.separateHint",
 ];
 
-const LABEL_KEYS = [...CONFIG_SECTION_IDS.map((id) => CONFIG_SECTION_META[id].labelKey), ...RAIL_KEYS];
+const LABEL_KEYS = [
+  ...CONFIG_SECTION_IDS.map((id) => CONFIG_SECTION_META[id].labelKey),
+  ...RAIL_KEYS,
+];
 
 function resolve(messages: unknown, key: string): string | undefined {
   let node: unknown = messages;

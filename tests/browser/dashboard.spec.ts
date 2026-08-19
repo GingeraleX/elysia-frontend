@@ -35,10 +35,7 @@ async function openDashboard(page: Page): Promise<void> {
 
 /** The number a tile shows, read from the value above its own label. */
 function tileNumber(page: Page, label: string) {
-  return page
-    .getByText(label, { exact: true })
-    .first()
-    .locator("xpath=preceding-sibling::p[1]");
+  return page.getByText(label, { exact: true }).first().locator("xpath=preceding-sibling::p[1]");
 }
 
 test("the tiles carry the numbers the list already holds", async ({ page }) => {

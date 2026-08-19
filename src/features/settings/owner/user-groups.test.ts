@@ -26,7 +26,11 @@ const account = (overrides: Partial<AdminUser> = {}): AdminUser => ({
 describe("groupUsers", () => {
   it("puts an account under the admin whose email approved it", () => {
     const admin = account({ id: "a1", email: "admin@example.com", role: "ADMIN" });
-    const member = account({ id: "m1", email: "member@example.com", approvedBy: "admin@example.com" });
+    const member = account({
+      id: "m1",
+      email: "member@example.com",
+      approvedBy: "admin@example.com",
+    });
     const groups = groupUsers([member, admin]);
     const adminGroup = groups.find((g) => g.kind === "admin");
     expect(adminGroup?.adminEmail).toBe("admin@example.com");

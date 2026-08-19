@@ -20,7 +20,12 @@ import { useContext } from "react";
 import { IoStatsChartOutline } from "react-icons/io5";
 import { MdOutlineSpaceDashboard } from "react-icons/md";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
@@ -67,7 +72,10 @@ export default function EvaluationSection() {
   // The tooltip labels are the same sentences the count figures use, so they
   // localize with the rest of the page rather than staying fixed English.
   const chartConfig = {
-    superpositive: { label: t("settings.evaluation.superpositive"), color: "hsl(var(--highlight))" },
+    superpositive: {
+      label: t("settings.evaluation.superpositive"),
+      color: "hsl(var(--highlight))",
+    },
     positive: { label: t("settings.evaluation.positive"), color: "hsl(var(--accent))" },
     negative: { label: t("settings.evaluation.negative"), color: "hsl(var(--error))" },
   } satisfies ChartConfig;

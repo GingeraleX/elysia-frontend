@@ -315,9 +315,7 @@ export default function FeedbackPage() {
                             ? "bg-accent/10 border-accent shadow-sm"
                             : "bg-background_alt border-border/50 hover:bg-background_alt/80"
                         }`}
-                        onClick={() =>
-                          setSelectedIndex(selectedIndex === index ? null : index)
-                        }
+                        onClick={() => setSelectedIndex(selectedIndex === index ? null : index)}
                       >
                         <div className="flex flex-col gap-3 w-full min-w-0">
                           <div className="flex items-start justify-between w-full gap-2">
@@ -355,7 +353,9 @@ export default function FeedbackPage() {
                             <Badge className="text-xs bg-background_alt text-secondary">
                               {formatDuration(item.time_taken_seconds)}
                             </Badge>
-                            {vote && <Badge className={`text-xs ${vote.className}`}>{vote.label}</Badge>}
+                            {vote && (
+                              <Badge className={`text-xs ${vote.className}`}>{vote.label}</Badge>
+                            )}
                           </div>
                         </div>
                       </motion.div>

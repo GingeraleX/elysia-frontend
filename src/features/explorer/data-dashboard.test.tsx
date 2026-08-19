@@ -72,7 +72,12 @@ function dashboardMarkup(preset: Preset, isGuest: boolean): string {
  */
 function importDoors(markup: string): string[] {
   return [...markup.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)]
-    .map((match) => (match[1] ?? "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim())
+    .map((match) =>
+      (match[1] ?? "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
     .filter((label) => label.includes("Import Data"));
 }
 

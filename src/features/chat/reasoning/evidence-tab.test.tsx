@@ -89,7 +89,12 @@ describe("the reflection on the answer", () => {
 
   it("offers a better answer beside the one that was streamed", () => {
     const markup = render(
-      traceOf({ kind: "reflect", verdict: "revise", issues: [], revised_answer: "A better answer." }),
+      traceOf({
+        kind: "reflect",
+        verdict: "revise",
+        issues: [],
+        revised_answer: "A better answer.",
+      }),
     );
 
     expect(markup).toContain("chat.traceRevisedAnswer");

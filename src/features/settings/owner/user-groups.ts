@@ -30,7 +30,11 @@ export interface UserGroup {
 const ALLOWLIST = "allowlist";
 
 /** The group an account falls in, from its `approvedBy` alone. */
-function groupKeyOf(user: AdminUser): { key: string; kind: UserGroupKind; adminEmail: string | null } {
+function groupKeyOf(user: AdminUser): {
+  key: string;
+  kind: UserGroupKind;
+  adminEmail: string | null;
+} {
   const approver = (user.approvedBy ?? "").trim();
   if (approver.toLowerCase() === ALLOWLIST) {
     return { key: ALLOWLIST, kind: "allowlist", adminEmail: null };

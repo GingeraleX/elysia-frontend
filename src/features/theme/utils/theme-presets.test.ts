@@ -168,6 +168,6 @@ describe("the stylesheet the preset leans on", () => {
     // keyed on another name would leave the light palette's own values
     // unreachable, and the first paint would show the dark ones.
     expect(stylesheet).toContain('[data-theme-mode="light"]');
-    expect(stylesheet).not.toContain('[data-color-mode=');
+    expect(stylesheet).not.toContain("[data-color-mode=");
   });
 });

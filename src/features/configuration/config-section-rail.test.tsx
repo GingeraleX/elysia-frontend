@@ -20,7 +20,9 @@ import { CONFIG_SECTION_IDS, CONFIG_SECTION_META } from "./sections-meta";
 import ConfigSectionRail, { type RailSection } from "./config-section-rail";
 
 function markup(node: ReactNode): string {
-  return renderToStaticMarkup(<LocalizationProvider initialLocale="en">{node}</LocalizationProvider>);
+  return renderToStaticMarkup(
+    <LocalizationProvider initialLocale="en">{node}</LocalizationProvider>,
+  );
 }
 
 function text(node: ReactNode): string {
@@ -46,7 +48,9 @@ function sections(counts: Partial<Record<string, number>> = {}): RailSection[] {
 
 describe("the configuration section rail", () => {
   it("names every panel, in the order they are stacked", () => {
-    const html = text(<ConfigSectionRail sections={sections()} activeId="weaviate" onJump={() => {}} />);
+    const html = text(
+      <ConfigSectionRail sections={sections()} activeId="weaviate" onJump={() => {}} />,
+    );
     const order = CONFIG_SECTION_IDS.map((id) => html.indexOf(CONFIG_SECTION_META[id].labelKey));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -121,7 +125,9 @@ describe("the configuration section rail", () => {
   });
 
   it("resolves its own copy rather than printing key paths", () => {
-    const html = text(<ConfigSectionRail sections={sections()} activeId="weaviate" onJump={() => {}} />);
+    const html = text(
+      <ConfigSectionRail sections={sections()} activeId="weaviate" onJump={() => {}} />,
+    );
     expect(html).toContain("Jump to");
     expect(html).not.toContain("settings.rail");
   });

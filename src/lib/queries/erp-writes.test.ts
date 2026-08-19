@@ -289,7 +289,12 @@ describe("ERP write proposals", () => {
       wire({
         queries: [
           { method: "write", model: "project.task", ids: [], vals: { name: "x" } },
-          { method: "write", model: "project.task", ids: [7], vals: { junk: { nested: "object" } } },
+          {
+            method: "write",
+            model: "project.task",
+            ids: [7],
+            vals: { junk: { nested: "object" } },
+          },
           { method: "create", model: "project.task", records: [] },
         ],
       }),

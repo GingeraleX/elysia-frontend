@@ -41,9 +41,7 @@ void mock.module("@/lib/eden", () => ({
   },
 }));
 
-const { conversationQuery, savedConversationsQuery } = await import(
-  "@/lib/queries/conversations"
-);
+const { conversationQuery, savedConversationsQuery } = await import("@/lib/queries/conversations");
 const { collectTrees } = await import("@/contexts/conversation/trees");
 
 /** A row the backend would actually persist, trimmed to what the test needs. */

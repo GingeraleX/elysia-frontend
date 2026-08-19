@@ -141,7 +141,11 @@ export default function PreferencesSection() {
                 <div className="flex flex-1 items-center justify-start">
                   <Select
                     value={profile.digestFrequency}
-                    onValueChange={(v) => setNotif({ digestFrequency: oneOf(v, DIGEST_VALUES, profile.digestFrequency) })}
+                    onValueChange={(v) =>
+                      setNotif({
+                        digestFrequency: oneOf(v, DIGEST_VALUES, profile.digestFrequency),
+                      })
+                    }
                   >
                     <SelectTrigger className="w-full max-w-xs border-2 border-foreground bg-background text-primary hover:border-highlight focus:border-highlight focus:ring-0 transition-colors">
                       <SelectValue />

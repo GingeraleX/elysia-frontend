@@ -129,10 +129,7 @@ export function useTreeConfigState(
 
   // Update the settings this conversation owns. The tenant's capabilities are
   // not editable here: the panel shows only the ones a conversation may scope.
-  const updateSettings = (
-    keyOrUpdates: string | Record<string, unknown>,
-    value?: unknown,
-  ) => {
+  const updateSettings = (keyOrUpdates: string | Record<string, unknown>, value?: unknown) => {
     if (currentConfig) {
       setCurrentConfig({
         ...currentConfig,

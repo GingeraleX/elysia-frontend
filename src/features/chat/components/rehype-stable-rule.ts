@@ -26,9 +26,7 @@ const RULE_LINE = /^(-{3,})(.*)$/;
 const LIST_TAGS = new Set(["ul", "ol"]);
 
 type Item =
-  | { kind: "text"; value: string }
-  | { kind: "inline"; node: ElementContent }
-  | { kind: "rule" };
+  { kind: "text"; value: string } | { kind: "inline"; node: ElementContent } | { kind: "rule" };
 
 const paragraph = (children: ElementContent[]): Element => ({
   type: "element",

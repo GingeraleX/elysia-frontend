@@ -23,7 +23,7 @@ const render = (text: string) => renderToStaticMarkup(<MarkdownFormat text={text
 
 describe("MarkdownFormat — code block containment", () => {
   it("wraps a fenced code block in a bounded horizontal scroller", () => {
-    const html = render("```json\n{\"data\":\"" + "x".repeat(500) + "\"}\n```");
+    const html = render('```json\n{"data":"' + "x".repeat(500) + '"}\n```');
 
     expect(html).toContain("<pre");
     expect(html).toContain("max-w-full min-w-0 overflow-x-auto");
@@ -37,7 +37,7 @@ describe("MarkdownFormat — code block containment", () => {
   });
 
   it("leaves a short code block readable", () => {
-    const html = render("```python\nprint(\"hi\")\n```");
+    const html = render('```python\nprint("hi")\n```');
 
     // Syntax highlighting splits tokens into spans, so assert the pieces.
     expect(html).toContain("language-python");

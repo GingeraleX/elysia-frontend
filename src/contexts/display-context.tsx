@@ -24,8 +24,6 @@ export const DisplayProvider = ({
   const currentCollectionName = payload?.metadata?.collection_name ?? "";
 
   return (
-    <DisplayContext.Provider value={{ currentCollectionName }}>
-      {children}
-    </DisplayContext.Provider>
+    <DisplayContext.Provider value={{ currentCollectionName }}>{children}</DisplayContext.Provider>
   );
 };

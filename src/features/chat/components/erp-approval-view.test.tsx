@@ -92,9 +92,7 @@ describe("ERP approval card", () => {
             operations: [
               {
                 method: "write",
-                values: [
-                  { name: "Demo Project", active: true, parent_id: null, tag_ids: [1, 7] },
-                ],
+                values: [{ name: "Demo Project", active: true, parent_id: null, tag_ids: [1, 7] }],
                 targetIds: [18],
               },
             ],

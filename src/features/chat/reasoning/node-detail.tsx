@@ -70,7 +70,11 @@ const NodeDetail = ({ node, onClose }: NodeDetailProps) => {
           <Detail label={t("chat.nodeWhat")} text={node.description} tone="text-accent/80" />
         )}
         {node.instruction && (
-          <Detail label={t("chat.nodeInstruction")} text={node.instruction} tone="text-highlight/80" />
+          <Detail
+            label={t("chat.nodeInstruction")}
+            text={node.instruction}
+            tone="text-highlight/80"
+          />
         )}
         {node.originalId && (
           <p className="text-[10.5px] text-secondary/50">

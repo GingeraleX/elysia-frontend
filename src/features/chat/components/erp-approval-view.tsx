@@ -77,10 +77,10 @@ export function ErpApprovalView({
         { count: proposal.ids.length, ids },
       );
     }
-    return t(
-      proposal.method === "create" ? "chat.erpApprovalCreated" : "chat.erpApprovalUpdated",
-      { ids, name: recordName(proposal) },
-    );
+    return t(proposal.method === "create" ? "chat.erpApprovalCreated" : "chat.erpApprovalUpdated", {
+      ids,
+      name: recordName(proposal),
+    });
   };
 
   return (
@@ -100,9 +100,7 @@ export function ErpApprovalView({
           </p>
           {proposal.operations.length > 0 && (
             <div className="flex min-w-0 flex-col gap-2">
-              <p className="text-xs font-medium text-secondary">
-                {t("chat.erpApprovalValues")}
-              </p>
+              <p className="text-xs font-medium text-secondary">{t("chat.erpApprovalValues")}</p>
               {proposal.operations.map((operation, operationIndex) => (
                 <div key={operationIndex} className="flex min-w-0 flex-col gap-1">
                   {operation.targetIds.length > 0 && (
@@ -171,9 +169,7 @@ export function ErpApprovalView({
                   ? t("chat.erpApprovalUndone", { name: recordName(proposal) })
                   : executedLine(proposal)}
               </p>
-              {proposal.records.length > 0 && (
-                <BoringGenericDisplay payload={proposal.records} />
-              )}
+              {proposal.records.length > 0 && <BoringGenericDisplay payload={proposal.records} />}
               {canUndo(proposal) && (
                 <div className="flex flex-wrap gap-2">
                   <Button

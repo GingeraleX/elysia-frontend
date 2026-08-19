@@ -19,11 +19,11 @@ import TextDisplay from "./text-display";
 import RenderDisplay from "../../render-display";
 import type { ResultPayload } from "@/domain/chat";
 
-const render = (text: string) =>
-  renderToStaticMarkup(<TextDisplay payload={[{ text }]} />);
+const render = (text: string) => renderToStaticMarkup(<TextDisplay payload={[{ text }]} />);
 
 /** The answer text with a display payload block in it. */
-const answer = (payload: unknown) => `Ecco cosa ho trovato.\n\n\`\`\`display_payload\n${JSON.stringify(payload)}\n\`\`\``;
+const answer = (payload: unknown) =>
+  `Ecco cosa ho trovato.\n\n\`\`\`display_payload\n${JSON.stringify(payload)}\n\`\`\``;
 
 describe("TextDisplay — a display payload in the answer", () => {
   it("shows a product payload as the product card", () => {
@@ -105,7 +105,12 @@ describe("TextDisplay — a display payload in the answer", () => {
           {
             conversation_id: "22",
             messages: [
-              { author: "Alice", content: "Hello", timestamp: "2026-10-26T09:00:00Z", relevant: false },
+              {
+                author: "Alice",
+                content: "Hello",
+                timestamp: "2026-10-26T09:00:00Z",
+                relevant: false,
+              },
               { author: "Bob", content: "Hi", timestamp: "2026-10-26T09:01:00Z", relevant: true },
             ],
             _REF_ID: "ref_4",
@@ -256,9 +261,7 @@ describe("TextDisplay — a display payload in the answer", () => {
   });
 
   it("takes the payload out of the answer text", () => {
-    const html = render(
-      answer({ type: "ecommerce", objects: [{ name: "Enviria" }] }),
-    );
+    const html = render(answer({ type: "ecommerce", objects: [{ name: "Enviria" }] }));
 
     expect(html).toContain("Ecco cosa ho trovato");
     expect(html).not.toContain("display_payload");

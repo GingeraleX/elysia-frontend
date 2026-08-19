@@ -123,7 +123,12 @@ function parseDisplayPayload(
   if (typeof type !== "string" || !DISPLAY_TYPES.has(type) || !Array.isArray(record.objects)) {
     return null;
   }
-  return toResultPayload(type as DisplayType, record.objects, record.metadata ?? null, record.code ?? null);
+  return toResultPayload(
+    type as DisplayType,
+    record.objects,
+    record.metadata ?? null,
+    record.code ?? null,
+  );
 }
 
 /**
@@ -256,22 +261,30 @@ export function extractDisplayBlocks(text: string): ExtractedBlocks {
     /```([a-z_]+_payload)\s*\n([\s\S]*?)\n?\s*```/g,
     (match, tag: string, jsonStr: string) => {
       if (tag === "chart_payload") return match;
-      const payload = parseFence(jsonStr, (record) => parseDisplayPayload(record, tagDisplayType(tag)));
+      const payload = parseFence(jsonStr, (record) =>
+        parseDisplayPayload(record, tagDisplayType(tag)),
+      );
       return payload ? collect(payload) : jsonCodeBlock(jsonStr);
     },
   );
 
   // ── 2. ```chart_payload … ``` ────────────────────────────────────────────
-  cleanText = cleanText.replace(/```chart_payload\s*\n([\s\S]*?)\n?\s*```/g, (_, jsonStr: string) => {
-    const payload = parseFence(jsonStr, parseChartPayload);
-    return payload ? collect(payload) : jsonCodeBlock(jsonStr);
-  });
+  cleanText = cleanText.replace(
+    /```chart_payload\s*\n([\s\S]*?)\n?\s*```/g,
+    (_, jsonStr: string) => {
+      const payload = parseFence(jsonStr, parseChartPayload);
+      return payload ? collect(payload) : jsonCodeBlock(jsonStr);
+    },
+  );
 
   // ── 3. Plain ```json or ``` blocks that look like display payloads ────────
-  cleanText = cleanText.replace(/```(?:json)?\s*\n(\{[\s\S]*?})\s*\n```/g, (match, jsonStr: string) => {
-    const payload = parseFence(jsonStr, (record) => parseDisplayPayload(record, null));
-    return payload ? collect(payload) : match;
-  });
+  cleanText = cleanText.replace(
+    /```(?:json)?\s*\n(\{[\s\S]*?})\s*\n```/g,
+    (match, jsonStr: string) => {
+      const payload = parseFence(jsonStr, (record) => parseDisplayPayload(record, null));
+      return payload ? collect(payload) : match;
+    },
+  );
 
   const { cleanText: withoutPending, pending } = extractPendingDisplays(cleanText);
   return { cleanText: withoutPending.trim(), payloads, pending };

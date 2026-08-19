@@ -45,11 +45,7 @@ interface ConfigSectionRailProps {
  * It is pinned above the scroll container rather than sticky inside it, so it
  * can never cover the panel it is pointing at.
  */
-export default function ConfigSectionRail({
-  sections,
-  activeId,
-  onJump,
-}: ConfigSectionRailProps) {
+export default function ConfigSectionRail({ sections, activeId, onJump }: ConfigSectionRailProps) {
   const { t } = useLocalization();
   const reduceMotion = useReducedMotion();
   const boundary = sections.findIndex((section) => section.savesSeparately);

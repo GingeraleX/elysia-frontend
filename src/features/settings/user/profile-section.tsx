@@ -101,8 +101,7 @@ export default function ProfileSection() {
   const namePlaceholder = user.email.split("@")[0] || t("settings.profile.namePlaceholder");
   const initials = initialsOf(draft.name, user.email.substring(0, 2).toUpperCase());
   const dirty =
-    !!profile &&
-    (draft.name !== (profile.name ?? "") || draft.avatarUrl !== profile.avatarUrl);
+    !!profile && (draft.name !== (profile.name ?? "") || draft.avatarUrl !== profile.avatarUrl);
 
   const onPick = async (file: File | null) => {
     if (!file) return;
@@ -215,9 +214,7 @@ export default function ProfileSection() {
             </div>
           </Field>
 
-          {dirty && (
-            <Notice tone="warning">{t("settings.profile.unsaved")}</Notice>
-          )}
+          {dirty && <Notice tone="warning">{t("settings.profile.unsaved")}</Notice>}
         </PanelBody>
       </Panel>
     </div>

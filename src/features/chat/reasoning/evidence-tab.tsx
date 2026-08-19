@@ -213,7 +213,10 @@ const EvidenceTab = ({ turn }: EvidenceTabProps) => {
                     },
                   ]
                 : []),
-              { label: t("chat.traceShapeSearchType"), value: t(SEARCH_TYPE_LABELS[shape.search_type]) },
+              {
+                label: t("chat.traceShapeSearchType"),
+                value: t(SEARCH_TYPE_LABELS[shape.search_type]),
+              },
               ...(shape.asked_type
                 ? [
                     {
@@ -320,7 +323,9 @@ const EvidenceTab = ({ turn }: EvidenceTabProps) => {
       {thinking.map((entry) => (
         <Section
           key={entry.author}
-          label={entry.author === "router" ? t("chat.traceRouterThinking") : t("chat.traceThinking")}
+          label={
+            entry.author === "router" ? t("chat.traceRouterThinking") : t("chat.traceThinking")
+          }
         >
           <p className="text-[12.5px] italic leading-relaxed text-secondary/85">{entry.summary}</p>
         </Section>

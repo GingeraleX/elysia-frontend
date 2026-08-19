@@ -16,7 +16,14 @@ const document = (collection: string, title: string): ResultPayload => ({
   metadata: { collection_name: collection },
   code: null,
   objects: [
-    { title, author: "Ada", date: "2026-01-01", category: "docs", collection_name: collection, chunk_spans: [] },
+    {
+      title,
+      author: "Ada",
+      date: "2026-01-01",
+      category: "docs",
+      collection_name: collection,
+      chunk_spans: [],
+    },
   ],
 });
 

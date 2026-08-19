@@ -61,9 +61,7 @@ test.describe("stopping a turn", () => {
     await freshConversation(page);
   });
 
-  test("keeps what was written, says why it is short, and frees the composer", async ({
-    page,
-  }) => {
+  test("keeps what was written, says why it is short, and frees the composer", async ({ page }) => {
     await expect(sendButton(page)).toBeDisabled();
     await askSlowly(page);
 

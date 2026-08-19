@@ -61,7 +61,10 @@ export default function ThemePage() {
       <div
         className={`flex flex-col w-full flex-1 min-h-0 overflow-y-auto gap-4 items-start justify-start p-2 lg:p-4 ${isGuest ? "pointer-events-none select-none" : ""}`}
       >
-        <PresetStrip theme={theme} onApply={(preset) => applyPresetSections(updateSection, preset)} />
+        <PresetStrip
+          theme={theme}
+          onApply={(preset) => applyPresetSections(updateSection, preset)}
+        />
 
         {/* Two-column body */}
         <div className="flex flex-col lg:flex-row w-full gap-4 min-h-0 items-start justify-start">
@@ -85,7 +88,9 @@ export default function ThemePage() {
 
             {hasUnsavedChanges && (
               <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-foreground_alt">
-                <Button onClick={saveUserOverride}>{tr("settings.theme.saved", "Save Theme")}</Button>
+                <Button onClick={saveUserOverride}>
+                  {tr("settings.theme.saved", "Save Theme")}
+                </Button>
                 <Button variant="ghost" onClick={resetToTenantDefault}>
                   {tr("general.cancel", "Cancel")}
                 </Button>
