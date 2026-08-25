@@ -7,45 +7,21 @@
  * opened with the relative URL "/ws/process_collection", which the browser
  * refuses — the data ingestion could not start at all.
  *
- * `websocketUrl` is now the only place a socket URL is built, and the modes are
+ * `websocketUrl` is now the only place a socket URL is built, and the base is
  * read when the rule is used rather than when the module is loaded, so every
  * deployment can be exercised here.
  */
 
 import { afterEach, describe, expect, it } from "bun:test";
 import { websocketUrl } from "./host";
+import { API_BASE_GLOBAL } from "@/lib/api-base";
 
-const ENV_KEYS = [
-  "NEXT_PUBLIC_PROXY_MODE",
-  "NEXT_PUBLIC_IS_STATIC",
-  "NEXT_PUBLIC_BACKEND_URL",
-] as const;
+type RuntimeGlobals = typeof globalThis & { __ENVIRIA_API_BASE__?: string };
 
-type EnvKey = (typeof ENV_KEYS)[number];
+const originalEnv = process.env.API_BASE_URL;
 
-const originalEnv = new Map<EnvKey, string | undefined>(
-  ENV_KEYS.map((key) => [key, process.env[key]]),
-);
-
-/** The window bun does not have: the browser's own address, for the modes that follow it. */
+/** The window bun does not have: the browser's own address. */
 const originalWindow = Reflect.get(globalThis, "window");
-
-/**
- * Set the deployment, and clear the modes it does not name.
- *
- * Every case states the whole deployment, so a case cannot pass because of an
- * environment variable that happened to be set.
- */
-const setEnv = (values: Partial<Record<EnvKey, string>>): void => {
-  for (const key of ENV_KEYS) {
-    const value = values[key];
-    if (value === undefined) {
-      delete process.env[key];
-    } else {
-      process.env[key] = value;
-    }
-  }
-};
 
 const stubWindow = (protocol: string, host: string): void => {
   Object.defineProperty(globalThis, "window", {
@@ -55,14 +31,17 @@ const stubWindow = (protocol: string, host: string): void => {
   });
 };
 
+/** The deployment: a backend the server named, or none. */
+const setDeployment = (base?: string): void => {
+  Reflect.deleteProperty(globalThis as RuntimeGlobals, API_BASE_GLOBAL);
+  if (base === undefined) delete process.env.API_BASE_URL;
+  else process.env.API_BASE_URL = base;
+};
+
 afterEach(() => {
-  for (const [key, value] of originalEnv) {
-    if (value === undefined) {
-      delete process.env[key];
-    } else {
-      process.env[key] = value;
-    }
-  }
+  Reflect.deleteProperty(globalThis as RuntimeGlobals, API_BASE_GLOBAL);
+  if (originalEnv === undefined) delete process.env.API_BASE_URL;
+  else process.env.API_BASE_URL = originalEnv;
   if (originalWindow === undefined) {
     Reflect.deleteProperty(globalThis, "window");
   } else {
@@ -75,36 +54,34 @@ afterEach(() => {
 });
 
 describe("websocketUrl", () => {
-  it("builds the socket URL from the configured backend in direct mode", () => {
-    setEnv({ NEXT_PUBLIC_BACKEND_URL: "http://localhost:3000" });
+  it("builds the socket URL from the backend the deployment names", () => {
+    setDeployment("http://localhost:3000");
     expect(websocketUrl("query")).toBe("ws://localhost:3000/ws/query");
   });
 
   it("keeps the backend's path out of the socket URL", () => {
-    setEnv({ NEXT_PUBLIC_BACKEND_URL: "http://backend.internal:8080/api" });
+    setDeployment("http://backend.internal:8080/api");
     expect(websocketUrl("process_collection")).toBe(
       "ws://backend.internal:8080/ws/process_collection",
     );
   });
 
-  it("follows the browser's own origin in proxy mode", () => {
-    setEnv({ NEXT_PUBLIC_PROXY_MODE: "true", NEXT_PUBLIC_BACKEND_URL: "http://localhost:3000" });
+  it("follows the browser's own origin when the deployment names no backend", () => {
+    setDeployment();
     stubWindow("https:", "app.example.com");
     expect(websocketUrl("query")).toBe("wss://app.example.com/ws/query");
   });
 
-  it("follows the browser's own origin in static mode", () => {
-    setEnv({ NEXT_PUBLIC_IS_STATIC: "true" });
-    stubWindow("http:", "static.example.com");
-    expect(websocketUrl("process_collection")).toBe(
-      "ws://static.example.com/ws/process_collection",
-    );
+  it("follows the base the server published to the browser", () => {
+    setDeployment();
+    (globalThis as RuntimeGlobals).__ENVIRIA_API_BASE__ = "https://api.example.com";
+    expect(websocketUrl("process_collection")).toBe("wss://api.example.com/ws/process_collection");
   });
 
-  it("falls back to the configured backend when there is no browser to ask", () => {
-    // The server renders the page before there is a window. The rule must still
-    // produce an absolute URL rather than a relative one the browser refuses.
-    setEnv({ NEXT_PUBLIC_PROXY_MODE: "true", NEXT_PUBLIC_BACKEND_URL: "http://localhost:3000" });
-    expect(websocketUrl("query")).toBe("ws://localhost:3000/ws/query");
+  it("has no origin to name when there is no browser to ask and no backend", () => {
+    // The server renders the page before there is a window, and no socket is
+    // opened from there.
+    setDeployment();
+    expect(websocketUrl("query")).toBe("/ws/query");
   });
 });

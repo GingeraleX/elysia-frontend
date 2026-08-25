@@ -28,11 +28,12 @@ const base = fixture.baseUrl;
 /** A device fingerprint: not an account, so it resolves to the guest scope. */
 const GUEST = "guest";
 
-/** Set the base URL before `lib/eden` is evaluated, then import it. */
+/** Set the base URL before the client is used, then import it. */
 async function client() {
-  process.env.NEXT_PUBLIC_API_URL = base;
-  const { api, backendBaseUrl } = await import("../../src/lib/eden");
-  return { api, backendBaseUrl: backendBaseUrl() };
+  process.env.API_BASE_URL = base;
+  const { api } = await import("../../src/lib/eden");
+  const { apiBase } = await import("../../src/lib/api-base");
+  return { api, apiBase: apiBase() };
 }
 
 live("Eden clients against a live backend", () => {
@@ -41,8 +42,8 @@ live("Eden clients against a live backend", () => {
   });
 
   it("resolves the backend base URL from the environment", async () => {
-    const { backendBaseUrl } = await client();
-    expect(backendBaseUrl).toBe(base);
+    const { apiBase } = await client();
+    expect(apiBase).toBe(base);
   });
 
   it("collections: lists the showcase tenant's collections", async () => {

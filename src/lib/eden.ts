@@ -1,6 +1,5 @@
 import { treaty } from "@elysiajs/eden";
 import type { App } from "../../../backend/src/app";
-import { host as defaultHost } from "@/components/host";
 import {
   discardSessionAndGoToLogin,
   requestPath,
@@ -10,6 +9,7 @@ import { peekRequestDeadline } from "@/lib/session/request-deadline";
 import { getAuthToken } from "@/lib/auth";
 import { localizedMessage } from "@/contexts/localization-context";
 import { documentLocale } from "@/lib/i18n/paths";
+import { resolveApiUrl } from "@/lib/api-base";
 
 /**
  * Eden client — the backend's route tree as a typed API.
@@ -17,18 +17,11 @@ import { documentLocale } from "@/lib/i18n/paths";
  * The type comes straight from `createApp()`, so a renamed route or a changed
  * body is a compile error here rather than a runtime 404. Only the `/api`
  * group is typed through Eden; streaming stays on the WebSocket.
+ *
+ * The client addresses the backend with a relative path, and the base is added
+ * when the request is made: where the backend is is a fact of the deployment,
+ * and the deployment is not known when this module is loaded.
  */
-const IS_PROXY_MODE = process.env.NEXT_PUBLIC_PROXY_MODE === "true";
-
-export function backendBaseUrl(): string {
-  if (IS_PROXY_MODE) return "";
-  return (
-    process.env.NEXT_PUBLIC_API_URL ||
-    process.env.NEXT_PUBLIC_BACKEND_URL ||
-    defaultHost ||
-    "http://localhost:3000"
-  );
-}
 
 /**
  * The answer for a request that outran the tenant's budget.
@@ -75,7 +68,11 @@ export const edenFetcher: typeof fetch = Object.assign(
     if (token && !headers.has("Authorization")) {
       headers.set("Authorization", `Bearer ${token}`);
     }
-    return fetch(input, { ...init, headers, signal })
+    // The client builds a relative path; the base of this deployment is added
+    // here, at request time, because the deployment is not known when the
+    // client is created.
+    const target = typeof input === "string" ? resolveApiUrl(input) : input;
+    return fetch(target, { ...init, headers, signal })
       .then((response) => {
         if (shouldDiscardSession(requestPath(input), response.status)) {
           discardSessionAndGoToLogin();
@@ -90,7 +87,19 @@ export const edenFetcher: typeof fetch = Object.assign(
   { preconnect: fetch.preconnect },
 );
 
-export const api = treaty<App>(backendBaseUrl(), {
+/**
+ * The client.
+ *
+ * The base is kept exactly as the deployment gives it — empty, so every path
+ * stays relative to the page's own origin. Eden normalises a base that carries
+ * no scheme: given one, it invents an origin for it, and an empty base
+ * becomes `https://`, a URL with no host. Every path then resolves against it
+ * as if its first segment were a host, so `/auth/session` is fetched from
+ * `https://auth/session`, which does not resolve, and the workspace reads
+ * nothing at all.
+ */
+export const api = treaty<App>("", {
+  keepDomain: true,
   fetch: {
     credentials: "include",
   },

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import Script from "next/script";
 import "./globals.css";
 import { Manrope, Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from "../src/contexts/auth-context";
@@ -14,6 +15,7 @@ import { QueryProvider } from "../src/contexts/providers/query-provider";
 import { JsonLd } from "../src/components/json-ld";
 import { coreMetadata, jsonLdGraph } from "../src/domain/config/site";
 import { DEFAULT_LOCALE, normalizeLocaleTag } from "../src/lib/i18n/locales";
+import { apiBaseScript } from "../src/lib/api-base";
 
 const space_grotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -83,6 +85,15 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} translate="no" suppressHydrationWarning>
+      {/* Where the backend is. The browser cannot read the server's
+          environment, so the server hands the value over in the document: the
+          build no longer decides where the image runs. `beforeInteractive`
+          puts it in the head, ahead of the application code that reads it. */}
+      <Script
+        id="enviria-api-base"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{ __html: apiBaseScript() }}
+      />
       {/* Guarded rather than fed an empty id: with one, @next/third-parties
           still injects the gtag script and it then requests
           /gtag/js?id=, a guaranteed 404 plus a blocked-request line in every

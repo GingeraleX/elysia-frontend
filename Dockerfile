@@ -17,10 +17,11 @@
 #   .next/static/      — pre-built static assets
 #   public/            — public assets
 #
-# NEXT_PUBLIC_PROXY_MODE=true:
-#   No backend URL is baked into the image.
-#   All API calls use same-origin paths; nginx routes them to backend:3000.
-#   WebSocket derives its URL from window.location.host at runtime.
+# API_BASE_URL (a runtime env, not a build arg):
+#   No backend URL is baked into the image. The server reads API_BASE_URL when
+#   it renders and publishes it to the browser; unset means the backend answers
+#   on the page's own origin, which is what nginx does. All API calls are then
+#   same-origin paths and the WebSocket follows the browser's own location.
 #   → The same image works behind cloudflared, .local, and direct IP.
 # =============================================================================
 
@@ -28,8 +29,6 @@
 FROM oven/bun:1.4.4 AS builder
 WORKDIR /app
 
-# Proxy mode: frontend uses same-origin paths — no backend URL baked in.
-ARG NEXT_PUBLIC_PROXY_MODE=true
 # Explicitly disable static-export mode so public assets use root "/" not "/static/"
 ARG NEXT_PUBLIC_IS_STATIC=false
 # Canonical origin. Everything absolute the site publishes derives from it —
@@ -46,7 +45,6 @@ ARG NEXT_PUBLIC_SITE_URL=https://enviria.it
 # --build-arg NEXT_PUBLIC_DEFAULT_BRAND_NAME=…
 ARG NEXT_PUBLIC_DEFAULT_BRAND_NAME=Elysia
 
-ENV NEXT_PUBLIC_PROXY_MODE=$NEXT_PUBLIC_PROXY_MODE
 ENV NEXT_PUBLIC_IS_STATIC=$NEXT_PUBLIC_IS_STATIC
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_DEFAULT_BRAND_NAME=$NEXT_PUBLIC_DEFAULT_BRAND_NAME
@@ -89,10 +87,9 @@ RUN cd /app/backend && DATABASE_URL=$DATABASE_URL bunx prisma generate
 
 WORKDIR /app/frontend
 
-# Production build — use build:proxy which sets NEXT_PUBLIC_PROXY_MODE=true and
-# NEXT_PUBLIC_IS_STATIC=false, ensuring public_path="/" (no /static/ prefix).
-# Same image works behind cloudflared, .local, and direct IP via nginx.
-RUN bun run build:proxy
+# Production build — the server build (not the static export): public assets use
+# root "/" not "/static/".
+RUN bun run build:server
 
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
 # Uses Node.js alpine (not Bun) — the standalone server is plain Node.js
