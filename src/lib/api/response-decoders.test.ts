@@ -164,7 +164,7 @@ describe("config decoders", () => {
     const config = asFrontendConfig({ tree_timeout: "5000", save_trees_to_weaviate: false });
 
     // A string where a number is declared is rejected rather than passed on.
-    expect(config?.tree_timeout).toBe(300_000);
+    expect(config?.tree_timeout).toBe(100_000);
     expect(config?.save_trees_to_weaviate).toBe(false);
   });
 

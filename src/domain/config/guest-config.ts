@@ -109,8 +109,8 @@ const GUEST_BACKEND: BackendConfig = {
 const GUEST_FRONTEND: FrontendConfig = {
   save_trees_to_weaviate: true,
   save_configs_to_weaviate: true,
-  tree_timeout: 300_000,
-  client_timeout: 30_000,
+  tree_timeout: 100_000,
+  client_timeout: 300_000,
   save_location_weaviate_is_local: true,
   save_location_weaviate_is_custom: false,
   save_location_wcd_url: "",
