@@ -34,7 +34,7 @@ const BlobPreviewCanvas = dynamic(() => import("@/features/threejs/blob-preview-
  */
 export function AuthModal() {
   const { login, register, continueAsGuest, isLoading } = useAuth();
-  const { showErrorToast } = useContext(ToastContext);
+  const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { t } = useLocalization();
   const { theme } = useTheme();
   const { settings: blobSettings } = useGlobeSettingsBridge();
@@ -120,13 +120,28 @@ export function AuthModal() {
       setRegisterData({ email: "", password: "", confirmPassword: "", companyName: "" });
       if (result.pending) {
         // Stay on the page and explain: the account exists, it just needs an
-        // approver. A toast would vanish before the user could read it.
+        // approver. The panel is the lasting explanation; the toast is the
+        // answer to the click, because a form that simply stops is a form that
+        // looks broken.
         setPendingNotice({ email: registerData.email, invited: Boolean(inviteToken) });
+        showSuccessToast(
+          t("auth.registrationReceived"),
+          t(inviteToken ? "auth.pendingInviteBody" : "auth.pendingApprovalBody"),
+        );
       }
     } catch (err) {
       // Extract error message from ApiError or Error object
       const errorMessage = err instanceof Error ? err.message : String(err);
       showErrorToast(t("auth.registrationFailed"), errorMessage);
+    }
+  };
+
+  const handleGuest = async () => {
+    try {
+      await continueAsGuest();
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      showErrorToast(t("auth.loginFailed"), errorMessage);
     }
   };
 
@@ -367,7 +382,7 @@ export function AuthModal() {
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                     <Button
                       variant="ghost"
-                      onClick={() => continueAsGuest()}
+                      onClick={() => void handleGuest()}
                       disabled={isLoading}
                       className="w-full text-secondary hover:text-primary hover:bg-foreground_alt"
                     >

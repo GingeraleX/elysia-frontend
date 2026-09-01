@@ -14,6 +14,7 @@ import { AuthContext } from "@/contexts/auth-context";
 import { ToastContext } from "@/contexts/toast-context";
 import { ThemeContext } from "@/features/theme/theme-context";
 import { DEFAULT_THEME } from "@/features/theme/utils/theme-defaults";
+import { readSource, withoutComments } from "../../../tests/support/source-scan";
 
 const auth = {
   user: null,
@@ -96,5 +97,40 @@ describe("the auth modal's invite branch", () => {
     expect(html).not.toContain("auth.invitedNotice");
     expect(html).toContain('id="login-email"');
     expect(html).not.toContain('id="register-email"');
+  });
+});
+
+/**
+ * The registration's own feedback.
+ *
+ * A public signup lands in PENDING and the form is replaced by an
+ * explanation, but the click that submitted it was answered by nothing: no
+ * toast, no motion, no sign the request had gone anywhere. A reader who has
+ * just typed an email and a password is owed one clear sentence about what
+ * happens next, and it has to arrive in their language.
+ *
+ * A scan rather than a render: the toast is fired from a submit handler, and
+ * this package renders to static markup, where no handler ever runs.
+ */
+describe("the auth modal's registration feedback", () => {
+  const code = withoutComments(readSource("src/features/auth/auth-modal.tsx"));
+
+  it("answers a registration with a toast", () => {
+    expect(code).toContain("showSuccessToast(");
+    expect(code).toContain('t("auth.registrationReceived")');
+  });
+
+  it("fires the toast only for an account that is waiting for a reviewer", () => {
+    // The toast is for the pending account: an allowlisted signup walks
+    // straight in, and telling that reader it will be reviewed would be a lie.
+    const pending = code.indexOf("if (result.pending)");
+    const toast = code.indexOf("showSuccessToast(");
+    expect(pending).toBeGreaterThan(-1);
+    expect(toast).toBeGreaterThan(pending);
+  });
+
+  it("says who has to look at the account, in the reader's language", () => {
+    expect(code).toContain('"auth.pendingApprovalBody"');
+    expect(code).toContain('"auth.pendingInviteBody"');
   });
 });

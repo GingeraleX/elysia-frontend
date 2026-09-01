@@ -577,6 +577,36 @@ describe("the copy that names the tools", () => {
   });
 });
 
+/**
+ * The copy of a registration.
+ *
+ * The toast that answers a signup says the account has been received, and the
+ * panel behind it says who has to approve it. The reader who has just typed an
+ * email and a password is the one person who must not be left guessing what
+ * happens next, and a key missing from a bundle falls back to English
+ * silently — which is how the toast would greet an Italian reader in English.
+ */
+const registrationFamily: Family = () => [
+  "auth.registrationReceived",
+  "auth.pendingApprovalHeading",
+  "auth.pendingApprovalBody",
+  "auth.pendingInviteBody",
+];
+
+describe("the copy of a registration", () => {
+  it("carries every sentence in every language", async () => {
+    expect((await labelOffenders(registrationFamily)).missing).toEqual([]);
+  });
+
+  it("keeps no sentence the English bundle does not have", async () => {
+    expect((await labelOffenders(registrationFamily)).extra).toEqual([]);
+  });
+
+  it("translates the sentences rather than copying them", async () => {
+    expect((await labelOffenders(registrationFamily)).untranslated).toEqual([]);
+  });
+});
+
 describe("the copy of the prompt anatomy", () => {
   it("carries every label of the anatomy in every language", async () => {
     // The anatomy is the operator's picture of the prompt: the bar of the

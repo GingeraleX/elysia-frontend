@@ -12,6 +12,7 @@ import {
 import { documentLocale, localePath } from "@/lib/i18n/paths";
 import { rememberSignOut, type SignOutKind } from "@/lib/session/signed-out";
 import { decideRestoredSession } from "./auth/session-restoration";
+import { decideGuestSession, type GuestSessionResponse } from "./auth/guest-session";
 import { isSessionChange, readStoredSession } from "./auth/session-change";
 
 /**
@@ -72,7 +73,7 @@ interface AuthContextType {
     inviteToken?: string,
   ) => Promise<{ pending: boolean; message: string }>;
   logout: () => void;
-  continueAsGuest: () => void;
+  continueAsGuest: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -159,6 +160,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  /**
+   * Take a session the server issued and make it the browser's.
+   *
+   * A sign-in and a guest session are the same thing to the browser: a
+   * credential, the identity it opens, and the workspace it opens onto. Only
+   * the server knows that one of them was asked for by a visitor who pressed
+   * "as a guest".
+   */
+  const adoptSession = (response: LoginResponse) => {
+    if (!response.access_token) return;
+    localStorage.setItem("auth_token", response.access_token);
+    // The backend answers `null` for an account that has no tenant yet;
+    // the session speaks "" for it, so a tenant id is never the string
+    // "null".
+    const user: User = { ...response.user, tenantId: response.user.tenantId ?? "" };
+    writeStoredSession(user);
+    localStorage.removeItem("guest_mode");
+
+    apiClient.setAuthToken(response.access_token);
+
+    setUser(user);
+    setIsGuest(false);
+
+    // Soft redirect to chat page (no full reload).
+    // The auth form lives inside the workspace document, so the address
+    // only has to lose its ?page=login — the path itself, locale prefix
+    // included, is already where the user needs to be.
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
+    }
+  };
+
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
@@ -167,28 +200,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: { email, password },
       });
 
-      if (response.access_token) {
-        localStorage.setItem("auth_token", response.access_token);
-        // The backend answers `null` for an account that has no tenant yet;
-        // the session speaks "" for it, so a tenant id is never the string
-        // "null".
-        const user: User = { ...response.user, tenantId: response.user.tenantId ?? "" };
-        writeStoredSession(user);
-        localStorage.removeItem("guest_mode");
-
-        apiClient.setAuthToken(response.access_token);
-
-        setUser(user);
-        setIsGuest(false);
-
-        // Soft redirect to chat page (no full reload).
-        // The auth form lives inside the workspace document, so the address
-        // only has to lose its ?page=login — the path itself, locale prefix
-        // included, is already where the user needs to be.
-        if (typeof window !== "undefined") {
-          window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
-        }
-      }
+      adoptSession(response);
     } catch (error) {
       // Re-throw error so AuthModal can catch it
       throw error;
@@ -265,26 +277,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const continueAsGuest = () => {
-    // A guest is not a signed-in account: the credential is dropped, so the
-    // guest's requests carry no token and the server answers them in the
-    // guest scope. The session identity layer already reads "guest" as "no
-    // token", so a token left behind made the guest run as the previous
-    // account — and an expired one made the next tenant-scoped call answer
-    // 401, which the shared 401 policy answers by throwing the guest out to
-    // the sign-in screen.
-    clearStoredAccount();
-    apiClient.clearAuthToken();
+  const continueAsGuest = async () => {
+    setIsLoading(true);
+    try {
+      // The deployment may back this button with a real account — the demo
+      // account the showcase tenant's ERP configuration is bound to — so the
+      // visitor lands in the founder's configuration instead of an empty one.
+      // The browser only ever holds the token; the credential stays in the
+      // backend, exactly as it does for a sign-in.
+      //
+      // A deployment with no demo account answers "not configured", and the
+      // visitor keeps the token-less guest scope.
+      const session = await apiClient
+        .request<GuestSessionResponse>("/auth/guest-session", { method: "POST", body: {} })
+        .catch(() => null);
 
-    localStorage.setItem("guest_mode", "true");
-    setIsGuest(true);
-    // The account is gone, so the identity the workspace carries is the
-    // guest's, not the one that was signed in a moment ago.
-    setUser(null);
+      const decision = decideGuestSession(session);
+      if (decision.kind === "account") {
+        adoptSession({ access_token: decision.token, user: decision.user });
+        return;
+      }
 
-    // Soft redirect to chat page (no full reload)
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
+      // A guest is not a signed-in account: the credential is dropped, so the
+      // guest's requests carry no token and the server answers them in the
+      // guest scope. The session identity layer already reads "guest" as "no
+      // token", so a token left behind made the guest run as the previous
+      // account — and an expired one made the next tenant-scoped call answer
+      // 401, which the shared 401 policy answers by throwing the guest out to
+      // the sign-in screen.
+      clearStoredAccount();
+      apiClient.clearAuthToken();
+
+      localStorage.setItem("guest_mode", "true");
+      setIsGuest(true);
+      // The account is gone, so the identity the workspace carries is the
+      // guest's, not the one that was signed in a moment ago.
+      setUser(null);
+
+      // Soft redirect to chat page (no full reload)
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `${window.location.pathname}?page=chat`);
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
