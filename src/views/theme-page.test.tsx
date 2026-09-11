@@ -26,7 +26,7 @@ function markup(): string {
     login: async () => {},
     register: async () => ({ pending: false, message: "" }),
     logout: () => {},
-    continueAsGuest: () => {},
+    continueAsGuest: async () => {},
   };
   const theme = {
     theme: DEFAULT_THEME,

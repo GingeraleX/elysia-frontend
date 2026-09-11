@@ -195,8 +195,17 @@ describe("the built-in Enviria preset", () => {
     expect(enviria.layout.layoutPreset).toBe("enviria");
   });
 
-  it("does not drag the packaged fallback into the Enviria layout", () => {
-    expect(DEFAULT_THEME.layout.layoutPreset).toBe("default");
+  it("is the packaged default, so a tenant that never saved a theme renders it", () => {
+    expect(DEFAULT_THEME.layout.layoutPreset).toBe("enviria");
+    expect(DEFAULT_THEME.layout.sidebarWidthPx).toBe(240);
     expect(DEFAULT_THEME.typography.baseFontSizePx).toBe(14);
+  });
+
+  it("leaves the other presets on the classic shell", () => {
+    for (const preset of BUILT_IN_PRESETS.slice(1)) {
+      if (preset.name === "Cinematic") continue;
+      expect(preset.layout.layoutPreset).toBe("default");
+      expect(preset.layout.sidebarWidthPx).toBe(256);
+    }
   });
 });

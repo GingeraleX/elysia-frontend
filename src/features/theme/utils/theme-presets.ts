@@ -12,14 +12,14 @@ export const BUILT_IN_PRESETS: Omit<
     // Derived from the packaged default so there is exactly one Enviria palette:
     // whatever DEFAULT_THEME says is what a fresh install renders AND what this
     // preset re-applies. Tuning brand colours only ever needs one edit. The
-    // preset additionally switches the shell to the Enviria layout and tightens
-    // the sidebar to 240px, the proportion the house style was designed at.
+    // packaged default already carries the Enviria shell and its 240px sidebar,
+    // so this preset and the default are the same theme under two names.
     name: DEFAULT_THEME.name,
     is_default: true,
     whiteLabel: DEFAULT_THEME.whiteLabel,
     colors: DEFAULT_THEME.colors,
     typography: DEFAULT_THEME.typography,
-    layout: { ...DEFAULT_THEME.layout, layoutPreset: "enviria", sidebarWidthPx: 240 },
+    layout: DEFAULT_THEME.layout,
     components: DEFAULT_THEME.components,
     blob: DEFAULT_THEME.blob,
   },
@@ -202,8 +202,20 @@ export const BUILT_IN_PRESETS: Omit<
       },
     },
     typography: DEFAULT_THEME.typography,
-    layout: DEFAULT_THEME.layout,
-    components: DEFAULT_THEME.components,
+    layout: {
+      ...DEFAULT_THEME.layout,
+      // The classic shell, pinned: the packaged default is the Enviria house
+      // style, and a stock preset that merely inherits it would change shape
+      // without anyone choosing to.
+      layoutPreset: "default",
+      sidebarWidthPx: 256,
+    },
+    components: {
+      ...DEFAULT_THEME.components,
+      /* The house style carries the blob in the empty chat; this stock look
+         does not, so the switch is pinned rather than inherited. */
+      showBlobInChat: false,
+    },
     blob: {
       ...DEFAULT_GLOBE_SETTINGS,
       colorSource: "palette",
@@ -269,11 +281,17 @@ export const BUILT_IN_PRESETS: Omit<
     layout: {
       ...DEFAULT_THEME.layout,
       borderRadiusBase: 4,
+      // The classic shell, pinned: the packaged default is the Enviria house
+      // style, and a stock preset that merely inherits it would change shape
+      // without anyone choosing to.
+      layoutPreset: "default",
+      sidebarWidthPx: 256,
     },
     components: {
       ...DEFAULT_THEME.components,
       buttonRoundness: "sharp",
       cardStyle: "outlined",
+      showBlobInChat: false,
     },
     blob: {
       ...DEFAULT_GLOBE_SETTINGS,
@@ -337,11 +355,17 @@ export const BUILT_IN_PRESETS: Omit<
     layout: {
       ...DEFAULT_THEME.layout,
       borderRadiusBase: 10,
+      // The classic shell, pinned: the packaged default is the Enviria house
+      // style, and a stock preset that merely inherits it would change shape
+      // without anyone choosing to.
+      layoutPreset: "default",
+      sidebarWidthPx: 256,
     },
     components: {
       ...DEFAULT_THEME.components,
       buttonRoundness: "pill",
       cardStyle: "elevated",
+      showBlobInChat: false,
     },
     blob: {
       ...DEFAULT_GLOBE_SETTINGS,
@@ -410,6 +434,7 @@ export const BUILT_IN_PRESETS: Omit<
       spacingDensity: "compact",
       borderRadiusBase: 2,
       layoutPreset: "default",
+      sidebarWidthPx: 256,
     },
     components: {
       ...DEFAULT_THEME.components,

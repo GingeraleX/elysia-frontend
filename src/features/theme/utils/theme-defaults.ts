@@ -83,8 +83,12 @@ export const DEFAULT_THEME: TenantTheme = {
     spacingDensity: "default",
     sidebarVariant: "default",
     sidebarCollapsedByDefault: false,
-    layoutPreset: "default",
-    sidebarWidthPx: 256,
+    // The packaged default IS the Enviria preset: the house shell, at the width
+    // the house style was drawn at. A tenant that never saved a theme renders
+    // this, so "the default" and "the Enviria preset" are the same object and
+    // there is no second palette to drift away from.
+    layoutPreset: "enviria",
+    sidebarWidthPx: 240,
     sidebarRowSpacingPx: 4,
   },
   components: {
@@ -99,7 +103,7 @@ export const DEFAULT_THEME: TenantTheme = {
     showBlobInSidebar: false,
     showBlobOnLogin: true,
     showBlobInBackground: false,
-    showBlobInChat: false,
+    showBlobInChat: true,
   },
   blob: {
     // Tessellation, the two shading switches, antialiasing, the pixel-ratio cap
