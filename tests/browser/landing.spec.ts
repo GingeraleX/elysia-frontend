@@ -82,6 +82,37 @@ test("the tables extracted from the components reach the screen", async ({ page 
  * green while the component no longer calls any of them. This test drives the
  * real page — fit first, then one wheel gesture — and reads what the loop wrote.
  */
+/**
+ * The mobile menu's glass.
+ *
+ * The drawer hangs over the entity stage, where the page behind it is bright
+ * and moving. At the shared glass's 0.55 alpha the menu entries read straight
+ * through the panel, so the drawer wears its own, denser variant — and this
+ * test reads the alpha the browser actually paints, which is the only thing
+ * that decides whether the menu is legible on a phone.
+ */
+test("the mobile menu is opaque enough to read the menu through", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en");
+
+  const reason = await page.locator("body").getAttribute("data-e2e-skip");
+  test.skip(!!reason, reason ?? "");
+
+  await page.getByRole("button", { name: "Menu" }).click();
+
+  const panel = page.locator("#landing-mobile-menu .surface-glass-dense");
+  await expect(panel).toHaveCount(1);
+
+  const alphas = await panel.evaluate((el) => {
+    const gradient = getComputedStyle(el).backgroundImage;
+    return [...gradient.matchAll(/rgba?\([^)]*?,\s*([\d.]+)\)/g)].map((match) => Number(match[1]));
+  });
+  expect(alphas.length).toBeGreaterThan(0);
+  for (const alpha of alphas) {
+    expect(alpha).toBeGreaterThanOrEqual(0.9);
+  }
+});
+
 test("the entity is fitted to the viewport and follows the scroll", async ({ page }) => {
   await page.goto("/en");
 

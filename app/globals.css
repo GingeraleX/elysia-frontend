@@ -621,6 +621,24 @@ main {
     0 30px 60px -30px hsl(0 0% 0% / 0.6);
 }
 
+/* The mobile drawer hangs over the entity stage, where the page behind it is
+   bright and moving; at the shared glass's 0.55 alpha the menu entries read
+   straight through it. The drawer wears its own, denser variant rather than a
+   change to the token every other glass surface wears. */
+.surface-glass-dense {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--background_alt) / 0.94),
+    hsl(var(--background) / 0.97)
+  );
+  border: 1px solid hsl(var(--border) / 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 1px 0 hsl(var(--primary) / 0.04) inset,
+    0 30px 60px -30px hsl(0 0 0% / 0.6);
+}
+
 /* Radix positions every popup (dropdown menu, select, popover, tooltip,
    hover card) inside a body-level [data-radix-popper-content-wrapper] whose
    inline style carries `transform: translate(x, y)` plus — on any display with

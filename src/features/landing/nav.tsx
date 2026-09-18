@@ -224,7 +224,7 @@ export function Nav({
                 an animated opacity/transform up the tree forms a backdrop root
                 and silently kills this panel's backdrop-filter. Mirrors the
                 language dropdown, whose content Radix animates directly. */}
-            <div className="fade-in surface-glass rounded-2xl p-3">
+            <div className="fade-in surface-glass-dense rounded-2xl p-3">
               <div className="flex flex-col">
                 {links.map((l) => (
                   <a
