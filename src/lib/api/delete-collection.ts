@@ -1,5 +1,5 @@
 import { api } from "@/lib/eden";
-import { asApiError, isRecord } from "@/lib/queries/eden";
+import { asApiError, edenDelete, isRecord } from "@/lib/queries/eden";
 
 export interface DeleteCollectionResult {
   status: string;
@@ -12,9 +12,9 @@ export interface DeleteCollectionResult {
 export async function deleteCollection(collectionName: string): Promise<DeleteCollectionResult> {
   const startTime = performance.now();
   try {
-    const { data: payload, error } = await api.api.custom
-      .delete({ collection_name: collectionName })
-      .delete();
+    const { data: payload, error } = await edenDelete(
+      api.api.custom.delete({ collection_name: collectionName }),
+    );
     const data: Record<string, unknown> = isRecord(payload)
       ? (payload as Record<string, unknown>)
       : {};

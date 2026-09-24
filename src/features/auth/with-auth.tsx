@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { isAuthenticated } from "@/lib/auth";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 
 interface WithAuthProps {
   children: React.ReactNode;
@@ -25,11 +26,7 @@ export function WithAuth({ children }: WithAuthProps) {
   }, [router]);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
+    return <LoadingIndicator layout="screen" />;
   }
 
   return <>{children}</>;

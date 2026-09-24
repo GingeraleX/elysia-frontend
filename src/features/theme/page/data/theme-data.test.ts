@@ -27,15 +27,24 @@ import {
   FONT_OPTIONS,
   HEADING_SCALE_RANGE,
   MONO_FONT_OPTIONS,
+  SIDEBAR_BRAND_RANGE,
+  SIDEBAR_EYEBROW_RANGE,
 } from "./typography";
-import { BORDER_RADIUS_RANGE, LAYOUT_PRESETS, SPACING_DENSITIES } from "./layout-options";
+import {
+  BORDER_RADIUS_RANGE,
+  LAYOUT_PRESETS,
+  SIDEBAR_ROW_SPACING_RANGE,
+  SIDEBAR_WIDTH_RANGE,
+  SPACING_DENSITIES,
+} from "./layout-options";
 import {
   BUTTON_ROUNDNESS_OPTIONS,
-  CARD_ELEVATION_DEFAULT,
   CARD_ELEVATION_RANGE,
+  CARD_RELIEF_RANGE,
   CARD_STYLE_OPTIONS,
   COMPONENT_TOGGLE_FIELDS,
 } from "./components";
+import { CARD_ELEVATION_DEFAULT, CARD_RELIEF_DEFAULT } from "@/domain/theme";
 
 /** Keys of a theme section, as the live default carries them. */
 const keysOf = (value: object): string[] => Object.keys(value);
@@ -167,12 +176,14 @@ describe("selection controls", () => {
     expect(FONT_OPTIONS.map((option) => option.value)).toEqual([
       "system",
       "inter",
-      "geist",
+      "space-grotesk",
+      "manrope",
+      "instrument-serif",
       "custom",
     ]);
     expect(MONO_FONT_OPTIONS.map((option) => option.value)).toEqual([
       "system",
-      "geist-mono",
+      "jetbrains-mono",
       "fira-code",
       "custom",
     ]);
@@ -210,6 +221,7 @@ describe("selection controls", () => {
       "flat",
       "elevated",
       "outlined",
+      "soft",
     ]);
   });
 
@@ -239,8 +251,13 @@ describe("slider ranges", () => {
   const ranges = [
     ["base font size", BASE_FONT_SIZE_RANGE],
     ["heading scale", HEADING_SCALE_RANGE],
+    ["sidebar width", SIDEBAR_WIDTH_RANGE],
+    ["sidebar row spacing", SIDEBAR_ROW_SPACING_RANGE],
+    ["sidebar eyebrow", SIDEBAR_EYEBROW_RANGE],
+    ["sidebar brand", SIDEBAR_BRAND_RANGE],
     ["border radius", BORDER_RADIUS_RANGE],
     ["card elevation", CARD_ELEVATION_RANGE],
+    ["card relief", CARD_RELIEF_RANGE],
   ] as const;
 
   it("are usable ranges", () => {
@@ -264,6 +281,22 @@ describe("slider ranges", () => {
     expect(typography.headingScaleRatio).toBeLessThanOrEqual(HEADING_SCALE_RANGE.max);
     expect(onStep(typography.headingScaleRatio, HEADING_SCALE_RANGE)).toBe(true);
 
+    expect(layout.sidebarWidthPx).toBeGreaterThanOrEqual(SIDEBAR_WIDTH_RANGE.min);
+    expect(layout.sidebarWidthPx).toBeLessThanOrEqual(SIDEBAR_WIDTH_RANGE.max);
+    expect(onStep(layout.sidebarWidthPx, SIDEBAR_WIDTH_RANGE)).toBe(true);
+
+    expect(layout.sidebarRowSpacingPx).toBeGreaterThanOrEqual(SIDEBAR_ROW_SPACING_RANGE.min);
+    expect(layout.sidebarRowSpacingPx).toBeLessThanOrEqual(SIDEBAR_ROW_SPACING_RANGE.max);
+    expect(onStep(layout.sidebarRowSpacingPx, SIDEBAR_ROW_SPACING_RANGE)).toBe(true);
+
+    expect(typography.sidebarEyebrowSizePx).toBeGreaterThanOrEqual(SIDEBAR_EYEBROW_RANGE.min);
+    expect(typography.sidebarEyebrowSizePx).toBeLessThanOrEqual(SIDEBAR_EYEBROW_RANGE.max);
+    expect(onStep(typography.sidebarEyebrowSizePx, SIDEBAR_EYEBROW_RANGE)).toBe(true);
+
+    expect(typography.sidebarBrandSizePx).toBeGreaterThanOrEqual(SIDEBAR_BRAND_RANGE.min);
+    expect(typography.sidebarBrandSizePx).toBeLessThanOrEqual(SIDEBAR_BRAND_RANGE.max);
+    expect(onStep(typography.sidebarBrandSizePx, SIDEBAR_BRAND_RANGE)).toBe(true);
+
     expect(layout.borderRadiusBase).toBeGreaterThanOrEqual(BORDER_RADIUS_RANGE.min);
     expect(layout.borderRadiusBase).toBeLessThanOrEqual(BORDER_RADIUS_RANGE.max);
     expect(onStep(layout.borderRadiusBase, BORDER_RADIUS_RANGE)).toBe(true);
@@ -271,12 +304,29 @@ describe("slider ranges", () => {
     expect(components.cardElevationIntensity).toBeGreaterThanOrEqual(CARD_ELEVATION_RANGE.min);
     expect(components.cardElevationIntensity).toBeLessThanOrEqual(CARD_ELEVATION_RANGE.max);
     expect(onStep(components.cardElevationIntensity, CARD_ELEVATION_RANGE)).toBe(true);
+
+    expect(components.cardReliefIntensity).toBeGreaterThanOrEqual(CARD_RELIEF_RANGE.min);
+    expect(components.cardReliefIntensity).toBeLessThanOrEqual(CARD_RELIEF_RANGE.max);
+    expect(onStep(components.cardReliefIntensity, CARD_RELIEF_RANGE)).toBe(true);
   });
 
   it("starts the elevation slider inside its own range", () => {
     expect(CARD_ELEVATION_DEFAULT).toBeGreaterThanOrEqual(CARD_ELEVATION_RANGE.min);
     expect(CARD_ELEVATION_DEFAULT).toBeLessThanOrEqual(CARD_ELEVATION_RANGE.max);
     expect(onStep(CARD_ELEVATION_DEFAULT, CARD_ELEVATION_RANGE)).toBe(true);
+  });
+
+  it("starts the relief slider inside its own range", () => {
+    expect(CARD_RELIEF_DEFAULT).toBeGreaterThanOrEqual(CARD_RELIEF_RANGE.min);
+    expect(CARD_RELIEF_DEFAULT).toBeLessThanOrEqual(CARD_RELIEF_RANGE.max);
+    expect(onStep(CARD_RELIEF_DEFAULT, CARD_RELIEF_RANGE)).toBe(true);
+  });
+
+  it("puts the middle of the relief scale at zero", () => {
+    // The slider is bipolar: the flat surface sits in the middle, so the two
+    // halves of the scale are the same distance from it.
+    expect(-CARD_RELIEF_RANGE.min).toBe(CARD_RELIEF_RANGE.max);
+    expect(CARD_RELIEF_RANGE.min).toBeLessThan(0);
   });
 });
 

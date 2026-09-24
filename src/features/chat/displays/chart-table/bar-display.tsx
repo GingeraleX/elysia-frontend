@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { ResultPayload } from "@/domain/chat";
 import { BarPayload } from "@/domain/displays";
+import { useLocalization } from "@/contexts/localization-context";
 import { Separator } from "../../../../components/ui/separator";
 import { getColor } from "./util";
 import { ChartTooltip } from "./chart-tooltip";
@@ -22,6 +23,7 @@ interface BarDisplayProps {
 }
 
 const BarDisplay: React.FC<BarDisplayProps> = ({ result }) => {
+  const { t } = useLocalization();
   // Transform the chart data for Recharts
   const transformChartData = (chartItem: BarPayload) => {
     const { data, x_axis_label } = chartItem;
@@ -62,17 +64,17 @@ const BarDisplay: React.FC<BarDisplayProps> = ({ result }) => {
           >
             <div className="w-full flex flex-col gap-1">
               <p className="text-lg text-primary">
-                {chartItem.title || result.metadata?.title || "Bar Chart"}
+                {chartItem.title || result.metadata?.title || t("chat.chartTitle")}
               </p>
               <p className="text-sm text-secondary">{chartItem.description}</p>
               <div className="flex flex-wrap gap-4 text-sm text-secondary">
                 <span className="flex items-center gap-1">
                   <div className="w-2 h-2 bg-highlight rounded-full"></div>
-                  Data Points: {transformedData.length}
+                  {t("chat.chartDataPoints", { count: transformedData.length })}
                 </span>
                 <span className="flex items-center gap-1">
                   <div className="w-2 h-2 bg-highlight rounded-full"></div>
-                  Series: {yAxisKeys.length}
+                  {t("chat.chartSeries", { count: yAxisKeys.length })}
                 </span>
               </div>
             </div>

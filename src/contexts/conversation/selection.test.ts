@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { resolveSelection, type SelectionInput } from "./selection";
+import { claimsAddress, outcomeKey, resolveSelection, type SelectionInput } from "./selection";
 
 const at = (iso: string) => new Date(iso).toISOString();
 
@@ -149,5 +149,51 @@ describe("resolveSelection: an address that names a conversation", () => {
 
   it("prefers the requested conversation over the newest one", () => {
     expect(resolveSelection(input({ conversationParam: "older" }))).toMatchObject({ id: "older" });
+  });
+});
+
+describe("outcomeKey: telling one decision from the same decision again", () => {
+  it("gives the same key to the same decision", () => {
+    const once = resolveSelection(input({ conversationParam: "older" }));
+    const twice = resolveSelection(input({ conversationParam: "older" }));
+    expect(outcomeKey(once)).toBe(outcomeKey(twice));
+  });
+
+  it("tells two conversations apart", () => {
+    const older = resolveSelection(input({ conversationParam: "older" }));
+    const newest = resolveSelection(input({ conversationParam: "newest" }));
+    expect(outcomeKey(older)).not.toBe(outcomeKey(newest));
+  });
+
+  it("tells a decision apart from doing nothing", () => {
+    const stay = resolveSelection(input({ onWorkspace: false }));
+    const show = resolveSelection(input({ conversationParam: "older" }));
+    expect(outcomeKey(stay)).not.toBe(outcomeKey(show));
+  });
+
+  it("tells a redirect apart from the conversation it redirects to", () => {
+    const redirect = resolveSelection(input({ conversationParam: "deleted" }));
+    const show = resolveSelection(input({ conversationParam: "newest" }));
+    expect(outcomeKey(redirect)).not.toBe(outcomeKey(show));
+  });
+});
+
+describe("claimsAddress: who gets the address of a conversation that was just made", () => {
+  it("gives it to the chat view", () => {
+    expect(claimsAddress("chat")).toBe(true);
+  });
+
+  it("gives it to a workspace address that names no view", () => {
+    // A bare "/app" means the workspace with no view asked for, and the
+    // workspace's default is the chat view.
+    expect(claimsAddress(null)).toBe(true);
+  });
+
+  it("leaves the reader on the view they opened", () => {
+    // The empty draft a tenant with no history is given is made while the
+    // history is read, and the router resolves the page in the same tick. A
+    // reader who opened Settings was thrown back to the chat view by it.
+    expect(claimsAddress("settings")).toBe(false);
+    expect(claimsAddress("data")).toBe(false);
   });
 });

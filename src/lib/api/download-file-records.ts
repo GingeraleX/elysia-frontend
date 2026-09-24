@@ -1,4 +1,5 @@
-import { api, backendBaseUrl } from "@/lib/eden";
+import { api } from "@/lib/eden";
+import { resolveApiUrl } from "@/lib/api-base";
 import { edenMessage, isRecord } from "@/lib/queries/eden";
 import { authHeaders } from "@/lib/auth-headers";
 
@@ -28,7 +29,7 @@ export async function downloadFileRecords(
   });
   if (tenantId) dlParams.set("tenant_id", tenantId);
 
-  const dlRes = await fetch(`${backendBaseUrl()}/api/files/download?${dlParams}`, {
+  const dlRes = await fetch(resolveApiUrl(`/api/files/download?${dlParams}`), {
     headers: authHeaders(),
   });
   if (dlRes.ok) {

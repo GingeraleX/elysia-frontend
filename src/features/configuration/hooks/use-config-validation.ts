@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { BackendConfig, FrontendConfig, ModelProvider } from "@/domain/objects";
+import type { Translate } from "@/contexts/localization-context";
 
 /**
  * Custom hook for validating configuration settings
@@ -9,6 +10,7 @@ export function useConfigValidation(
   currentUserConfig: BackendConfig | null,
   currentFrontendConfig: FrontendConfig | null,
   modelsData: { [key: string]: ModelProvider } | null,
+  t: Translate,
 ) {
   // Dynamic validation based on current config values
   const currentValidation = useMemo(() => {
@@ -106,24 +108,24 @@ export function useConfigValidation(
       const isStorageCustom = currentFrontendConfig?.save_location_weaviate_is_custom;
 
       if (!isStorageCustom && !currentFrontendConfig?.save_location_wcd_url?.trim()) {
-        issues.push("Storage URL required when saving is enabled");
+        issues.push(t("settings.storage.issueUrl"));
       }
       if (
         !isStorageLocal &&
         !isStorageCustom &&
         !currentFrontendConfig?.save_location_wcd_api_key?.trim()
       ) {
-        issues.push("Storage API Key required when saving is enabled");
+        issues.push(t("settings.storage.issueApiKey"));
       }
       if (isStorageCustom && !currentFrontendConfig?.save_location_custom_http_host?.trim()) {
-        issues.push("Storage HTTP Host required when saving is enabled");
+        issues.push(t("settings.storage.issueHttpHost"));
       }
       if (isStorageCustom && !currentFrontendConfig?.save_location_custom_grpc_host?.trim()) {
-        issues.push("Storage GRPC Host required when saving is enabled");
+        issues.push(t("settings.storage.issueGrpcHost"));
       }
     }
     return issues;
-  }, [currentFrontendConfig]);
+  }, [currentFrontendConfig, t]);
 
   // Overall config validation status
   const isConfigValid = useMemo(() => {
@@ -145,27 +147,28 @@ export function useConfigValidation(
     const isWeaviateLocal = currentUserConfig?.settings?.WEAVIATE_IS_LOCAL as boolean;
     const isWeaviateCustom = currentUserConfig?.settings?.WEAVIATE_IS_CUSTOM as boolean;
 
-    if (!isWeaviateCustom && !currentValidation.wcd_url) issues.push("Weaviate Cluster URL");
+    if (!isWeaviateCustom && !currentValidation.wcd_url)
+      issues.push(t("settings.weaviate.issueUrl"));
     if (
       !isWeaviateLocal &&
       !isWeaviateCustom &&
       !Boolean(currentUserConfig?.settings?.WCD_API_KEY?.trim())
     ) {
-      issues.push("Weaviate API Key");
+      issues.push(t("settings.weaviate.issueApiKey"));
     }
     if (isWeaviateCustom && !currentValidation.custom_weaviate_http_host)
-      issues.push("Custom Weaviate HTTP Host");
+      issues.push(t("settings.weaviate.issueHttpHost"));
     if (isWeaviateCustom && !currentValidation.custom_weaviate_grpc_host)
-      issues.push("Custom Weaviate GRPC Host");
+      issues.push(t("settings.weaviate.issueGrpcHost"));
     return issues;
   };
 
   const getModelsIssues = () => {
     const issues: string[] = [];
-    if (!currentValidation.base_provider) issues.push("Base Provider");
-    if (!currentValidation.base_model) issues.push("Base Model");
-    if (!currentValidation.complex_provider) issues.push("Complex Provider");
-    if (!currentValidation.complex_model) issues.push("Complex Model");
+    if (!currentValidation.base_provider) issues.push(t("settings.models.issueBaseProvider"));
+    if (!currentValidation.base_model) issues.push(t("settings.models.issueBaseModel"));
+    if (!currentValidation.complex_provider) issues.push(t("settings.models.issueComplexProvider"));
+    if (!currentValidation.complex_model) issues.push(t("settings.models.issueComplexModel"));
     return issues;
   };
 
@@ -175,25 +178,7 @@ export function useConfigValidation(
     const missingKeys = getMissingApiKeys;
     if (missingKeys.length > 0) {
       missingKeys.forEach((key) => {
-        issues.push(`Missing API Key: ${key}`);
-      });
-    }
-    return issues;
-  };
-
-  // Get all model issues including missing API keys (for TreeSettingsView compatibility)
-  const getAllModelsIssues = () => {
-    const issues: string[] = [];
-    if (!currentValidation.base_provider) issues.push("Base Provider");
-    if (!currentValidation.base_model) issues.push("Base Model");
-    if (!currentValidation.complex_provider) issues.push("Complex Provider");
-    if (!currentValidation.complex_model) issues.push("Complex Model");
-
-    // Add missing API keys to issues (different format for TreeSettingsView)
-    const missingKeys = getMissingApiKeys;
-    if (missingKeys.length > 0) {
-      missingKeys.forEach((key) => {
-        issues.push(`API Key: ${key}`);
+        issues.push(t("settings.apiKeys.missingKey", { key }));
       });
     }
     return issues;
@@ -207,6 +192,5 @@ export function useConfigValidation(
     getWeaviateIssues,
     getModelsIssues,
     getApiKeysIssues,
-    getAllModelsIssues,
   };
 }

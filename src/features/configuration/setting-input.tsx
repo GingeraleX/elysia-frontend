@@ -14,6 +14,13 @@ interface SettingInputProps<T extends string | number> {
   onChange: (value: T) => void;
   isInvalid?: boolean;
   disabled?: boolean;
+  /** What the number counts — "s" for a duration. Omitted for ports and counts. */
+  unit?: string;
+  /** The range the backend accepts, stated on the field so the form agrees with it. */
+  min?: number;
+  max?: number;
+  /** The granularity the field accepts; "any" keeps a fraction of a unit valid. */
+  step?: number | "any";
 }
 
 const SettingInput = <T extends string | number>({
@@ -22,6 +29,10 @@ const SettingInput = <T extends string | number>({
   onChange,
   isInvalid = false,
   disabled = false,
+  unit,
+  min,
+  max,
+  step,
 }: SettingInputProps<T>) => {
   const [visible, setVisible] = useState(isProtected);
 
@@ -53,11 +64,15 @@ const SettingInput = <T extends string | number>({
         value={value.toString()}
         onChange={(e) => handleChange(e.target.value)}
         disabled={disabled}
+        {...(isNumberType && min !== undefined ? { min } : {})}
+        {...(isNumberType && max !== undefined ? { max } : {})}
+        {...(isNumberType && step !== undefined ? { step } : {})}
         className={cn(
           isInvalid && "border-warning ring-warning/20 focus-visible:ring-warning",
           disabled && "opacity-50 cursor-not-allowed",
         )}
       />
+      {isNumberType && unit && <span className="text-sm text-secondary flex-shrink-0">{unit}</span>}
       {/* Only show the eye toggle for protected (password/API key) fields */}
       {!isNumberType && isProtected && (
         <Button

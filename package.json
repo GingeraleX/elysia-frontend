@@ -1,13 +1,13 @@
 {
   "name": "@enviria/frontend",
-  "version": "0.10.5",
+  "version": "0.11.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001 --webpack",
     "build": "next build --webpack",
     "build:clean": "rm -rf .next out && next build --webpack",
     "build:static": "cross-env NEXT_PUBLIC_IS_STATIC=true next build --webpack",
-    "build:proxy": "cross-env NEXT_PUBLIC_PROXY_MODE=true NEXT_PUBLIC_IS_STATIC=false next build --webpack",
+    "build:server": "cross-env NEXT_PUBLIC_IS_STATIC=false next build --webpack",
     "export": "chmod +x export.sh && ./export.sh",
     "assemble": "cross-env NEXT_PUBLIC_IS_STATIC=true next build --webpack && chmod +x export.sh && ./export.sh",
     "assemble:clean": "rm -rf .next out && cross-env NEXT_PUBLIC_IS_STATIC=true next build --webpack && chmod +x export.sh && ./export.sh",
@@ -17,7 +17,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "bun test app src tests/preset-history.test.ts && bun run lint",
+    "test": "bun test --isolate src tests/preset-history.test.ts tests/next-config-vendor.test.ts tests/tailwind-var-shorthand.test.ts && bun run lint",
     "test:e2e": "bun test tests/e2e",
     "test:browser": "playwright test"
   },
@@ -52,7 +52,6 @@
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
     "dagre": "0.8.5",
-    "embla-carousel-react": "8.6.0",
     "framer-motion": "14.10.1",
     "glslify": "7.1.1",
     "glslify-loader": "2.0.0",

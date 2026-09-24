@@ -12,6 +12,13 @@ export interface ModeStatusResponse {
   isOffline?: boolean;
   /** True when at least one cloud provider API key is configured on the backend */
   has_cloud_api_keys?: boolean;
+  /**
+   * Whether the tenant's sidebar may show the local/cloud switch.
+   *
+   * Absent means shown: the flag is what a tenant turns off, so a backend that
+   * does not report it leaves every reader with the switch they have today.
+   */
+  show_mode_switch?: boolean;
 }
 
 export interface ModeToggleResponse {
@@ -30,14 +37,22 @@ function normaliseMode(raw: string): SystemMode {
 /**
  * Get the current system mode (cloud vs local).
  */
-export async function getModeStatus(): Promise<ModeStatusResponse> {
+/**
+ * Read the processing mode. With no target this is the caller's own tenant, as
+ * the bearer token resolves it; naming an account adds `?user_id=`, which the
+ * backend turns into that account's tenant for an OWNER only (the inspector).
+ */
+export async function getModeStatus(targetUserId?: string): Promise<ModeStatusResponse> {
   try {
-    const { data, error } = await api.api.custom["mode-status"].get();
+    const { data, error } = await api.api.custom["mode-status"].get(
+      targetUserId ? { query: { user_id: targetUserId } } : {},
+    );
     if (error) return { mode: "cloud" };
     const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {
       ...body,
       mode: normaliseMode(typeof body.mode === "string" ? body.mode : "cloud"),
+      show_mode_switch: body.show_mode_switch !== false,
     } as ModeStatusResponse;
   } catch (error) {
     console.error("[getModeStatus] Error:", error);
@@ -48,9 +63,21 @@ export async function getModeStatus(): Promise<ModeStatusResponse> {
 /**
  * Switch the system mode between cloud and local.
  */
-export async function toggleMode(mode: SystemMode): Promise<ModeToggleResponse> {
+/**
+ * Switch the processing mode between cloud and local. The target rides in the
+ * query (`?user_id=`), not the body: the backend resolves the tenant from it for
+ * an OWNER, and pins everyone else to their own. With no target it is the
+ * caller's own mode, exactly as the sidebar toggle uses it.
+ */
+export async function toggleMode(
+  mode: SystemMode,
+  targetUserId?: string,
+): Promise<ModeToggleResponse> {
   try {
-    const { data, error } = await api.api.custom["toggle-mode"].post({ mode });
+    const { data, error } = await api.api.custom["toggle-mode"].post(
+      { mode },
+      targetUserId ? { query: { user_id: targetUserId } } : {},
+    );
     if (error) return { success: false, mode: "cloud" };
     const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
     return {

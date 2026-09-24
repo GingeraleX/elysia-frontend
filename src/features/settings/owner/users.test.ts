@@ -31,7 +31,6 @@ describe("userRow: the owner's own account", () => {
     expect(row.readOnly).toBe(true);
     expect(row.canApprove).toBe(false);
     expect(row.canReject).toBe(false);
-    expect(row.roleEditable).toBe(false);
   });
 
   it("is not confused with another account that has the same status", () => {
@@ -47,7 +46,6 @@ describe("userRow: the super-admin allowlist", () => {
     expect(row.readOnly).toBe(true);
     expect(row.canApprove).toBe(false);
     expect(row.canReject).toBe(false);
-    expect(row.roleEditable).toBe(false);
   });
 
   it("treats a missing locked flag as unlocked", () => {
@@ -73,7 +71,6 @@ describe("userRow: the approval gate", () => {
     const row = userRow(account(), "me");
     expect(row.canApprove).toBe(false);
     expect(row.canReject).toBe(false);
-    expect(row.roleEditable).toBe(true);
   });
 
   it("reads a row with no status column as approved, so it is not re-approved", () => {
@@ -86,6 +83,28 @@ describe("userRow: the approval gate", () => {
 
   it("normalises a lowercase status before deciding", () => {
     expect(userRow(account({ status: "pending" }), "me").canReject).toBe(true);
+  });
+});
+
+describe("userRow: the inspect jump", () => {
+  it("offers the jump for another account that belongs to a tenant", () => {
+    expect(userRow(account({ id: "u2" }), "me").canInspect).toBe(true);
+  });
+
+  it("withholds it from the owner's own row — that is just the Configuration page", () => {
+    expect(userRow(account({ id: "me" }), "me").canInspect).toBe(false);
+  });
+
+  it("withholds it from an account with no tenant to inspect", () => {
+    expect(userRow(account({ id: "u2", tenantId: null }), "me").canInspect).toBe(false);
+  });
+
+  it("still offers it for a locked super-admin: their role is immutable, their tenant is not", () => {
+    // canInspect is independent of readOnly, so the row jump matches the
+    // selector, which lists every tenancy including a super-admin's.
+    const row = userRow(account({ id: "u2", locked: true }), "me");
+    expect(row.readOnly).toBe(true);
+    expect(row.canInspect).toBe(true);
   });
 });
 

@@ -59,7 +59,7 @@ function stripComments(text: string): string {
   return text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
 }
 
-/** The page, its sections and their rule modules, minus the tests. */
+/** The owner section modules and their rule helpers, minus the tests. */
 function sources(): string[] {
   const dir = join(import.meta.dir);
   const isSource = (name: string) =>
@@ -68,7 +68,10 @@ function sources(): string[] {
     ...readdirSync(dir)
       .filter(isSource)
       .map((name) => join(dir, name)),
-    join(dir, "..", "owner-settings-component.tsx"),
+    // Deployment is a panel of the Configuration stack, so its name is declared
+    // alongside the other panels' and read through t(meta.labelKey). A scan that
+    // stopped at this directory would call that key dead while it is on screen.
+    join(dir, "../../configuration/sections-meta.tsx"),
   ];
 }
 
@@ -89,10 +92,9 @@ describe("the keys the owner page asks for", () => {
   it("are found by the scan", () => {
     // A scan that silently matches nothing would make every assertion below
     // vacuous, so it asserts its own coverage first.
-    expect(used.size).toBeGreaterThan(50);
-    expect(used.has("settings.owner.system.title")).toBe(true);
-    expect(used.has("settings.owner.tabs.users")).toBe(true);
-    expect(used.has("settings.saveChanges")).toBe(true);
+    expect(used.size).toBeGreaterThan(40);
+    expect(used.has("settings.owner.users.title")).toBe(true);
+    expect(used.has("settings.owner.models.title")).toBe(true);
   });
 
   it("resolve in every locale", () => {

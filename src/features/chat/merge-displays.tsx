@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
 import { ResultPayload, countResultObjects } from "@/domain/chat";
 import { at } from "@/lib/narrow";
-import RenderDisplay from "./render-display";
 import CodeDisplay from "./components/view-code-button";
-import MergedDisplayTabs from "./components/merged-display-tabs";
+import TabbedDisplays from "./components/tabbed-displays";
 import SourceDataSection from "./components/source-data-section";
 
 interface MergeDisplaysProps {
@@ -21,8 +20,6 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
   handleViewChange,
   handleResultPayloadChange,
 }) => {
-  const [activeTab, setActiveTab] = useState(`${baseKey}-tab-0`);
-
   if (!payloadsToMerge || payloadsToMerge.length === 0) {
     return null;
   }
@@ -39,42 +36,12 @@ const MergeDisplays: React.FC<MergeDisplaysProps> = ({
       collectionNames={payloadsToMerge.map((payload) => payload.metadata?.collection_name)}
       actions={<CodeDisplay payload={payloadsToMerge} handleViewChange={handleViewChange} />}
     >
-      <div className="flex items-center gap-2 mb-3 w-full">
-        <div className="flex overflow-x-auto gap-2 flex-nowrap scrollbar-thin scrollbar-thumb-foreground scrollbar-track-background_alt">
-          {payloadsToMerge.map((payload, idx) => {
-            const tabValue = `${baseKey}-tab-${idx}`;
-            const tabTitle = payload.metadata?.collection_name || `Collection ${idx + 1}`;
-            return (
-              <MergedDisplayTabs
-                key={`${baseKey}-tab-${idx}`}
-                baseKey={baseKey}
-                tabValue={tabValue}
-                idx={idx}
-                tabTitle={tabTitle}
-                setActiveTab={setActiveTab}
-                activeTab={activeTab}
-              />
-            );
-          })}
-        </div>
-      </div>
-      <div className="flex flex-col gap-4">
-        {payloadsToMerge.map((payload, idx) => {
-          const tabValue = `${baseKey}-tab-${idx}`;
-          if (activeTab !== tabValue) return null;
-
-          return (
-            <div key={`${baseKey}-content-${idx}`}>
-              <RenderDisplay
-                payload={payload}
-                index={idx}
-                handleResultPayloadChange={handleResultPayloadChange}
-                messageId={messageId}
-              />
-            </div>
-          );
-        })}
-      </div>
+      <TabbedDisplays
+        payloads={payloadsToMerge}
+        baseKey={baseKey}
+        messageId={messageId}
+        handleResultPayloadChange={handleResultPayloadChange}
+      />
     </SourceDataSection>
   );
 };

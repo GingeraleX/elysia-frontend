@@ -1,4 +1,5 @@
 import type { TenantTheme } from "@/domain/theme";
+import { CARD_RELIEF_DEFAULT } from "@/domain/theme";
 import { DEFAULT_GLOBE_SETTINGS } from "@/features/threejs/globe-config";
 
 /**
@@ -66,26 +67,35 @@ export const DEFAULT_THEME: TenantTheme = {
     },
   },
   typography: {
-    fontFamily: "geist",
+    fontFamily: "space-grotesk",
     customFontUrl: null,
     customFontFamily: null,
     baseFontSizePx: 14,
     headingScaleRatio: 1.25,
-    monoFontFamily: "geist-mono",
+    monoFontFamily: "jetbrains-mono",
     customMonoFontUrl: null,
     customMonoFontFamily: null,
+    sidebarEyebrowSizePx: 10,
+    sidebarBrandSizePx: 20,
   },
   layout: {
     borderRadiusBase: 6,
     spacingDensity: "default",
     sidebarVariant: "default",
     sidebarCollapsedByDefault: false,
-    layoutPreset: "default",
+    // The packaged default IS the Enviria preset: the house shell, at the width
+    // the house style was drawn at. A tenant that never saved a theme renders
+    // this, so "the default" and "the Enviria preset" are the same object and
+    // there is no second palette to drift away from.
+    layoutPreset: "enviria",
+    sidebarWidthPx: 240,
+    sidebarRowSpacingPx: 4,
   },
   components: {
     buttonRoundness: "rounded",
     cardStyle: "flat",
     cardElevationIntensity: 50,
+    cardReliefIntensity: CARD_RELIEF_DEFAULT,
     chatBubbleStyle: "flat",
     tableRowDensity: "default",
     animationsEnabled: true,
@@ -93,7 +103,7 @@ export const DEFAULT_THEME: TenantTheme = {
     showBlobInSidebar: false,
     showBlobOnLogin: true,
     showBlobInBackground: false,
-    showBlobInChat: false,
+    showBlobInChat: true,
   },
   blob: {
     // Tessellation, the two shading switches, antialiasing, the pixel-ratio cap

@@ -1,14 +1,16 @@
 "use client";
 
 import React from "react";
-import { IoKeyOutline, IoWarning, IoAdd } from "react-icons/io5";
+import { IoWarning, IoAdd } from "react-icons/io5";
 import { FaFileImport } from "react-icons/fa";
 import { Button } from "../../../components/ui/button";
 import { motion } from "framer-motion";
-import { SettingCard, SettingHeader, SettingGroup, SettingItem } from "../setting-components";
+import { SettingItem } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import SettingKey from "../setting-key";
 import { BackendConfig } from "@/domain/objects";
 import { useLocalization } from "@/contexts/localization-context";
+import { CONFIG_SECTION_META } from "../sections-meta";
 
 interface ApiKeysSectionProps {
   currentUserConfig: BackendConfig | null;
@@ -36,14 +38,16 @@ export default function ApiKeysSection({
 }: ApiKeysSectionProps) {
   const { t } = useLocalization();
   return (
-    <SettingCard>
-      <SettingHeader
-        icon={<IoKeyOutline />}
-        buttonText={t("settings.apiKeys.importEnv")}
-        buttonIcon={<FaFileImport />}
-        className="bg-alt_color_b"
-        header={t("settings.apiKeys.title")}
-        onClick={onOpenEnvModal}
+    <Panel>
+      <PanelHeader
+        icon={CONFIG_SECTION_META.apiKeys.icon}
+        iconClassName={CONFIG_SECTION_META.apiKeys.iconClassName}
+        title={t(CONFIG_SECTION_META.apiKeys.labelKey)}
+        action={{
+          icon: <FaFileImport />,
+          label: t("settings.apiKeys.importEnv"),
+          onClick: onOpenEnvModal,
+        }}
       />
 
       {apiKeysIssues.length > 0 && (
@@ -80,7 +84,7 @@ export default function ApiKeysSection({
         </motion.div>
       )}
 
-      <SettingGroup>
+      <PanelBody>
         {Object.entries(currentUserConfig?.settings.API_KEYS || {})
           .filter(([key]) => key.startsWith("new_key"))
           .map(([key, value]) => (
@@ -119,7 +123,7 @@ export default function ApiKeysSection({
             <span className="whitespace-nowrap">{t("settings.apiKeys.addApiKey")}</span>
           </Button>
         </div>
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

@@ -10,10 +10,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-text: var(--font-text), system-ui, sans-serif;
-  --font-heading: var(--font-heading), Georgia, serif;
-  --font-display: var(--font-heading), Georgia, serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  /* First-paint fallbacks only. next/font (app/layout.tsx) and the theme
+     injector set the live --font-* on <body>, which every descendant — including
+     portaled dropdowns, selects and popovers — inherits. These must NOT reference
+     themselves: a self-referential custom property is a cycle and computes to
+     invalid, which silently dropped the whole font pipeline. */
+  --font-text: system-ui, sans-serif;
+  --font-heading: Georgia, serif;
+  --font-display: Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -343,7 +348,7 @@ body {
 
 @layer base {
   :root,
-  [data-color-mode="dark"] {
+  [data-theme-mode="dark"] {
     /* Enviria default palette — mirrors DEFAULT_THEME in
        app/components/theme/utils/themeDefaults.ts. These are the values the
        very first paint uses, before cssVarInjector rewrites them at runtime. */
@@ -383,7 +388,7 @@ body {
   }
 
   /* ── Light theme ─────────────────────────────────────────────────────────── */
-  [data-color-mode="light"] {
+  [data-theme-mode="light"] {
     /* Enviria light palette — the lightPalette of DEFAULT_THEME. */
     --background: 0 0% 100%;
     --background_alt: 220 16% 96%;
@@ -428,26 +433,30 @@ body {
   body {
     @apply bg-background text-primary;
   }
-}
 
-/* ── Heading scale (set by cssVarInjector via --h1-size … --h6-size) ──────── */
-h1 {
-  font-size: var(--h1-size, 1.802em);
-}
-h2 {
-  font-size: var(--h2-size, 1.602em);
-}
-h3 {
-  font-size: var(--h3-size, 1.424em);
-}
-h4 {
-  font-size: var(--h4-size, 1.266em);
-}
-h5 {
-  font-size: var(--h5-size, 1.125em);
-}
-h6 {
-  font-size: var(--h6-size, 1em);
+  /* ── Heading scale (set by cssVarInjector via --h1-size … --h6-size) ────────
+     It belongs to the base layer on purpose. An unlayered rule outranks every
+     layered one, so a heading that asks for a size of its own — `text-sm` on a
+     source card, `prose-headings:text-xl` on a model's markdown — was ignored
+     and the tenant's scale was applied to every heading instead. */
+  h1 {
+    font-size: var(--h1-size, 1.802em);
+  }
+  h2 {
+    font-size: var(--h2-size, 1.602em);
+  }
+  h3 {
+    font-size: var(--h3-size, 1.424em);
+  }
+  h4 {
+    font-size: var(--h4-size, 1.266em);
+  }
+  h5 {
+    font-size: var(--h5-size, 1.125em);
+  }
+  h6 {
+    font-size: var(--h6-size, 1em);
+  }
 }
 
 /* ── Mono font (set by cssVarInjector via --font-mono) ─────────────────────── */
@@ -501,14 +510,49 @@ main {
 /* ── Card styles ──────────────────────────────────────────────────────────── */
 :root {
   --card-elevation: 1;
+  --card-relief: 0;
+  --card-relief-depth: 0;
+  --elevation-shadow: none;
+  --surface-lift: 0 0% 100%;
+  --surface-sink: 0 0% 0%;
 }
-[data-card-style="elevated"] .rounded-xl,
-[data-card-style="elevated"] .rounded-lg {
-  box-shadow:
+[data-card-style="elevated"] {
+  --elevation-shadow:
     0 calc(4px * var(--card-elevation)) calc(24px * var(--card-elevation)) 0
       rgba(0, 0, 0, calc(0.32 * var(--card-elevation))),
     0 calc(1.5px * var(--card-elevation)) calc(6px * var(--card-elevation)) 0
       rgba(0, 0, 0, calc(0.18 * var(--card-elevation)));
+}
+[data-card-style="elevated"] .rounded-xl,
+[data-card-style="elevated"] .rounded-lg,
+[data-card-style="elevated"] .elevated-surface {
+  box-shadow: var(--elevation-shadow);
+}
+/* Neumorphism: the surface keeps its own fill and the relief comes from a pair
+   of shadows — a lit edge and a shaded one, both taken from the page's own
+   background. The relief is bipolar: a positive number carves the surface out
+   of the page (lit at the top left, shaded at the bottom right) and a negative
+   one presses it into the page, which swaps the two edges. The offsets follow
+   the sign; the blur only follows the size, so the two factors are separate. */
+[data-card-style="soft"] {
+  --elevation-shadow:
+    calc(-6px * var(--card-relief)) calc(-6px * var(--card-relief))
+      calc(16px * var(--card-relief-depth)) hsl(var(--surface-lift) / 0.65),
+    calc(6px * var(--card-relief)) calc(6px * var(--card-relief))
+      calc(16px * var(--card-relief-depth)) hsl(var(--surface-sink) / 0.8);
+  /* A control is smaller than a card, so its pair is tighter. */
+  --elevation-shadow-control:
+    calc(-4px * var(--card-relief)) calc(-4px * var(--card-relief))
+      calc(10px * var(--card-relief-depth)) hsl(var(--surface-lift) / 0.65),
+    calc(4px * var(--card-relief)) calc(4px * var(--card-relief))
+      calc(10px * var(--card-relief-depth)) hsl(var(--surface-sink) / 0.8);
+}
+[data-card-style="soft"] .rounded-xl,
+[data-card-style="soft"] .rounded-lg {
+  box-shadow: var(--elevation-shadow);
+}
+[data-card-style="soft"] .elevated-surface {
+  box-shadow: var(--elevation-shadow-control);
 }
 [data-card-style="outlined"] .rounded-xl,
 [data-card-style="outlined"] .rounded-lg {
@@ -575,6 +619,24 @@ main {
   box-shadow:
     0 1px 0 hsl(var(--primary) / 0.04) inset,
     0 30px 60px -30px hsl(0 0% 0% / 0.6);
+}
+
+/* The mobile drawer hangs over the entity stage, where the page behind it is
+   bright and moving; at the shared glass's 0.55 alpha the menu entries read
+   straight through it. The drawer wears its own, denser variant rather than a
+   change to the token every other glass surface wears. */
+.surface-glass-dense {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--background_alt) / 0.94),
+    hsl(var(--background) / 0.97)
+  );
+  border: 1px solid hsl(var(--border) / 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 1px 0 hsl(var(--primary) / 0.04) inset,
+    0 30px 60px -30px hsl(0 0 0% / 0.6);
 }
 
 /* Radix positions every popup (dropdown menu, select, popover, tooltip,
@@ -685,7 +747,9 @@ main {
 
 .eyebrow {
   font-family: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, monospace);
-  font-size: 10px;
+  /* rem, not px: group titles scale with the Typography base size like all
+     other body type (0.7143rem = the tuned 10px at the 14px default base). */
+  font-size: 0.7143rem;
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -867,7 +931,9 @@ main {
 
 [data-layout-preset="enviria"] .eyebrow {
   font-family: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, monospace);
-  font-size: 10px;
+  /* The Typography "group title" slider drives this; the rem is only the
+     first-paint fallback before the injector publishes the px value. */
+  font-size: var(--sidebar-eyebrow-size, 0.7143rem);
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;

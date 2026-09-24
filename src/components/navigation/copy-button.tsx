@@ -84,7 +84,7 @@ const CopyToClipboardButton: React.FC<CopyToClipboardProps> = ({ copyText }) => 
 };
 
 /** Pre-clipboard-API copy: works in insecure contexts and older Safari. */
-function legacyCopy(text: string): boolean {
+export function legacyCopy(text: string): boolean {
   try {
     const area = document.createElement("textarea");
     area.value = text;

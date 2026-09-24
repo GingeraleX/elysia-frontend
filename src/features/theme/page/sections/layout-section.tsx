@@ -8,16 +8,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../../components/ui/select";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "@/features/configuration/setting-components";
+import { SettingItem, SettingTitle } from "@/features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
-import { BORDER_RADIUS_RANGE, LAYOUT_PRESETS, SPACING_DENSITIES } from "../data/layout-options";
+import {
+  LAYOUT_PRESETS,
+  SIDEBAR_ROW_SPACING_RANGE,
+  SIDEBAR_WIDTH_RANGE,
+  SPACING_DENSITIES,
+} from "../data/layout-options";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
@@ -44,13 +44,13 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
   );
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<IoGridOutline />}
-        className="bg-accent"
-        header={tr("settings.theme.lay.header", "Layout & Spacing")}
+        iconClassName="bg-accent"
+        title={tr("settings.theme.lay.header", "Layout & Spacing")}
       />
-      <SettingGroup>
+      <PanelBody>
         {/* Layout Preset Picker */}
         <SettingItem>
           <SettingTitle
@@ -82,7 +82,8 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
                     </span>
                     {isActive && (
                       <span className="flex items-center gap-1 text-[10px] text-highlight font-medium">
-                        <IoCheckmark className="text-xs" /> Active
+                        <IoCheckmark className="text-xs" />{" "}
+                        {tr("settings.theme.lay.active", "Active")}
                       </span>
                     )}
                   </button>
@@ -94,28 +95,58 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
 
         <SettingItem>
           <SettingTitle
-            title={tr("settings.theme.lay.borderRadius", "Border Radius")}
+            title={tr("settings.theme.lay.sidebarWidth", "Sidebar Width")}
             description={tr(
-              "settings.theme.lay.borderRadiusDesc",
-              "Corner radius applied to cards and inputs",
+              "settings.theme.lay.sidebarWidthDesc",
+              "Expanded sidebar width in pixels — independent of the base font size",
             )}
           />
           <div className="flex flex-1 items-center gap-3">
             <input
               type="range"
-              min={BORDER_RADIUS_RANGE.min}
-              max={BORDER_RADIUS_RANGE.max}
-              step={BORDER_RADIUS_RANGE.step}
-              value={layout.borderRadiusBase}
-              onChange={(e) => set("borderRadiusBase", Number(e.target.value))}
+              min={SIDEBAR_WIDTH_RANGE.min}
+              max={SIDEBAR_WIDTH_RANGE.max}
+              step={SIDEBAR_WIDTH_RANGE.step}
+              value={layout.sidebarWidthPx}
+              onChange={(e) => set("sidebarWidthPx", Number(e.target.value))}
               className="flex-1 max-w-xs accent-highlight"
             />
             <SliderValueInput
-              value={layout.borderRadiusBase}
-              min={BORDER_RADIUS_RANGE.min}
-              max={BORDER_RADIUS_RANGE.max}
-              step={BORDER_RADIUS_RANGE.step}
-              onChange={(v) => set("borderRadiusBase", v)}
+              value={layout.sidebarWidthPx}
+              min={SIDEBAR_WIDTH_RANGE.min}
+              max={SIDEBAR_WIDTH_RANGE.max}
+              step={SIDEBAR_WIDTH_RANGE.step}
+              onChange={(v) => set("sidebarWidthPx", v)}
+              format={(v) => `${v}px`}
+              className="text-sm text-secondary w-10 text-right"
+            />
+          </div>
+        </SettingItem>
+
+        <SettingItem>
+          <SettingTitle
+            title={tr("settings.theme.lay.sidebarRowSpacing", "Sidebar Row Spacing")}
+            description={tr(
+              "settings.theme.lay.sidebarRowSpacingDesc",
+              "The space between the sidebar rows, in both layouts",
+            )}
+          />
+          <div className="flex flex-1 items-center gap-3">
+            <input
+              type="range"
+              min={SIDEBAR_ROW_SPACING_RANGE.min}
+              max={SIDEBAR_ROW_SPACING_RANGE.max}
+              step={SIDEBAR_ROW_SPACING_RANGE.step}
+              value={layout.sidebarRowSpacingPx}
+              onChange={(e) => set("sidebarRowSpacingPx", Number(e.target.value))}
+              className="flex-1 max-w-xs accent-highlight"
+            />
+            <SliderValueInput
+              value={layout.sidebarRowSpacingPx}
+              min={SIDEBAR_ROW_SPACING_RANGE.min}
+              max={SIDEBAR_ROW_SPACING_RANGE.max}
+              step={SIDEBAR_ROW_SPACING_RANGE.step}
+              onChange={(v) => set("sidebarRowSpacingPx", v)}
               format={(v) => `${v}px`}
               className="text-sm text-secondary w-10 text-right"
             />
@@ -153,22 +184,27 @@ export function LayoutSection({ theme, updateSection }: SectionProps) {
           </div>
         </SettingItem>
 
-        <SettingItem>
-          <SettingTitle
-            title={tr("settings.theme.lay.sidebarCollapsed", "Start Sidebar Collapsed")}
-            description={tr(
-              "settings.theme.lay.sidebarCollapsedDesc",
-              "Sidebar starts collapsed on every page load",
-            )}
-          />
-          <div className="flex flex-1 items-center">
-            <Toggle
-              value={layout.sidebarCollapsedByDefault}
-              onChange={(v) => set("sidebarCollapsedByDefault", v)}
+        {/* Only the Enviria layout has a sidebar that can start collapsed —
+            the classic one is fixed, so the switch would be a setting for
+            something the reader cannot see. */}
+        {layout.layoutPreset === "enviria" && (
+          <SettingItem>
+            <SettingTitle
+              title={tr("settings.theme.lay.sidebarCollapsed", "Start Sidebar Collapsed")}
+              description={tr(
+                "settings.theme.lay.sidebarCollapsedDesc",
+                "Sidebar starts collapsed on every page load",
+              )}
             />
-          </div>
-        </SettingItem>
-      </SettingGroup>
-    </SettingCard>
+            <div className="flex flex-1 items-center">
+              <Toggle
+                value={layout.sidebarCollapsedByDefault}
+                onChange={(v) => set("sidebarCollapsedByDefault", v)}
+              />
+            </div>
+          </SettingItem>
+        )}
+      </PanelBody>
+    </Panel>
   );
 }

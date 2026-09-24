@@ -1,11 +1,15 @@
 /**
- * What the import page accepts, and the two conversions it needs to talk to the
- * backend: a filename → MIME type, and the app's base URL → the socket URL.
+ * What the import page accepts, and the conversion it needs to talk to the
+ * backend: a filename → MIME type.
  *
  * The MIME table exists because `File.type` is empty for several extensions the
  * page advertises — `.md` and `.docx` most commonly — and the backend picks its
  * preprocessor by MIME. A file that arrives as `application/octet-stream` is
  * treated as unknown and rejected, so guessing by extension is not cosmetic.
+ *
+ * The websocket URL the page used to build here is gone: `components/host` is
+ * the one place that knows how a socket URL is put together, and the import
+ * socket now asks it for `process_collection` like every other socket does.
  */
 
 /** The `accept` attribute of the file input. Keep in step with ACCEPT_LABEL. */
@@ -44,16 +48,3 @@ export function guessMimeFromExtension(filename: string): string {
   const ext = filename.toLowerCase().split(".").pop() ?? "";
   return MIME_BY_EXTENSION[ext] ?? UNKNOWN_MIME;
 }
-
-/**
- * The websocket endpoint for a collection run, derived from the app's base URL.
- *
- * `http` → `ws` and `https` → `wss` fall out of the same replacement, which is
- * why it is one rule rather than a branch.
- */
-export function wsUrl(host: string): string {
-  return `${host.replace(/^http/, "ws")}/ws/process_collection`;
-}
-
-/** The endpoint the page used before it was a function — kept for SSR renders. */
-export const SSR_WS_URL = "ws://localhost:3000/ws/process_collection";

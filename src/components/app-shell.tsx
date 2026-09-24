@@ -1,9 +1,10 @@
 "use client";
 
 import { useAuth } from "@/contexts/auth-context";
+import { useLocalization } from "@/contexts/localization-context";
 import { ShellLayout } from "@/components/layout/shell-layout";
 import { UserProfile } from "@/features/auth/user-profile";
-import React, { useContext, Suspense, useEffect } from "react";
+import React, { useContext, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import nextDynamic from "next/dynamic";
 import { RouterContext } from "../contexts/router-context";
@@ -12,69 +13,51 @@ import ConfirmationModal from "./dialog/confirmation-modal";
 import { CollectionProvider } from "../contexts/collection-context";
 import { ConversationProvider } from "../contexts/conversation-context";
 import { SocketProvider } from "../contexts/socket-context";
-import { EvaluationProvider } from "../contexts/evaluation-context";
 import { ProcessingProvider } from "../contexts/processing-context";
 import { ThemeProvider } from "../features/theme/theme-provider";
 import { useTheme } from "../features/theme/theme-context";
-import { SidebarProvider, useSidebar } from "./ui/sidebar";
+import { SidebarProvider } from "./ui/sidebar";
 import { RouterProvider } from "../contexts/router-context";
 import SidebarComponent from "./navigation/sidebar-component";
 import { SidebarTrigger } from "./ui/sidebar";
-import { PageLoader } from "./loading/loading-spinner";
-import { FullScreenLoader } from "./loading/full-screen-loader";
+import { LoadingIndicator } from "./loading/loading-indicator";
 import { publicPath } from "./host";
 import { resolveBrandName } from "@/domain/config/brand";
 
-// ⚡ Dynamic imports - load only the page user needs
-// Saves 80%+ on initial bundle size!
-// Shows CompactLoader during page transitions
+// Shows the shared loading indicator during page transitions
 const ChatPage = nextDynamic(() => import("@/views/chat-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const DataPage = nextDynamic(() => import("@/views/data-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const CollectionPage = nextDynamic(() => import("@/views/collection-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const ImportDataPage = nextDynamic(() => import("@/views/import-data-page"), {
-  loading: () => <PageLoader />,
-});
-const SettingsPage = nextDynamic(() => import("@/views/settings-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 /**
- * The three-tier User / Admin / Owner console.
- *
- * It used to be imported by nothing at all: `?page=settings` is the tenant
- * configuration page, so the super-admin controls had no address and no entry
- * point. `?page=admin` is that address now, and the sidebar offers it to ADMIN
- * and OWNER only. The page itself keeps its per-tier permission model — the
- * role gate below decides who lands here, the page decides what they see.
+ * The Settings hub: one page addressed by `&section=<id>`, holding the user,
+ * admin and owner subpages. It replaces both the standalone Configuration page
+ * and the separate admin console — the Configuration editor is now the owner
+ * tier's "configuration" section, and the theme editor is split into the user's
+ * appearance and the admin's branding, all mounted by the hub.
  */
-const AdminSettingsPage = nextDynamic(() => import("@/features/settings/settings-page"), {
-  loading: () => <PageLoader />,
-});
-const EvalPage = nextDynamic(() => import("@/views/eval-page"), {
-  loading: () => <PageLoader />,
-});
-const FeedbackPage = nextDynamic(() => import("@/views/feedback-page"), {
-  loading: () => <PageLoader />,
+const SettingsHub = nextDynamic(() => import("@/features/settings/settings-hub"), {
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const ElysiaPage = nextDynamic(() => import("@/views/elysia-page"), {
-  loading: () => <PageLoader />,
-});
-const ThemePage = nextDynamic(() => import("@/views/theme-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const DisplayPage = nextDynamic(() => import("@/views/display-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const LoginPage = nextDynamic(() => import("@/views/login-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 const FilesPage = nextDynamic(() => import("@/views/files-page"), {
-  loading: () => <PageLoader />,
+  loading: () => <LoadingIndicator layout="pane" />,
 });
 
 /**
@@ -92,7 +75,7 @@ const FilesPage = nextDynamic(() => import("@/views/files-page"), {
  */
 export function AppShell() {
   return (
-    <Suspense fallback={<FullScreenLoader />}>
+    <Suspense fallback={<LoadingIndicator layout="screen" />}>
       <WorkspaceContent />
     </Suspense>
   );
@@ -119,28 +102,24 @@ function WorkspaceContent() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Handle authentication-based redirects (must be at top level, not conditional)
+  // A bare workspace address means chat; write it so the address bar describes
+  // the view. The sign-in address is the router's to fold: it resolves
+  // ?page=login to chat for an account and keeps it for a guest, who reaches it
+  // from the quota dialog — bouncing guests here used to undo that sign-in.
   React.useEffect(() => {
-    if (user || isGuest) {
-      // Read the current URL param directly to avoid the race where
-      // currentPage state hasn't been set yet from the first searchParams effect.
-      const pageParam = searchParams.get("page");
-      if (pageParam === "login" || pageParam === null) {
-        // Authenticated user on login or bare URL → go to chat
-        setCurrentLocation();
-      }
-      // All other valid pages (data, settings, etc.) are preserved on reload.
+    if ((user || isGuest) && searchParams.get("page") === null) {
+      setCurrentLocation();
     }
   }, [user, isGuest, searchParams]);
 
   // Show initial generic loading screen
   if (isInitializing) {
-    return <FullScreenLoader />;
+    return <LoadingIndicator layout="screen" />;
   }
 
   // Show loading state while auth is checking
   if (isLoading) {
-    return <FullScreenLoader />;
+    return <LoadingIndicator layout="screen" />;
   }
 
   // User is authenticated or guest - show main app
@@ -168,17 +147,19 @@ function WorkspaceContent() {
 /**
  * The floating avatar bubble, for desktop only.
  *
- * It is the sole account entry point in the default layout. Enviria already
- * carries a full profile row in the sidebar footer, so the bubble just
- * duplicated it over the page header — it comes back only when that sidebar is
- * collapsed off-canvas, where the footer row is out of reach. Mobile never uses
- * it either: MobileHeader renders the inline avatar instead.
+ * It is the sole account entry point in the default layout, whose sidebar has
+ * no profile row of its own. Enviria carries the account in its sidebar
+ * footer, and as a drawer that footer is simply behind the panel: the reader
+ * opens the panel and the account is there. The bubble used to come back
+ * while that panel was closed, which put a second, floating copy of the
+ * account on a page that had already said where the account lived — and a
+ * door the reader never asked for. Mobile never uses the bubble either:
+ * MobileHeader renders the inline avatar instead.
  */
 function DesktopAccountEntry() {
   const { theme } = useTheme();
-  const { state } = useSidebar();
 
-  if (theme.layout.layoutPreset === "enviria" && state === "expanded") {
+  if (theme.layout.layoutPreset === "enviria") {
     return null;
   }
 
@@ -207,29 +188,46 @@ function setCurrentLocation() {
 function AppProviders({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   return (
-    <CollectionProvider>
-      <ConversationProvider>
-        <SocketProvider>
-          <EvaluationProvider>
+    // RouterProvider must sit above ConversationProvider: the conversation
+    // provider reads changePage from RouterContext to write ?conversation= when
+    // a conversation is selected. Below RouterProvider it got the context's
+    // no-op default, so the address never changed and the selection effect kept
+    // snapping back to the newest (still-streaming) conversation.
+    <RouterProvider>
+      <CollectionProvider>
+        <ConversationProvider>
+          <SocketProvider>
             <ProcessingProvider>
               <ThemeProvider userId={user?.id}>
-                <ThemedSidebarProvider>
-                  <RouterProvider>{children}</RouterProvider>
-                </ThemedSidebarProvider>
+                <ThemedSidebarProvider>{children}</ThemedSidebarProvider>
               </ThemeProvider>
             </ProcessingProvider>
-          </EvaluationProvider>
-        </SocketProvider>
-      </ConversationProvider>
-    </CollectionProvider>
+          </SocketProvider>
+        </ConversationProvider>
+      </CollectionProvider>
+    </RouterProvider>
   );
 }
 
-/** Reads sidebar collapsed default from active theme before mounting SidebarProvider */
+/**
+ * Reads the sidebar's collapsed default from the active theme, and decides
+ * whether it may collapse at all.
+ *
+ * The Enviria sidebar slides out of the way and its own handle is the door.
+ * The classic one is fixed: its panel has no handle, so a shortcut that moved
+ * it would leave the reader with no way to bring it back. The state is
+ * therefore controlled here rather than left to a trigger the classic layout
+ * does not have.
+ */
 function ThemedSidebarProvider({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();
+  const isEnviria = theme.layout.layoutPreset === "enviria";
   return (
-    <SidebarProvider defaultOpen={!theme.layout.sidebarCollapsedByDefault}>
+    <SidebarProvider
+      open={isEnviria ? undefined : true}
+      onOpenChange={isEnviria ? undefined : () => {}}
+      defaultOpen={!theme.layout.sidebarCollapsedByDefault}
+    >
       {children}
     </SidebarProvider>
   );
@@ -242,11 +240,12 @@ function ThemedSidebarProvider({ children }: { children: React.ReactNode }) {
  */
 function MobileHeader() {
   const { theme } = useTheme();
+  const { t } = useLocalization();
   const wl = theme.whiteLabel;
   return (
     <header className="lg:hidden flex items-center justify-between px-3 h-14 shrink-0 border-b border-border bg-background/90 backdrop-blur-sm z-30 relative">
       {/* Left: hamburger */}
-      <SidebarTrigger className="h-9 w-9 text-primary shrink-0" />
+      <SidebarTrigger label={t("nav.toggleSidebar")} className="h-9 w-9 text-primary shrink-0" />
 
       {/* Centre: logo + name */}
       <div className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
@@ -270,29 +269,14 @@ function MobileHeader() {
  * Main authenticated app content
  */
 function AuthenticatedApp() {
-  const { currentPage, changePage } = useContext(RouterContext);
+  const { currentPage } = useContext(RouterContext);
   const { isConfirmModalOpen } = useContext(ToastContext);
-  const { user } = useAuth();
-
-  /* The console holds tenant-wide and infrastructure controls, so the workspace
-     refuses to mount it for anyone who is not ADMIN or OWNER. The backend
-     refuses again per route; this gate is what keeps a typed URL from landing a
-     guest on a page that can only talk to endpoints they cannot use. */
-  const canAdmin = user?.role === "ADMIN" || user?.role === "OWNER";
-  const mustLeaveAdmin = currentPage === "admin" && !canAdmin;
-
-  useEffect(() => {
-    if (mustLeaveAdmin) changePage("chat", {}, true);
-  }, [mustLeaveAdmin, changePage]);
 
   return (
     <ShellLayout>
       <div className="flex w-full h-full">
         {/* Sidebar Navigation — Sheet/drawer on mobile, permanent on desktop */}
         <SidebarComponent />
-
-        {/* Desktop: floating re-open button — only visible when sidebar is fully collapsed (offcanvas) */}
-        <SidebarTrigger className="hidden peer-data-[state=collapsed]:flex fixed top-3 left-3 z-50 h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground shadow-md hover:bg-accent hover:text-black transition-colors" />
 
         {/* Content column — mobile header + scrollable page area */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-x-hidden">
@@ -306,13 +290,12 @@ function AuthenticatedApp() {
             {currentPage === "data" && <DataPage />}
             {currentPage === "collection" && <CollectionPage />}
             {currentPage === "import" && <ImportDataPage />}
-            {currentPage === "settings" && <SettingsPage />}
-            {currentPage === "admin" && canAdmin && <AdminSettingsPage />}
-            {currentPage === "eval" && <EvalPage />}
-            {currentPage === "feedback" && <FeedbackPage />}
+            {currentPage === "settings" && <SettingsHub />}
             {currentPage === "elysia" && <ElysiaPage />}
-            {currentPage === "theme" && <ThemePage />}
             {currentPage === "display" && <DisplayPage />}
+            {/* Guests only — the router folds ?page=login into chat for an
+                account, so the sign-in card never paints inside the workspace
+                for one. A guest reaches it from the quota dialog to upgrade. */}
             {currentPage === "login" && <LoginPage />}
             {currentPage === "files" && <FilesPage />}
           </main>

@@ -8,7 +8,6 @@
  */
 
 import type { AdminRole, AdminUser } from "@/lib/api/admin-users";
-import { readOption } from "./form";
 import { statusOf } from "./labels";
 
 /**
@@ -23,7 +22,10 @@ export const ASSIGNABLE_ROLES = ["USER", "ADMIN"] as const satisfies readonly Ad
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 export function readRole(raw: string): AssignableRole {
-  return readOption(ASSIGNABLE_ROLES, raw, "USER");
+  // Checked against the options the select actually offers rather than cast: a
+  // stale draft from a deployment that offered another role cannot be saved back
+  // as a value the backend would refuse.
+  return ASSIGNABLE_ROLES.find((role) => role === raw) ?? "USER";
 }
 
 export interface UserRow {
@@ -35,7 +37,14 @@ export interface UserRow {
   canApprove: boolean;
   /** Offered only while waiting, and withdrawn once decided. */
   canReject: boolean;
-  roleEditable: boolean;
+  /**
+   * Jump into this account's tenant configuration. Offered for any account that
+   * belongs to a tenant other than the owner's own row — inspecting your own
+   * config is just the Configuration page, with no target. Independent of
+   * `readOnly`: a locked super-admin's role cannot be edited, but their tenant's
+   * configuration can still be inspected.
+   */
+  canInspect: boolean;
 }
 
 export function userRow(user: AdminUser, authUserId: string | undefined): UserRow {
@@ -49,6 +58,6 @@ export function userRow(user: AdminUser, authUserId: string | undefined): UserRo
     // approved would only churn the audit log.
     canApprove: !readOnly && status !== "APPROVED",
     canReject: !readOnly && status === "PENDING",
-    roleEditable: !readOnly,
+    canInspect: !isSelf && Boolean(user.tenantId),
   };
 }

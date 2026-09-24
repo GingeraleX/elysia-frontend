@@ -2,7 +2,13 @@
 
 import { BsEye, BsEyeSlash } from "react-icons/bs";
 
-// ─── Progress bar ─────────────────────────────────────────────────────────────
+import { StatusPill } from "@/components/ui/status";
+import { cn } from "@/lib/utils";
+
+/**
+ * The progress of a run: what is happening, whether the pages are being read by
+ * a vision model, and how far along it is.
+ */
 export function ProgressBar({
   percent,
   label,
@@ -13,41 +19,34 @@ export function ProgressBar({
   percent: number;
   label: string;
   visionActive: boolean | null;
-  visionOnLabel?: string;
-  visionOffLabel?: string;
+  visionOnLabel: string;
+  visionOffLabel: string;
 }) {
   const done = percent >= 100;
+
   return (
-    <div style={{ marginTop: "12px" }}>
-      <div className="flex items-center justify-between mb-1.5 gap-2">
-        <span className="text-sm font-semibold text-primary truncate">{label}</span>
-        <div className="flex items-center gap-2 shrink-0">
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-sm font-semibold text-primary">{label}</span>
+        <div className="flex shrink-0 items-center gap-2">
           {/* Vision indicator — only shown while actively processing pages */}
           {visionActive !== null && (
-            <span
-              className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-all ${
-                visionActive
-                  ? "border-accent/40 bg-accent/10 text-accent"
-                  : "border-foreground bg-background text-secondary"
-              }`}
-            >
-              {visionActive ? <BsEye size={11} /> : <BsEyeSlash size={11} />}
-              <span>{visionActive ? (visionOnLabel ?? "Vision") : (visionOffLabel ?? "Text")}</span>
-            </span>
+            <StatusPill
+              tone={visionActive ? "accent" : "muted"}
+              icon={visionActive ? <BsEye size={11} /> : <BsEyeSlash size={11} />}
+              label={visionActive ? visionOnLabel : visionOffLabel}
+            />
           )}
-          <span className={`text-sm font-mono ${done ? "text-accent" : "text-highlight"}`}>
+          <span className={cn("font-mono text-sm", done ? "text-accent" : "text-highlight")}>
             {percent}%
           </span>
         </div>
       </div>
-      <div className="w-full h-[3px] rounded-sm overflow-hidden bg-foreground">
+      <div className="h-[3px] w-full overflow-hidden rounded-sm bg-border">
         <div
-          className={`h-full rounded-sm ${done ? "bg-gradient-to-r from-accent to-accent/60" : "bg-gradient-to-r from-highlight to-accent"}`}
+          className={cn("h-full rounded-sm", done ? "bg-accent" : "bg-highlight")}
           style={{
             width: `${percent}%`,
-            boxShadow: done
-              ? "0 0 10px hsl(var(--accent) / 0.4)"
-              : "0 0 10px hsl(var(--highlight) / 0.4)",
             transition: "width 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
         />

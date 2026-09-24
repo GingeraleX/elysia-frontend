@@ -124,3 +124,42 @@ export function resolveSelection(input: SelectionInput): SelectionOutcome {
     replaceUrl: false,
   };
 }
+
+/**
+ * Whether a conversation that was just created claims the address.
+ *
+ * The empty draft a tenant with no history yet is given is made while the
+ * history is read, and the router resolves the page in the same tick — so the
+ * page is read from the address rather than from the render that started the
+ * work. A reader who opened Settings must not be thrown back to the chat view
+ * by a draft they never asked for; a reader who is on the chat view gets the
+ * address, because that is the view the conversation belongs to.
+ */
+export function claimsAddress(page: string | null): boolean {
+  return !page || page === "chat";
+}
+
+/**
+ * The identity of an outcome: two outcomes with the same key are the same
+ * decision.
+ *
+ * The effect that reconciles the address with the saved conversations runs
+ * again on every re-render the URL, the previews or the current conversation
+ * changes. It has to be able to tell "the same decision again" from "a new
+ * decision", or it starts the load it has just started — which appends the
+ * conversation twice and replays its frames twice.
+ *
+ * The key names the conversation, not whether its transcript is in memory: the
+ * decision for a conversation is the same whether it is opened or loaded, and
+ * the two are told apart by the conversation itself being in the list.
+ */
+export function outcomeKey(outcome: SelectionOutcome): string {
+  switch (outcome.kind) {
+    case "stay":
+      return `stay:${outcome.reason}`;
+    case "redirect":
+      return `redirect:${outcome.id}`;
+    case "show":
+      return `show:${outcome.id}`;
+  }
+}

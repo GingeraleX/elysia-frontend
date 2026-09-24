@@ -19,7 +19,6 @@ const formatNumber = (num: number): string => {
 };
 
 const DataKPI: React.FC<DataKPIProps> = ({ loading, value, label, icon, color, lines }) => {
-  const [hasAnimated, setHasAnimated] = useState(false);
   const [displayNumber, setDisplayNumber] = useState(0);
 
   const bgColorClass = {
@@ -48,25 +47,20 @@ const DataKPI: React.FC<DataKPIProps> = ({ loading, value, label, icon, color, l
     return unsubscribe;
   }, [springValue]);
 
-  // Animate to target value when not loading
+  // Aim at the number that is true now, every time it changes.
+  //
+  // The count arrives after the tile mounts: the dashboard computes it from
+  // the list, so the first render still carries a zero. An animation that ran
+  // only once spent itself on that zero — the real number came in with
+  // nothing left to animate it, and every tile stayed at 0 until the reader
+  // pressed Refresh, which was the only thing that restarted the count.
   useEffect(() => {
-    if (!loading && !hasAnimated) {
-      springValue.set(value);
-      setHasAnimated(true);
-    }
-  }, [loading, value, springValue, hasAnimated]);
-
-  // Reset animation state when loading changes
-  useEffect(() => {
-    if (loading) {
-      setHasAnimated(false);
-      springValue.set(0);
-    }
-  }, [loading, springValue]);
+    springValue.set(loading ? 0 : value);
+  }, [loading, value, springValue]);
 
   return (
     <motion.div
-      className={`flex flex-row items-center justify-start flex-1 border-foreground ${lines ? "border border-dashed" : "border"} p-2 rounded-md gap-3`}
+      className={`flex flex-row items-center justify-start flex-1 border-border/50 ${lines ? "border border-dashed" : "border"} p-2 rounded-md gap-3`}
       initial={{ opacity: 0, y: 20, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{

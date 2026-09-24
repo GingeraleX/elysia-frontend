@@ -8,22 +8,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../../components/ui/select";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "@/features/configuration/setting-components";
+import { SettingItem, SettingTitle } from "@/features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { SliderValueInput } from "../controls/slider-value-input";
 import { Toggle } from "../controls/toggle";
 import {
   BUTTON_ROUNDNESS_OPTIONS,
-  CARD_ELEVATION_DEFAULT,
   CARD_ELEVATION_RANGE,
+  CARD_RELIEF_RANGE,
   CARD_STYLE_OPTIONS,
   COMPONENT_TOGGLE_FIELDS,
 } from "../data/components";
+import { CARD_ELEVATION_DEFAULT, CARD_RELIEF_DEFAULT } from "@/domain/theme";
+import { BORDER_RADIUS_RANGE } from "../data/layout-options";
 import type { SectionProps } from "../types";
 import { useTr } from "../use-tr";
 
@@ -31,6 +28,7 @@ import { useTr } from "../use-tr";
 
 export function ComponentsSection({ theme, updateSection }: SectionProps) {
   const comp = theme.components;
+  const layout = theme.layout;
   const tr = useTr();
   const set = <K extends keyof typeof comp>(k: K, v: (typeof comp)[K]) =>
     updateSection("components", { ...comp, [k]: v });
@@ -38,13 +36,47 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
   const toggleItems = COMPONENT_TOGGLE_FIELDS;
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<IoAppsOutline />}
-        className="bg-accent"
-        header={tr("settings.theme.comp.header", "Components")}
+        iconClassName="bg-accent"
+        title={tr("settings.theme.comp.header", "Components")}
       />
-      <SettingGroup>
+      <PanelBody>
+        {/* The radius is stored on the layout record (the backend mirrors it
+            into --radius), but it shapes components, so it is edited here. */}
+        <SettingItem>
+          <SettingTitle
+            title={tr("settings.theme.lay.borderRadius", "Border Radius")}
+            description={tr(
+              "settings.theme.lay.borderRadiusDesc",
+              "Corner radius applied to cards and inputs",
+            )}
+          />
+          <div className="flex flex-1 items-center gap-3">
+            <input
+              type="range"
+              min={BORDER_RADIUS_RANGE.min}
+              max={BORDER_RADIUS_RANGE.max}
+              step={BORDER_RADIUS_RANGE.step}
+              value={layout.borderRadiusBase}
+              onChange={(e) =>
+                updateSection("layout", { ...layout, borderRadiusBase: Number(e.target.value) })
+              }
+              className="flex-1 max-w-xs accent-highlight"
+            />
+            <SliderValueInput
+              value={layout.borderRadiusBase}
+              min={BORDER_RADIUS_RANGE.min}
+              max={BORDER_RADIUS_RANGE.max}
+              step={BORDER_RADIUS_RANGE.step}
+              onChange={(v) => updateSection("layout", { ...layout, borderRadiusBase: v })}
+              format={(v) => `${v}px`}
+              className="text-sm text-secondary w-10 text-right"
+            />
+          </div>
+        </SettingItem>
+
         <SettingItem>
           <SettingTitle
             title={tr("settings.theme.comp.buttonRoundness", "Button Roundness")}
@@ -113,7 +145,7 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
               title={tr("settings.theme.comp.cardElevation", "Elevation Intensity")}
               description={tr(
                 "settings.theme.comp.cardElevationDesc",
-                "Shadow depth for elevated cards — 0 is flat, 100 is dramatic",
+                "Depth of the raised surfaces — 0 is flat, 100 is dramatic",
               )}
             />
             <div className="flex flex-1 items-center gap-3">
@@ -139,6 +171,38 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
           </SettingItem>
         )}
 
+        {comp.cardStyle === "soft" && (
+          <SettingItem>
+            <SettingTitle
+              title={tr("settings.theme.comp.cardRelief", "Relief Intensity")}
+              description={tr(
+                "settings.theme.comp.cardReliefDesc",
+                "From -10 (pressed into the page) to +10 (raised out of it) — 0 is flat",
+              )}
+            />
+            <div className="flex flex-1 items-center gap-3">
+              <input
+                type="range"
+                min={CARD_RELIEF_RANGE.min}
+                max={CARD_RELIEF_RANGE.max}
+                step={CARD_RELIEF_RANGE.step}
+                value={comp.cardReliefIntensity ?? CARD_RELIEF_DEFAULT}
+                onChange={(e) => set("cardReliefIntensity", Number(e.target.value))}
+                className="flex-1 max-w-xs accent-highlight"
+              />
+              <SliderValueInput
+                value={comp.cardReliefIntensity ?? CARD_RELIEF_DEFAULT}
+                min={CARD_RELIEF_RANGE.min}
+                max={CARD_RELIEF_RANGE.max}
+                step={CARD_RELIEF_RANGE.step}
+                onChange={(v) => set("cardReliefIntensity", v)}
+                format={(v) => (v > 0 ? `+${v}` : `${v}`)}
+                className="text-sm text-secondary w-10 text-right"
+              />
+            </div>
+          </SettingItem>
+        )}
+
         {toggleItems.map(({ key, titleKey, titleFallback, descKey, descFallback }) => (
           <SettingItem key={key}>
             <SettingTitle
@@ -150,7 +214,7 @@ export function ComponentsSection({ theme, updateSection }: SectionProps) {
             </div>
           </SettingItem>
         ))}
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

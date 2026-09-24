@@ -22,7 +22,7 @@ import type {
   WhiteLabelConfig,
 } from "@/domain/theme";
 import { isRecord } from "./eden";
-import { bool, nullableStr, num, rec, str } from "./narrow";
+import { bool, iso, nullableStr, num, rec, str } from "./narrow";
 
 /** Copy only same-kind primitives, and recurse one level for nested blocks. */
 function overlay<T extends object>(template: T, value: unknown): T {
@@ -36,7 +36,12 @@ function overlay<T extends object>(template: T, value: unknown): T {
       if (isRecord(incoming)) out[key] = overlay(fallback, incoming);
       continue;
     }
-    if (typeof incoming === typeof fallback) out[key] = incoming;
+    // A default that holds no value of its own (null) accepts whatever the
+    // incoming theme says: null means "unset", not "must stay unset". Without
+    // this, the strings a theme sets on those fields — the documentation URL,
+    // the attribution text, the support address — were dropped on the way in,
+    // because a null default and a string value are not of the same kind.
+    if (fallback === null || typeof incoming === typeof fallback) out[key] = incoming;
   }
   return out as T;
 }
@@ -70,12 +75,12 @@ function asTypography(value: unknown): TypographyConfig {
     // overlay copies any string, so `base` already holds the unknown literal.
     fontFamily: fontChoice(
       source.fontFamily,
-      ["system", "inter", "geist", "custom"],
+      ["system", "inter", "space-grotesk", "manrope", "instrument-serif", "custom"],
       DEFAULT_THEME.typography.fontFamily,
     ),
     monoFontFamily: fontChoice(
       source.monoFontFamily,
-      ["system", "geist-mono", "fira-code", "custom"],
+      ["system", "jetbrains-mono", "fira-code", "custom"],
       DEFAULT_THEME.typography.monoFontFamily,
     ),
   };
@@ -90,8 +95,19 @@ function fontChoice<const T extends readonly string[]>(
   return fallback;
 }
 
-function asLayout(value: unknown): LayoutConfig {
-  return overlay(DEFAULT_THEME.layout, value);
+function asLayout(value: unknown, legacyTypography?: unknown): LayoutConfig {
+  const base = overlay(DEFAULT_THEME.layout, value);
+  // The row spacing was the padding inside each row before it became the gap
+  // between the rows. A theme saved before the move still carries the old
+  // field — adopt it once, so the number the owner chose survives the change
+  // of meaning instead of snapping back to the default.
+  if (rec(value).sidebarRowSpacingPx === undefined) {
+    const legacy = rec(value).sidebarRowPaddingPx;
+    const older = rec(legacyTypography).sidebarRowPaddingPx;
+    const adopted = typeof legacy === "number" ? legacy : older;
+    if (typeof adopted === "number") base.sidebarRowSpacingPx = adopted;
+  }
+  return base;
 }
 
 function asComponents(value: unknown): ComponentsConfig {
@@ -111,7 +127,7 @@ export function asTenantThemePayload(value: unknown): TenantThemePayload | null 
     whiteLabel: asWhiteLabel(value.whiteLabel),
     colors: asColorPalette(value.colors),
     typography: asTypography(value.typography),
-    layout: asLayout(value.layout),
+    layout: asLayout(value.layout, value.typography),
     components: asComponents(value.components),
     blob: asBlob(value.blob),
   };
@@ -126,8 +142,8 @@ export function asTenantTheme(value: unknown): TenantTheme | null {
     ...payload,
     uuid: str(value.uuid, DEFAULT_THEME.uuid),
     tenant_id: str(value.tenant_id),
-    created_at: str(value.created_at),
-    updated_at: str(value.updated_at),
+    created_at: iso(value.created_at),
+    updated_at: iso(value.updated_at),
   };
 }
 

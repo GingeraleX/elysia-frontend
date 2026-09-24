@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import { continueAsGuest, openApp, signInAsOwner } from "./support/session";
 
 /**
  * The workspace settings surfaces in a locale that used to have no entry in the
@@ -12,56 +12,31 @@ import type { Page } from "@playwright/test";
  * `/ja/app`, a real OWNER session, and Japanese copy on screen rather than an
  * English fallback.
  *
- * Reaching the owner console needs role OWNER, so the suite registers an
- * allowlisted address (see OWNER_EMAILS in tests/browser/serve.ts).
+ * Reaching the owner tier needs role OWNER, so the suite signs in as the
+ * allowlisted address the fixture provisions (see support/session.ts).
  * Registration is setup, done over the API; everything asserted afterwards is
  * what the browser renders.
+ *
+ * Settings is one hub addressed by `&section=<id>`, so every assertion here
+ * names the section it means. The hub lands on Profile; the copy these tests
+ * read lives in Preferences (localization, which every user reaches) and in
+ * Configuration (the owner's stack editor).
  */
 
-const BACKEND = `http://127.0.0.1:${process.env.PW_BACKEND_PORT ?? 8391}`;
-
-/** Allowlisted in the fixture, so registration auto-approves and grants OWNER. */
-const OWNER = { email: "e2e-owner@enviria.test", password: "OwnerPass123" };
-
-async function seedOwner(page: Page): Promise<void> {
-  // First run creates the account; later runs find it and get a 400, which is
-  // the expected answer rather than a failure. Login below is the real check.
-  const response = await page.request.post(`${BACKEND}/auth/register`, {
-    data: { email: OWNER.email, password: OWNER.password, company_name: "Browser Proof" },
-  });
-  expect([200, 400]).toContain(response.status());
-}
-
-async function signIn(page: Page): Promise<void> {
-  await page.goto("/en/app");
-  // Without Docker the fixture serves a placeholder page instead of the app.
-  const reason = await page.locator("body").getAttribute("data-e2e-skip");
-  test.skip(!!reason, reason ?? "");
-
-  // The login form in English: the language switch comes after the session,
-  // because the proof is about what the Japanese document renders, not about
-  // how the sign-in form is localised.
-  await page.locator("#login-email").fill(OWNER.email);
-  await page.locator("#login-password").fill(OWNER.password);
-  // By selector, not by name: the tab above the form is also labelled "Sign in".
-  await page.locator("form button[type=submit]").click();
-  // The shell re-points the address at the workspace view once a session exists.
-  await expect(page).toHaveURL(/page=chat/);
-}
-
-test("renders the settings page in Japanese, from the URL to the section copy", async ({
+test("renders the preferences section in Japanese, from the URL to the section copy", async ({
   page,
 }) => {
-  await seedOwner(page);
-  await signIn(page);
+  await openApp(page);
+  await signInAsOwner(page);
 
-  await page.goto("/ja/app?page=settings");
+  await page.goto("/ja/app?page=settings&section=preferences");
 
   // The document's own language, server-rendered: this is the part a client-side
   // language switch could never fix.
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 
-  // The configuration sections, in Japanese.
+  // The localization card, in Japanese. It moved here out of the owner's editor
+  // so that a reader without a role can still choose their own language.
   await expect(page.getByText("一般設定", { exact: true })).toBeVisible();
   await expect(page.getByText("ローカライズ", { exact: true })).toBeVisible();
   await expect(page.getByText("言語", { exact: true })).toBeVisible();
@@ -77,79 +52,77 @@ test("renders the settings page in Japanese, from the URL to the section copy", 
 });
 
 /**
- * The super-admin console: reachable at all, and in Japanese once there.
+ * The owner tier: reachable at all, and in Japanese once there.
  *
- * It was the last dead page in the workspace — `app/components/settings/`
- * existed, was fully localized, and was imported by nothing, so nothing in the
- * product could open it. This walks the whole way in: the sidebar row appears
- * for an OWNER, the click lands on `?page=admin`, the tier rail switches to the
- * owner tier, and the infrastructure copy comes out in Japanese.
+ * The console used to be a page of its own at `?page=admin`, with a tier rail
+ * inside it. It is the owner tier of the Settings hub now, and its stack editor
+ * is one row of the sub-menu. This walks the whole way in — the tier heading
+ * appears for an OWNER, the row addresses the hub with `&section=configuration`,
+ * and the infrastructure copy comes out in Japanese.
  */
-test("reaches the owner console from the sidebar and renders it in Japanese", async ({ page }) => {
-  await seedOwner(page);
-  await signIn(page);
+test("reaches the owner tier from the sidebar and renders it in Japanese", async ({ page }) => {
+  await openApp(page);
+  await signInAsOwner(page);
 
-  await page.goto("/ja/app?page=chat");
-
-  // The entry point. Before this checkpoint no row pointed at the console, so
-  // the page could not be opened however the URL was spelled. Located as a row,
-  // not as a button: the workspace nav renders its rows as <p> inside
-  // SidebarMenuButton asChild, so they carry no button role.
-  const consoleEntry = page.getByRole("listitem").filter({ hasText: "オーナー設定" });
-  await expect(consoleEntry).toBeVisible();
-  await consoleEntry.click();
-  await expect(page).toHaveURL(/page=admin/);
+  // The sub-menu only mounts on the settings view, so this is the entry point.
+  await page.goto("/ja/app?page=settings");
 
   // The document's own language, server-rendered: the part a client-side
   // language switch could never fix.
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 
-  // The page's own tier rail. Scoped to <main> because the sidebar row above
-  // carries the same label. Dispatched rather than mouse-clicked: these rows are
-  // motion.button, and their whileHover translates the element on hover, so the
-  // point Playwright computed is no longer over the button by the time it
-  // clicks (with or without `force`). The DOM event is what React listens for.
-  const ownerTier = page.locator("main").getByRole("button", { name: /オーナー設定/ });
-  await expect(ownerTier).toBeEnabled();
-  await ownerTier.dispatchEvent("click");
+  // The tier heading and the other two rows an OWNER is offered. A missing one
+  // means the registry lost a subpage, not that a translation went missing.
+  await expect(page.getByText("オーナー設定", { exact: true })).toBeVisible();
+  await expect(page.getByText("ユーザーとロール", { exact: true })).toBeVisible();
+  await expect(page.getByText("モデルライブラリ", { exact: true })).toBeVisible();
 
-  await expect(page.getByRole("heading", { name: "システム構成", exact: true })).toBeVisible();
-  await expect(page.getByText("メンテナンスモード", { exact: true })).toBeVisible();
+  // The stack editor. Located within the nav rows because "構成" is a short
+  // word and the pane may use it too.
+  const configuration = page.locator('[data-sidebar="menu-button"]').filter({ hasText: "構成" });
+  await configuration.click();
+  await expect(page).toHaveURL(/section=configuration/);
 
-  // Same motion.button caveat as the tier rail above. Matched loosely because
-  // the tab renders its glyph inside the same button ("📊 モニタリング").
-  await page.getByRole("button", { name: /モニタリング/ }).dispatchEvent("click");
-  await expect(page.getByText("モニタリングを有効化", { exact: true })).toBeVisible();
-  const logLevel = page.locator("select", { hasText: "デバッグ" });
-  await expect(logLevel).toHaveValue("info");
-  await expect(logLevel).toContainText("警告");
+  await expect(page.getByText("Weaviateクラスター", { exact: true })).toBeVisible();
+  // The API keys panel, named by its own action: "APIキー" is also the label of
+  // the Weaviate and Storage credential fields further up the same page.
+  await expect(page.getByRole("button", { name: ".envをインポート" })).toBeVisible();
 
   // The two ways this page can look fine and still be broken: a key that fell
   // through to its path, and a sentence that fell back to English.
   await expect(page.getByText(/settings\.owner\./)).toHaveCount(0);
-  await expect(page.getByText("System Configuration", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Weaviate Cluster", { exact: true })).toHaveCount(0);
+
+  // The workspace's own chrome is copy too. The toggle's name is read aloud by
+  // a screen reader and was written into the primitive in English, so a Japanese
+  // reader was told what the button does in a language they may not read.
+  const toggle = page.locator('[data-sidebar="trigger"]:visible').first();
+  await expect(toggle).toHaveAccessibleName("サイドバーの表示を切り替える");
 });
 
 /**
- * The console is for ADMIN and OWNER, so a guest must neither be offered it nor
- * be able to open it by typing the address. The backend enforces this again on
- * every endpoint; this is the workspace refusing to paint what it cannot fill.
+ * The admin and owner tiers are not for a guest, so a guest must neither be
+ * offered them nor be able to open one by typing the address. The backend
+ * enforces this again on every endpoint; this is the workspace refusing to paint
+ * what it cannot fill.
  */
-test("keeps the console away from a guest", async ({ page }) => {
-  await page.goto("/en/app");
-  const reason = await page.locator("body").getAttribute("data-e2e-skip");
-  test.skip(!!reason, reason ?? "");
-
-  const guest = page.getByRole("button", { name: /continue as guest/i });
-  await guest.waitFor({ state: "visible", timeout: 20_000 }).catch(() => undefined);
-  if (await guest.isVisible().catch(() => false)) await guest.click();
+test("keeps the owner and admin tiers away from a guest", async ({ page }) => {
+  await openApp(page);
+  await continueAsGuest(page);
   await expect(page).toHaveURL(/page=chat/);
 
-  await expect(
-    page.getByRole("listitem").filter({ hasText: /Owner Settings|Admin Settings/ }),
-  ).toHaveCount(0);
+  await page.goto("/en/app?page=settings");
+  await expect(page.getByText("User Settings", { exact: true })).toBeVisible();
+  await expect(page.getByText("Admin Settings", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Owner Settings", { exact: true })).toHaveCount(0);
 
-  // Typed URL: the workspace corrects the address instead of mounting the page.
+  // Typed URL: the hub says why instead of mounting the section.
+  await page.goto("/en/app?page=settings&section=configuration");
+  await expect(page.getByText("Access restricted", { exact: true })).toBeVisible();
+  await expect(page.getByText("Weaviate Cluster", { exact: true })).toHaveCount(0);
+
+  // The retired console address folds into the hub rather than falling back to
+  // chat, so an old bookmark still lands on Settings.
   await page.goto("/en/app?page=admin");
-  await expect(page).toHaveURL(/page=chat/);
+  await expect(page).toHaveURL(/page=settings/);
 });

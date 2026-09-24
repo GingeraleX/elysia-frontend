@@ -2,13 +2,11 @@
 
 import { Message } from "@/domain/chat";
 import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CopyToClipboardButton from "@/components/navigation/copy-button";
 import { buildAnswerText } from "@/lib/answer-text";
 import { Button } from "../../../components/ui/button";
 import { FaHeart } from "react-icons/fa";
-import { EvaluationContext } from "@/contexts/evaluation-context";
-import { useContext } from "react";
 
 interface FeedbackButtonsProps {
   conversationID: string;
@@ -37,12 +35,10 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
   feedback,
   updateFeedback,
 }) => {
-  const [content, setContent] = useState("");
   const [liked, setLiked] = useState(false);
   const [disliked, setDisliked] = useState(false);
   const [superLiked, setSuperLiked] = useState(false);
 
-  const { showFeedbackNotification, disableFeedbackNotification } = useContext(EvaluationContext);
   const { t } = useLocalization();
 
   // Active votes reuse the tokens the Evaluation dashboard paints each bucket
@@ -80,48 +76,14 @@ const FeedbackButtons: React.FC<FeedbackButtonsProps> = ({
     updateFeedback(conversationID, queryID, 0);
   };
 
-  useEffect(() => {
-    // Built by a shared helper so the copy button and its tests agree on how an
-    // answer's streamed chunks are stitched back together.
-    setContent(buildAnswerText(messages));
-  }, [messages]);
-
-  useEffect(() => {
-    // Nothing to time out when there is no notification: an early exit keeps the
-    // "returns a cleanup" path the only one the effect has.
-    if (!showFeedbackNotification) return;
-
-    // Start fade out after 4 seconds
-    const fadeTimer = setTimeout(() => {}, 4000);
-
-    // Disable notification after fade out (7 seconds total)
-    const disableTimer = setTimeout(() => {
-      disableFeedbackNotification();
-    }, 7000);
-
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(disableTimer);
-    };
-  }, [showFeedbackNotification, disableFeedbackNotification]);
+  // Derived during render, with the shared helper the copy button and its
+  // tests agree on. Kept in state instead, an effect had to refill it on every
+  // chunk — an update scheduled from inside the passive-effect flush, which is
+  // what React counts as an update loop while an answer is streaming.
+  const content = useMemo(() => buildAnswerText(messages), [messages]);
 
   return (
     <div className="w-full flex justify-end items-center gap-2">
-      {/* TODO: Fix feedback notification UI - needs better positioning and styling */}
-      {/* {showFeedbackNotification && (
-        <div className="relative">
-          <div
-            className={`flex absolute bottom-full transition-opacity duration-300 gap-2 right-0 mb-2 bg-foreground backdrop-blur-sm rounded-lg p-3 ${
-              fadeIn ? "fade-in" : "fade-out"
-            }`}
-          >
-            <GrInfo size={16} className="text-primary" />
-            <p className="text-sm text-primary">
-              Rate this response and help Elysia improve!
-            </p>
-          </div>
-        </div>
-      )} */}
       <p className="text-sm text-secondary">
         {t("chat.finishedIn")}{" "}
         {query_end

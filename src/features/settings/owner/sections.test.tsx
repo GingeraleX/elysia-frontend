@@ -1,9 +1,9 @@
 /**
- * sections.test.tsx — every extracted owner-settings section still mounts.
+ * sections.test.tsx — the surviving owner-settings surfaces still mount.
  *
- * The page was 956 lines of JSX behind one component, so any tab could break
- * and only a human clicking through the app would notice. Typechecking a leaf
- * component proves its props line up, not that anything renders it.
+ * The standalone owner page was decomposed into the Settings hub; what remains
+ * under owner/ are the Users & Roles tab and the Model library tab. Typechecking
+ * a leaf component proves its props line up, not that anything renders it.
  *
  * These render the real components to static markup through the real
  * LocalizationProvider, which is why the assertions can be about sentences a
@@ -17,20 +17,9 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LocalizationProvider } from "@/contexts/localization-context";
 import type { SupportedLocale } from "@/contexts/localization-context";
-import type { OwnerSettings } from "@/domain/settings";
 import type { AdminUser } from "@/lib/api/admin-users";
 import type { LibraryModel, LibraryPayload } from "@/lib/api/model-library";
-import { mergeDraft } from "./form";
-import FeaturesTab from "./features-tab";
-import InfrastructureTab from "./infrastructure-tab";
 import ModelsTab from "./models-tab";
-import MonitoringTab from "./monitoring-tab";
-import { OwnerAccessNotice, OwnerLoadingNotice } from "./notice";
-import OwnerSaveBar from "./save-bar";
-import ScalingTab from "./scaling-tab";
-import SystemTab from "./system-tab";
-import OwnerTabNav from "./tab-nav";
-import type { OwnerTabEntry } from "./tabs";
 import UsersTab from "./users-tab";
 
 /** The rendered markup, for assertions about attributes rather than prose. */
@@ -49,53 +38,6 @@ function text(node: ReactNode, locale: SupportedLocale = "en"): string {
     .replace(/&quot;/g, '"')
     .replace(/\s+/g, " ");
 }
-
-const settings: OwnerSettings = {
-  id: "s1",
-  systemName: "Enviria",
-  systemVersion: "0.8.5",
-  environment: "production",
-  apiEndpoint: "http://api.test",
-  wsEndpoint: "ws://api.test/ws",
-  weaviateCluster: "weaviate.test",
-  databaseUrl: "postgres://hidden",
-  maintenanceMode: false,
-  enableNewFeatures: true,
-  enableAnalytics: false,
-  globalRateLimit: 600,
-  userRateLimit: 60,
-  maxTenants: 12,
-  maxUsersGlobal: 240,
-  monitoringEnabled: true,
-  loggingLevel: "info",
-  alertingEnabled: false,
-  autoUpdate: true,
-  updateChannel: "stable",
-  createdAt: new Date("2026-01-01"),
-  updatedAt: new Date("2026-01-02"),
-  updatedBy: "owner",
-};
-
-/** The draft a tab edits: the same shape the page keeps in state. */
-const form: Partial<OwnerSettings> = {
-  systemName: "Enviria",
-  systemVersion: "0.8.5",
-  environment: "production",
-  apiEndpoint: "http://api.test",
-  wsEndpoint: "ws://api.test/ws",
-  weaviateCluster: "weaviate.test",
-  maintenanceMode: false,
-  enableNewFeatures: true,
-  enableAnalytics: false,
-  globalRateLimit: 600,
-  userRateLimit: 60,
-  maxTenants: 12,
-  maxUsersGlobal: 240,
-  monitoringEnabled: true,
-  loggingLevel: "info",
-  alertingEnabled: false,
-  updateChannel: "stable",
-};
 
 const noop = () => {};
 
@@ -134,198 +76,6 @@ const library = (models: LibraryModel[], downloading = ""): LibraryPayload => ({
   downloading,
   count: models.length,
   models,
-});
-
-describe("owner sections: the tabs that only read the draft", () => {
-  it("renders the system tab with its identity and maintenance switch", () => {
-    const html = text(
-      <SystemTab
-        settings={settings}
-        formData={form}
-        setFormData={noop}
-        editingSystem={false}
-        setEditingSystem={noop}
-        saving={false}
-        onSave={noop}
-      />,
-    );
-    expect(html).toContain("System Configuration");
-    expect(html).toContain("System Name");
-    expect(html).toContain("Enviria");
-    expect(html).toContain("0.8.5");
-    expect(html).toContain("Maintenance Mode");
-  });
-
-  it("hides the draft inputs until the system tab is being edited", () => {
-    // The read-only cards are the whole tab until edit is pressed; showing the
-    // inputs alongside them would put two sources of truth on screen.
-    const readOnly = text(
-      <SystemTab
-        settings={settings}
-        formData={form}
-        setFormData={noop}
-        editingSystem={false}
-        setEditingSystem={noop}
-        saving={false}
-        onSave={noop}
-      />,
-    );
-    const editing = text(
-      <SystemTab
-        settings={settings}
-        formData={form}
-        setFormData={noop}
-        editingSystem
-        setEditingSystem={noop}
-        saving={false}
-        onSave={noop}
-      />,
-    );
-    expect(readOnly).not.toContain("Environment");
-    expect(editing).toContain("Environment");
-    expect(editing).toContain("Development");
-  });
-
-  it("edits the saved values even when the settings arrived after the page did", () => {
-    // The page used to hold a snapshot of the draft taken at mount, so a settings
-    // object that landed a moment later left every edit input blank while the
-    // read-only cards showed the saved values. The draft is now derived from the
-    // settings, which is what this composition asserts.
-    const html = markup(
-      <SystemTab
-        settings={settings}
-        formData={mergeDraft(settings, {})}
-        setFormData={noop}
-        editingSystem
-        setEditingSystem={noop}
-        saving={false}
-        onSave={noop}
-      />,
-    );
-    expect(html).toContain('value="Enviria"');
-    expect(html).toContain('value="0.8.5"');
-  });
-
-  it("renders the same section in another language", () => {
-    // The keys reach the component, not just the locale file: this is the proof
-    // that the pass is wired, in a language written with different word order
-    // and none of the English labels.
-    const html = text(
-      <SystemTab
-        settings={settings}
-        formData={form}
-        setFormData={noop}
-        editingSystem
-        setEditingSystem={noop}
-        saving={false}
-        onSave={noop}
-      />,
-      "de",
-    );
-    expect(html).toContain("Systemkonfiguration");
-    expect(html).toContain("Wartungsmodus");
-    expect(html).toContain("Umgebung");
-    expect(html).not.toContain("System Configuration");
-
-    const bar = text(<OwnerSaveBar saving={false} onSave={noop} />, "de");
-    expect(bar).toContain("Änderungen speichern");
-  });
-
-  it("renders the infrastructure tab's three endpoints", () => {
-    const html = markup(<InfrastructureTab formData={form} setFormData={noop} />);
-    expect(text(<InfrastructureTab formData={form} setFormData={noop} />)).toContain(
-      "API Endpoint",
-    );
-    expect(html).toContain('value="http://api.test"');
-    expect(html).toContain('value="ws://api.test/ws"');
-    expect(html).toContain('value="weaviate.test"');
-    // The database URL is a deployment secret and has no field on this page.
-    expect(html).not.toContain("postgres://hidden");
-  });
-
-  it("renders the features tab's toggles and channel", () => {
-    const html = text(<FeaturesTab formData={form} setFormData={noop} />);
-    expect(html).toContain("Enable New Features");
-    expect(html).toContain("Enable Analytics");
-    expect(html).toContain("Update Channel");
-    expect(html).toContain("Stable");
-  });
-
-  it("renders the scaling tab's four ceilings", () => {
-    const html = text(<ScalingTab formData={form} setFormData={noop} />);
-    // These four labels come from the keys that were already in the locale and
-    // were unused until this pass; the wording is the locale's, not the old
-    // hard-coded string ("Max Users (Global)").
-    expect(html).toContain("Max Tenants");
-    expect(html).toContain("Max Global Users");
-    expect(html).toContain("Global Rate Limit (req/min)");
-    expect(html).toContain("User Rate Limit (req/min)");
-    // The ceilings are inputs holding the draft's numbers, not empty fields.
-    const raw = markup(<ScalingTab formData={form} setFormData={noop} />);
-    expect(raw).toContain('value="240"');
-    expect(raw).toContain('value="600"');
-    expect(raw).toContain('value="60"');
-    expect(raw).toContain('type="number"');
-  });
-
-  it("renders the monitoring tab, and the alert address only once alerting is on", () => {
-    const off = text(<MonitoringTab formData={form} setFormData={noop} />);
-    expect(off).toContain("Enable Monitoring");
-    expect(off).toContain("Logging Level");
-    expect(off).toContain("Enable Alerting");
-    expect(markup(<MonitoringTab formData={form} setFormData={noop} />)).not.toContain(
-      "alerts@example.com",
-    );
-
-    const on = markup(
-      <MonitoringTab formData={{ ...form, alertingEnabled: true }} setFormData={noop} />,
-    );
-    expect(on).toContain('placeholder="alerts@example.com"');
-  });
-});
-
-describe("owner sections: the tab bar and the two notices", () => {
-  const tabs: readonly OwnerTabEntry[] = [
-    { id: "system", label: "System", icon: "⚙️" },
-    { id: "users", label: "Users & Roles", icon: "👥" },
-  ];
-
-  it("renders every tab it is given, with the active one marked", () => {
-    const html = renderToStaticMarkup(
-      <LocalizationProvider initialLocale="en">
-        <OwnerTabNav tabs={tabs} activeTab="users" setActiveTab={noop} />
-      </LocalizationProvider>,
-    );
-    expect(html).toContain("System");
-    expect(html).toContain("Users &amp; Roles");
-    // Exactly one tab carries the active treatment.
-    expect(html.split("bg-red-50").length - 1).toBe(1);
-  });
-
-  it("says why an owner page is refused, rather than rendering an empty pane", () => {
-    const html = text(<OwnerAccessNotice />);
-    expect(html).toContain("Owner Access Required");
-    expect(html).toContain("Only system owners can access infrastructure settings");
-  });
-
-  it("distinguishes a settings fetch still in flight from a refusal", () => {
-    const html = text(<OwnerLoadingNotice />);
-    expect(html).not.toContain("Owner Access Required");
-    expect(html.length).toBeGreaterThan(0);
-  });
-});
-
-describe("owner sections: the save bar", () => {
-  it("reports the save in flight instead of offering it again", () => {
-    const idle = markup(<OwnerSaveBar saving={false} onSave={noop} />);
-    expect(text(<OwnerSaveBar saving={false} onSave={noop} />)).toContain("Save Changes");
-    // `disabled` appears in the class list either way, so assert the attribute.
-    expect(idle).not.toContain('disabled=""');
-
-    const busy = markup(<OwnerSaveBar saving onSave={noop} />);
-    expect(text(<OwnerSaveBar saving onSave={noop} />)).toContain("Saving...");
-    expect(busy).toContain('disabled=""');
-  });
 });
 
 describe("owner sections: users", () => {
@@ -368,6 +118,15 @@ describe("owner sections: users", () => {
     const html = text(<UsersTab {...usersProps} users={[]} usersError="Admin only" />);
     expect(html).toContain("Admin only");
     expect(html).not.toContain("No accounts found.");
+  });
+
+  it("never offers OWNER as an assignable role", () => {
+    // OWNER belongs to the OWNER_EMAILS allowlist; the select offers USER/ADMIN
+    // only, so a promotion the backend would refuse is never on screen.
+    const raw = markup(<UsersTab {...usersProps} />);
+    expect(raw).toContain('value="USER"');
+    expect(raw).toContain('value="ADMIN"');
+    expect(raw).not.toContain('value="OWNER"');
   });
 });
 

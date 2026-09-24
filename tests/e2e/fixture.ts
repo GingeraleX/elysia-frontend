@@ -103,6 +103,19 @@ const envFile = {
   ...parseEnvFile(join(repoRoot, ".env")),
 };
 
+/**
+ * The encryption key the backend boots with.
+ *
+ * The backend refuses to boot without one, and the key has to be THE key the
+ * developer's own backend uses: the E2E backend talks to the same Weaviate, and
+ * a key of its own would encrypt the tenant configs with it — leaving the real
+ * backend unable to read them. So the value is read from `backend/.env`, the
+ * file Bun loads for the spawned backend, with an exported variable as the
+ * override.
+ */
+const encryptionKey =
+  process.env.ENCRYPTION_KEY ?? parseEnvFile(join(backendDir, ".env")).ENCRYPTION_KEY;
+
 const setting = (key: string): string | undefined => process.env[key] ?? envFile[key];
 
 function hostPort(url: string | undefined, fallbackPort: number): { host: string; port: number } {
@@ -215,10 +228,23 @@ export async function ensureBackend(): Promise<Fixture> {
   const baseUrl = `http://127.0.0.1:${port}`;
   let exited = false;
   let output = "";
+  if (!encryptionKey) {
+    throw new Error(
+      "ENCRYPTION_KEY is not set — the backend refuses to boot without it. Put one in " +
+        "backend/.env (openssl rand -base64 32), or export it for this run. It must be the " +
+        "same key the developer's backend uses: the E2E backend writes to the same Weaviate.",
+    );
+  }
   const child: Subprocess<"ignore", "pipe", "pipe"> = spawn({
     cmd: ["bun", "src/index.ts"],
     cwd: backendDir,
-    env: { ...process.env, PORT: String(port), PROCESSING_MODE: "local", NODE_ENV: "test" },
+    env: {
+      ...process.env,
+      PORT: String(port),
+      PROCESSING_MODE: "local",
+      NODE_ENV: "test",
+      ENCRYPTION_KEY: encryptionKey,
+    },
     stdout: "pipe",
     stderr: "pipe",
   });

@@ -21,6 +21,7 @@
  * second hook instance and without a re-render loop.
  */
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { QuotaPayload } from "@enviria/contracts";
 import { SessionContext } from "./context";
 import { useSessionIdentity } from "./use-session-identity";
 import { useSidebarMode } from "./use-sidebar-mode";
@@ -38,6 +39,12 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
 
   const [showRateLimitDialog, setShowRateLimitDialog] = useState<boolean>(false);
   const enableRateLimitDialog = () => setShowRateLimitDialog(true);
+
+  // The quota a turn was refused by. It is kept as the quota itself, because
+  // the dialog that answers the refusal has to name the limit that ran out.
+  const [upgradeQuota, setUpgradeQuota] = useState<QuotaPayload | null>(null);
+  const enableUpgradeDialog = useCallback((quota: QuotaPayload) => setUpgradeQuota(quota), []);
+  const dismissUpgradeDialog = useCallback(() => setUpgradeQuota(null), []);
 
   // A mutable ref pointing at the guest-mode handlers on the action
   // hook, which is not created yet at the moment identity mounts.
@@ -73,6 +80,9 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
       id: identity.userId || "",
       showRateLimitDialog,
       enableRateLimitDialog,
+      upgradeQuota,
+      enableUpgradeDialog,
+      dismissUpgradeDialog,
       userConfig: actions.userConfig,
       savingConfig: actions.savingConfig,
       fetchCurrentConfig: actions.fetchCurrentConfig,
@@ -103,6 +113,9 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
       fetchConversationFlag,
       triggerFetchCollection,
       triggerFetchConversation,
+      upgradeQuota,
+      enableUpgradeDialog,
+      dismissUpgradeDialog,
     ],
   );
 

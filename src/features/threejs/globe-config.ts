@@ -103,11 +103,47 @@ export const DEFAULT_GLOBE_SETTINGS: GlobeSettings = {
 };
 
 /**
+ * The components of a stored position, whichever shape the writer chose.
+ *
+ * `in` narrows without asserting: the compiler knows each property exists and
+ * types it `unknown`, so the numeric check below is the only thing that decides
+ * whether the value is a position. An empty list means "not a position".
+ */
+function positionParts(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (typeof value === "object" && value !== null && "x" in value && "y" in value && "z" in value) {
+    return [value.x, value.y, value.z];
+  }
+  return [];
+}
+
+/**
+ * Read one stored light position as the tuple the shader spreads.
+ *
+ * The tuple type only exists at compile time; stored JSON is whatever
+ * the writer produced. A position serialized as a vector object —
+ * `{x, y, z}` — passes the defined-value check below and then throws at
+ * `new THREE.Vector3(...position)`, because a plain object is not
+ * iterable. Accept tuples and vector objects; fall back to the default.
+ */
+function toPositionTuple(
+  value: unknown,
+  fallback: [number, number, number],
+): [number, number, number] {
+  const [x, y, z] = positionParts(value);
+  return typeof x === "number" && typeof y === "number" && typeof z === "number"
+    ? [x, y, z]
+    : fallback;
+}
+
+/**
  * Merge a stored or partial blob config onto the defaults.
  *
  * A theme saved before a field existed has no value for it, so a plain
  * `{ ...defaults, ...stored }` is not enough — a spread copies an explicit
  * `undefined` straight over the default. Only defined values are taken.
+ * This is also the one place a stored value's *shape* is checked, not just
+ * its presence: types cannot defend against JSON written by another build.
  */
 export function normalizeGlobeSettings(partial?: Partial<GlobeSettings> | null): GlobeSettings {
   const resolved = { ...DEFAULT_GLOBE_SETTINGS };
@@ -119,6 +155,14 @@ export function normalizeGlobeSettings(partial?: Partial<GlobeSettings> | null):
       Object.assign(resolved, { [key]: value });
     }
   }
+  resolved.lightAPosition = toPositionTuple(
+    partial.lightAPosition,
+    DEFAULT_GLOBE_SETTINGS.lightAPosition,
+  );
+  resolved.lightBPosition = toPositionTuple(
+    partial.lightBPosition,
+    DEFAULT_GLOBE_SETTINGS.lightBPosition,
+  );
   return resolved;
 }
 

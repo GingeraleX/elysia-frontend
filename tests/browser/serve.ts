@@ -6,8 +6,8 @@
  * the readiness wait look like a hang. `next build` then `next start` pays a
  * one-off, deterministic cost and serves instantly afterwards.
  *
- * Order matters: the mock model and the backend come up first, because Next bakes
- * `NEXT_PUBLIC_API_URL` into the client bundle at build time.
+ * Order matters: the mock model and the backend come up first, because the
+ * app is pointed at the backend when it starts.
  *
  * If Postgres or Weaviate is missing the suite skips — except under CI=true,
  * where the same condition is a failure, because the job provisions both. The
@@ -32,6 +32,21 @@ const frontendDir = new URL("../..", import.meta.url).pathname;
 const backendDir = new URL("../../../backend", import.meta.url).pathname;
 
 const ANSWER = "The answer comes from the mock model.";
+
+/**
+ * A question that asks for a slow answer.
+ *
+ * A stop can only be met mid-stream, and the mock otherwise writes the whole
+ * answer in one tick — faster than a browser can click. The drip is keyed on the
+ * question so every other spec keeps its instant answer.
+ *
+ * Seven pieces at this interval is ~10s, which has to outlast the "connected"
+ * toast: it sits bottom-right over the composer for Radix's default 5s and
+ * intercepts the press. At 400ms the answer was over before the toast left, so
+ * the click found a disabled Send button and retried until the test timed out.
+ */
+const SLOW_QUESTION = "drip the answer slowly";
+const SLOW_PIECE_MS = 1500;
 
 function parseEnvFile(path: string): Record<string, string> {
   try {
@@ -119,16 +134,22 @@ function startMockModel(port: number) {
           ],
         });
       }
+      const slow = raw.includes(SLOW_QUESTION);
       const encoder = new TextEncoder();
       const body = new ReadableStream({
-        start(controller) {
+        async start(controller) {
           for (const piece of ANSWER.split(" ")) {
+            // A stopped turn cancels the response, and writing to a closed
+            // controller throws — the fixture has to outlive the test.
+            if (controller.desiredSize === null) return;
             controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify({ choices: [{ delta: { content: `${piece} ` } }] })}\n\n`,
               ),
             );
+            if (slow) await Bun.sleep(SLOW_PIECE_MS);
           }
+          if (controller.desiredSize === null) return;
           controller.enqueue(encoder.encode("data: [DONE]\n\n"));
           controller.close();
         },
@@ -218,18 +239,24 @@ await waitFor(`${backendUrl}/api/routes`, "backend", 120_000);
 const buildEnv: Record<string, string> = {
   ...(process.env as Record<string, string>),
   NODE_ENV: "production",
-  // Both names, because the app has two clients: Eden reads API_URL, while the
-  // WebSocket and the branding bootstrap read BACKEND_URL (`app/components/host`).
-  // Setting only the first left the socket pointed at localhost:3000, which is
-  // why the workspace hung on "Loading Enviria..." with ERR_CONNECTION_REFUSED.
-  NEXT_PUBLIC_API_URL: backendUrl,
-  NEXT_PUBLIC_BACKEND_URL: backendUrl,
-  NEXT_PUBLIC_PROXY_MODE: "false",
   NEXT_PUBLIC_IS_STATIC: "false",
   NEXT_PUBLIC_MOCK_MODE: "false",
   NEXT_TELEMETRY_DISABLED: "1",
 };
 delete buildEnv.PORT;
+
+/**
+ * The backend the running app talks to.
+ *
+ * The base is a runtime fact, published by the server to the browser — so it
+ * is set when the app starts, not when it is built. Moving the backend no
+ * longer costs a rebuild.
+ */
+const runtimeEnv: Record<string, string> = {
+  ...buildEnv,
+  API_BASE_URL: backendUrl,
+  PORT: String(APP_PORT),
+};
 
 /**
  * Skip the build when neither sources nor the baked public env changed.
@@ -245,13 +272,11 @@ delete buildEnv.PORT;
 async function needsBuild(): Promise<boolean> {
   const stamp = Bun.file(`${frontendDir}/.next/BUILD_ID`);
   if (!(await stamp.exists())) return true;
-  // NEXT_PUBLIC_* is compiled in, so a different backend URL needs a new build
-  // even when no file changed.
+  // NEXT_PUBLIC_* is compiled in, so a different public value needs a new build
+  // even when no file changed. The backend's address is not one of them any
+  // more: it is a runtime value, published by the server to the browser.
   const fingerprint = JSON.stringify({
-    api: buildEnv.NEXT_PUBLIC_API_URL,
-    backend: buildEnv.NEXT_PUBLIC_BACKEND_URL,
     mock: buildEnv.NEXT_PUBLIC_MOCK_MODE,
-    proxy: buildEnv.NEXT_PUBLIC_PROXY_MODE,
   });
   const marker = Bun.file(`${frontendDir}/.next/BROWSER_BUILD_ENV`);
   const previous = (await marker.exists()) ? await marker.text() : "";
@@ -307,10 +332,7 @@ if (await needsBuild()) {
   await Bun.write(
     `${frontendDir}/.next/BROWSER_BUILD_ENV`,
     JSON.stringify({
-      api: buildEnv.NEXT_PUBLIC_API_URL,
-      backend: buildEnv.NEXT_PUBLIC_BACKEND_URL,
       mock: buildEnv.NEXT_PUBLIC_MOCK_MODE,
-      proxy: buildEnv.NEXT_PUBLIC_PROXY_MODE,
     }),
   );
   console.log("[browser] next build ok");
@@ -321,7 +343,7 @@ if (await needsBuild()) {
 const next = spawn({
   cmd: ["bunx", "next", "start", "-p", String(APP_PORT)],
   cwd: frontendDir,
-  env: { ...buildEnv, PORT: String(APP_PORT) },
+  env: runtimeEnv,
   stdout: "inherit",
   stderr: "inherit",
 });

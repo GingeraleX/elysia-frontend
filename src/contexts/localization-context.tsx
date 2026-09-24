@@ -244,6 +244,34 @@ function interpolate(template: string, params?: Record<string, string | number>)
   );
 }
 
+/**
+ * A key's string, falling back to English when the locale lacks it.
+ *
+ * A locale that has not been updated with a newer key must not put its raw path
+ * on screen. This is not hypothetical: the landing's 112 oracle* keys and its
+ * heroLine* exist only in en and it, so de/fr/es/pt were rendering literal
+ * "landing.oracle1Question" text. An untranslated sentence is obvious to a
+ * reader; a dotted identifier just looks like a bug.
+ */
+function lookup(messages: Messages, key: string): string | undefined {
+  return (
+    resolveDotKey(messages as Record<string, unknown>, key) ??
+    (messages === MESSAGE_MAP.en
+      ? undefined
+      : resolveDotKey(MESSAGE_MAP.en as Record<string, unknown>, key))
+  );
+}
+
+/**
+ * The same lookup for code outside React.
+ *
+ * A transport-level failure has no component to call `useLocalization` from,
+ * and an English-only sentence in a ten-locale app is its own defect.
+ */
+export function localizedMessage(locale: SupportedLocale, key: string): string | undefined {
+  return lookup(getMessages(locale), key);
+}
+
 // ─── Context ──────────────────────────────────────────────────────────────────
 
 const LocalizationContext = createContext<LocalizationContextValue>({
@@ -324,19 +352,7 @@ export const LocalizationProvider = ({
 
   const t = useCallback<TranslateFn>(
     (key, params) => {
-      const value =
-        resolveDotKey(messages as Record<string, unknown>, key) ??
-        /* A locale that has not been updated with a newer key must not put its
-         raw path on screen. This is not hypothetical: the landing's 112
-         oracle* keys and its heroLine* exist only in en and it, so de/fr/es/pt
-         were rendering literal "landing.oracle1Question" text. Falling back to
-         English keeps the string readable and the layout roughly stable, and
-         is loud in a much better way than a key path — an untranslated
-         sentence is obvious to a reader, a dotted identifier just looks like a
-         bug. Skipped when we are already reading English. */
-        (messages === MESSAGE_MAP.en
-          ? undefined
-          : resolveDotKey(MESSAGE_MAP.en as Record<string, unknown>, key));
+      const value = lookup(messages, key);
       if (value === undefined) return key;
       /* {brand} is injected for every key, so the locale files can say
        "{brand} is your private AI studio" instead of hardcoding a product name

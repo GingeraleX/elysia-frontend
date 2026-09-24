@@ -3,23 +3,17 @@
 import React from "react";
 import { FaDatabase, FaCloud, FaServer } from "react-icons/fa";
 import { BsDatabaseFillAdd } from "react-icons/bs";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-  SettingToggle,
-} from "../setting-components";
+import { SettingItem, SettingTitle, SettingToggle } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import SettingInput from "../setting-input";
 import WarningCard from "../warning-card";
-import { BackendConfig, FrontendConfig } from "@/domain/objects";
+import { BackendConfig } from "@/domain/objects";
 import SettingCheckbox from "../setting-checkbox";
 import { useLocalization } from "@/contexts/localization-context";
+import { CONFIG_SECTION_META } from "../sections-meta";
 
 interface WeaviateSectionProps {
   currentUserConfig: BackendConfig | null;
-  currentFrontendConfig: FrontendConfig | null;
   weaviateIssues: string[];
   wcdUrlValid: boolean;
   wcdApiKeyValid: boolean;
@@ -30,42 +24,37 @@ interface WeaviateSectionProps {
 
     value?: unknown,
   ) => void;
-  onUpdateFrontend: (
-    keyOrUpdates: string | Record<string, unknown>,
-
-    value?: unknown,
-  ) => void;
 }
 
 /**
  * Component for configuring Weaviate cluster settings
- * Handles URL, API key, and timeout configurations
+ * Handles the cluster URL, its API key and the local/custom endpoints
  */
 export default function WeaviateSection({
   currentUserConfig,
-  currentFrontendConfig,
   weaviateIssues,
   wcdUrlValid,
   wcdApiKeyValid,
   customWeaviateHttpHostValid,
   customWeaviateGrpcHostValid,
   onUpdateSettings,
-  onUpdateFrontend,
 }: WeaviateSectionProps) {
   const isLocal = currentUserConfig?.settings.WEAVIATE_IS_LOCAL as boolean;
   const isCustom = currentUserConfig?.settings.WEAVIATE_IS_CUSTOM as boolean;
   const { t } = useLocalization();
 
   return (
-    <SettingCard>
-      <SettingHeader
-        icon={<FaDatabase />}
-        className="bg-accent"
-        header={t("settings.weaviate.title")}
-        buttonIcon={<BsDatabaseFillAdd />}
-        buttonText={t("settings.weaviate.createCluster")}
-        onClick={() => {
-          window.open("https://console.weaviate.cloud/", "_blank");
+    <Panel>
+      <PanelHeader
+        icon={CONFIG_SECTION_META.weaviate.icon}
+        iconClassName={CONFIG_SECTION_META.weaviate.iconClassName}
+        title={t(CONFIG_SECTION_META.weaviate.labelKey)}
+        action={{
+          icon: <BsDatabaseFillAdd />,
+          label: t("settings.weaviate.createCluster"),
+          onClick: () => {
+            window.open("https://console.weaviate.cloud/", "_blank");
+          },
         }}
       />
 
@@ -74,7 +63,7 @@ export default function WeaviateSection({
         <WarningCard title={t("settings.weaviate.configRequired")} issues={weaviateIssues} />
       )}
 
-      <SettingGroup>
+      <PanelBody>
         <SettingItem>
           <SettingTitle
             title={t("settings.weaviate.clusterType")}
@@ -268,35 +257,7 @@ export default function WeaviateSection({
             isInvalid={!isLocal && !isCustom && !wcdApiKeyValid}
           />
         </SettingItem>
-
-        <SettingItem>
-          <SettingTitle
-            title={t("settings.weaviate.treeTimeout")}
-            description={t("settings.weaviate.treeTimeoutDesc")}
-          />
-          <SettingInput
-            isProtected={false}
-            value={currentFrontendConfig?.tree_timeout || 0}
-            onChange={(value) => {
-              onUpdateFrontend("tree_timeout", value);
-            }}
-          />
-        </SettingItem>
-
-        <SettingItem>
-          <SettingTitle
-            title={t("settings.weaviate.clientTimeout")}
-            description={t("settings.weaviate.clientTimeoutDesc")}
-          />
-          <SettingInput
-            isProtected={false}
-            value={currentFrontendConfig?.client_timeout || 0}
-            onChange={(value) => {
-              onUpdateFrontend("client_timeout", value);
-            }}
-          />
-        </SettingItem>
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

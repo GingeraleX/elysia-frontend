@@ -15,11 +15,39 @@
  * explicit and a test can pin.
  */
 
-import { type Message, type NERPayload } from "@/domain/chat";
-import type { EdgePayload, GraphPayload } from "@enviria/contracts";
+import {
+  type Message,
+  type NERPayload,
+  type SocketFrame,
+  type TransportFrame,
+  TRANSPORT_FRAME_TYPES,
+} from "@/domain/chat";
+import {
+  readQuotaPayload,
+  type EdgePayload,
+  type GraphPayload,
+  type QuotaPayload,
+  type TurnTrace,
+} from "@enviria/contracts";
+import { decodeTurnTrace } from "@/lib/trace";
 
 /** Message types that end a turn in failure. */
 const FAILURE_TYPES = ["error", "tree_timeout_error", "rate_limit_error", "authentication_error"];
+
+/**
+ * True for one of the backend's own frames: the handshake and the keep-alive.
+ *
+ * They carry no conversation, no turn and no text, and they are not part of the
+ * transcript vocabulary — the backend sends them as plain JSON, so their type
+ * is not in `MESSAGE_TYPES` at all. The decoder used to fall through to
+ * "append" for them, which meant every connect and every heartbeat wrote to
+ * the store and scheduled a React update: the update-depth loop the socket's
+ * own heartbeats caused.
+ */
+function isTransportFrame(frame: SocketFrame): frame is TransportFrame {
+  const type: string = frame.type;
+  return TRANSPORT_FRAME_TYPES.some((known) => known === type);
+}
 
 export type WsIntent =
   /** A status line for the conversation, e.g. "Searching collections…". */
@@ -29,7 +57,14 @@ export type WsIntent =
   /** Entities for the turn's highlighting. */
   | { kind: "ner"; conversationId: string; queryId: string; ner: NERPayload }
   /** The turn is over: clear the status, finish it, then ask for suggestions. */
-  | { kind: "completed"; conversationId: string; queryId: string; userId: string }
+  | {
+      kind: "completed";
+      conversationId: string;
+      queryId: string;
+      userId: string;
+      /** What the turn recorded about itself, or null when it recorded nothing. */
+      trace: TurnTrace | null;
+    }
   /** The graph available to this turn — flow view, never the transcript. */
   | { kind: "graph"; conversationId: string; queryId: string; graph: GraphPayload }
   /** One traversal hop — flow view, never the transcript. */
@@ -42,6 +77,8 @@ export type WsIntent =
       conversationId: string;
       queryId: string;
       rateLimited: boolean;
+      /** The quota the turn was refused by, when the refusal names one. */
+      quota: QuotaPayload | null;
       message: Message;
     }
   /** Anything the renderer shows: answers, result cards, warnings, suggestions. */
@@ -76,9 +113,27 @@ function stringField(payload: Message["payload"], key: string): string {
   return "";
 }
 
+/**
+ * The quota a refusal names, or null when it names none.
+ *
+ * The shape is the contracts' own, and the reader is the contracts' too: the
+ * socket carries JSON, so the payload is checked rather than trusted, and one
+ * definition of the shape keeps the two ends from disagreeing about which
+ * quotas exist.
+ */
+function quotaOf(payload: Message["payload"]): QuotaPayload | null {
+  const record = payload as Record<string, unknown>;
+  return readQuotaPayload(record["quota"]);
+}
+
 /** Decode one frame into the intent the provider executes. */
-export function websocketIntent(message: Message | null | undefined): WsIntent {
+export function websocketIntent(message: SocketFrame | null | undefined): WsIntent {
   if (!message) return { kind: "ignore" };
+
+  // The backend's own frames are not messages: the handshake and the
+  // keep-alive say nothing about a conversation, and they are told apart here
+  // so that nothing downstream has to.
+  if (isTransportFrame(message)) return { kind: "ignore" };
 
   if (message.type === "status") {
     return {
@@ -111,6 +166,11 @@ export function websocketIntent(message: Message | null | undefined): WsIntent {
       conversationId: message.conversation_id,
       queryId: message.query_id,
       userId: message.user_id,
+      // The turn's own account of itself, sent as it was persisted. Decoded
+      // rather than asserted, for the same reason the stored one is: a backend
+      // that predates the trace sends none, and the panel reads "no trace" as
+      // "nothing to explain yet" rather than as a broken turn.
+      trace: decodeTurnTrace("trace" in message.payload ? message.payload.trace : undefined),
     };
   }
 
@@ -148,6 +208,7 @@ export function websocketIntent(message: Message | null | undefined): WsIntent {
       conversationId: message.conversation_id,
       queryId: message.query_id,
       rateLimited: message.type === "rate_limit_error",
+      quota: quotaOf(message.payload),
       message,
     };
   }

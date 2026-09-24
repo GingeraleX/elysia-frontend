@@ -3,7 +3,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import { GoDatabase } from "react-icons/go";
 import { Button } from "../../../components/ui/button";
-import { SettingCard, SettingGroup, SettingHeader, SettingSwitch } from "../setting-components";
+import { SettingSwitch } from "../setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { ConversationContext } from "../../../contexts/conversation-context";
 import { CollectionContext } from "../../../contexts/collection-context";
 import { useLocalization } from "@/contexts/localization-context";
@@ -47,11 +48,11 @@ export default function DataSourceSection({ conversation_id }: { conversation_id
   const active = Object.values(selections).filter(Boolean).length;
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<GoDatabase />}
-        className="bg-highlight"
-        header={t("data.dataSources")}
+        iconClassName="bg-highlight"
+        title={t("data.dataSources")}
       />
 
       <p className="-mt-3 text-sm text-secondary">
@@ -66,7 +67,7 @@ export default function DataSourceSection({ conversation_id }: { conversation_id
       {ready.length === 0 ? (
         <p className="text-sm text-secondary">{t("data.noCollectionsDesc")}</p>
       ) : (
-        <SettingGroup>
+        <PanelBody>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -134,8 +135,8 @@ export default function DataSourceSection({ conversation_id }: { conversation_id
               conversation restores every source. Persisting it is a backend
               change (conversations are stored without it), not a label. */}
           <p className="text-xs text-secondary/70">{t("chat.dataSourcesSession")}</p>
-        </SettingGroup>
+        </PanelBody>
       )}
-    </SettingCard>
+    </Panel>
   );
 }

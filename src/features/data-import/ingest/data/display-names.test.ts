@@ -11,6 +11,7 @@ import { describe, expect, it } from "bun:test";
 import {
   displayEmbedModel,
   displayOcrModel,
+  displayStackMode,
   LOCAL_EMBED_DISPLAY,
   LOCAL_OCR_DISPLAY,
 } from "./display-names";
@@ -21,7 +22,13 @@ const t = (key: string) =>
     ? "(Brain)"
     : key === "settings.models.suffixSameAsComplex"
       ? "(same as Complex)"
-      : key;
+      : key === "settings.models.stackModeChat"
+        ? "Chat"
+        : key === "settings.models.stackModeIngest"
+          ? "Ingest"
+          : key === "settings.models.stackModeBrain"
+            ? "Brain"
+            : key;
 
 describe("LOCAL_OCR_DISPLAY", () => {
   it("gives every alias a name that is not the alias", () => {
@@ -105,6 +112,26 @@ describe("displayOcrModel", () => {
       t,
     );
     expect(name).toBe("gemma-9-new");
+  });
+});
+
+describe("displayStackMode", () => {
+  it("names the mode the way the slider names it", () => {
+    expect(displayStackMode("conversation", t)).toBe("Chat");
+    expect(displayStackMode("ingestion", t)).toBe("Ingest");
+    expect(displayStackMode("big_brain", t)).toBe("Brain");
+  });
+
+  it("names the hidden modes by the segment they belong to", () => {
+    // `flash`, `ingestion-full` and `ocr-solo` are internal values: the reader
+    // sees the three segments of the slider, never these.
+    expect(displayStackMode("flash", t)).toBe("Chat");
+    expect(displayStackMode("ingestion-full", t)).toBe("Ingest");
+    expect(displayStackMode("ocr-solo", t)).toBe("Ingest");
+  });
+
+  it("shows an unknown mode as itself rather than as a wrong segment", () => {
+    expect(displayStackMode("mystery_mode", t)).toBe("mystery_mode");
   });
 });
 

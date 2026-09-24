@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { TbArrowBackUp } from "react-icons/tb";
 import { useLocalization } from "@/contexts/localization-context";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
 
 // Custom hooks
 import { useTreeConfigState } from "./hooks/use-tree-config-state";
@@ -44,6 +45,7 @@ export default function TreeSettingsView({
     resetConfig,
     cancelConfig,
     updateFields,
+    updateSettings,
   } = useTreeConfigState(user_id, conversation_id);
 
   const { t } = useLocalization();
@@ -51,7 +53,7 @@ export default function TreeSettingsView({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full w-full">
-        <p className="text-primary shine">{t("chat.loadingChatConfig")}</p>
+        <LoadingIndicator label={t("chat.loadingChatConfig")} />
       </div>
     );
   }
@@ -115,9 +117,10 @@ export default function TreeSettingsView({
           <AgentSection
             currentUserConfig={currentConfig}
             onUpdateFields={updateFields}
+            onUpdateSettings={updateSettings}
             title={t("chat.agentConfiguration")}
             showDocumentation={false}
-            showFeedbackSetting={false}
+            showTenantToggles={false}
           />
         </motion.div>
       </div>

@@ -11,9 +11,9 @@
  * serves the static swap catalog (aliases, ctx sizes, VRAM) and is unauthenticated.
  */
 import { api } from "@/lib/eden";
-import { isRecord } from "@/lib/queries/eden";
+import { edenDelete, edenStatus, isRecord } from "@/lib/queries/eden";
 import { authHeaders } from "@/lib/auth-headers";
-import { list, num, str, strArray } from "@/lib/queries/narrow";
+import { list, num, rec, str, strArray } from "@/lib/queries/narrow";
 
 export interface LibraryModel {
   key: string;
@@ -37,30 +37,29 @@ export interface LibraryModel {
 }
 
 /** One library row, decoded so a renamed field cannot blank the model list. */
-function asLibraryModel(value: unknown): LibraryModel | null {
-  if (!value || typeof value !== "object") return null;
-  const row = value as Record<string, unknown>;
-  const key = str(row.key);
+export function asLibraryModel(value: unknown): LibraryModel | null {
+  if (!isRecord(value)) return null;
+  const key = str(value.key);
   if (!key) return null;
-  const state = row.state;
+  const state = value.state;
   return {
     key,
-    kind: str(row.kind),
-    label: str(row.label),
-    alias: str(row.alias),
-    repo: str(row.repo),
-    files: strArray(row.files),
-    vram: str(row.vram),
-    runtime: str(row.runtime),
-    solo: typeof row.solo === "boolean" ? row.solo : undefined,
-    present: row.present === true,
-    bytes_present: num(row.bytes_present),
-    bytes_expected: num(row.bytes_expected),
+    kind: str(value.kind),
+    label: str(value.label),
+    alias: str(value.alias),
+    repo: str(value.repo),
+    files: strArray(value.files),
+    vram: str(value.vram),
+    runtime: str(value.runtime),
+    solo: typeof value.solo === "boolean" ? value.solo : undefined,
+    present: value.present === true,
+    bytes_present: num(value.bytes_present),
+    bytes_expected: num(value.bytes_expected),
     state: state === "running" || state === "done" || state === "failed" ? state : "idle",
-    pct: num(row.pct),
-    started: typeof row.started === "number" ? row.started : null,
-    finished: typeof row.finished === "number" ? row.finished : null,
-    ...(typeof row.error === "string" ? { error: row.error } : {}),
+    pct: num(value.pct),
+    started: typeof value.started === "number" ? value.started : null,
+    finished: typeof value.finished === "number" ? value.finished : null,
+    ...(typeof value.error === "string" ? { error: value.error } : {}),
   };
 }
 
@@ -89,7 +88,7 @@ export async function getModelLibrary(all: boolean = false): Promise<LibraryPayl
       headers: authHeaders(),
       ...(all ? { query: { all: "1" } } : {}),
     });
-    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
+    const body = rec(data);
     if (error || body.success !== true) {
       return {
         success: false,
@@ -98,7 +97,7 @@ export async function getModelLibrary(all: boolean = false): Promise<LibraryPayl
           typeof body.error === "string"
             ? body.error
             : error
-              ? `HTTP ${(error as { status?: number }).status ?? "network"}`
+              ? `HTTP ${edenStatus(error) ?? "network"}`
               : "Library unavailable",
       };
     }
@@ -126,7 +125,7 @@ export async function startModelDownload(key: string): Promise<LibraryActionResu
       {},
       { headers: authHeaders() },
     );
-    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
+    const body = rec(data);
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,
@@ -142,10 +141,8 @@ export async function startModelDownload(key: string): Promise<LibraryActionResu
 
 export async function evictModel(key: string): Promise<LibraryActionResult> {
   try {
-    const { data } = await api.api.custom["model-library"]({ key }).delete({
-      headers: authHeaders(),
-    });
-    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
+    const { data } = await edenDelete(api.api.custom["model-library"]({ key }));
+    const body = rec(data);
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,

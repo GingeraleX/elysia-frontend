@@ -12,18 +12,26 @@
  * the canvas simply draws nothing.
  */
 
-import { type Message, type Query, type UserPromptPayload } from "@/domain/chat";
-import type { EdgePayload, GraphPayload } from "@enviria/contracts";
+import { type Message, type Query, type RebuildEntry, type UserPromptPayload } from "@/domain/chat";
+import type { EdgePayload, GraphPayload, TurnTrace } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
-import { type RebuildEntry } from "@/lib/flow-graph";
+import { decodeTurnTrace } from "@/lib/trace";
 import { type Conversation } from "../../components/types";
 import { allEnabled, buildQuery } from "./store";
 
-/** The flow snapshot one assistant turn persisted. */
+/**
+ * What one assistant turn persisted: the flow it drew, and the trace that
+ * explains it.
+ *
+ * Both live on the same turn, so they are read from the same entry in one
+ * pass — a second map would mean walking the transcript twice to learn about
+ * one turn.
+ */
 export interface RebuildFlow {
   graph?: GraphPayload;
   edges?: EdgePayload[];
   preset_id?: string;
+  trace?: TurnTrace;
 }
 
 /**
@@ -91,20 +99,25 @@ export function normaliseRebuild(
 }
 
 /**
- * The flow snapshot per query id.
+ * The flow and the trace per query id.
  *
  * Read from the raw entries rather than the normalised messages: the normaliser
- * drops everything that is not a role, and the graph lives on the assistant turn
- * it belongs to.
+ * drops everything that is not a role, and the graph and the trace live on the
+ * assistant turn they belong to.
  */
 export function flowByQuery(rebuild: readonly RebuildEntry[]): Map<string, RebuildFlow> {
   const flows = new Map<string, RebuildFlow>();
   for (const entry of rebuild) {
     if (entry?.role === "assistant" && typeof entry.query_id === "string") {
+      // The trace is decoded, not asserted: a conversation saved before the
+      // trace existed has none, and one from a newer backend may carry a shape
+      // this reader does not know. Both read as "no trace".
+      const trace = decodeTurnTrace(entry.trace);
       flows.set(entry.query_id, {
         graph: entry.graph as GraphPayload | undefined,
         edges: entry.edges as EdgePayload[] | undefined,
         preset_id: entry.preset_id as string | undefined,
+        ...(trace ? { trace } : {}),
       });
     }
   }
@@ -147,12 +160,17 @@ export function userTurns(messages: readonly Message[]): Message[] {
  * reloaded conversation is built while it is still absent from the list, so
  * every lookup would answer zero and the flow view would draw its turns in
  * insertion order by accident rather than by design.
+ *
+ * `votes` are the ratings the reader cast on these turns. They are stored with
+ * the turn, so a reloaded turn carries them again: a vote the reader cannot
+ * see is a vote they are not sure they cast.
  */
 export function rebuildQueries(
   messages: readonly Message[],
   flows: Map<string, RebuildFlow>,
   conversationId: string,
   userId: string,
+  votes: Readonly<Record<string, number>> = {},
 ): { [queryId: string]: Query } {
   const queries: { [queryId: string]: Query } = {};
   let index = 0;
@@ -171,6 +189,12 @@ export function rebuildQueries(
       index: index++,
       graph: flow?.graph ?? null,
       edges: flow?.edges ?? [],
+      // The trace rides with the flow: one pass over the transcript gives the
+      // turn both, so the reasoning view can explain a reloaded turn.
+      trace: flow?.trace ?? null,
+      // Zero is a rating ("disliked"), not the absence of one, so the vote is
+      // read as it is stored.
+      feedback: votes[message.query_id] ?? null,
     };
   }
   return queries;

@@ -7,6 +7,8 @@
  * by a unit test rather than inferred from a rendering.
  */
 
+import { CHAT_MODE_BAR_CLEARANCE } from "@/features/chat/chat-mode-bar";
+
 /**
  * Whether the composer accepts a send.
  *
@@ -19,6 +21,27 @@
  */
 export function canSendQuery(query: string, currentStatus: string): boolean {
   return query.trim() !== "" && currentStatus === "";
+}
+
+/**
+ * The turn a stop would cancel: the newest one still running, or null.
+ *
+ * Derived rather than remembered. The id is generated when the question is
+ * sent and carried on every frame the turn produces, so the transcript already
+ * knows which turn is open — including after a reload, where a stored id would
+ * be gone and the button would have nothing to name.
+ */
+export function runningQueryId(
+  queries: Record<string, { index: number; finished: boolean }>,
+): string | null {
+  let running: string | null = null;
+  let newest = -1;
+  for (const [id, query] of Object.entries(queries)) {
+    if (query.finished || query.index <= newest) continue;
+    newest = query.index;
+    running = id;
+  }
+  return running;
 }
 
 /**
@@ -46,4 +69,63 @@ export function nextDistortion(
   max: number = MAX_DISTORTION,
 ): number {
   return Math.min(current + delta, max);
+}
+
+/** How much transcript is on screen: turns, and the messages they hold. */
+export interface TranscriptSize {
+  queries: number;
+  messages: number;
+}
+
+export function transcriptSize(
+  queries: Record<string, { messages: readonly unknown[] }>,
+): TranscriptSize {
+  const turns = Object.values(queries);
+  return {
+    queries: turns.length,
+    messages: turns.reduce((total, turn) => total + turn.messages.length, 0),
+  };
+}
+
+/**
+ * How the chat view answers a transcript update.
+ *
+ *  - `force`  — a new turn landed: always go to the bottom;
+ *  - `follow` — an existing turn grew (a streamed delta): follow only when the
+ *    reader is already near the bottom;
+ *  - `stay`   — nothing grew. A feedback vote replaces the query object without
+ *    adding a turn or a message, and must not move the reader's scroll position.
+ */
+export type ScrollPolicy = "force" | "follow" | "stay";
+
+export function scrollPolicy(previous: TranscriptSize, next: TranscriptSize): ScrollPolicy {
+  if (next.queries > previous.queries) return "force";
+  if (next.messages > previous.messages) return "follow";
+  return "stay";
+}
+
+/**
+ * Which chat bar a layout carries.
+ *
+ * The Enviria layout's bar is a panel that arrives and leaves, so it slides
+ * in and out behind a pull handle. The classic layout has no panel to slide —
+ * its bar is fixed and always on screen — so it carries upstream's dropdown
+ * instead, the way Elysia had it.
+ */
+export type ChatBarKind = "slider" | "dropdown";
+
+export function chatBarKind(layoutPreset: string): ChatBarKind {
+  return layoutPreset === "enviria" ? "slider" : "dropdown";
+}
+
+/**
+ * The room the view under the bar has to leave for it.
+ *
+ * The Enviria bar floats over the content, so the content keeps its distance.
+ * The classic bar is a row of its own: it has already taken the space it
+ * needs, and a second reservation would leave a hole above the content — the
+ * reasoning view showed it, empty, between the bar and the first panel.
+ */
+export function chatBarClearance(kind: ChatBarKind): string {
+  return kind === "slider" ? CHAT_MODE_BAR_CLEARANCE : "0px";
 }

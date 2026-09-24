@@ -5,17 +5,16 @@
  *   - Settings → Models → GPU Stack Status card   (variant="dev")
  *   - Import Data → Active pipeline card           (variant="user")
  *
- * Dot colour rules (same everywhere):
- *   • bg-emerald-400         — slot is ready / model loaded
- *   • bg-amber-400 animate-pulse — slot is booting / loading
- *   • bg-zinc-600            — slot not running
- *   • bg-zinc-500 opacity-40 — not applicable for current stack mode
+ * The dot is the shared status dot, so the three states the application knows
+ * — ready, waking up, not running — are the same three everywhere and follow
+ * the theme rather than a palette.
  *
  * variant="dev"  → shows port label (e.g. "Router :8090") + GGUF model name
  * variant="user" → shows friendly role label (e.g. "Extraction") + short name
  */
 import React from "react";
-import LoadingDots from "./loading-dots";
+import { LoadingIndicator } from "@/components/loading/loading-indicator";
+import { StatusDot, type StatusState } from "@/components/ui/status";
 import { useLocalization } from "@/contexts/localization-context";
 
 export interface SlotStatusRowProps {
@@ -27,7 +26,7 @@ export interface SlotStatusRowProps {
   model?: string;
   /**
    * True while a stack restart or slot-swap is in progress.
-   * Shows amber pulse dot + LoadingDots animation instead of "Not running".
+   * Shows the shared loading indicator instead of "Not running".
    */
   loading?: boolean;
   /**
@@ -48,6 +47,20 @@ export interface SlotStatusRowProps {
   cudaVersion?: string | null;
 }
 
+/**
+ * The state of the slot, as the shared status dot understands it.
+ *
+ * It is a function of the three flags rather than a class list at the call
+ * site: the dot and the words beside it must always agree, and the only way to
+ * guarantee that is to derive both from one answer.
+ */
+function slotState(ready: boolean, loading: boolean, notApplicable: boolean): StatusState {
+  if (notApplicable) return "inactive";
+  if (ready) return "ready";
+  if (loading) return "loading";
+  return "idle";
+}
+
 export default function SlotStatusRow({
   label,
   ready,
@@ -61,26 +74,19 @@ export default function SlotStatusRow({
 }: SlotStatusRowProps) {
   const { t } = useLocalization();
 
-  // Dot colour
-  const dotCls = notApplicable
-    ? "bg-zinc-600 opacity-40"
-    : ready
-      ? "bg-emerald-400"
-      : loading
-        ? "bg-amber-400 animate-pulse"
-        : "bg-zinc-600";
+  const state = slotState(ready, loading, notApplicable);
 
-  // Status text / content
+  // Status text / content — one answer, drawn by both variants.
   let statusContent: React.ReactNode;
   if (notApplicable) {
     statusContent = <span className="text-xs text-secondary/30">—</span>;
   } else if (loading && !ready) {
-    // Booting: show amber dots
-    statusContent = <LoadingDots className="text-amber-400/80" />;
+    // Booting: no label of its own, so the shared indicator carries the wait.
+    statusContent = <LoadingIndicator size="xs" />;
   } else if (ready) {
     const displayName = model ?? t("settings.models.slotReady");
     statusContent = (
-      <span className="text-xs text-primary font-mono truncate" title={displayName}>
+      <span className="truncate font-mono text-xs text-primary" title={displayName}>
         {displayName}
       </span>
     );
@@ -95,21 +101,11 @@ export default function SlotStatusRow({
     // Compact user-facing row: dot on left, label, status text on right
     return (
       <div className={`flex items-center justify-between gap-2 ${className}`}>
-        <span className="text-xs text-secondary shrink-0">{label}</span>
-        <div className="flex items-center gap-1.5 max-w-[58%]">
+        <span className="shrink-0 text-xs text-secondary">{label}</span>
+        <div className="flex max-w-[58%] items-center gap-1.5">
           {/* Show dot only in local mode (meaningful) */}
-          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}`} />
-          <span className="text-xs text-primary font-mono truncate text-right">
-            {notApplicable ? (
-              "—"
-            ) : loading && !ready ? (
-              <LoadingDots className="text-amber-400/80" />
-            ) : ready ? (
-              (model ?? t("settings.models.slotReady"))
-            ) : (
-              t("settings.models.slotNotRunning")
-            )}
-          </span>
+          <StatusDot state={state} />
+          <span className="truncate text-right">{statusContent}</span>
         </div>
       </div>
     );
@@ -118,13 +114,13 @@ export default function SlotStatusRow({
   // Dev variant: wider label column, full status content
   return (
     <div className={`flex flex-col gap-0.5 ${className}`}>
-      <div className={`flex items-center gap-2`}>
-        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotCls}`} />
-        <span className="text-xs text-secondary w-24 shrink-0">{label}</span>
+      <div className="flex items-center gap-2">
+        <StatusDot state={state} />
+        <span className="w-24 shrink-0 text-xs text-secondary">{label}</span>
         {statusContent}
       </div>
       {cudaWarning && (
-        <div className="ml-8 flex items-center gap-1 text-[10px] text-red-400/90 leading-snug">
+        <div className="ml-8 flex items-center gap-1 text-[10px] leading-snug text-error">
           <span>{t("settings.models.cudaWarning", { version: cudaVersion ?? "" })}</span>
           <a
             href="https://unsloth.ai/docs/get-started/requirements"

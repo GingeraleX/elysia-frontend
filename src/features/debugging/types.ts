@@ -1,11 +1,10 @@
-/** Keyed by model name; every value is that model's exchange for the turn. */
-export type DebugResponse = Record<string, DebugModel>;
-
-export type DebugModel = {
-  model: string;
-  chat: DebugMessage[][];
-};
-
+/**
+ * One message of a thread.
+ *
+ * The type upstream's debugging folder carried, kept because the feedback view
+ * renders a thread with it — the transcript of the turn a vote was cast on.
+ * The types of the view itself are gone with it: that view was replaced.
+ */
 export type DebugMessage = {
   role: "user" | "assistant" | "system";
   content: string;

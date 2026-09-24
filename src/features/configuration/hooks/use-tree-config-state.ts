@@ -6,6 +6,7 @@ import { saveTreeConfig } from "@/lib/api/save-tree-config";
 import { newTreeConfig } from "@/lib/api/new-tree-config";
 import { ToastContext } from "@/contexts/toast-context";
 import { useLocalization } from "@/contexts/localization-context";
+import { settingsPatch } from "../utils/config-utils";
 
 /**
  * Custom hook for managing the conversation-level agent configuration.
@@ -68,6 +69,7 @@ export function useTreeConfigState(
       agent_description: currentConfig.agent_description,
       end_goal: currentConfig.end_goal,
       branch_initialisation: currentConfig.branch_initialisation,
+      settings: { CROSS_SESSION_RECALL: currentConfig.settings.CROSS_SESSION_RECALL ?? false },
     });
 
     if (data.error || !data.config) {
@@ -125,6 +127,20 @@ export function useTreeConfigState(
     }
   };
 
+  // Update the settings this conversation owns. The tenant's capabilities are
+  // not editable here: the panel shows only the ones a conversation may scope.
+  const updateSettings = (keyOrUpdates: string | Record<string, unknown>, value?: unknown) => {
+    if (currentConfig) {
+      setCurrentConfig({
+        ...currentConfig,
+        settings: {
+          ...currentConfig.settings,
+          ...settingsPatch(keyOrUpdates, value),
+        },
+      });
+    }
+  };
+
   // Effect to fetch config when dependencies change
   useEffect(() => {
     fetchTreeConfig();
@@ -152,6 +168,7 @@ export function useTreeConfigState(
     resetConfig,
     cancelConfig,
     updateFields,
+    updateSettings,
     fetchTreeConfig,
 
     // State setters (for complex updates)

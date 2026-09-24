@@ -4,7 +4,7 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 
 import { Button } from "../../components/ui/button";
 import { CollectionContext } from "../../contexts/collection-context";
-import { Skeleton } from "../../components/ui/skeleton";
+import { SkeletonText } from "../../components/loading/skeleton-text";
 import DataTable from "./data-table";
 import { SessionContext } from "../../contexts/session-context";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -14,6 +14,7 @@ import { IoClose } from "react-icons/io5";
 import { Collection, Vectorizer } from "@/domain/objects";
 import { MetadataPayload } from "@/domain/payloads";
 import { Input } from "../../components/ui/input";
+import { Field, FieldLabel } from "../../components/ui/field";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
 import { MdOutlineKeyboardArrowLeft } from "react-icons/md";
 import { RouterContext } from "../../contexts/router-context";
@@ -291,15 +292,24 @@ const DataExplorer = () => {
                     }
                   }}
                 >
-                  <Input
-                    type="text"
-                    placeholder={
-                      t("data.searchCollection") + " " + (collection?.name || "collection")
-                    }
-                    value={query}
-                    className="text-sm placeholder:text-secondary placeholder:text-sm"
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
+                  {/* The label is there for the screen reader and for the form of
+                      the field; a search box that is only a placeholder has no
+                      name for anyone who cannot see the placeholder. */}
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor="collection-search" className="sr-only">
+                      {t("data.searchCollection")}
+                    </FieldLabel>
+                    <Input
+                      id="collection-search"
+                      type="text"
+                      placeholder={
+                        t("data.searchCollection") + " " + (collection?.name || "collection")
+                      }
+                      value={query}
+                      className="text-sm placeholder:text-secondary placeholder:text-sm"
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </Field>
                   <Button
                     className="bg-accent/10 border border-accent hover:bg-accent/20 w-9 h-9"
                     onClick={() => loadCollectionData()}
@@ -353,10 +363,8 @@ const DataExplorer = () => {
                 }}
               >
                 {loadingCollection && !collectionData && !loadingData ? (
-                  <div className="flex flex-col gap-2 items-start justify-start w-full h-full fade-in overflow-auto">
-                    {[...Array(10)].map((_, i) => (
-                      <Skeleton key={i} className="w-full h-[25px] rounded-sm" />
-                    ))}
+                  <div className="w-full h-full fade-in overflow-auto">
+                    <SkeletonText lines={10} lineClassName="h-[25px]" />
                   </div>
                 ) : (
                   <DataTable

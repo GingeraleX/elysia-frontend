@@ -1,6 +1,7 @@
 import { api } from "@/lib/eden";
-import { isRecord } from "@/lib/queries/eden";
+import { edenStatus, isRecord } from "@/lib/queries/eden";
 import { authHeaders } from "@/lib/auth-headers";
+import { rec } from "@/lib/queries/narrow";
 
 export interface AdminUser {
   id: string;
@@ -33,7 +34,7 @@ export type AdminStatus = "PENDING" | "APPROVED" | "REJECTED";
  * are the only fields the table cannot do without, so a row missing either is
  * dropped rather than shown blank.
  */
-function asAdminUser(value: unknown): AdminUser | null {
+export function asAdminUser(value: unknown): AdminUser | null {
   if (!isRecord(value)) return null;
   const id = typeof value.id === "string" ? value.id : "";
   const email = typeof value.email === "string" ? value.email : "";
@@ -52,7 +53,7 @@ function asAdminUser(value: unknown): AdminUser | null {
   };
 }
 
-function asAdminUsers(value: unknown): AdminUser[] {
+export function asAdminUsers(value: unknown): AdminUser[] {
   if (!Array.isArray(value)) return [];
   return value.map(asAdminUser).filter((user): user is AdminUser => user !== null);
 }
@@ -64,7 +65,7 @@ export async function getAdminUsers(): Promise<{
 }> {
   try {
     const { data, error } = await api.admin.users.get({ headers: authHeaders() });
-    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
+    const body = rec(data);
     if (error || body.success !== true) {
       return {
         success: false,
@@ -73,7 +74,7 @@ export async function getAdminUsers(): Promise<{
           typeof body.message === "string"
             ? body.message
             : error
-              ? `Failed to load users (${(error as { status?: number }).status ?? "network"})`
+              ? `Failed to load users (${edenStatus(error) ?? "network"})`
               : "Failed to load users",
       };
     }
@@ -99,7 +100,7 @@ export async function updateUserRole(
     const { data } = await api.admin
       .users({ user_id })
       .role.patch({ role }, { headers: authHeaders() });
-    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
+    const body = rec(data);
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,
@@ -123,7 +124,7 @@ export async function updateUserStatus(
     const { data } = await api.admin
       .users({ user_id })
       .status.patch({ status }, { headers: authHeaders() });
-    const body: Record<string, unknown> = isRecord(data) ? (data as Record<string, unknown>) : {};
+    const body = rec(data);
     return {
       success: body.success === true,
       message: typeof body.message === "string" ? body.message : undefined,

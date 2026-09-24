@@ -13,8 +13,7 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Label } from "../../components/ui/label";
+import { TextField } from "../../components/ui/field";
 import { useState } from "react";
 import { useLocalization } from "@/contexts/localization-context";
 import { useTheme } from "@/features/theme/theme-context";
@@ -35,15 +34,28 @@ const BlobPreviewCanvas = dynamic(() => import("@/features/threejs/blob-preview-
  */
 export function AuthModal() {
   const { login, register, continueAsGuest, isLoading } = useAuth();
-  const { showErrorToast } = useContext(ToastContext);
+  const { showErrorToast, showSuccessToast } = useContext(ToastContext);
   const { t } = useLocalization();
   const { theme } = useTheme();
   const { settings: blobSettings } = useGlobeSettingsBridge();
-  const [activeTab, setActiveTab] = useState<"login" | "register">("login");
+  /* An invite link carries its token in the query string. Read once: the
+     registration joins the inviter's tenant instead of founding a new one,
+     so the company field is hidden and the pending notice names the
+     workspace admin as the approver. */
+  const [inviteToken] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : (new URLSearchParams(window.location.search).get("invite") ?? "").trim(),
+  );
+  const [activeTab, setActiveTab] = useState<"login" | "register">(
+    inviteToken ? "register" : "login",
+  );
   /* Set when a registration lands in PENDING. Replaces the form with an
      explanation instead of pretending the signup failed (the auto-login that
      used to run here now returns 403 until an OWNER approves the account). */
-  const [pendingNotice, setPendingNotice] = useState<{ email: string } | null>(null);
+  const [pendingNotice, setPendingNotice] = useState<{ email: string; invited: boolean } | null>(
+    null,
+  );
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [registerData, setRegisterData] = useState({
     email: "",
@@ -102,18 +114,34 @@ export function AuthModal() {
         registerData.email,
         registerData.password,
         registerData.companyName,
+        inviteToken || undefined,
       );
       // Clear form on successful registration
       setRegisterData({ email: "", password: "", confirmPassword: "", companyName: "" });
       if (result.pending) {
         // Stay on the page and explain: the account exists, it just needs an
-        // approver. A toast would vanish before the user could read it.
-        setPendingNotice({ email: registerData.email });
+        // approver. The panel is the lasting explanation; the toast is the
+        // answer to the click, because a form that simply stops is a form that
+        // looks broken.
+        setPendingNotice({ email: registerData.email, invited: Boolean(inviteToken) });
+        showSuccessToast(
+          t("auth.registrationReceived"),
+          t(inviteToken ? "auth.pendingInviteBody" : "auth.pendingApprovalBody"),
+        );
       }
     } catch (err) {
       // Extract error message from ApiError or Error object
       const errorMessage = err instanceof Error ? err.message : String(err);
       showErrorToast(t("auth.registrationFailed"), errorMessage);
+    }
+  };
+
+  const handleGuest = async () => {
+    try {
+      await continueAsGuest();
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      showErrorToast(t("auth.loginFailed"), errorMessage);
     }
   };
 
@@ -173,7 +201,11 @@ export function AuthModal() {
                   <p className="text-sm font-semibold text-primary">
                     {t("auth.pendingApprovalHeading")}
                   </p>
-                  <p className="text-sm text-secondary">{t("auth.pendingApprovalBody")}</p>
+                  <p className="text-sm text-secondary">
+                    {t(
+                      pendingNotice.invited ? "auth.pendingInviteBody" : "auth.pendingApprovalBody",
+                    )}
+                  </p>
                   <p className="text-xs text-secondary opacity-75 break-all">
                     {pendingNotice.email}
                   </p>
@@ -225,36 +257,28 @@ export function AuthModal() {
                       transition={{ duration: 0.3 }}
                       className="space-y-4"
                     >
-                      <div className="space-y-2">
-                        <Label htmlFor="login-email" className="text-primary">
-                          {t("auth.email")}
-                        </Label>
-                        <Input
-                          id="login-email"
-                          type="email"
-                          placeholder={t("auth.emailPlaceholder")}
-                          value={loginData.email}
-                          onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                          disabled={isLoading}
-                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
-                          required
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="login-password" className="text-primary">
-                          {t("auth.password")}
-                        </Label>
-                        <Input
-                          id="login-password"
-                          type="password"
-                          placeholder="••••••••"
-                          value={loginData.password}
-                          onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                          disabled={isLoading}
-                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
-                          required
-                        />
-                      </div>
+                      <TextField
+                        id="login-email"
+                        type="email"
+                        label={t("auth.email")}
+                        placeholder={t("auth.emailPlaceholder")}
+                        value={loginData.email}
+                        onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                        disabled={isLoading}
+                        className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                        required
+                      />
+                      <TextField
+                        id="login-password"
+                        type="password"
+                        label={t("auth.password")}
+                        placeholder="••••••••"
+                        value={loginData.password}
+                        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                        disabled={isLoading}
+                        className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                        required
+                      />
                       <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                         <Button
                           type="submit"
@@ -275,30 +299,31 @@ export function AuthModal() {
                       transition={{ duration: 0.3 }}
                       className="space-y-4"
                     >
-                      <div className="space-y-2">
-                        <Label htmlFor="register-email" className="text-primary">
-                          {t("auth.email")}
-                        </Label>
-                        <Input
-                          id="register-email"
-                          type="email"
-                          placeholder={t("auth.emailPlaceholder")}
-                          value={registerData.email}
-                          onChange={(e) =>
-                            setRegisterData({ ...registerData, email: e.target.value })
-                          }
-                          disabled={isLoading}
-                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
-                          required
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="company" className="text-primary">
-                          {t("auth.companyName")}
-                        </Label>
-                        <Input
+                      {inviteToken && (
+                        <div className="rounded-lg border border-border bg-background_alt p-3">
+                          <p className="text-xs text-secondary">{t("auth.invitedNotice")}</p>
+                        </div>
+                      )}
+                      <TextField
+                        id="register-email"
+                        type="email"
+                        label={t("auth.email")}
+                        placeholder={t("auth.emailPlaceholder")}
+                        value={registerData.email}
+                        onChange={(e) =>
+                          setRegisterData({ ...registerData, email: e.target.value })
+                        }
+                        disabled={isLoading}
+                        className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                        required
+                      />
+                      {/* An invited account joins an existing workspace — there
+                          is no company to name. */}
+                      {!inviteToken && (
+                        <TextField
                           id="company"
                           type="text"
+                          label={t("auth.companyName")}
                           placeholder={t("auth.companyPlaceholder")}
                           value={registerData.companyName}
                           onChange={(e) =>
@@ -307,41 +332,33 @@ export function AuthModal() {
                           disabled={isLoading}
                           className="bg-background_alt border-border text-primary placeholder:text-secondary"
                         />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="register-password" className="text-primary">
-                          {t("auth.password")}
-                        </Label>
-                        <Input
-                          id="register-password"
-                          type="password"
-                          placeholder="••••••••"
-                          value={registerData.password}
-                          onChange={(e) =>
-                            setRegisterData({ ...registerData, password: e.target.value })
-                          }
-                          disabled={isLoading}
-                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
-                          required
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="confirm-password" className="text-primary">
-                          {t("auth.confirmPassword")}
-                        </Label>
-                        <Input
-                          id="confirm-password"
-                          type="password"
-                          placeholder="••••••••"
-                          value={registerData.confirmPassword}
-                          onChange={(e) =>
-                            setRegisterData({ ...registerData, confirmPassword: e.target.value })
-                          }
-                          disabled={isLoading}
-                          className="bg-background_alt border-border text-primary placeholder:text-secondary"
-                          required
-                        />
-                      </div>
+                      )}
+                      <TextField
+                        id="register-password"
+                        type="password"
+                        label={t("auth.password")}
+                        placeholder="••••••••"
+                        value={registerData.password}
+                        onChange={(e) =>
+                          setRegisterData({ ...registerData, password: e.target.value })
+                        }
+                        disabled={isLoading}
+                        className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                        required
+                      />
+                      <TextField
+                        id="confirm-password"
+                        type="password"
+                        label={t("auth.confirmPassword")}
+                        placeholder="••••••••"
+                        value={registerData.confirmPassword}
+                        onChange={(e) =>
+                          setRegisterData({ ...registerData, confirmPassword: e.target.value })
+                        }
+                        disabled={isLoading}
+                        className="bg-background_alt border-border text-primary placeholder:text-secondary"
+                        required
+                      />
                       <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                         <Button
                           type="submit"
@@ -365,7 +382,7 @@ export function AuthModal() {
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                     <Button
                       variant="ghost"
-                      onClick={() => continueAsGuest()}
+                      onClick={() => void handleGuest()}
                       disabled={isLoading}
                       className="w-full text-secondary hover:text-primary hover:bg-foreground_alt"
                     >

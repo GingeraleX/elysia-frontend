@@ -10,6 +10,7 @@ import { useGlobeSettingsBridge as useGlobeSettings } from "@/features/theme/hoo
 import { ToastContext } from "@/contexts/toast-context";
 import { GlobeSettings, DEFAULT_GLOBE_SETTINGS, normalizeGlobeSettings } from "./globe-config";
 import { FrameTicker, useFrameLoop } from "./frame-budget";
+import { animateBlob, blobUniformsOf, buildBlobUniforms, writeSettings } from "./blob-uniforms";
 import GlobeControlsPanel from "./globe-controls-panel";
 
 function BasicSphere({
@@ -50,172 +51,36 @@ function BasicSphere({
     material.needsUpdate = true;
   }, [defines]);
 
-  const uniformsRef = useRef({
-    uTime: { value: 0 },
-    uTimeFrequency: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).timeFrequency,
-    },
-    uDistortionFrequency: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).distortionFrequency,
-    },
-    uDistortionStrength: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).distortionStrength,
-    },
-    uDisplacementFrequency: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).displacementFrequency,
-    },
-    uDisplacementStrength: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).displacementStrength,
-    },
-    uLightAColor: {
-      value: new THREE.Color((settings || DEFAULT_GLOBE_SETTINGS).lightAColor),
-    },
-    uLightBColor: {
-      value: new THREE.Color((settings || DEFAULT_GLOBE_SETTINGS).lightBColor),
-    },
-    uLightAPosition: {
-      value: new THREE.Vector3(...(settings || DEFAULT_GLOBE_SETTINGS).lightAPosition),
-    },
-    uLightBPosition: {
-      value: new THREE.Vector3(...(settings || DEFAULT_GLOBE_SETTINGS).lightBPosition),
-    },
-    uLightAIntensity: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).lightAIntensity,
-    },
-    uLightBIntensity: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).lightBIntensity,
-    },
-    uSubdivision: {
-      value: new THREE.Vector2(
-        (settings || DEFAULT_GLOBE_SETTINGS).subdivisionX,
-        (settings || DEFAULT_GLOBE_SETTINGS).subdivisionY,
-      ),
-    },
-    uFresnelOffset: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).fresnelOffset,
-    },
-    uFresnelMultiplier: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).fresnelMultiplier,
-    },
-    uFresnelPower: { value: (settings || DEFAULT_GLOBE_SETTINGS).fresnelPower },
-    uNoiseStrength: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).noiseStrength,
-    },
-    uNoiseFrequency: {
-      value: (settings || DEFAULT_GLOBE_SETTINGS).noiseFrequency,
-    },
-    uBaseColor: {
-      value: new THREE.Color((settings || DEFAULT_GLOBE_SETTINGS).baseColor ?? "#191919"),
-    },
-  });
+  /* The mount-time bag for the JSX `uniforms` prop. Since r3f v9 shallow-COPIES
+     every `{ value }` wrapper into the ShaderMaterial's own bag at mount, this
+     object is never written to again — every update below goes through
+     `materialRef.current.uniforms` (see blob-uniforms.ts for why that is the
+     only bag the shader reads). */
+  const initialUniforms = useMemo(
+    () => buildBlobUniforms(settings || DEFAULT_GLOBE_SETTINGS),
+    [], // eslint-disable-line react-hooks/exhaustive-deps -- mount bag; r3f copies it
+  );
 
   // Update uniforms when settings change - this applies to both debug and non-debug modes
   useEffect(() => {
-    const currentSettings = settings || DEFAULT_GLOBE_SETTINGS;
-
-    uniformsRef.current.uTimeFrequency.value = currentSettings.timeFrequency;
-    uniformsRef.current.uDistortionFrequency.value = currentSettings.distortionFrequency;
-    uniformsRef.current.uDistortionStrength.value = currentSettings.distortionStrength;
-    uniformsRef.current.uDisplacementFrequency.value = currentSettings.displacementFrequency;
-    uniformsRef.current.uDisplacementStrength.value = currentSettings.displacementStrength;
-    uniformsRef.current.uLightAColor.value = new THREE.Color(currentSettings.lightAColor);
-    uniformsRef.current.uLightBColor.value = new THREE.Color(currentSettings.lightBColor);
-    uniformsRef.current.uLightAPosition.value = new THREE.Vector3(
-      ...currentSettings.lightAPosition,
+    const material = materialRef.current;
+    if (!material) return;
+    writeSettings(
+      blobUniformsOf(material),
+      settings || DEFAULT_GLOBE_SETTINGS,
+      debug ? "static" : "ramp",
     );
-    uniformsRef.current.uLightBPosition.value = new THREE.Vector3(
-      ...currentSettings.lightBPosition,
-    );
-    uniformsRef.current.uLightAIntensity.value = currentSettings.lightAIntensity;
-    uniformsRef.current.uLightBIntensity.value = currentSettings.lightBIntensity;
-    uniformsRef.current.uSubdivision.value = new THREE.Vector2(
-      currentSettings.subdivisionX,
-      currentSettings.subdivisionY,
-    );
-    uniformsRef.current.uFresnelOffset.value = currentSettings.fresnelOffset;
-    // Only override these values in debug mode or apply settings
-    if (debug) {
-      uniformsRef.current.uFresnelMultiplier.value = currentSettings.fresnelMultiplier;
-    } else {
-      // In non-debug mode, start from 0 and animate to settings value
-      uniformsRef.current.uFresnelMultiplier.value = Math.min(
-        uniformsRef.current.uFresnelMultiplier.value + 0.01,
-        currentSettings.fresnelMultiplier,
-      );
-    }
-    uniformsRef.current.uFresnelPower.value = currentSettings.fresnelPower;
-    uniformsRef.current.uNoiseStrength.value = currentSettings.noiseStrength;
-    uniformsRef.current.uNoiseFrequency.value = currentSettings.noiseFrequency;
-    uniformsRef.current.uBaseColor.value = new THREE.Color(currentSettings.baseColor ?? "#191919");
   }, [settings, debug]);
 
   useFrame(({ clock }) => {
-    const time = clock.getElapsedTime();
-    if (materialRef.current) {
-      uniformsRef.current.uTime.value = time;
-
-      if (!debug) {
-        const currentSettings = settings || DEFAULT_GLOBE_SETTINGS;
-        // Smoothly animate to the target fresnel multiplier from settings
-        uniformsRef.current.uFresnelMultiplier.value += 0.01;
-        uniformsRef.current.uFresnelMultiplier.value = Math.min(
-          uniformsRef.current.uFresnelMultiplier.value,
-          currentSettings.fresnelMultiplier || 1.0,
-        );
-
-        if (
-          displacementStrength &&
-          displacementStrength.current > currentSettings.displacementStrength
-        ) {
-          const targetDisplacement = displacementStrength.current;
-          const currentDisplacement = uniformsRef.current.uDisplacementStrength.value;
-          const factor = 0.1;
-
-          uniformsRef.current.uDisplacementStrength.value = THREE.MathUtils.lerp(
-            currentDisplacement,
-            targetDisplacement,
-            factor,
-          );
-
-          displacementStrength.current -= 0.0001;
-          displacementStrength.current = Math.max(
-            displacementStrength.current,
-            currentSettings.displacementStrength,
-          );
-        } else {
-          // Return to settings value when not actively displacing
-          uniformsRef.current.uDisplacementStrength.value = THREE.MathUtils.lerp(
-            uniformsRef.current.uDisplacementStrength.value,
-            currentSettings.displacementStrength,
-            0.05,
-          );
-        }
-
-        if (distortionStrength && distortionStrength.current > currentSettings.distortionStrength) {
-          const targetDistortion = distortionStrength.current;
-          const currentDistortion = uniformsRef.current.uDistortionStrength.value;
-          const factor = 0.1;
-
-          uniformsRef.current.uDistortionStrength.value = THREE.MathUtils.lerp(
-            currentDistortion,
-            targetDistortion,
-            factor,
-          );
-          distortionStrength.current -= 0.0001;
-          distortionStrength.current = Math.max(
-            distortionStrength.current,
-            currentSettings.distortionStrength,
-          );
-        } else {
-          // Return to settings value when not actively distorting
-          uniformsRef.current.uDistortionStrength.value = THREE.MathUtils.lerp(
-            uniformsRef.current.uDistortionStrength.value,
-            currentSettings.distortionStrength,
-            0.05,
-          );
-        }
-      }
-    }
+    const material = materialRef.current;
+    if (!material) return;
+    animateBlob(
+      blobUniformsOf(material),
+      clock.getElapsedTime(),
+      current,
+      debug ? null : { displacement: displacementStrength, distortion: distortionStrength },
+    );
   });
 
   return (
@@ -235,7 +100,7 @@ function BasicSphere({
         ref={materialRef}
         vertexShader={vertex}
         fragmentShader={fragment}
-        uniforms={uniformsRef.current}
+        uniforms={initialUniforms}
         defines={defines}
       />
     </mesh>

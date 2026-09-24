@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import { ResultPayload } from "@/domain/chat";
 import { ScatterOrLinePayload } from "@/domain/displays";
+import { useLocalization } from "@/contexts/localization-context";
 import { Separator } from "../../../../components/ui/separator";
 import { getColor } from "./util";
 import { ChartTooltip } from "./chart-tooltip";
@@ -24,6 +25,7 @@ interface ScatterOrLineDisplayProps {
 }
 
 const ScatterOrLineDisplay: React.FC<ScatterOrLineDisplayProps> = ({ result }) => {
+  const { t } = useLocalization();
   // Transform the chart data for Recharts
   const transformChartData = (chartItem: ScatterOrLinePayload) => {
     const { data, x_axis_label } = chartItem;
@@ -82,22 +84,22 @@ const ScatterOrLineDisplay: React.FC<ScatterOrLineDisplayProps> = ({ result }) =
               <p className="text-lg text-primary">
                 {chartItem.title ||
                   result.metadata?.title ||
-                  `${chartType === "line" ? "Line" : "Scatter"} Chart`}
+                  t(chartType === "line" ? "chat.chartLineTitle" : "chat.chartScatterTitle")}
               </p>
               <p className="text-sm text-secondary">{chartItem.description}</p>
               <div className="flex flex-wrap gap-4 text-sm text-secondary">
                 <span className="flex items-center gap-1">
                   <div className="w-2 h-2 bg-highlight rounded-full"></div>
-                  Data Points: {transformedData.length}
+                  {t("chat.chartDataPoints", { count: transformedData.length })}
                 </span>
                 <span className="flex items-center gap-1">
                   <div className="w-2 h-2 bg-highlight rounded-full"></div>
-                  Series: {yAxisSeries.length}
+                  {t("chat.chartSeries", { count: yAxisSeries.length })}
                 </span>
                 {normalizeYAxis && (
                   <span className="flex items-center gap-1">
                     <div className="w-2 h-2 bg-accent rounded-full"></div>
-                    Normalized Y-Axis
+                    {t("chat.chartNormalizedYAxis")}
                   </span>
                 )}
               </div>

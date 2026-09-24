@@ -1,7 +1,7 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/domain/payloads";
-import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
+import { asBackendConfig, asFrontendConfig, asLocalEndpoint } from "@/lib/queries/config";
 import { rec, strArray } from "@/lib/queries/narrow";
 
 /** The caller's active configuration; kept non-throwing for the settings form. */
@@ -20,6 +20,7 @@ export async function getConfig(user_id: string | null | undefined): Promise<Con
   return {
     config: asBackendConfig(body.config),
     frontend_config: asFrontendConfig(body.frontend_config),
+    local_endpoint: asLocalEndpoint(body.local_endpoint),
     warnings: strArray(body.warnings),
     ...(typeof body.error === "string" ? { error: body.error } : {}),
   };

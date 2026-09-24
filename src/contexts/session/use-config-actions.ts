@@ -44,6 +44,7 @@ import {
 } from "@/domain/config/guest-config";
 import { ToastContext } from "../toast-context";
 import { useLocalization } from "../localization-context";
+import { setRequestDeadline } from "@/lib/session/request-deadline";
 import { useContext } from "react";
 
 const CONFIG_FETCH_DEBOUNCE_MS = 1000;
@@ -94,6 +95,13 @@ export function useConfigActions(deps: {
   initializedRef: React.RefObject<boolean>;
   triggerFetchCollection: () => void;
   triggerFetchConversation: () => void;
+  /**
+   * Whether loading a config publishes its client_timeout as the session's
+   * request budget. The budget is one module-global, so an isolated inspector
+   * editing another tenant's config passes false: the inspected tenant's
+   * timeout must not become the budget the caller's own requests run under.
+   */
+  applyRequestDeadline?: boolean;
 }): ConfigActions {
   const { showErrorToast, showSuccessToast, showWarningToast }: ToastActions =
     useContext(ToastContext);
@@ -104,6 +112,7 @@ export function useConfigActions(deps: {
     initializedRef,
     triggerFetchCollection,
     triggerFetchConversation,
+    applyRequestDeadline = true,
   } = deps;
 
   const [userConfig, setUserConfig] = useState<UserConfig | null>(null);
@@ -116,6 +125,13 @@ export function useConfigActions(deps: {
 
   const lastConfigFetchRef = useRef<{ userId: string; timestamp: number } | null>(null);
   const lastCurrentConfigFetchRef = useRef<{ userId: string; timestamp: number } | null>(null);
+
+  /* One effect rather than a call beside each of the six `setUserConfig` sites:
+   * every path that loads, saves, creates or clears a config lands here, guest
+   * mode and sign-out included. */
+  useEffect(() => {
+    if (applyRequestDeadline) setRequestDeadline(userConfig?.frontend?.client_timeout);
+  }, [userConfig?.frontend?.client_timeout, applyRequestDeadline]);
 
   const updateUnsavedChanges = (unsaved: boolean) => {
     setUnsavedChanges(unsaved);
@@ -173,7 +189,11 @@ export function useConfigActions(deps: {
       showErrorToast("Failed to Load Configuration", config.error);
       return;
     }
-    setUserConfig({ backend: config.config, frontend: config.frontend_config });
+    setUserConfig({
+      backend: config.config,
+      frontend: config.frontend_config,
+      local_endpoint: config.local_endpoint,
+    });
     setLoadingConfig(false);
     lastCurrentConfigFetchRef.current = { userId, timestamp: now };
   }, [isGuestModeRef, userId, showErrorToast]);
@@ -253,7 +273,11 @@ export function useConfigActions(deps: {
       } else {
         showSuccessToast("Configuration Saved", "Your configuration has been saved successfully.");
       }
-      setUserConfig({ backend: response.config, frontend: response.frontend_config });
+      setUserConfig({
+        backend: response.config,
+        frontend: response.frontend_config,
+        local_endpoint: response.local_endpoint,
+      });
       // Optimistically update configIDs so only the new default shows
       // the indicator dot — prevents a brief flash where both the old
       // and new show as default.
@@ -290,14 +314,18 @@ export function useConfigActions(deps: {
       const response: ConfigPayload = await loadConfig(user_id, config_id);
       if (response.error) {
         console.error(response.error);
-        showErrorToast("Failed to Load Configuration", response.error);
+        showErrorToast(t("settings.configLoadFailed"), response.error);
       } else {
-        showSuccessToast("Configuration Loaded", "Configuration loaded successfully.");
+        showSuccessToast(t("settings.configLoaded"), t("settings.configLoadedDesc"));
       }
-      setUserConfig({ backend: response.config, frontend: response.frontend_config });
+      setUserConfig({
+        backend: response.config,
+        frontend: response.frontend_config,
+        local_endpoint: response.local_endpoint,
+      });
       setLoadingConfig(false);
     },
-    [isGuestModeRef, showErrorToast, showSuccessToast],
+    [isGuestModeRef, showErrorToast, showSuccessToast, t],
   );
 
   const handleCreateConfig = useCallback(
@@ -334,7 +362,11 @@ export function useConfigActions(deps: {
           if (uniqueName !== baseName) response.config.name = uniqueName;
         }
 
-        setUserConfig({ backend: response.config, frontend: response.frontend_config });
+        setUserConfig({
+          backend: response.config,
+          frontend: response.frontend_config,
+          local_endpoint: response.local_endpoint,
+        });
         showSuccessToast("Configuration Created", "New configuration created successfully.");
         await getConfigIDs(user_id);
       } catch (error) {

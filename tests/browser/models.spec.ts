@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { openApp, signInAsOwner } from "./support/session";
 
 /**
  * The models editor, now that it is fourteen modules.
@@ -10,9 +11,11 @@ import type { Page } from "@playwright/test";
  * says the props line up; only the browser says the page still renders — a card
  * can receive every prop it declares and still be missing from the tree.
  *
- * A guest is what the fixture offers, and the settings page is deliberately
- * frozen for guests (a frosted curtain over `pointer-events-none`), so these
- * assertions are about what is on screen, not about editing it.
+ * The editor is the owner tier's Configuration section now, so the reader is the
+ * fixture's OWNER rather than a guest: a guest is refused the section outright
+ * and would never see a card to assert on. The tab it opens on is the process's
+ * active mode, which the fixture pins to local — that is what puts the GPU and
+ * tuning cards on screen.
  */
 
 /** One label per module, in the order the page renders them. */
@@ -29,22 +32,17 @@ const BLOCKS = [
   /^Recommendation$/,
 ];
 
-/** Reach the models editor: become a guest, then address the settings view. */
+/** Reach the models editor: sign in as the owner, then address its section. */
 async function openModelsEditor(page: Page): Promise<void> {
-  await page.goto("/en/app");
+  await openApp(page);
+  await signInAsOwner(page);
 
-  // Without Docker the fixture serves a placeholder instead of the app.
-  const reason = await page.locator("body").getAttribute("data-e2e-skip");
-  test.skip(!!reason, reason ?? "");
+  await page.goto("/en/app?page=settings&section=configuration");
 
-  const guest = page.getByRole("button", { name: /continue as guest/i });
-  await guest.waitFor({ state: "visible", timeout: 20_000 }).catch(() => undefined);
-  if (await guest.isVisible().catch(() => false)) await guest.click();
-
-  // Guest entry rewrites the address to ?page=chat, so the view is chosen on the
-  // next visit, when guest state is already in localStorage.
-  await page.goto("/en/app?page=settings");
-  await expect(page.getByText(/read-only in guest mode/i)).toBeVisible();
+  // The mode arrives from the backend a tick after mount and the tab snaps to
+  // it, so the local-only memory card is the signal that the editor has settled
+  // — asserting on the cloud tab's cards would pass against the wrong stack.
+  await expect(page.getByText(/Memory estimate/)).toBeVisible();
 }
 
 test("every extracted section still mounts", async ({ page }) => {
@@ -68,8 +66,8 @@ test("the extracted controls keep their own contract", async ({ page }) => {
   // stored value cannot drift from what the slider can express.
   const ranges = page.locator('input[type="range"]');
   const sliders = await ranges.count();
-  // The showcase tenant has both slots on a local model, so the tuning rows must
-  // be there; without this the loops below would pass on an empty page.
+  // A new account is seeded with a local model in both slots, so the tuning rows
+  // must be there; without this the loops below would pass on an empty page.
   expect(sliders).toBeGreaterThan(0);
   for (let index = 0; index < sliders; index += 1) {
     await expect(ranges.nth(index)).toHaveAttribute("min", "0");

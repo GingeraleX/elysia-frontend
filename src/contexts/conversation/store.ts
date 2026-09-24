@@ -15,16 +15,40 @@
  *    by identity, so the other conversations do not re-render.
  *  - A transition that finds no query must leave the conversation alone rather
  *    than create one: a frame can arrive for a turn a reload has not replayed.
+ *
+ * A third identity is implied by the first two and enforced by `mapIfChanged`:
+ * when no conversation changes, the array itself comes back unchanged, so
+ * React bails out of the `setState` instead of re-rendering every consumer of
+ * the list — which a flooded socket (frames for turns that never loaded)
+ * otherwise turns into "Maximum update depth exceeded".
  */
 
 import { type Message, type Query } from "@/domain/chat";
-import type { EdgePayload, GraphPayload } from "@enviria/contracts";
+import type { EdgePayload, GraphPayload, TurnTrace } from "@enviria/contracts";
 import { v4 as uuidv4 } from "uuid";
 import { type Conversation, initialConversation } from "../../components/types";
 
 /** Every collection name the app knows about, enabled in one go. */
 export function allEnabled(names: readonly string[]): { [key: string]: boolean } {
   return names.reduce((acc, name) => ({ ...acc, [name]: true }), {});
+}
+
+/**
+ * Apply an edit to each conversation, returning the same array when nothing
+ * changed. Every id-targeted transition goes through here so a no-op frame
+ * cannot disturb the list (see the module comment).
+ */
+function mapIfChanged(
+  conversations: Conversation[],
+  edit: (conversation: Conversation) => Conversation,
+): Conversation[] {
+  let changed = false;
+  const next = conversations.map((conversation) => {
+    const updated = edit(conversation);
+    if (updated !== conversation) changed = true;
+    return updated;
+  });
+  return changed ? next : conversations;
 }
 
 /** Replace one query on one conversation, leaving every other list item alone. */
@@ -34,7 +58,7 @@ function updateQuery(
   queryId: string,
   update: (query: Query) => Query,
 ): Conversation[] {
-  return conversations.map((conversation) => {
+  return mapIfChanged(conversations, (conversation) => {
     if (conversation.id !== conversationId) return conversation;
     const query = conversation.queries[queryId];
     if (!query) return conversation;
@@ -51,14 +75,16 @@ export function withStatus(
   conversationId: string,
   status: string,
 ): Conversation[] {
-  return conversations.map((conversation) =>
+  return mapIfChanged(conversations, (conversation) =>
     conversation.id === conversationId ? { ...conversation, current: status } : conversation,
   );
 }
 
 /** Clear (or set) the status of every conversation at once. */
 export function withAllStatuses(conversations: Conversation[], status: string): Conversation[] {
-  return conversations.map((conversation) => ({ ...conversation, current: status }));
+  return mapIfChanged(conversations, (conversation) =>
+    conversation.current === status ? conversation : { ...conversation, current: status },
+  );
 }
 
 /** Rename one conversation in place; the preview map is updated separately. */
@@ -67,7 +93,7 @@ export function withName(
   conversationId: string,
   name: string,
 ): Conversation[] {
-  return conversations.map((conversation) =>
+  return mapIfChanged(conversations, (conversation) =>
     conversation.id === conversationId ? { ...conversation, name } : conversation,
   );
 }
@@ -100,7 +126,23 @@ export function appendMessages(
       },
     };
   });
-  return { conversations: next, appended };
+  // Nothing matched, so nothing changed: hand back the same array (see above).
+  return { conversations: appended ? next : conversations, appended };
+}
+
+/**
+ * Add a loaded conversation to the list, unless it is already in it.
+ *
+ * The same conversation can be asked for twice — the address bar asks for it
+ * and so does the sidebar — and two copies of one transcript would show it
+ * twice. The unchanged list is handed back so React can bail out (see above).
+ */
+export function withConversation(
+  conversations: Conversation[],
+  conversation: Conversation,
+): Conversation[] {
+  if (conversations.some((existing) => existing.id === conversation.id)) return conversations;
+  return [...conversations, conversation];
 }
 
 /** Replace the whole enabled-collection map, as the collections probe reports it. */
@@ -109,7 +151,7 @@ export function withEnabledCollections(
   conversationId: string,
   enabled: { [key: string]: boolean },
 ): Conversation[] {
-  return conversations.map((conversation) =>
+  return mapIfChanged(conversations, (conversation) =>
     conversation.id === conversationId
       ? { ...conversation, enabled_collections: enabled }
       : conversation,
@@ -122,7 +164,7 @@ export function toggleCollection(
   conversationId: string,
   collectionId: string,
 ): Conversation[] {
-  return conversations.map((conversation) => {
+  return mapIfChanged(conversations, (conversation) => {
     if (conversation.id !== conversationId) return conversation;
     return {
       ...conversation,
@@ -148,7 +190,7 @@ export function applyAllCollections(
   knownNames: readonly string[],
   enable: boolean,
 ): Conversation[] {
-  return conversations.map((conversation) => {
+  return mapIfChanged(conversations, (conversation) => {
     if (conversation.id !== conversationId) return conversation;
     const names = new Set([...Object.keys(conversation.enabled_collections ?? {}), ...knownNames]);
     return {
@@ -168,7 +210,7 @@ export function withSeededCollections(
   conversations: Conversation[],
   names: readonly string[],
 ): Conversation[] {
-  return conversations.map((conversation) => {
+  return mapIfChanged(conversations, (conversation) => {
     if (
       !conversation.enabled_collections ||
       Object.keys(conversation.enabled_collections).length === 0
@@ -213,7 +255,7 @@ export function withQuery(
   conversationId: string,
   query: Query,
 ): Conversation[] {
-  return conversations.map((conversation) =>
+  return mapIfChanged(conversations, (conversation) =>
     conversation.id === conversationId
       ? { ...conversation, queries: { ...conversation.queries, [query.id]: query } }
       : conversation,
@@ -226,23 +268,29 @@ function settle(messages: Message[]): Message[] {
 }
 
 /**
- * Close a turn.
+ * Close a turn, with what it recorded about itself.
  *
  * `finished` is set here rather than by the stream marker, because a turn that
  * dies mid-answer never sends one — this is the safety net. Settling the whole
  * transcript also clears a stale flag on messages adopted from persistence.
+ *
+ * The trace arrives with the completion, so the turn is explainable the moment
+ * it ends. A turn that ended in failure carries none, and null leaves whatever
+ * it already had rather than erasing it.
  */
 export function withFinished(
   conversations: Conversation[],
   conversationId: string,
   queryId: string,
   endedAt: Date,
+  trace: TurnTrace | null,
 ): Conversation[] {
   return updateQuery(conversations, conversationId, queryId, (query) => ({
     ...query,
     finished: true,
     query_end: endedAt,
     messages: settle(query.messages),
+    ...(trace ? { trace } : {}),
   }));
 }
 
@@ -288,14 +336,35 @@ export function withFeedback(
 
 /** Mark one conversation as failed. */
 export function withError(conversations: Conversation[], conversationId: string): Conversation[] {
-  return conversations.map((conversation) =>
+  return mapIfChanged(conversations, (conversation) =>
     conversation.id === conversationId ? { ...conversation, error: true } : conversation,
   );
 }
 
 /** Mark every conversation as failed, for a session-level failure. */
 export function withAllErrors(conversations: Conversation[]): Conversation[] {
-  return conversations.map((conversation) => ({ ...conversation, error: true }));
+  return mapIfChanged(conversations, (conversation) =>
+    conversation.error ? conversation : { ...conversation, error: true },
+  );
+}
+
+/**
+ * Whether a conversation holds this turn.
+ *
+ * A socket can outlive the transcript it refers to: after a reload, a frame can
+ * arrive for a turn that was never replayed. Asking the backend for its
+ * follow-up questions then buys an error for a card that has nowhere to render,
+ * so callers check first instead of relying on the append's no-op.
+ */
+export function hasQuery(
+  conversations: Conversation[],
+  conversationId: string,
+  queryId: string,
+): boolean {
+  return conversations.some(
+    (conversation) =>
+      conversation.id === conversationId && conversation.queries[queryId] !== undefined,
+  );
 }
 
 /** The next index for a turn: one past the highest one already stored. */

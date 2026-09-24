@@ -1,7 +1,7 @@
 import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigListPayload } from "@/domain/payloads";
-import { list, rec, str, strArray } from "@/lib/queries/narrow";
+import { iso, list, rec, str, strArray } from "@/lib/queries/narrow";
 
 export async function getConfigList(
   user_id: string | null | undefined,
@@ -19,7 +19,7 @@ export async function getConfigList(
       return {
         config_id: str(entry.config_id),
         name: str(entry.name),
-        last_update_time: str(entry.last_update_time),
+        last_update_time: iso(entry.last_update_time),
         default: entry.default === true,
       };
     }),

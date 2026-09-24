@@ -2,7 +2,6 @@
 
 import { type PlanResult } from "../../model-memory-bar";
 import { useLocalization } from "@/contexts/localization-context";
-import { FaSpinner } from "react-icons/fa";
 
 /**
  * One button, four states: blocked by the VRAM plan, applying, pending, or a
@@ -58,9 +57,7 @@ export function ApplyBar({
         ].join(" ")}
       >
         {stackBooting || slotApplying ? (
-          <>
-            <FaSpinner className="animate-spin" size={12} /> {t("general.applyingLabel")}
-          </>
+          <span className="shine">{t("general.applyingLabel")}</span>
         ) : pendingChanges && !scriptsConfigured ? (
           t("settings.models.saveSettings")
         ) : pendingChanges ? (

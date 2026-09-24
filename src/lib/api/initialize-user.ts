@@ -1,5 +1,6 @@
 import { UserInitPayload } from "@/domain/payloads";
 import { api } from "@/lib/eden";
+import { authHeaders } from "@/lib/auth-headers";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
 import { rec } from "@/lib/queries/narrow";
@@ -19,7 +20,9 @@ export async function initializeUser(user_id: string): Promise<UserInitPayload> 
       wcd_api_key: false,
     },
   };
-  const { data, error } = await api.init.user({ user_id }).post({});
+  // The route provisions the caller's tree scaffolding, so it has to be answered
+  // in the caller's own tenant: an uncredentialled request lands in the showcase.
+  const { data, error } = await api.init.user({ user_id }).post({}, { headers: authHeaders() });
   if (error) {
     console.error(`Initializing user failed: ${asApiError(error).message}`);
     return failed;

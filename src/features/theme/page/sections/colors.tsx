@@ -10,13 +10,8 @@ import {
   SelectValue,
 } from "../../../../components/ui/select";
 import type { PaletteTokens } from "@/domain/theme";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-  SettingItem,
-  SettingTitle,
-} from "@/features/configuration/setting-components";
+import { SettingItem, SettingTitle } from "@/features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { AdvancedOverridesSection } from "../controls/advanced-overrides";
 import { ColorPickerRow } from "../controls/color-picker-row";
 import { Toggle } from "../controls/toggle";
@@ -73,13 +68,13 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
   const lightTokens = LIGHT_TOKEN_FIELDS;
 
   return (
-    <SettingCard>
-      <SettingHeader
+    <Panel>
+      <PanelHeader
         icon={<IoColorPaletteOutline />}
-        className="bg-accent"
-        header={tr("settings.theme.col.header", "Color Palette")}
+        iconClassName="bg-accent"
+        title={tr("settings.theme.col.header", "Color Palette")}
       />
-      <SettingGroup>
+      <PanelBody>
         {/* Color Mode select */}
         <SettingItem>
           <SettingTitle
@@ -264,7 +259,7 @@ export function ColorsSection({ theme, updateSection }: SectionProps) {
             />
           </div>
         </SettingItem>
-      </SettingGroup>
-    </SettingCard>
+      </PanelBody>
+    </Panel>
   );
 }

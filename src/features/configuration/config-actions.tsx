@@ -8,6 +8,7 @@ import { FaSave, FaStar, FaCircle } from "react-icons/fa";
 import { TiDelete } from "react-icons/ti";
 import { DeleteButton } from "@/components/navigation/delete-button";
 import { useLocalization } from "@/contexts/localization-context";
+import { saveCarriesDefault } from "./utils/config-utils";
 
 interface ConfigActionsProps {
   changedConfig: boolean;
@@ -90,7 +91,7 @@ export default function ConfigActions({
               }
               className="bg-accent/10 text-accent hover:bg-accent/20 w-full sm:w-auto"
               onClick={() => {
-                onSaveConfig(saveAsDefault);
+                onSaveConfig(saveCarriesDefault({ isNewConfig, isDefaultConfig, saveAsDefault }));
               }}
             >
               <FaSave />

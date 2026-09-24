@@ -26,57 +26,38 @@ export class ApiError extends Error {
   }
 }
 
-import { host as _defaultHost } from "@/components/host";
-import { appUrl, documentLocale } from "@/lib/i18n/paths";
+import { getAuthToken } from "@/lib/auth";
+import { resolveApiUrl } from "@/lib/api-base";
+import { discardSessionAndGoToLogin, shouldDiscardSession } from "@/lib/session/unauthorized";
 
 export class ApiClient {
-  private baseUrl: string;
+  private baseUrl: string | undefined;
   private defaultTimeout: number;
-  private authToken: string | null = null;
 
   constructor(baseUrl?: string, timeout?: number) {
-    // Proxy mode (Docker/nginx deploy): _defaultHost is "" (same-origin).
-    // NEXT_PUBLIC_API_URL is a dev-only convenience var and must NOT override
-    // proxy mode — otherwise the browser tries to call localhost:3000 directly.
-    const IS_PROXY_MODE = process.env.NEXT_PUBLIC_PROXY_MODE === "true";
-    this.baseUrl =
-      baseUrl !== undefined
-        ? baseUrl
-        : IS_PROXY_MODE
-          ? ""
-          : process.env.NEXT_PUBLIC_API_URL ||
-            process.env.NEXT_PUBLIC_BACKEND_URL ||
-            _defaultHost ||
-            "http://localhost:3000";
+    // No base means the deployment's own: where the backend is is a fact of
+    // the deployment, and it is resolved per request rather than captured here.
+    this.baseUrl = baseUrl;
     this.defaultTimeout = timeout || parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || "10000");
-
-    // Try to load token from localStorage on initialization
-    if (typeof window !== "undefined") {
-      try {
-        this.authToken = localStorage.getItem("auth_token");
-      } catch {
-        // localStorage might not be available in some environments
-      }
-    }
   }
 
-  setAuthToken(token: string | null) {
-    this.authToken = token;
-    if (token && typeof window !== "undefined") {
-      try {
-        localStorage.setItem("auth_token", token);
-      } catch {
-        // localStorage might not be available
-      }
+  /**
+   * Record the credential a sign-in was answered with.
+   *
+   * Storage is where it is kept, not a field on this instance: another tab can
+   * replace it without this one being reloaded, and a copy taken here would go
+   * on sending the credential the caller no longer has.
+   */
+  setAuthToken(token: string) {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("auth_token", token);
+    } catch {
+      // localStorage might not be available
     }
-  }
-
-  getAuthToken(): string | null {
-    return this.authToken;
   }
 
   clearAuthToken() {
-    this.authToken = null;
     if (typeof window !== "undefined") {
       try {
         localStorage.removeItem("auth_token");
@@ -92,7 +73,7 @@ export class ApiClient {
   async request<T>(endpoint: string, config: ApiConfig = {}): Promise<T> {
     const { method = "GET", headers = {}, body, timeout = this.defaultTimeout } = config;
 
-    const url = `${this.baseUrl}${endpoint}`;
+    const url = this.baseUrl !== undefined ? `${this.baseUrl}${endpoint}` : resolveApiUrl(endpoint);
 
     const requestHeaders: Record<string, string> = {
       "Content-Type": "application/json",
@@ -113,8 +94,9 @@ export class ApiClient {
     }
 
     // Add Authorization header if token exists
-    if (this.authToken) {
-      requestHeaders["Authorization"] = `Bearer ${this.authToken}`;
+    const token = getAuthToken();
+    if (token) {
+      requestHeaders["Authorization"] = `Bearer ${token}`;
     }
 
     const requestConfig: RequestInit = {
@@ -148,22 +130,15 @@ export class ApiClient {
         }
 
         // Handle 401 Unauthorized
-        if (response.status === 401) {
-          // Only redirect if this is NOT a login/register attempt
-          // Login/register endpoints should throw error for the form to handle
-          const isAuthEndpoint =
-            endpoint.includes("/auth/login") || endpoint.includes("/auth/register");
-
-          if (!isAuthEndpoint) {
-            // Token expired during normal operation - redirect to login.
-            // The sign-in screen belongs to the workspace document, so this has
-            // to carry the locale the expired session was being used in;
-            // "/?page=login" now means the marketing page with a stray query.
-            this.clearAuthToken();
-            if (typeof window !== "undefined") {
-              window.location.href = appUrl(documentLocale(), "login");
-            }
-          }
+        //
+        // The policy is shared with the Eden client, so "the token is dead"
+        // means the same thing on both. The sign-in screen belongs to the
+        // workspace document, so the redirect has to carry the locale the
+        // expired session was being used in: "/?page=login" now means the
+        // marketing page with a stray query.
+        if (shouldDiscardSession(endpoint.split("?")[0] ?? endpoint, response.status)) {
+          this.clearAuthToken();
+          discardSessionAndGoToLogin();
         }
 
         throw new ApiError(errorMessage, response.status, errorBody);

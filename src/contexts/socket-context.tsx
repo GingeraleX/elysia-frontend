@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useEffect, useState } from "react";
-import { Message } from "@/domain/chat";
-import { getWebsocketHost } from "../components/host";
+import { createContext, useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
+import { type SocketFrame } from "@/domain/chat";
+import { websocketUrl } from "../components/host";
 import { useContext, useRef } from "react";
 import { ConversationContext } from "./conversation-context";
 import { ToastContext } from "./toast-context";
@@ -10,6 +10,8 @@ import { useAuth } from "./auth-context";
 import { useLocalization } from "./localization-context";
 import { getModeStatus } from "@/lib/api/mode-toggle";
 import { getSelectedPreset } from "@/lib/preset-selection";
+import { authHeaders } from "@/lib/auth-headers";
+import { isDeliberateTeardown, isSocketDead } from "./socket/reconnect-policy";
 
 export const SocketContext = createContext<{
   socketOnline: boolean;
@@ -18,13 +20,14 @@ export const SocketContext = createContext<{
     query: string,
     conversation_id: string,
     query_id: string,
-    route?: string,
-    mimick?: boolean,
     tree_index?: number,
   ) => Promise<boolean>;
+  /** Cancel a turn this socket started. False when there was nothing to cancel. */
+  stopQuery: (query_id: string) => boolean;
 }>({
   socketOnline: false,
   sendQuery: async () => false,
+  stopQuery: () => false,
 });
 
 export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
@@ -44,45 +47,82 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [socketOnline, setSocketOnline] = useState(false);
   const [socket, setSocket] = useState<WebSocket>();
-  const [reconnect, setReconnect] = useState(false);
-  const initialRef = useRef(false);
+  /**
+   * How many connections have been asked for.
+   *
+   * It was a boolean toggle, and a toggle can cancel itself: two watchdog
+   * ticks that landed on the same value left the app with no socket at all.
+   * A counter only ever moves forward.
+   */
+  const [reconnectCount, setReconnectCount] = useState(0);
+  /**
+   * The identity the current connection belongs to.
+   *
+   * The connection follows the identity: a first sign-in, an account switch
+   * and a guest all need their own socket. The ref keeps the first render
+   * from asking for a second connection for the identity the socket effect
+   * has already opened.
+   */
+  const connectedKeyRef = useRef<string | null>(null);
 
-  // Only initialize reconnect if user is authenticated
-  useEffect(() => {
-    if (user || isGuest) {
-      setReconnect(true);
-    }
-  }, [user, isGuest]);
+  // The socket outlives the render that created it, so its message handler
+  // must not close over that render's state: a frame that arrives minutes
+  // later would be routed through a conversation list from the past.
+  // useEffectEvent gives a stable callback that always calls the latest one.
+  const handleFrame = useEffectEvent((message: SocketFrame) => {
+    handleWebsocketMessage(message);
+  });
 
+  // Open a connection as soon as there is someone to connect for.
   useEffect(() => {
-    if (!initialRef.current) {
+    const key = user?.id ?? (isGuest ? "guest" : null);
+    if (!key) {
+      // Signed out: the next identity is a new connection, even if it is the
+      // same account signing in again.
+      connectedKeyRef.current = null;
       return;
     }
+    if (connectedKeyRef.current === key) return;
+    connectedKeyRef.current = key;
+    setReconnectCount((count) => count + 1);
+  }, [user, isGuest]);
+
+  // The watchdog: a socket that died on its own is replaced.
+  //
+  // It used to reconnect whenever the socket was "not online", and a socket
+  // that is still connecting is not online yet — so the watchdog could abort
+  // a healthy connection mid-handshake, and the browser reported that close
+  // as an error. Only a socket that is really dead is replaced now.
+  useEffect(() => {
+    if (!user && !isGuest) return;
 
     const interval = setInterval(() => {
-      if (!socketOnline || socket?.readyState === WebSocket.CLOSED || !socket) {
-        initialRef.current = false;
-        setReconnect((prev) => !prev);
+      if (socket) {
+        // A socket that is connecting or open is doing its job.
+        if (!isSocketDead(socket.readyState)) return;
       }
+      setReconnectCount((count) => count + 1);
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [socketOnline, socket]);
+  }, [user, isGuest, socket]);
 
   useEffect(() => {
     // Don't connect if not authenticated
+    if (reconnectCount === 0) return;
     if (!user && !isGuest) {
       return;
     }
 
-    if (initialRef.current) {
-      return;
-    }
+    // A stop names a turn on one connection. The ids held for the previous
+    // socket cannot cancel anything on this one.
+    stoppedRef.current.clear();
+    const localSocket = new WebSocket(websocketUrl("query"));
 
-    initialRef.current = true;
-
-    const socketHost = getWebsocketHost() + "query";
-    const localSocket = new WebSocket(socketHost);
+    // A socket that is being replaced on purpose is not a disconnection: its
+    // close event must not report the backend as gone, or every reconnect
+    // would mark every conversation as failed.
+    let disposed = false;
 
     localSocket.onopen = () => {
       setSocketOnline(true);
@@ -94,8 +134,10 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     localSocket.onmessage = (event) => {
       try {
-        const message: Message = JSON.parse(event.data);
-        handleWebsocketMessage(message);
+        // The backend sends its own frames as well as messages: the handshake
+        // and the keep-alive carry no conversation at all.
+        const frame: SocketFrame = JSON.parse(event.data);
+        handleFrame(frame);
       } catch (error) {
         if (process.env.NODE_ENV === "development") {
           console.error(error);
@@ -104,6 +146,12 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     localSocket.onerror = (error) => {
+      // Closing a socket that is still CONNECTING makes the browser fire an
+      // error ("WebSocket is closed before the connection is established").
+      // That is our own teardown, not a dead backend: reporting it as one
+      // put the workspace into its offline state — the banner, every
+      // conversation marked failed, an error toast — for something we did.
+      if (isDeliberateTeardown(disposed)) return;
       if (process.env.NODE_ENV === "development") {
         console.error("❌ WebSocket error:", error);
       }
@@ -118,6 +166,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     localSocket.onclose = () => {
+      if (isDeliberateTeardown(disposed)) return;
       if (process.env.NODE_ENV === "development") {
         console.log("🔌 Socket closed");
       }
@@ -132,82 +181,118 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     setSocket(localSocket);
-    // Socket lifecycle is gated on the reconnect counter only; the handlers/readers are stable refs read at event time
+    return () => {
+      // Every reconnect used to leave the previous socket open: it stayed in
+      // the browser, it kept receiving, and every frame it received was
+      // delivered a second time. Closing on cleanup is what makes one socket
+      // per connection.
+      disposed = true;
+      localSocket.close();
+    };
+    // Socket lifecycle is gated on the reconnect counter only: one socket per
+    // connection, and the handlers read the current state at event time — the
+    // frame handler is an effect event for exactly that reason.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reconnect]);
+  }, [reconnectCount]);
 
-  const sendQuery = async (
-    user_id: string,
-    query: string,
-    conversation_id: string,
-    query_id: string,
-    route: string = "",
-    mimick: boolean = false,
-    tree_index: number = 0,
-  ) => {
-    // Guard: only send if the socket is actually open.
-    // If we optimistically set status then fail to send, the status gets
-    // permanently stuck at "Thinking..." and blocks all future queries.
-    if (!socket || socket.readyState !== WebSocket.OPEN) {
-      if (process.env.NODE_ENV === "development") {
-        console.warn("sendQuery called with socket not OPEN, dropping message");
+  const sendQuery = useCallback(
+    async (
+      user_id: string,
+      query: string,
+      conversation_id: string,
+      query_id: string,
+      tree_index: number = 0,
+    ) => {
+      // Guard: only send if the socket is actually open.
+      // If we optimistically set status then fail to send, the status gets
+      // permanently stuck at "Thinking..." and blocks all future queries.
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        if (process.env.NODE_ENV === "development") {
+          console.warn("sendQuery called with socket not OPEN, dropping message");
+        }
+        return Promise.resolve(false);
       }
-      return Promise.resolve(false);
-    }
 
-    setConversationStatus(t("chat.statusThinking"), conversation_id);
-    const enabled_collections = getAllEnabledCollections();
+      setConversationStatus(t("chat.statusThinking"), conversation_id);
+      const enabled_collections = getAllEnabledCollections();
 
-    // Fetch the current mode (cloud | local) at send-time so each message
-    // carries the exact mode the user had when they clicked Send.
-    let processing_mode = "cloud";
-    try {
-      const modeStatus = await getModeStatus();
-      processing_mode = modeStatus.mode;
-    } catch {
-      // Fall back to cloud on network error — safe default
-    }
-
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        `Sending query with enabled collections: ${enabled_collections} to conversation ${conversation_id}`,
-      );
-    }
-
-    try {
-      // The preset is the conversation's remembered choice. The backend only
-      // treats it as a request — it re-authorizes it against this caller and
-      // falls back to the canonical graph with a trace line if it is gone.
-      const presetId = getSelectedPreset(conversation_id);
-      socket.send(
-        JSON.stringify({
-          user_id,
-          query,
-          query_id,
-          conversation_id,
-          collection_names: enabled_collections,
-          route,
-          mimick,
-          tree_index,
-          processing_mode,
-          ...(presetId ? { preset_id: presetId } : {}),
-          // Backend /ws/query resolves its statuses/errors from this
-          locale: prefs.language,
-        }),
-      );
-    } catch (err) {
-      // send() threw (socket closed between the readyState check and the send call)
-      setConversationStatus("", conversation_id);
-      if (process.env.NODE_ENV === "development") {
-        console.error("sendQuery socket.send() threw:", err);
+      // Fetch the current mode (cloud | local) at send-time so each message
+      // carries the exact mode the user had when they clicked Send.
+      let processing_mode = "cloud";
+      try {
+        const modeStatus = await getModeStatus();
+        processing_mode = modeStatus.mode;
+      } catch {
+        // Fall back to cloud on network error — safe default
       }
-      return Promise.resolve(false);
-    }
 
-    return Promise.resolve(true);
-  };
+      if (process.env.NODE_ENV === "development") {
+        console.log(
+          `Sending query with enabled collections: ${enabled_collections} to conversation ${conversation_id}`,
+        );
+      }
 
-  return (
-    <SocketContext.Provider value={{ socketOnline, sendQuery }}>{children}</SocketContext.Provider>
+      try {
+        // The preset is the conversation's remembered choice. The backend only
+        // treats it as a request — it re-authorizes it against this caller and
+        // falls back to the canonical graph with a trace line if it is gone.
+        const presetId = getSelectedPreset(conversation_id);
+        socket.send(
+          JSON.stringify({
+            authorization: authHeaders().Authorization,
+            user_id,
+            query,
+            query_id,
+            conversation_id,
+            collection_names: enabled_collections,
+            tree_index,
+            processing_mode,
+            // The backend resolves its statuses, errors and reasoning from this
+            // locale, so the socket speaks the language the reader is in.
+            locale: prefs.language,
+            ...(presetId ? { preset_id: presetId } : {}),
+          }),
+        );
+      } catch (err) {
+        // send() threw (socket closed between the readyState check and the send call)
+        setConversationStatus("", conversation_id);
+        if (process.env.NODE_ENV === "development") {
+          console.error("sendQuery socket.send() threw:", err);
+        }
+        return Promise.resolve(false);
+      }
+
+      return Promise.resolve(true);
+    },
+    [socket, getAllEnabledCollections, setConversationStatus, t, prefs.language],
   );
+
+  /**
+   * The turns already asked to stop, on this connection.
+   *
+   * The button stays a stop until the server's `completed` arrives, so a second
+   * press lands inside that interval. The backend ignores a repeat; this keeps
+   * the frame from going out twice at all.
+   */
+  const stoppedRef = useRef<Set<string>>(new Set());
+
+  const stopQuery = useCallback(
+    (query_id: string) => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+      if (stoppedRef.current.has(query_id)) return false;
+      socket.send(JSON.stringify({ type: "stop", query_id }));
+      // Recorded only once the frame is out: a write that threw must not leave
+      // the turn marked as stopped when nothing was sent.
+      stoppedRef.current.add(query_id);
+      return true;
+    },
+    [socket],
+  );
+
+  const value = useMemo(
+    () => ({ socketOnline, sendQuery, stopQuery }),
+    [socketOnline, sendQuery, stopQuery],
+  );
+
+  return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;
 };

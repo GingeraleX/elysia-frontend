@@ -1,5 +1,5 @@
 import { api } from "@/lib/eden";
-import { asApiError } from "@/lib/queries/eden";
+import { asApiError, edenDelete } from "@/lib/queries/eden";
 import { BasePayload } from "@/domain/payloads";
 
 export async function deleteConfig(
@@ -7,7 +7,7 @@ export async function deleteConfig(
   config_id: string | null,
 ): Promise<BasePayload> {
   if (!user_id || !config_id) return { error: "No user id or config id" };
-  const { error } = await api.user.config({ user_id })({ config_id }).delete();
+  const { error } = await edenDelete(api.user.config({ user_id })({ config_id }));
   if (error) return { error: asApiError(error).message };
   return { error: "" };
 }

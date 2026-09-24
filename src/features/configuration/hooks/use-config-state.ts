@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BackendConfig, FrontendConfig, UserConfig } from "@/domain/objects";
 import { isEqual } from "lodash";
+import { settingsPatch } from "../utils/config-utils";
 
 /**
  * Custom hook for managing configuration state and related operations
@@ -127,26 +128,13 @@ export function useConfigState(
     value?: unknown,
   ) => {
     if (currentUserConfig) {
-      const settings = currentUserConfig.settings || {};
-      if (typeof keyOrUpdates === "string") {
-        // Single key-value update
-        setCurrentUserConfig({
-          ...currentUserConfig,
-          settings: {
-            ...settings,
-            [keyOrUpdates]: value,
-          },
-        });
-      } else {
-        // Multiple key-value updates
-        setCurrentUserConfig({
-          ...currentUserConfig,
-          settings: {
-            ...settings,
-            ...keyOrUpdates,
-          },
-        });
-      }
+      setCurrentUserConfig({
+        ...currentUserConfig,
+        settings: {
+          ...currentUserConfig.settings,
+          ...settingsPatch(keyOrUpdates, value),
+        },
+      });
       setChangedConfig(true);
     }
   };

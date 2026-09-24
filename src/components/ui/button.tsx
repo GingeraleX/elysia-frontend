@@ -10,14 +10,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "rounded-[var(--btn-radius)] bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 hover:border-accent/40",
+          "elevated-surface rounded-[var(--btn-radius)] bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 hover:border-accent/40",
         destructive:
-          "rounded-[var(--btn-radius)] bg-error/10 text-error border border-error/20 hover:bg-error/20",
-        accept: "rounded-[var(--btn-radius)] bg-accent text-background hover:bg-accent/90",
+          "elevated-surface rounded-[var(--btn-radius)] bg-error/10 text-error border border-error/20 hover:bg-error/20",
+        accept:
+          "elevated-surface rounded-[var(--btn-radius)] bg-accent text-background hover:bg-accent/90",
         outline:
-          "rounded-[var(--btn-radius)] border border-border shadow-sm hover:bg-foreground_alt hover:text-primary hover:border-accent/30",
+          "elevated-surface rounded-[var(--btn-radius)] border border-border shadow-sm hover:bg-foreground_alt hover:text-primary hover:border-accent/30",
         secondary:
-          "rounded-[var(--btn-radius)] bg-background_alt text-secondary border border-border hover:bg-foreground hover:text-primary",
+          "elevated-surface rounded-[var(--btn-radius)] bg-background_alt text-secondary border border-border hover:bg-foreground hover:text-primary",
         ghost:
           "rounded-[var(--btn-radius)] hover:bg-foreground_alt hover:text-primary border border-transparent hover:border-accent/20",
         link: "text-accent underline-offset-4 hover:underline",

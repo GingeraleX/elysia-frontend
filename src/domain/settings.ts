@@ -1,165 +1,69 @@
 /**
- * Settings Types - Multi-tiered settings system
- * - USER: Personal preferences (language, theme, notifications)
- * - ADMIN: Tenant management (knowledge, permissions, billing)
- * - OWNER: System-level (endpoints, infrastructure, SaaS)
+ * Settings types — the personal profile/preferences and the deployment's own.
+ *
+ * The personal tier mirrors what `GET /settings/user/:userId` actually returns:
+ * the account's name and avatar plus three notification preferences. It
+ * used to carry a much wider shape (firstName/lastName, language, theme,
+ * timezone, privacy, accessibility) that the route never sent, so every one of
+ * those fields read as a default in the UI. Language/theme/timezone are device
+ * preferences owned by the localization and theme contexts, not by this row.
  */
 
 // ============================================
-// USER SETTINGS
+// USER SETTINGS — personal profile & preferences
 // ============================================
+
+/** The digest cadences, in the order the picker offers them. */
+export const DIGEST_VALUES = ["none", "daily", "weekly", "monthly"] as const;
+export type Digest = (typeof DIGEST_VALUES)[number];
+
 export interface UserSettings {
-  id: string;
   userId: string;
-  tenantId: string;
-
-  // Profile
-  firstName: string;
-  lastName: string;
-  avatar?: string;
-  bio?: string;
-
-  // Preferences
-  language: "en" | "es" | "fr" | "de" | "ja" | "zh";
-  theme: "light" | "dark" | "auto";
-  timezone: string;
-
-  // Notifications
+  name: string | null;
+  email: string;
+  avatarUrl: string | null;
   emailNotifications: boolean;
   pushNotifications: boolean;
-  digestFrequency: "none" | "daily" | "weekly" | "monthly";
-
-  // Privacy
-  dataPrivacy: "strict" | "normal" | "loose";
-  shareAnalytics: boolean;
-
-  // Accessibility
-  reducedMotion: boolean;
-  highContrast: boolean;
-  fontSize: "small" | "normal" | "large";
-
-  createdAt: Date;
-  updatedAt: Date;
+  digestFrequency: Digest;
 }
 
-// ============================================
-// ADMIN SETTINGS
-// ============================================
-export interface AdminSettings {
-  id: string;
-  tenantId: string;
-
-  // Tenant Info
-  tenantName: string;
-  tenantLogo?: string;
-
-  // Knowledge Distribution
-  maxKnowledgeBaseSize: number; // GB
-  maxUsersPerTenant: number;
-  maxCollectionsPerUser: number;
-
-  // Permissions & Access
-  allowExternalDataSources: boolean;
-  allowCustomIntegrations: boolean;
-  allowPublicCollections: boolean;
-  requireTwoFactor: boolean;
-
-  // Billing & Limits
-  monthlyTokenLimit: number;
-  storageQuota: number; // GB
-  apiCallsLimit: number;
-  maxConcurrentRequests: number;
-
-  // Features
-  enabledFeatures: string[];
-  disabledFeatures: string[];
-  betaFeatures: boolean;
-
-  // Security
-  ipWhitelist?: string[];
-  sessionTimeout: number; // minutes
-  passwordPolicy: {
-    minLength: number;
-    requireUppercase: boolean;
-    requireNumbers: boolean;
-    requireSpecialChars: boolean;
-  };
-
-  // Audit & Compliance
-  auditLogging: boolean;
-  retentionDays: number;
-  gdprCompliant: boolean;
-
-  createdAt: Date;
-  updatedAt: Date;
-  updatedBy: string;
-}
+/** The fields a personal-settings PATCH may carry. */
+export type UserSettingsUpdate = Partial<
+  Pick<
+    UserSettings,
+    "name" | "avatarUrl" | "emailNotifications" | "pushNotifications" | "digestFrequency"
+  >
+>;
 
 // ============================================
-// OWNER SETTINGS (SaaS/Infrastructure)
+// DEPLOYMENT SETTINGS — the owner's own tier
 // ============================================
-export interface OwnerSettings {
-  id: string;
 
-  // System Configuration
-  systemName: string;
+/**
+ * The log levels, quietest last — the same order and the same four the backend's
+ * union carries, so the picker cannot offer a value the PATCH would refuse.
+ */
+export const LOG_LEVEL_VALUES = ["debug", "info", "warn", "error"] as const;
+export type LogLevel = (typeof LOG_LEVEL_VALUES)[number];
+
+/**
+ * What `GET /settings/owner` returns: the two settings the deployment honours,
+ * plus the build they belong to.
+ *
+ * The tier used to carry twenty more fields — rate limits, alert addresses, an
+ * update channel — and the backend enforced none of them. They are gone rather
+ * than writable-but-inert.
+ */
+export interface DeploymentSettings {
+  loggingLevel: LogLevel;
+  enableDetailedLogging: boolean;
+  /** Read-only: which build is running. */
   systemVersion: string;
-  environment: "development" | "staging" | "production";
-
-  // Infrastructure
-  apiEndpoint: string;
-  wsEndpoint: string;
-  weaviateCluster: string;
-  databaseUrl: string;
-
-  // Feature Toggles
-  maintenanceMode: boolean;
-  maintenanceMessage?: string;
-  enableNewFeatures: boolean;
-  enableAnalytics: boolean;
-
-  // Rate Limiting
-  globalRateLimit: number; // requests per minute
-  userRateLimit: number; // requests per minute per user
-
-  // Scaling
-  maxTenants: number;
-  maxUsersGlobal: number;
-
-  // Monitoring
-  monitoringEnabled: boolean;
-  loggingLevel: "debug" | "info" | "warn" | "error";
-  alertingEnabled: boolean;
-  alertEmail?: string;
-
-  // Updates
-  autoUpdate: boolean;
-  updateChannel: "stable" | "beta" | "dev";
-
-  createdAt: Date;
-  updatedAt: Date;
-  updatedBy: string;
+  /** Read-only: the NODE_ENV the backend was started with. */
+  environment: string;
 }
 
-// ============================================
-// SETTINGS TABS
-// ============================================
-export type UserSettingsTab =
-  "profile" | "preferences" | "notifications" | "privacy" | "accessibility";
-
-export type AdminSettingsTab =
-  "general" | "knowledge" | "permissions" | "billing" | "security" | "compliance";
-
-export type OwnerSettingsTab = "system" | "infrastructure" | "features" | "scaling" | "monitoring";
-
-// ============================================
-// UNIFIED SETTINGS STATE
-// ============================================
-export interface SettingsState {
-  userSettings: UserSettings | null;
-  adminSettings: AdminSettings | null;
-  ownerSettings: OwnerSettings | null;
-  loading: boolean;
-  saving: boolean;
-  error: string | null;
-}
+/** The fields a deployment PATCH may carry. The build facts are not writable. */
+export type DeploymentSettingsUpdate = Partial<
+  Pick<DeploymentSettings, "loggingLevel" | "enableDetailedLogging">
+>;

@@ -9,6 +9,7 @@ import {
   USER_COLOR_MODE_KEY,
 } from "./utils/theme-defaults";
 import { writeToCssVars } from "./utils/css-var-injector";
+import { asTenantTheme } from "@/lib/queries/theme";
 import { api } from "@/lib/eden";
 import { isRecord } from "@/lib/queries/eden";
 import { getAuthToken } from "@/lib/auth";
@@ -134,7 +135,10 @@ export function ThemeContextProvider({ children, tenantDefault }: ThemeContextPr
         // theme. Anything carrying uuid "default" is a snapshot of the old
         // built-in palette taken before themes could be persisted at all, and
         // keeping it would pin that palette forever on this device.
-        if (parsed?.uuid && parsed.uuid !== "default") base = parsed;
+        // Re-decode so a row saved by an older editor (retired font literals,
+        // missing fields) is normalized before it reaches the CSS injector or
+        // the editor's selects, instead of silently selecting nothing.
+        if (parsed?.uuid && parsed.uuid !== "default") base = asTenantTheme(parsed) ?? parsed;
         else localStorage.removeItem(THEME_USER_KEY);
       }
     } catch {

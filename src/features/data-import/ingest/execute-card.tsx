@@ -1,11 +1,16 @@
 "use client";
 import type React from "react";
 
-import LoadingDots from "../../configuration/loading-dots";
-import { SettingCard, SettingGroup } from "../../configuration/setting-components";
+import { IoWarningOutline } from "react-icons/io5";
+
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
+import { StatusDot } from "@/components/ui/status";
 import StackModeSlider from "../../configuration/stack-mode-slider";
-import { useLocalization } from "../../../contexts/localization-context";
+import { useLocalization } from "@/contexts/localization-context";
 import { type ModelOverrides, type StackMode } from "@/lib/api/mode-toggle";
+import { displayStackMode } from "./data/display-names";
 import { guessMimeFromExtension } from "./data/ingest-config";
 import { analyzeFileSet, ingestGuard } from "./data/file-guard";
 
@@ -45,74 +50,67 @@ export function ExecuteCard({
     stackMode,
     stackBooting,
   });
+  const modeLabel = displayStackMode(stackMode, t);
 
   return (
-    <>
-      {/* 03 / Execute */}
-      <SettingCard>
-        <SettingGroup>
-          <div>
-            <p className="text-secondary text-xs font-bold uppercase tracking-widest">
-              {t("data.ingest.stepExecute")}
-            </p>
-            <p className="text-primary text-base mt-0.5">{t("data.ingest.runPipeline")}</p>
+    <Panel>
+      <PanelHeader eyebrow={t("data.ingest.stepExecute")} title={t("data.ingest.runPipeline")} />
+
+      <PanelBody>
+        {/* Stack mode slider — local only */}
+        {isLocal && <StackModeSlider compact overrides={stackOverrides} />}
+
+        {/* Slot readiness guard */}
+        {isLocal && stackBooting && (
+          <div className="flex items-center gap-2 py-1 text-xs text-secondary">
+            <StatusDot state="loading" />
+            <span className="shine">{t("data.ingest.waitingModels")}</span>
           </div>
+        )}
 
-          {/* Stack mode slider — local only */}
-          {isLocal && <StackModeSlider compact overrides={stackOverrides} />}
+        {guard.showSoftWarning && (
+          <Notice tone="warning" icon={<IoWarningOutline size={14} />}>
+            {t("data.ingest.textOnlyWarning", { mode: modeLabel })}
+          </Notice>
+        )}
+        {guard.hasPdfInChatMode && (
+          <Notice tone="warning" icon={<IoWarningOutline size={14} />}>
+            {t("data.ingest.pdfChatModeWarning", { mode: modeLabel })}
+          </Notice>
+        )}
+        {guard.blockedByImages && (
+          <Notice tone="error" icon={<IoWarningOutline size={14} />}>
+            {t("data.ingest.imagesRequireOcrSlot")}
+          </Notice>
+        )}
+        {guard.blockedByNonText && (
+          <Notice tone="error" icon={<IoWarningOutline size={14} />}>
+            {t("data.ingest.nonTextRequireIngestion")}
+          </Notice>
+        )}
 
-          {/* Slot readiness guard */}
-          {isLocal && stackBooting && (
-            <div className="flex items-center gap-2 text-xs text-secondary py-1">
-              <LoadingDots />
-              <span>{t("data.ingest.waitingModels")}</span>
-            </div>
-          )}
+        <Button
+          variant="default"
+          className="w-full justify-center"
+          onClick={onIngest}
+          disabled={running || !files.length || !collectionName.trim() || !guard.safeToIngest}
+          title={
+            !guard.safeToIngest
+              ? isLocal && stackBooting
+                ? t("data.ingest.modelsStillLoading")
+                : t("data.ingest.modelsRequireIngest")
+              : undefined
+          }
+        >
+          {running
+            ? t("data.ingest.ingesting")
+            : isLocal && stackBooting
+              ? t("data.ingest.modelsLoading")
+              : t("data.ingest.analyseIngest")}
+        </Button>
 
-          {guard.showSoftWarning && (
-            <p className="text-[11px] text-amber-400/80 leading-snug">
-              ⚠️ Text files only — processing in <strong>{stackMode}</strong> mode. Quality may be
-              lower than Ingestion mode, but import is allowed.
-            </p>
-          )}
-          {guard.hasPdfInChatMode && (
-            <p className="text-[11px] text-amber-400/80 leading-snug">
-              ⚠️ PDF in <strong>{stackMode}</strong> mode — text will be extracted via pdf-parse (no
-              vision). Switch to <strong>Ingestion</strong> mode for image-based PDF pages.
-            </p>
-          )}
-          {guard.blockedByImages && (
-            <p className="text-[11px] text-red-400/80 leading-snug">
-              🔴 Images require the OCR slot — switch to <strong>Ingestion</strong> mode.
-            </p>
-          )}
-          {guard.blockedByNonText && (
-            <p className="text-[11px] text-red-400/80 leading-snug">
-              🔴 Images/PDFs require Ingestion mode and a running OCR slot.
-            </p>
-          )}
-          <button
-            onClick={onIngest}
-            disabled={running || !files.length || !collectionName.trim() || !guard.safeToIngest}
-            title={
-              !guard.safeToIngest
-                ? isLocal && stackBooting
-                  ? t("data.ingest.modelsStillLoading")
-                  : t("data.ingest.modelsRequireIngest")
-                : undefined
-            }
-            className="w-full py-2 text-sm font-semibold rounded-md border border-highlight text-highlight hover:bg-highlight/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {running
-              ? t("data.ingest.ingesting")
-              : isLocal && stackBooting
-                ? t("data.ingest.modelsLoading")
-                : t("data.ingest.analyseIngest")}
-          </button>
-
-          {children}
-        </SettingGroup>
-      </SettingCard>
-    </>
+        {children}
+      </PanelBody>
+    </Panel>
   );
 }

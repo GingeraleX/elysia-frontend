@@ -2,7 +2,7 @@ import { api } from "@/lib/eden";
 import { asApiError, isRecord } from "@/lib/queries/eden";
 import { ConfigPayload } from "@/domain/payloads";
 import type { BackendConfig } from "@/domain/objects";
-import { asBackendConfig, asFrontendConfig } from "@/lib/queries/config";
+import { asBackendConfig, asFrontendConfig, asLocalEndpoint } from "@/lib/queries/config";
 import { rec, strArray } from "@/lib/queries/narrow";
 
 export async function saveConfig(
@@ -32,6 +32,7 @@ export async function saveConfig(
   return {
     config: asBackendConfig(body.config),
     frontend_config: asFrontendConfig(body.frontend_config),
+    local_endpoint: asLocalEndpoint(body.local_endpoint),
     warnings: strArray(body.warnings),
     ...(typeof body.error === "string" ? { error: body.error } : {}),
   };

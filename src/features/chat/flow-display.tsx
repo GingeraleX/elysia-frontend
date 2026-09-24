@@ -1,340 +1,184 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-
 import {
-  ReactFlow,
-  useNodesState,
-  useEdgesState,
-  Node,
-  Edge,
-  ConnectionLineType,
-  Position,
-  ReactFlowInstance,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type ComponentProps,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
+import {
   Background,
+  BackgroundVariant,
+  ConnectionLineType,
+  Controls,
+  ReactFlow,
+  useEdgesState,
+  useNodesState,
+  useReactFlow,
+  type Edge,
+  type Node,
 } from "@xyflow/react";
-import dagre from "dagre";
 
 import "@xyflow/react/dist/style.css";
 
 import DecisionNode from "./nodes/decision";
-import NodeDetailsSidebar, { NodeData } from "./node-details-sidebar";
-import {
-  FlowTurn,
-  answerLeafOf,
-  reasoningForNode,
-  traversedNodes,
-  rootNodeIdOf,
-} from "@/lib/flow-graph";
+import { framedNodeIds, stackTurns, type NodeData } from "@/lib/flow-nodes";
+import type { FlowTurn } from "@/lib/flow-graph";
+import { useLocalization } from "@/contexts/localization-context";
+
+/**
+ * The flow canvas.
+ *
+ * It draws the conversation as a stack of turns and owns nothing: which node
+ * is selected and which turn the rest of the panel is showing come from
+ * outside, because the other pages read the same choice. It used to own both,
+ * which is why clicking a node opened a drawer over the page while every other
+ * view went on talking about a different turn.
+ *
+ * Selection compares the canvas's own id. Node ids are namespaced by turn, so
+ * comparing the graph's id — as this used to — lit the same node up in every
+ * turn at once, and a reader could not see which turn they had clicked in.
+ */
 
 interface FlowDisplayProps {
   /** One entry per routed turn: the graph available then plus the hops taken. */
   turns: FlowTurn[];
+  /** The canvas id of the selected node, or null. */
+  selectedNodeId: string | null;
+  /** The turn the panel is showing. The camera follows it, once per change. */
+  focusedQueryId: string | null;
+  onSelectNode: (nodeId: string, data: NodeData) => void;
 }
 
-const FlowDisplay: React.FC<FlowDisplayProps> = ({ turns }) => {
+/**
+ * The canvas controls, in the app's own colours.
+ *
+ * The library reads these variables itself, so this is its theming API rather
+ * than an override of its stylesheet — which is unlayered, and would win
+ * against a utility class no matter how specific.
+ */
+const CONTROLS_THEME = {
+  "--xy-controls-button-background-color": "hsl(var(--background) / 0.85)",
+  "--xy-controls-button-background-color-hover": "hsl(var(--background_alt))",
+  "--xy-controls-button-color": "hsl(var(--secondary))",
+  "--xy-controls-button-color-hover": "hsl(var(--primary))",
+  "--xy-controls-button-border-color": "hsl(var(--border) / 0.6)",
+  "--xy-controls-box-shadow": "none",
+} as CSSProperties;
+
+const FlowDisplay = ({ turns, selectedNodeId, focusedQueryId, onSelectNode }: FlowDisplayProps) => {
+  const { t } = useLocalization();
+  const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedNodeData, setSelectedNodeData] = useState<NodeData | null>(null);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
-  const handleNodeClick = (nodeData: NodeData) => {
-    setSelectedNodeData(nodeData);
-    setSelectedNodeId(nodeData.originalId || null);
-    setSidebarOpen(true);
-  };
-
-  const handleSidebarClose = () => {
-    setSidebarOpen(false);
-    setSelectedNodeData(null);
-    setSelectedNodeId(null);
-  };
-
-  const nodeTypes = useMemo(
-    () => ({
-      decision: (props: { data: NodeData; selected?: boolean }) => (
-        <DecisionNode
-          {...props}
-          onNodeClick={handleNodeClick}
-          selected={selectedNodeId === props.data.originalId}
-        />
-      ),
-    }),
-    [selectedNodeId],
+  const stacked = useMemo(
+    () => stackTurns(turns, (turn) => t("chat.traceTurn", { n: turn.index + 1 })),
+    [turns, t],
   );
 
-  const nodeWidth = 300;
-  const nodeHeight = 100;
-
-  // Dagre layout for one turn's graph. A fresh graph per call keeps turns from
-  // accumulating stale nodes in the shared layout instance.
-  const getLayoutedElements = (nodes: Node[], edges: Edge[], direction = "TB") => {
-    const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-    const isHorizontal = direction === "LR";
-    dagreGraph.setGraph({
-      rankdir: direction,
-      ranksep: 120, // Increased vertical spacing for better visual hierarchy
-      nodesep: 150, // Increased horizontal spacing for more breathing room
-    });
-
-    nodes.forEach((node) => {
-      dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
-    });
-
-    edges.forEach((edge) => {
-      dagreGraph.setEdge(edge.source, edge.target);
-    });
-
-    dagre.layout(dagreGraph);
-
-    const newNodes = nodes.map((node) => {
-      const nodeWithPosition = dagreGraph.node(node.id);
-      const newNode = {
-        ...node,
-        targetPosition: isHorizontal ? Position.Left : Position.Top,
-        sourcePosition: isHorizontal ? Position.Right : Position.Bottom,
-        position: {
-          x: nodeWithPosition.x - nodeWidth / 2,
-          y: nodeWithPosition.y - nodeHeight / 2,
-        },
-      };
-
-      return newNode;
-    });
-
-    return { nodes: newNodes, edges };
-  };
-
-  // Build the react-flow nodes + structural edges for one turn, highlighting the
-  // hops the traversal actually took. Node ids are namespaced by turn index so
-  // several turns can share the canvas without colliding.
-  const createNodesEdges = (turn: FlowTurn, index: number) => {
-    const flowNodes: Node[] = [];
-    const flowEdges: Edge[] = [];
-    const graph = turn.graph;
-
-    const rfId = (nodeId: string) => `${index}:${nodeId}`;
-    const traversed = traversedNodes(turn.edges);
-    const takenEdges = new Set(turn.edges.map((e) => `${e.from}->${e.to}`));
-
-    // One node per graph node. A node is "chosen" when the traversal passed
-    // through it; its reasoning is the hop that entered it (edges carry the
-    // decision text, nodes never do).
-    for (const [nodeId, graphNode] of Object.entries(graph.nodes)) {
-      flowNodes.push({
-        id: rfId(nodeId),
-        type: "decision",
-        data: {
-          text: graphNode.name,
-          description: graphNode.description ?? undefined,
-          instruction: graphNode.instruction ?? undefined,
-          choosen: traversed.has(nodeId),
-          reasoning: reasoningForNode(turn.edges, nodeId),
-          originalId: nodeId,
-        },
-        position: { x: 0, y: 0 },
-      });
-    }
-
-    // Structural edges from the graph; lit up when the traversal took that hop.
-    for (const [from, to] of graph.edges) {
-      const taken = takenEdges.has(`${from}->${to}`);
-      flowEdges.push({
-        id: `edge-${rfId(from)}-${rfId(to)}`,
-        source: rfId(from),
-        target: rfId(to),
-        type: "smoothstep",
-        animated: taken,
-        style: taken
-          ? {
-              stroke: "hsl(var(--accent))",
-              strokeWidth: 3,
-              filter: "drop-shadow(0 0 6px hsl(var(--accent) / 0.6))",
-            }
-          : {
-              stroke: "hsl(var(--secondary) / 0.3)",
-              strokeWidth: 1,
-            },
-      });
-    }
-
-    const leafId = answerLeafOf(turn.edges);
-    const rootId = rootNodeIdOf(graph);
-    return {
-      ...getLayoutedElements(flowNodes, flowEdges),
-      leafNodeId: leafId ? rfId(leafId) : null,
-      rootNodeId: rootId ? rfId(rootId) : null,
-    };
-  };
-
   useEffect(() => {
-    if (turns.length > 0) {
-      let allNodes: Node[] = [];
-      let allEdges: Edge[] = [];
+    setNodes(stacked.nodes.map((node) => ({ ...node, selected: node.id === selectedNodeId })));
+    setEdges(stacked.edges);
+  }, [stacked, selectedNodeId, setNodes, setEdges]);
 
-      // Store turn results to connect them vertically
-      const turnResults: Array<{
-        nodes: Node[];
-        edges: Edge[];
-        leafNodeId: string | null;
-        rootNodeId: string | null;
-      }> = [];
+  // The keyboard path. The pointer is the canvas's own `onNodeClick`, so the
+  // node component is handed a stable callback and never remounts on select.
+  const nodeTypes = useMemo(
+    () => ({
+      decision: (props: ComponentProps<typeof DecisionNode>) => (
+        <DecisionNode {...props} onNodeClick={onSelectNode} />
+      ),
+    }),
+    [onSelectNode],
+  );
 
-      // Draw every routed turn; before the first answer `turns` is the single
-      // un-highlighted available graph, so the canvas is never empty.
-      turns.forEach((turn, index) => {
-        turnResults.push(createNodesEdges(turn, index));
-      });
-
-      // Create a flowing, organic layout with branching structure
-      const createFlowingLayout = () => {
-        const centerX = 0;
-        let currentY = 0;
-        const branchSpacing = 800; // Horizontal spacing for tree branches
-        const verticalFlow = 400; // Vertical flow between turns
-
-        turnResults.forEach((result, index) => {
-          // Create a flowing branch pattern - alternate sides and angles
-          const isEvenTree = index % 2 === 0;
-          const branchAngle = isEvenTree ? -0.3 : 0.3; // Slight angle for organic feel
-          const horizontalOffset = isEvenTree
-            ? -Math.abs(Math.sin(index * 0.5)) * branchSpacing
-            : Math.abs(Math.sin(index * 0.5)) * branchSpacing;
-
-          // Apply sophisticated positioning with curves and flow
-          const offsetNodes = result.nodes.map((node, nodeIndex) => {
-            const depthFactor = node.position.y / 100; // Use original tree depth
-            const organicOffsetX = horizontalOffset + Math.cos(index + nodeIndex * 0.3) * 50;
-            const organicOffsetY = currentY + Math.sin(index * 0.4 + nodeIndex * 0.2) * 30;
-
-            return {
-              ...node,
-              position: {
-                x: centerX + node.position.x + organicOffsetX + depthFactor * branchAngle * 100,
-                y: organicOffsetY + node.position.y,
-              },
-            };
-          });
-
-          allNodes = [...allNodes, ...offsetNodes];
-          allEdges = [...allEdges, ...result.edges];
-
-          // Link one turn's answer to the next turn's root, so the conversation
-          // reads top-to-bottom as a chain of queries. A missing next turn simply
-          // ends the chain, so the guard reads it once.
-          const leafNodeId = result.leafNodeId;
-          const nextRootId = turnResults[index + 1]?.rootNodeId;
-          if (leafNodeId && nextRootId) {
-            allEdges.push({
-              id: `inter-tree-edge-${index}-${index + 1}`,
-              source: leafNodeId,
-              target: nextRootId,
-              type: "smoothstep",
-              animated: true,
-              style: {
-                stroke: "hsl(var(--highlight))",
-                strokeWidth: 5,
-                strokeDasharray: "8,4",
-                filter:
-                  "drop-shadow(0 0 12px hsl(var(--highlight) / 0.6)) drop-shadow(0 0 24px hsl(var(--highlight) / 0.3))",
-                background: "linear-gradient(90deg, hsl(var(--highlight)), hsl(var(--accent)))",
-              },
-              label: `Query ${index + 2}`,
-              labelStyle: {
-                fill: "hsl(var(--highlight))",
-                fontWeight: "bold",
-                fontSize: "14px",
-                textShadow: "0 0 8px hsl(var(--highlight) / 0.8)",
-              },
-              labelBgStyle: {
-                fill: "hsl(var(--background))",
-                fillOpacity: 0.9,
-                stroke: "hsl(var(--highlight))",
-                strokeWidth: 2,
-                filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.3))",
-              },
-            });
-          }
-
-          // Progressive vertical flow with increasing spacing for dramatic effect
-          const turnHeight =
-            result.nodes.length > 0
-              ? Math.max(...result.nodes.map((node) => node.position.y)) -
-                Math.min(...result.nodes.map((node) => node.position.y)) +
-                nodeHeight
-              : nodeHeight;
-
-          currentY += turnHeight + verticalFlow + index * 50; // Exponential spacing
-        });
-      };
-
-      createFlowingLayout();
-
-      setNodes(allNodes);
-      setEdges(allEdges);
-
-      // Reset fitView flag so it will be called again for new layout
-      fitViewCalledRef.current = false;
-    } else {
-      setNodes([]);
-      setEdges([]);
-    }
-    // createNodesEdges/setNodes/setEdges are stable; rebuild only when the turn data changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turns]);
-
-  // Store the ReactFlow instance
-  const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
-  const fitViewCalledRef = useRef(false);
-
+  /**
+   * The turn the camera was last pointed at.
+   *
+   * Clicking a node changes the selected turn, and the panel hands that back
+   * here — fitting the view again at that moment would zoom away from the node
+   * the reader just clicked. Recording the turn before the click is what lets
+   * the effect tell "the reader chose another turn" from "the reader clicked
+   * inside the turn they were already on".
+   */
+  const lastFocus = useRef<string | null>(focusedQueryId);
   useEffect(() => {
-    if (reactFlowInstance && nodes.length > 0 && !fitViewCalledRef.current) {
-      // Delay to ensure nodes are rendered, then fit view with better parameters
-      setTimeout(() => {
-        reactFlowInstance.fitView({
-          duration: 1500,
-          minZoom: 0.1,
-          maxZoom: 1,
-          padding: 0.2, // 20% padding around the graph
-        });
-        fitViewCalledRef.current = true;
-      }, 100);
-    }
-  }, [reactFlowInstance, nodes]);
+    if (focusedQueryId === lastFocus.current) return;
+    lastFocus.current = focusedQueryId;
+    if (focusedQueryId === null) return;
+    const ofTurn = framedNodeIds(stacked.nodes, focusedQueryId).map((id) => ({ id }));
+    if (ofTurn.length === 0) return;
+    void fitView({ nodes: ofTurn, padding: 0.25, maxZoom: 1, duration: 500 });
+  }, [focusedQueryId, stacked, fitView]);
+
+  const handleClick = useCallback(
+    (_: MouseEvent, node: Node) => {
+      const data = node.data as NodeData;
+      // The camera is already on what the reader clicked. Adopting that node's
+      // turn is about to come back as a new `focusedQueryId`; recording it here
+      // is what stops the effect below from re-fitting and zooming away.
+      lastFocus.current = data.queryId ?? null;
+      onSelectNode(node.id, data);
+    },
+    [onSelectNode],
+  );
 
   return (
-    <div
-      className={`flex justify-center w-full items-center overflow-hidden transition-all duration-300 relative`}
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onNodeClick={handleClick}
+      connectionLineType={ConnectionLineType.SmoothStep}
+      nodesDraggable={false}
+      nodesConnectable={false}
+      // Selection is the panel's, not the canvas's: one choice drives every
+      // page, so the canvas is told what is selected rather than deciding.
+      elementsSelectable={false}
+      panOnDrag
+      zoomOnScroll
+      minZoom={0.1}
+      maxZoom={2}
+      // The canvas's own screen-reader labels, in the reader's language. The
+      // library ships English defaults, which would be the one untranslated
+      // corner of an otherwise localized panel.
+      ariaLabelConfig={{
+        "controls.ariaLabel": t("chat.reasoningCanvasControls"),
+        "controls.zoomIn.ariaLabel": t("chat.reasoningZoomIn"),
+        "controls.zoomOut.ariaLabel": t("chat.reasoningZoomOut"),
+        "controls.fitView.ariaLabel": t("chat.reasoningFitAll"),
+      }}
+      fitView
+      // The opening frame is the walk, not the whole fan: see framedNodeIds.
+      // Fitting every branch the tenant has left the cards a few pixels tall
+      // on the page the panel opens on.
+      fitViewOptions={{
+        nodes: framedNodeIds(stacked.nodes, focusedQueryId).map((id) => ({ id })),
+        padding: 0.25,
+        minZoom: 0.15,
+        maxZoom: 1,
+      }}
     >
-      <div style={{ width: "100vw", height: "100vh" }}>
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          onNodesChange={onNodesChange}
-          connectionLineType={ConnectionLineType.SmoothStep}
-          onEdgesChange={onEdgesChange}
-          nodesDraggable={false}
-          draggable={true}
-          panOnDrag={true}
-          zoomOnScroll={true}
-          minZoom={0.1}
-          maxZoom={2}
-          onInit={setReactFlowInstance}
-          className="transition-all duration-300"
-        >
-          <Background gap={20} size={2} color="hsl(var(--foreground))" />
-        </ReactFlow>
-      </div>
-
-      {/* Node Details Sidebar */}
-      <NodeDetailsSidebar
-        isOpen={sidebarOpen}
-        nodeData={selectedNodeData}
-        onClose={handleSidebarClose}
+      <Background variant={BackgroundVariant.Dots} gap={24} size={1.5} color="hsl(var(--border))" />
+      {/* The opening frame is one walk, so the rest of the stack is drawn
+          off-camera. These are how it is reached without a wheel — which a
+          phone does not have — and the fit button deliberately frames the whole
+          conversation rather than the walk the panel opened on: a reader who
+          asks for the whole picture means it. No lock: nothing here can be
+          dragged, connected or selected, so it would toggle nothing. */}
+      <Controls
+        showInteractive={false}
+        fitViewOptions={{ padding: 0.2, minZoom: 0.1, maxZoom: 1 }}
+        className="overflow-hidden rounded-lg border border-border/60 backdrop-blur"
+        style={CONTROLS_THEME}
       />
-    </div>
+    </ReactFlow>
   );
 };
 

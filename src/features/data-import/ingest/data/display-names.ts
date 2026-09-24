@@ -87,6 +87,35 @@ export function displayOcrModel(
 }
 
 /**
+ * The internal stack mode → the label the slider shows for it.
+ *
+ * The slider draws three segments; the backend names more modes than that
+ * (`flash`, `ingestion-full`, `ocr-solo` are all internal values that resolve
+ * to a segment). The words themselves come from the locale bundles, so the
+ * import page and the slider can never disagree about what a mode is called.
+ */
+const STACK_MODE_LABEL_KEYS: Record<string, string> = {
+  conversation: "settings.models.stackModeChat",
+  flash: "settings.models.stackModeChat",
+  ingestion: "settings.models.stackModeIngest",
+  "ingestion-full": "settings.models.stackModeIngest",
+  "ocr-solo": "settings.models.stackModeIngest",
+  big_brain: "settings.models.stackModeBrain",
+};
+
+/**
+ * The name to show for the stack mode.
+ *
+ * A warning that says "switch to ingestion mode" is useless if the reader
+ * cannot tell what the slider calls that mode, so the import page speaks the
+ * slider's language.
+ */
+export function displayStackMode(stackMode: string, t: (key: string) => string): string {
+  const key = STACK_MODE_LABEL_KEYS[stackMode];
+  return key ? t(key) : stackMode;
+}
+
+/**
  * The name to show for the embedding slot.
  *
  * Local falls back to MiniLM and strips the org prefix from an unlisted alias;

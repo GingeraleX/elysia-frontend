@@ -3,24 +3,6 @@ import { CodePayload, Query } from "@/domain/chat";
 import { v4 as uuidv4 } from "uuid";
 import type { GraphPayload } from "@enviria/contracts";
 
-export type FeedbackMetadata = {
-  total_feedback: number;
-  feedback_by_value?: {
-    positive: number;
-    negative: number;
-    superpositive: number;
-  };
-  feedback_by_date: {
-    [key: string]: {
-      mean: number;
-      count: number;
-      positive: number;
-      negative: number;
-      superpositive: number;
-    };
-  };
-};
-
 export type QueryStats = {
   mean: number;
   maximum: number;

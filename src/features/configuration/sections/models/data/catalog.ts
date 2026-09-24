@@ -56,6 +56,23 @@ export function kvPerKTokenFor(catalog: ModelCatalogMaps, alias: string): number
 }
 
 /**
+ * Whether the alias list for a provider must be limited to the weights that are
+ * actually on the machine.
+ *
+ * Only the local stack keeps weights on a disk, so only it can be restricted.
+ * The OWNER manages the library itself and therefore sees the whole catalogue;
+ * a tenant admin may only choose from what is downloaded, because a weight that
+ * is not there cannot be served.
+ *
+ * This was a condition written inside the editor, where a mistyped variable
+ * silently turned the restriction off — so it lives here, where a test can hold
+ * it to account.
+ */
+export function restrictsToDownloaded(provider: string, isOwner: boolean): boolean {
+  return provider === "local" && !isOwner;
+}
+
+/**
  * The aliases a provider offers, as combobox options.
  *
  * `restrictTo` is the set of weights actually downloaded on the box: when it is

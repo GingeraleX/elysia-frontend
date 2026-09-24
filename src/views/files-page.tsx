@@ -18,11 +18,7 @@ import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Skeleton } from "../components/ui/skeleton";
 import { Separator } from "../components/ui/separator";
-import {
-  SettingCard,
-  SettingHeader,
-  SettingGroup,
-} from "../features/configuration/setting-components";
+import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { MdOutlineFolder } from "react-icons/md";
 import { downloadFileRecords } from "@/lib/api/download-file-records";
 import { deleteFileRecords } from "@/lib/api/delete-file-records";
@@ -157,22 +153,24 @@ export default function FilesPage() {
 
   return (
     <div className="flex flex-col w-full h-full gap-4 p-2 lg:p-4 fade-in">
-      <SettingCard>
-        <SettingHeader
+      <Panel>
+        <PanelHeader
           icon={<MdOutlineFolder />}
-          className="bg-accent"
-          header={t("data.ingestedFiles")}
-          buttonIcon={<LuRefreshCw />}
-          buttonText={t("data.refresh")}
-          onClick={handleRefresh}
+          iconClassName="bg-accent"
+          title={t("data.ingestedFiles")}
+          action={{
+            icon: <LuRefreshCw />,
+            label: t("data.refresh"),
+            onClick: handleRefresh,
+          }}
         />
 
-        <SettingGroup>
+        <PanelBody>
           <p className="text-secondary text-sm">{t("data.ingestedFilesDesc")}</p>
-        </SettingGroup>
-      </SettingCard>
+        </PanelBody>
+      </Panel>
 
-      <SettingCard>
+      <Panel>
         {isLoading ? (
           <div className="flex flex-col gap-3 p-4">
             <Skeleton className="w-full h-14" />
@@ -348,7 +346,7 @@ export default function FilesPage() {
             ))}
           </div>
         )}
-      </SettingCard>
+      </Panel>
     </div>
   );
 }

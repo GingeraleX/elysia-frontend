@@ -54,7 +54,7 @@ bun install
 
 # 2. Configure environment
 cp .env.example .env.local
-# Set NEXT_PUBLIC_BACKEND_URL=http://localhost:3000
+# Set API_BASE_URL=http://localhost:3000
 
 # 3. Start the dev server (port 3001)
 bun run dev
@@ -162,7 +162,7 @@ bun run dev              # Dev server on port 3001
 bun run build            # Production build
 bun run build:clean      # Clean build (removes .next/ and out/ first)
 bun run build:static     # Static export build (NEXT_PUBLIC_IS_STATIC=true)
-bun run build:proxy      # Proxy-mode build
+bun run build:server     # Server build (the one the image ships)
 bun run export           # Export static files to backend static dir
 bun run assemble         # Static build + export in one step
 bun run assemble:clean   # Clean static build + export
@@ -180,14 +180,12 @@ bun run test:e2e         # Playwright end-to-end suite
 
 Create `frontend/.env.local` (never commit this file):
 
-| Variable                  | Required | Description                                                   |
-| ------------------------- | -------- | ------------------------------------------------------------- |
-| `NEXT_PUBLIC_BACKEND_URL` | Yes      | Base URL of the Elysia backend (e.g. `http://localhost:3000`) |
-| `NEXT_PUBLIC_API_URL`     | Yes      | Same as above — used by `api-client.ts` and settings hooks    |
-| `NEXT_PUBLIC_API_TIMEOUT` | No       | API call timeout in ms (default: `10000`)                     |
-| `NEXT_PUBLIC_IS_STATIC`   | No       | Set to `true` for static export / GitHub Pages builds         |
-| `NEXT_PUBLIC_PROXY_MODE`  | No       | Set to `true` for proxy-mode builds                           |
-| `NEXT_PUBLIC_G_KEY`       | No       | Google Analytics 4 measurement ID (leave empty to disable)    |
+| Variable                  | Required | Description                                                                               |
+| ------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `API_BASE_URL`            | Yes      | Where the backend is (e.g. `http://localhost:3000`); empty when it answers on this origin |
+| `NEXT_PUBLIC_API_TIMEOUT` | No       | API call timeout in ms (default: `10000`)                                                 |
+| `NEXT_PUBLIC_IS_STATIC`   | No       | Set to `true` for static export / GitHub Pages builds                                     |
+| `NEXT_PUBLIC_G_KEY`       | No       | Google Analytics 4 measurement ID (leave empty to disable)                                |
 
 ---
 
