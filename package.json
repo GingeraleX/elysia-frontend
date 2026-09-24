@@ -17,7 +17,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "bun test --isolate app src tests/preset-history.test.ts tests/next-config-vendor.test.ts tests/tailwind-var-shorthand.test.ts && bun run lint",
+    "test": "bun test --isolate src tests/preset-history.test.ts tests/next-config-vendor.test.ts tests/tailwind-var-shorthand.test.ts && bun run lint",
     "test:e2e": "bun test tests/e2e",
     "test:browser": "playwright test"
   },
